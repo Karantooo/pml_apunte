@@ -1,0 +1,466 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% No paragraph indentation; separate paragraphs with vertical space instead.
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6\baselineskip plus 0.2\baselineskip}
+
+% \comment reproduces a note that appeared in the original write-up.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+% \correction flags a place where the original argument was fixed.
+\newcommand{\correction}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Correction: #1}}
+  \par\smallskip
+}
+
+% Problem heading.
+\newcommand{\problem}[1]{\subsection*{#1}}
+
+\title{Bishop, Chapter 1 --- Selected Exercises}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Chapter 1}
+
+The exercises below follow the level of formalism used in Bishop: the
+manipulations are carried out informally, and standard regularity conditions
+(interchanging differentiation and integration, convergence of the integrals,
+and so on) are taken for granted throughout.
+
+\problem{Problem 1.8}
+
+We show that the Gaussian distribution has mean \(\mu\), that is,
+\[
+    \mathbb{E}\bigl[x\bigr]
+    =
+    \int_{-\infty}^{\infty}
+    x\,\mathcal{N}(x\mid\mu,\sigma^2)\,dx
+    =
+    \mu ,
+    \qquad
+    \mathcal{N}(x\mid\mu,\sigma^2)
+    =
+    \frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp\!\left(-\frac{1}{2\sigma^2}(x-\mu)^2\right).
+\]
+
+The starting point is the fact that the density is normalized for every value
+of the parameter \(\mu\):
+\[
+    \int_{-\infty}^{\infty}
+    \frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp\!\left(-\frac{1}{2\sigma^2}(x-\mu)^2\right)dx
+    =
+    1 .
+\]
+Because this identity holds identically in \(\mu\), we may differentiate both
+sides with respect to \(\mu\), moving the derivative inside the integral. The
+right-hand side is constant, so its derivative vanishes, while for the
+integrand
+\[
+    \frac{d}{d\mu}
+    \exp\!\left(-\frac{1}{2\sigma^2}(x-\mu)^2\right)
+    =
+    \exp\!\left(-\frac{1}{2\sigma^2}(x-\mu)^2\right)
+    \cdot
+    \frac{1}{\sigma^2}(x-\mu).
+\]
+Hence
+\[
+    \frac{1}{\sigma^2}
+    \int_{-\infty}^{\infty}
+    \mathcal{N}(x\mid\mu,\sigma^2)\,(x-\mu)\,dx
+    =
+    0,
+\]
+and separating the two terms,
+\[
+    \frac{1}{\sigma^2}
+    \left(
+        \int_{-\infty}^{\infty}
+        x\,\mathcal{N}(x\mid\mu,\sigma^2)\,dx
+        -
+        \mu
+        \int_{-\infty}^{\infty}
+        \mathcal{N}(x\mid\mu,\sigma^2)\,dx
+    \right)
+    =
+    0.
+\]
+Since the density integrates to \(1\), the second integral equals \(\mu\), and
+we are left with
+\[
+    \int_{-\infty}^{\infty}
+    x\,\mathcal{N}(x\mid\mu,\sigma^2)\,dx
+    =
+    \mu,
+    \qquad\text{i.e.}\qquad
+    \mathbb{E}[x]=\mu ,
+\]
+which is the first moment of the Gaussian.
+
+\problem{Problem 1.9}
+
+We show that the mode of the Gaussian is \(\mu\), and likewise that the mode of
+the multivariate Gaussian is \(\vec\mu\).
+
+The density is log-concave (its exponent is a downward parabola), so it has a
+single maximum, and it suffices to locate the stationary point. Differentiating
+the univariate density with respect to \(x\),
+\[
+    \frac{d}{dx}\,\mathcal{N}(x\mid\mu,\sigma^2)
+    =
+    \frac{d}{dx}
+    \left[
+        \frac{1}{\sqrt{2\pi\sigma^2}}
+        \exp\!\left(-\frac{1}{2\sigma^2}(x-\mu)^2\right)
+    \right]
+    =
+    -\,\frac{1}{\sigma^2}(x-\mu)\,
+    \mathcal{N}(x\mid\mu,\sigma^2).
+\]
+
+The prefactor \(\mathcal{N}(x\mid\mu,\sigma^2)\) is strictly positive, so the
+derivative vanishes if and only if \(x-\mu=0\), i.e. at \(x=\mu\); this
+stationary point is the mode.
+
+For the multivariate case, let \(\vec x\) be a \(D\)-dimensional random vector
+with density
+\[
+    \mathcal{N}(\vec x\mid\vec\mu,\Sigma)
+    =
+    \frac{1}{(2\pi)^{D/2}}
+    \frac{1}{|\Sigma|^{1/2}}
+    \exp\!\left[
+        -\tfrac12(\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x-\vec\mu)
+    \right].
+\]
+Taking the gradient with respect to \(\vec x\) and using
+\(\nabla_{\vec x}\bigl[(\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}
+(\vec x-\vec\mu)\bigr]=(\Sigma^{-1}+\Sigma^{-\mathsf T})(\vec x-\vec\mu)\),
+\[
+    \nabla\mathcal{N}(\vec x\mid\vec\mu,\Sigma)
+    =
+    -\tfrac12
+    \bigl[\Sigma^{-1}+(\Sigma^{-1})^{\mathsf T}\bigr]
+    (\vec x-\vec\mu)\,
+    \mathcal{N}(\vec x\mid\vec\mu,\Sigma)
+    =
+    -\,\Sigma^{-1}(\vec x-\vec\mu)\,
+    \mathcal{N}(\vec x\mid\vec\mu,\Sigma),
+\]
+where the last equality uses that \(\Sigma\) (hence \(\Sigma^{-1}\)) is
+symmetric.
+
+Because \(\Sigma^{-1}\) is positive definite and the density is positive, the
+gradient vanishes only when \(\vec x-\vec\mu=\vec 0\), that is at
+\(\vec x=\vec\mu\), which is therefore the mode.
+
+\problem{Problem 1.11}
+
+We find the maximizer \(\mu_{\mathrm{ML}}\) of the log-likelihood
+\[
+    \ln p(\vec x\mid\mu,\sigma^2)
+    =
+    -\frac{1}{2\sigma^2}\sum_{n=1}^{N}(x_n-\mu)^2
+    -\frac{N}{2}\ln\sigma^2
+    -\frac{N}{2}\ln(2\pi).
+\]
+
+Only the first term depends on \(\mu\). Differentiating with respect to
+\(\mu\),
+\[
+    \frac{d}{d\mu}\ln p(\vec x\mid\mu,\sigma^2)
+    =
+    \frac{1}{\sigma^2}\sum_{n=1}^{N}(x_n-\mu)
+    =
+    \frac{1}{\sigma^2}\sum_{n=1}^{N}x_n
+    -\frac{1}{\sigma^2}\sum_{n=1}^{N}\mu .
+\]
+Setting this to zero and solving,
+\[
+    \sum_{n=1}^{N}x_n = N\mu
+    \qquad\Longrightarrow\qquad
+    \mu_{\mathrm{ML}}
+    =
+    \frac{1}{N}\sum_{n=1}^{N}x_n ,
+\]
+the sample mean. Note that the maximizing \(\mu\) does not depend on
+\(\sigma^2\).
+
+\problem{Problem 1.12}
+
+Let \(x_1,\dots,x_N\) be data points drawn independently from a Gaussian with
+mean \(\mu\) and variance \(\sigma^2\). We first show that
+\[
+    \mathbb{E}[x_n x_m]=\mu^2+I_{nm}\,\sigma^2,
+    \qquad
+    I_{nm}=
+    \begin{cases}
+        1, & n=m,\\[2pt]
+        0, & n\neq m,
+    \end{cases}
+\]
+and then use this to obtain \(\mathbb{E}[\mu_{\mathrm{ML}}]=\mu\) and
+\(\mathbb{E}[\sigma^2_{\mathrm{ML}}]=\tfrac{N-1}{N}\sigma^2\).
+
+If \(n\neq m\), the two points are independent, so the expectation factorizes:
+\[
+    \mathbb{E}[x_n x_m]
+    =
+    \mathbb{E}[x_n]\,\mathbb{E}[x_m]
+    =
+    \left(\int_{-\infty}^{\infty} x\,\mathcal{N}(x\mid\mu,\sigma^2)\,dx\right)^{\!2}
+    =
+    \mu^2 .
+\]
+If \(n=m\), then using \(\operatorname{Var}(x_n)=\mathbb{E}[x_n^2]-\mu^2
+=\sigma^2\),
+\[
+    \mathbb{E}[x_n x_m]
+    =
+    \mathbb{E}[x_n^2]
+    =
+    \mu^2+\sigma^2 .
+\]
+The two cases together give exactly \(\mathbb{E}[x_n x_m]=\mu^2+I_{nm}\sigma^2\).
+
+For the mean of the maximum-likelihood estimator of \(\mu\), linearity gives
+\[
+    \mathbb{E}[\mu_{\mathrm{ML}}]
+    =
+    \mathbb{E}\!\left[\frac{1}{N}\sum_{n=1}^{N}x_n\right]
+    =
+    \frac{1}{N}\sum_{n=1}^{N}\mathbb{E}[x_n]
+    =
+    \frac{N}{N}\,\mu
+    =
+    \mu ,
+\]
+so \(\mu_{\mathrm{ML}}\) is unbiased.
+
+For the maximum-likelihood variance,
+\[
+    \mathbb{E}[\sigma^2_{\mathrm{ML}}]
+    =
+    \frac{1}{N}\sum_{n=1}^{N}
+    \mathbb{E}\bigl[(x_n-\mu_{\mathrm{ML}})^2\bigr]
+    =
+    \frac{1}{N}
+    \left(
+        \sum_{n}\mathbb{E}[x_n^2]
+        -2\sum_{n}\mathbb{E}[x_n\mu_{\mathrm{ML}}]
+        +\sum_{n}\mathbb{E}[\mu_{\mathrm{ML}}^2]
+    \right).
+\]
+Using \(\mathbb{E}[x_n^2]=\mu^2+\sigma^2\) for the first sum, and
+\(\sum_{n}\mathbb{E}[x_n\mu_{\mathrm{ML}}]
+=\mathbb{E}\!\left[\mu_{\mathrm{ML}}\sum_{n}x_n\right]
+=\mathbb{E}[\mu_{\mathrm{ML}}\cdot N\mu_{\mathrm{ML}}]
+=N\,\mathbb{E}[\mu_{\mathrm{ML}}^2]\) for the second,
+\[
+    \mathbb{E}[\sigma^2_{\mathrm{ML}}]
+    =
+    \frac{1}{N}
+    \left(
+        N\mu^2+N\sigma^2
+        -2N\,\mathbb{E}[\mu_{\mathrm{ML}}^2]
+        +N\,\mathbb{E}[\mu_{\mathrm{ML}}^2]
+    \right)
+    =
+    \mu^2+\sigma^2-\mathbb{E}[\mu_{\mathrm{ML}}^2].
+\]
+
+It remains to compute \(\mathbb{E}[\mu_{\mathrm{ML}}^2]\). Expanding the double
+sum and splitting it into diagonal (\(n=m\)) and off-diagonal (\(n\neq m\))
+terms,
+\[
+    \mathbb{E}[\mu_{\mathrm{ML}}^2]
+    =
+    \frac{1}{N^2}
+    \,\mathbb{E}\!\left[
+        \sum_{n\neq m}x_n x_m
+        +\sum_{n=m}x_n x_m
+    \right]
+    =
+    \frac{1}{N^2}
+    \Bigl((N^2-N)\mu^2+N(\mu^2+\sigma^2)\Bigr),
+\]
+where there are \(N^2-N\) off-diagonal pairs (each with expectation \(\mu^2\))
+and \(N\) diagonal terms (each with expectation \(\mu^2+\sigma^2\)). Simplifying,
+\[
+    \mathbb{E}[\mu_{\mathrm{ML}}^2]
+    =
+    \left(1-\frac{1}{N}\right)\mu^2
+    +\frac{1}{N}(\mu^2+\sigma^2)
+    =
+    \mu^2+\frac{\sigma^2}{N}.
+\]
+Substituting back,
+\[
+    \mathbb{E}[\sigma^2_{\mathrm{ML}}]
+    =
+    \mu^2+\sigma^2-\left(\mu^2+\frac{\sigma^2}{N}\right)
+    =
+    \frac{N-1}{N}\,\sigma^2 ,
+\]
+so the maximum-likelihood variance is biased, underestimating \(\sigma^2\) by
+the factor \(\tfrac{N-1}{N}\).
+
+\problem{Problem 1.18}
+
+Starting from the identity obtained by a change to polar coordinates,
+\[
+    \prod_{i=1}^{D}\int_{-\infty}^{\infty}e^{-x_i^2}\,dx_i
+    =
+    S_D\int_{0}^{\infty}e^{-r^2}r^{D-1}\,dr,
+\]
+with \(S_D\) the surface area of the unit sphere in \(\mathbb{R}^D\), we derive
+\(S_D\) and the volume \(V_D\).
+
+For the left-hand side, take \(\sigma=1/\sqrt2\) (so that \(\sigma^2=1/2\) and
+\(2\sigma^2=1\)); then \(e^{-x^2}=\sqrt{\pi}\,\mathcal{N}(x\mid 0,\tfrac12)\),
+and since each Gaussian integrates to \(1\),
+\[
+    \prod_{i=1}^{D}\int_{-\infty}^{\infty}e^{-x_i^2}\,dx_i
+    =
+    \prod_{i=1}^{D}
+    \sqrt{2\pi\bigl(\tfrac{1}{\sqrt2}\bigr)^2}\,
+    \int_{-\infty}^{\infty}\mathcal{N}(x_i\mid 0,\tfrac12)\,dx_i
+    =
+    \bigl(\sqrt{\pi}\bigr)^{D}
+    =
+    \pi^{D/2}.
+\]
+
+For the right-hand side, substitute \(u=r^2\), \(du=2r\,dr\), so that
+\(r^{D-1}\,dr=\tfrac12 u^{D/2-1}\,du\):
+\[
+    S_D\int_{0}^{\infty}e^{-r^2}r^{D-1}\,dr
+    =
+    \frac{1}{2}S_D\int_{0}^{\infty}e^{-u}u^{D/2-1}\,du
+    =
+    \frac{1}{2}S_D\,\Gamma\!\left(\frac{D}{2}\right),
+\]
+recognizing the Gamma integral. Equating the two sides,
+\[
+    \pi^{D/2}=\frac{1}{2}S_D\,\Gamma\!\left(\frac{D}{2}\right)
+    \qquad\Longrightarrow\qquad
+    S_D=\frac{2\pi^{D/2}}{\Gamma(D/2)},
+\]
+which proves the first claim.
+
+For the volume, note that the surface area of a sphere of radius \(r\) scales
+as \(S_D(r)=S_D\,r^{D-1}\). Integrating over shells out to radius \(a\),
+\[
+    V_D(a)
+    =
+    \int_{0}^{a}S_D(r)\,dr
+    =
+    S_D\int_{0}^{a}r^{D-1}\,dr
+    =
+    \frac{S_D}{D}\,r^{D}\bigg|_{0}^{a}
+    =
+    \frac{S_D}{D}\,a^{D}.
+\]
+In particular, for the unit sphere \(a=1\) this gives \(V_D=S_D/D\).
+
+\problem{Problem 1.19}
+
+Consider a sphere of radius \(a\) in \(\mathbb{R}^D\) inscribed in the
+concentric hypercube of side \(2a\) (the sphere touches the cube at the centres
+of its faces). We compute the ratio of their volumes, study its behaviour as
+\(D\to\infty\), and compare the corner and face distances of the cube.
+
+From the previous exercise, the sphere and cube volumes are
+\[
+    V_D^{(s)}=\frac{2\pi^{D/2}}{D\,\Gamma(D/2)}\,a^{D},
+    \qquad
+    V_D^{(c)}=(2a)^{D}=2^{D}a^{D},
+\]
+so their ratio is
+\[
+    \frac{V_D^{(s)}}{V_D^{(c)}}
+    =
+    \frac{\dfrac{2\pi^{D/2}}{D\,\Gamma(D/2)}\,a^{D}}{2^{D}a^{D}}
+    =
+    \frac{\pi^{D/2}}{2^{D-1}\,D\,\Gamma(D/2)}.
+\]
+
+To take \(D\to\infty\) we use Stirling's formula in the form
+\(\Gamma(x+1)\approx(2\pi)^{1/2}e^{-x}x^{x+1/2}\), valid for \(x\gg1\). Writing
+\(\Gamma(D/2)=\Gamma\bigl((D/2-1)+1\bigr)\),
+\[
+    \frac{V_D^{(s)}}{V_D^{(c)}}
+    \approx
+    \frac{\pi^{D/2}}
+    {2^{D-1}\,D\,(2\pi)^{1/2}e^{-(D/2-1)}(D/2-1)^{D/2-1/2}}.
+\]
+Substituting \(x=D/2\) (so \(D=2x\), \(2^{D-1}=2^{2x-1}\)) and simplifying,
+\[
+    \lim_{D\to\infty}\frac{V_D^{(s)}}{V_D^{(c)}}
+    =
+    \frac{1}{(2\pi)^{1/2}}
+    \lim_{x\to\infty}
+    \frac{\pi^{x}}{2^{2x-1}\,2x\,e^{-(x-1)}(x-1)^{x-1/2}}
+    =
+    \frac{1}{e\,(2\pi)^{1/2}}
+    \lim_{x\to\infty}
+    \frac{\pi^{x}e^{x}(x-1)^{1/2}}{x\,(x-1)^{x}\,4^{x}}.
+\]
+Collecting the exponential factors, the summand behaves like
+\[
+    \frac{(\pi e/4)^{x}}{(x-1)^{x}}\cdot\frac{(x-1)^{1/2}}{x}
+    =
+    \left(\frac{\pi e/4}{x-1}\right)^{\!x}\cdot\frac{(x-1)^{1/2}}{x},
+\]
+and since a ratio of the form \(c^{x}/x^{x}\) tends to \(0\), we conclude
+\[
+    \lim_{D\to\infty}\frac{V_D^{(s)}}{V_D^{(c)}}=0.
+\]
+In words: in high-dimensional spaces the volume of the inscribed sphere is
+negligible compared with that of the enclosing cube, regardless of the radius.
+This is the volume-concentration phenomenon that underlies the contrast between
+spherical (\(L_2\)) and cubical (\(L_\infty\)) neighbourhoods in high
+dimensions.
+
+Finally, for the geometry of the cube itself, the distance from the centre to a
+corner is
+\[
+    r_D^{(\mathrm{corner})}=\sqrt{D\,a^2}=\sqrt{D}\,a,
+\]
+since each of the \(D\) coordinates contributes \(a\); whereas the perpendicular
+distance from the centre to a face is simply
+\(r_D^{(\mathrm{side})}=a\). Hence
+\[
+    \frac{r_D^{(\mathrm{corner})}}{r_D^{(\mathrm{side})}}
+    =
+    \sqrt{D}
+    \;\longrightarrow\;\infty
+    \qquad(D\to\infty).
+\]
+Thus almost all of the cube's volume is concentrated in its many corners, which
+lie ever further from the centre as the dimension grows.
+
+\end{document}
