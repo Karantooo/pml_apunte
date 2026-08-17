@@ -1,0 +1,531 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\title{PML Class 1}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================
+\section{Basic Probability}
+% ============================================================
+
+Let $S$ be the sample space and let $E \subseteq S$ be an event. Then
+
+\begin{equation}
+    P(E) = \frac{|E|}{|S|},
+\end{equation}
+
+for equally likely outcomes, with
+
+\begin{equation}
+    0 \leq P(E) \leq 1.
+\end{equation}
+
+Let $A$ and $B$ be propositions. Then $P(A)$ denotes the probability that
+the proposition $A$ is true.
+
+The event
+
+\begin{equation}
+    \Omega
+\end{equation}
+
+denotes the tautology, i.e., the proposition that is always true. Therefore,
+
+\begin{equation}
+    P(\Omega) = 1.
+\end{equation}
+
+Let $A$ and $B$ be events. The probability of their union is
+
+\begin{equation}
+    P(A \cup B)
+    =
+    P(A) + P(B) - P(A \cap B).
+\end{equation}
+
+
+% ============================================================
+\section{Conditional Probability}
+% ============================================================
+
+The conditional probability of $A$ given $B$ is
+
+\begin{equation}
+    P(A \mid B)
+    =
+    \frac{P(A \cap B)}{P(B)},
+\end{equation}
+
+provided that $P(B) > 0$.
+
+Similarly,
+
+\begin{equation}
+    P(B \mid A)
+    =
+    \frac{P(A \cap B)}{P(A)},
+\end{equation}
+
+provided that $P(A) > 0$.
+
+Therefore,
+
+\begin{equation}
+    P(A \cap B)
+    =
+    P(A \mid B)P(B)
+    =
+    P(B \mid A)P(A).
+\end{equation}
+
+
+% ============================================================
+\section{Independence}
+% ============================================================
+
+If $A$ and $B$ are independent from one another, then
+
+\begin{equation}
+    P(A \mid B) = P(A)
+\end{equation}
+
+and
+
+\begin{equation}
+    P(B \mid A) = P(B).
+\end{equation}
+
+Equivalently,
+
+\begin{equation}
+    P(A \cap B) = P(A)P(B).
+\end{equation}
+
+
+% ============================================================
+\section{Complement}
+% ============================================================
+
+Let $\overline{A}$ denote the complement of $A$. Then
+
+\begin{equation}
+    P(A) + P(\overline{A}) = 1.
+\end{equation}
+
+Since
+
+\begin{equation}
+    A \cup \overline{A} = \Omega,
+\end{equation}
+
+we have
+
+\begin{equation}
+    P(A \cap \overline{A}) = 0.
+\end{equation}
+
+
+% ============================================================
+\section{Families of Mutually Exclusive Events}
+% ============================================================
+
+Consider a family of events
+
+\begin{equation}
+    \{H_j\}.
+\end{equation}
+
+Suppose that the events are mutually exclusive, so that
+
+\begin{equation}
+    H_i \cap H_j = \emptyset,
+    \qquad
+    \forall i \neq j,
+\end{equation}
+
+and exhaustive,
+
+\begin{equation}
+    \bigcup_j H_j = \Omega.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \sum_j P(H_j)
+    =
+    P\left(\bigcup_j H_j\right)
+    =
+    1.
+\end{equation}
+
+This is the \textbf{normalization condition}.
+
+
+% ============================================================
+\section{Marginalization}
+% ============================================================
+
+Given an event $A$ and a partition $\{H_j\}$,
+
+\begin{equation}
+    P(A)
+    =
+    \sum_j P(A,H_j).
+\end{equation}
+
+Using conditional probability,
+
+\begin{equation}
+    P(A)
+    =
+    \sum_j P(A \mid H_j)P(H_j).
+\end{equation}
+
+This is the \textbf{law of total probability}, or
+\textbf{marginalization}.
+
+
+% ============================================================
+\section{Bayes' Theorem}
+% ============================================================
+
+Consider two families of events,
+
+\begin{equation}
+    \{E_i\},
+    \qquad
+    \{H_j\},
+\end{equation}
+
+with
+
+\begin{equation}
+    (E_i,H_j)
+    \in
+    \{E_i\}\times\{H_j\}.
+\end{equation}
+
+By marginalization,
+
+\begin{equation}
+    P(E_i)
+    =
+    \sum_j P(E_i,H_j)
+    =
+    \sum_j P(E_i \mid H_j)P(H_j).
+\end{equation}
+
+The joint probability can be written as
+
+\begin{equation}
+    P(E_i,H_j)
+    =
+    P(E_i \mid H_j)P(H_j)
+    =
+    P(H_j \mid E_i)P(E_i).
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    P(H_j \mid E_i)
+    =
+    \frac{
+        P(E_i \mid H_j)P(H_j)
+    }{
+        P(E_i)
+    }.
+\end{equation}
+
+Using marginalization for $P(E_i)$,
+
+\begin{equation}
+    \boxed{
+    P(H_j \mid E_i)
+    =
+    \frac{
+        P(E_i \mid H_j)P(H_j)
+    }{
+        \displaystyle
+        \sum_k P(E_i \mid H_k)P(H_k)
+    }
+    }.
+\end{equation}
+
+The terms are interpreted as follows:
+
+\begin{align}
+    P(H_j \mid E_i)
+        &\quad \text{: posterior},\\
+    P(E_i \mid H_j)
+        &\quad \text{: likelihood},\\
+    P(H_j)
+        &\quad \text{: prior},\\
+    P(E_i)
+        &\quad \text{: evidence}.
+\end{align}
+
+
+% ============================================================
+\section{Example: Outcome of an HIV Test}
+% ============================================================
+
+Consider the events
+
+\begin{align}
+    I &= \{\text{person is infected}\},\\
+    \overline{I} &= \{\text{person is not infected}\},\\
+    + &= \{\text{test result is positive}\}.
+\end{align}
+
+Suppose that
+
+\begin{equation}
+    P(+ \mid \overline{I}) = 0.02,
+\end{equation}
+
+and
+
+\begin{equation}
+    P(+ \mid I) = 1.
+\end{equation}
+
+We want to calculate
+
+\begin{equation}
+    P(I \mid +).
+\end{equation}
+
+Using Bayes' theorem,
+
+\begin{equation}
+    P(I \mid +)
+    =
+    \frac{
+        P(+ \mid I)P(I)
+    }{
+        \displaystyle
+        \sum_j P(+ \mid H_j)P(H_j)
+    }.
+\end{equation}
+
+Since the two possible hypotheses are $I$ and $\overline{I}$,
+
+\begin{equation}
+    P(I \mid +)
+    =
+    \frac{
+        P(+ \mid I)P(I)
+    }{
+        P(+ \mid I)P(I)
+        +
+        P(+ \mid \overline{I})P(\overline{I})
+    }.
+\end{equation}
+
+For example, if
+
+\begin{equation}
+    P(I)=10^{-3},
+\end{equation}
+
+then
+
+\begin{equation}
+    P(\overline{I})=1-10^{-3},
+\end{equation}
+
+and hence
+
+\begin{equation}
+    P(I \mid +)
+    =
+    \frac{
+        1 \cdot 10^{-3}
+    }{
+        1\cdot10^{-3}
+        +
+        0.02(1-10^{-3})
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Probability Distributions}
+% ============================================================
+
+A probability distribution can be represented as a function
+
+\begin{equation}
+    P:\mathbb{N}\rightarrow\mathbb{R}.
+\end{equation}
+
+
+% ============================================================
+\section{Binomial Distribution}
+% ============================================================
+
+Consider a coin toss. Let
+
+\begin{equation}
+    P(H)=p,
+\end{equation}
+
+where $H$ denotes heads.
+
+For a fair coin,
+
+\begin{equation}
+    p=\frac{1}{2}.
+\end{equation}
+
+Suppose that the coin is tossed $N$ times, and let $K$ denote the number
+of heads obtained.
+
+For example, consider
+
+\begin{equation}
+    N=5,
+    \qquad
+    K=3.
+\end{equation}
+
+For one particular sequence containing three heads and two tails,
+
+\begin{equation}
+    P
+    =
+    \left(\frac{1}{2}\right)^3
+    \left(\frac{1}{2}\right)^2.
+\end{equation}
+
+However, there are
+
+\begin{equation}
+    \binom{5}{3}
+\end{equation}
+
+different ways of choosing the positions of the three heads. Therefore,
+
+\begin{equation}
+    P(K=3\mid N=5)
+    =
+    \binom{5}{3}
+    \left(\frac{1}{2}\right)^3
+    \left(\frac{1}{2}\right)^2.
+\end{equation}
+
+In general, the binomial distribution is
+
+\begin{equation}
+    \boxed{
+    P(K=k\mid N)
+    =
+    B(k\mid N)
+    =
+    \binom{N}{k}
+    p^k(1-p)^{N-k}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Normalization of the Binomial Distribution}
+% ============================================================
+
+The probabilities of all possible values of $K$ must sum to one:
+
+\begin{equation}
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^k(1-p)^{N-k}
+    =
+    1.
+\end{equation}
+
+This follows directly from the binomial theorem:
+
+\begin{equation}
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^k(1-p)^{N-k}
+    =
+    \left[p+(1-p)\right]^N
+    =
+    1.
+\end{equation}
+
+
+% ============================================================
+\section{Mean of the Binomial Distribution}
+% ============================================================
+
+The expected number of successes is
+
+\begin{equation}
+    \mathbb{E}[K]
+    =
+    \sum_{k=0}^{N}
+    k P(K=k\mid N).
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+    \mathbb{E}[K]
+    =
+    \sum_{k=0}^{N}
+    k
+    \binom{N}{k}
+    p^k(1-p)^{N-k}.
+\end{equation}
+
+To evaluate this expression, start from the normalization condition:
+
+\begin{equation}
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^k(1-p)^{N-k}
+    =
+    1.
+\end{equation}
+
+Differentiating with respect to $p$ gives
+
+\begin{equation}
+    \frac{d}{dp}
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^k(1-p)^{N-k}
+    =
+    0.
+\end{equation}
+
+The result is the well-known mean of the binomial distribution,
+
+\begin{equation}
+    \boxed{
+    \mathbb{E}[K]=Np
+    }.
+\end{equation}
+
+For a fair coin,
+
+\begin{equation}
+    \mathbb{E}[K]
+    =
+    \frac{N}{2}.
+\end{equation}
+
+\end{document}
