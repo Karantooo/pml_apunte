@@ -1,0 +1,486 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probability and Machine Learning Notes}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Probability}
+
+For a finite sample space with equiprobable elementary outcomes,
+\[
+    p(E) = \frac{|E|}{|S|},
+\]
+where \(E \subseteq S\). More generally, a probability measure satisfies
+\[
+    0 \leq p(E) \leq 1.
+\]
+
+Let \(A\) and \(B\) be propositions (logical ones). We define \(p(A)\) where
+\(A\) is true.
+
+Let \(\Omega\) denote a tautology (the whole sample space), so
+\[
+    p(\Omega) = 1.
+\]
+
+\(A\) and \(B\) can be viewed as sets, so
+\[
+    p(A \cup B)
+    :=
+    p(A) + p(B) - p(A \cap B).
+\]
+
+\subsection{Conditional probability}
+
+\[
+    p(A\mid B)
+    =
+    \frac{p(A\cap B)}{p(B)}.
+\]
+
+We can derive \(p(A\cap B)\) easily as
+\[
+    p(A\cap B)
+    =
+    p(A,B)
+    =
+    p(A\mid B)\,p(B)
+    =
+    p(A)\,p(B\mid A).
+\]
+
+\comment{``If \(\pi\) is a function of \(\theta\), we can't establish correctly causation without further info (check this).''}
+
+Interpreting this comment as a statement about statistical dependence and
+causality: dependence between variables is not, by itself, sufficient to infer
+a causal direction. Additional assumptions or interventional information are
+needed for causal identification.
+
+We also have
+\[
+    p(A)+p(\neg A)=1,
+\]
+which follows from \(A\lor\neg A\).
+
+Similarly,
+\[
+    p(A\cap \neg A)=0,
+\]
+because
+\[
+    A\cap\neg A=\varnothing.
+\]
+
+\subsection{Mutually exclusive events and a partition}
+
+We define \(\{M_i\}\) as a partition of the sample space. Thus the events
+are mutually exclusive,
+\[
+    M_i\cap M_j=\varnothing
+    \qquad (i\neq j),
+\]
+and exhaustive,
+\[
+    \bigcup_i M_i = \Omega
+    \qquad \text{(the universe)}.
+\]
+and hence
+\[
+    \sum_i p(M_i)
+    =
+    1
+    =
+    p\!\left(\bigcup_i M_i\right).
+\]
+
+\comment{``This is our first distribution.''}
+
+\subsection{Marginalization}
+
+\[
+    p(A)
+    =
+    \sum_i p(A,M_i)
+    =
+    \sum_i p(A\mid M_i)\,p(M_i).
+\]
+
+\section{Bayes' Rule}
+
+\comment{``Let's consider another class.''}
+
+Let \(E_j\) be an evidence event. By marginalization,
+\begin{equation}
+    p(E_j)
+    =
+    \sum_i p(E_j\mid M_i)\,p(M_i).
+    \label{eq:evidence}
+\end{equation}
+
+The joint probability can be written in two ways:
+\[
+    p(E_j,M_i)
+    =
+    p(E_j\mid M_i)\,p(M_i)
+    =
+    p(M_i\mid E_j)\,p(E_j).
+\]
+
+Therefore,
+\[
+    p(M_i\mid E_j)
+    =
+    \frac{p(E_j\mid M_i)\,p(M_i)}{p(E_j)}.
+\]
+
+Using \eqref{eq:evidence},
+\[
+    p(M_i\mid E_j)
+    =
+    \frac{
+        p(E_j\mid M_i)\,p(M_i)
+    }{
+        \sum_k p(E_j\mid M_k)\,p(M_k)
+    }.
+\]
+
+The terms were labeled in the notes as follows:
+\[
+    \underbrace{p(E_j\mid M_i)}_{\text{likelihood}}
+    \qquad
+    \underbrace{p(M_i)}_{\text{prior}}
+    \qquad
+    \underbrace{\sum_k p(E_j\mid M_k)p(M_k)}_{\text{evidence}}.
+\]
+
+\section{Application: HIV Test}
+
+\comment{\(E\) is evidence; \(M\) is a hypothesis.}
+
+For the outcome of an HIV test, the notes state
+\[
+    p(\text{positive}\mid \neg\text{infected})=0.02.
+\]
+Let the sensitivity be
+\[
+    p(\text{positive}\mid \text{infected})=s.
+\]
+The later numerical calculation implicitly uses \(s=1\).
+
+\comment{The handwritten sentence here is partly unclear. It appears to say that the goal is to calculate the probability that the person is infected given that the test was positive.}
+
+Bayes' rule gives
+\[
+    p(\text{infected}\mid\text{positive})
+    =
+    \frac{
+        p(\text{positive}\mid\text{infected})\,
+        p(\text{infected})
+    }{
+        \sum_j
+        p(\text{positive}\mid M_j)\,p(M_j)
+    }.
+\]
+
+In odds form,
+\[
+    \frac{
+        p(\text{infected}\mid\text{positive})
+    }{
+        p(\neg\text{infected}\mid\text{positive})
+    }
+    =
+    \frac{
+        p(\text{positive}\mid\text{infected})\,
+        p(\text{infected})
+    }{
+        p(\text{positive}\mid\neg\text{infected})\,
+        p(\neg\text{infected})
+    }.
+\]
+
+Equivalently,
+\[
+    \underbrace{
+    \frac{
+        p(\text{infected}\mid\text{positive})
+    }{
+        p(\neg\text{infected}\mid\text{positive})
+    }}_{\text{posterior odds}}
+    =
+    \underbrace{
+    \frac{
+        p(\text{positive}\mid\text{infected})
+    }{
+        p(\text{positive}\mid\neg\text{infected})
+    }}_{\text{Bayes factor / likelihood ratio}}
+    \,
+    \underbrace{
+    \frac{
+        p(\text{infected})
+    }{
+        p(\neg\text{infected})
+    }}_{\text{prior odds}}.
+\]
+
+\comment{``Bayes factor (lo de cociente).''}
+
+Using the odds form and the implicit assumption
+\(p(\text{positive}\mid\text{infected})=1\), if the prior odds are taken to be
+\(10^{-3}\), then
+\[
+    \frac{1}{0.02}\,10^{-3}
+    =
+    50\times 10^{-3}
+    =
+    0.05
+    =
+    \frac{1}{20}.
+\]
+These are posterior \emph{odds}, not a posterior probability. The corresponding
+posterior probability is
+\[
+    p(\text{infected}\mid\text{positive})
+    =
+    \frac{1/20}{1+1/20}
+    =
+    \frac{1}{21}
+    \approx 0.0476.
+\]
+If \(10^{-3}\) instead denotes the prior probability rather than the prior
+odds, then the exact prior odds are
+\[
+    \frac{10^{-3}}{1-10^{-3}},
+\]
+which gives essentially the same numerical value at this precision.
+
+\section{Discrete Distributions}
+
+\comment{``(insert distribution definition)''}
+
+For a discrete random variable \(K\), a probability mass function is a
+function
+\[
+    p_K:\mathcal{K}\to[0,1],
+\]
+defined on the support \(\mathcal{K}\), and satisfying
+\[
+    \sum_{k\in\mathcal{K}} p_K(k)=1.
+\]
+
+\subsection{Fair coin example}
+
+\comment{``Uniform distribution.''}
+
+For a single fair coin toss, the outcome can be modeled as a Bernoulli random
+variable with parameter
+\[
+    p=\frac12.
+\]
+Because the two outcomes have equal probability, the distribution on the
+two-point outcome space is also uniform; for a binary random variable,
+however, the standard name is Bernoulli.
+
+The notes consider a sequence of coin tosses and ask, with \(N=5\), for the
+probability of obtaining exactly \(k=2\) successes. Independence gives the
+probability of any \emph{particular} length-5 sequence as
+\[
+    \left(\frac12\right)^5.
+\]
+There are \(\binom52\) such sequences with exactly two successes, hence
+\[
+    p(K=2\mid N=5)
+    =
+    \binom52\left(\frac12\right)^5
+    =
+    \frac{10}{32}.
+\]
+\comment{``because they are independent.''}
+
+For \(k=3\) and \(N=5\), the same argument gives
+\[
+    p(k=3\mid N=5)
+    =
+    \left(\frac12\right)^3
+    \left(\frac12\right)^2
+    \binom{5}{3}.
+\]
+
+More generally, if
+\[
+    K\sim\operatorname{Binomial}(N,p),
+\]
+then
+\[
+    p(K=k\mid N,p)
+    =
+    \binom{N}{k}
+    p^k(1-p)^{N-k},
+    \qquad k=0,1,\dots,N.
+\]
+
+Its normalization is
+\[
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^k(1-p)^{N-k}
+    =
+    \bigl(p+(1-p)\bigr)^N
+    =
+    1.
+\]
+
+\subsection{Moments}
+
+For a discrete random variable \(K\), the quantity
+\[
+    m_r'
+    :=
+    \sum_k k^r\,p_K(k)
+    =
+    \mathbb{E}[K^r]
+\]
+is the \(r\)-th \emph{raw moment} (moment about the origin).
+
+The first raw moment is the mean:
+\[
+    m_1'=\mathbb{E}[K].
+\]
+The second raw moment,
+\[
+    m_2'=\mathbb{E}[K^2],
+\]
+is \emph{not} the variance. The variance is the second \emph{central} moment:
+\[
+    \mu_2
+    :=
+    \mathbb{E}\!\left[(K-\mathbb{E}[K])^2\right]
+    =
+    \mathbb{E}[K^2]-\mathbb{E}[K]^2.
+\]
+
+More generally, the \(r\)-th central moment is
+\[
+    \mu_r
+    :=
+    \mathbb{E}\!\left[(K-\mathbb{E}[K])^r\right].
+\]
+Thus,
+\[
+    \mu_1=0,
+    \qquad
+    \mu_2=\operatorname{Var}(K).
+\]
+
+The third and fourth central moments are related to the shape of the
+distribution, but skewness and kurtosis are their \emph{standardized} forms:
+\[
+    \gamma_1
+    =
+    \frac{\mu_3}{\sigma^3}
+    \qquad\text{(skewness)},
+\]
+and
+\[
+    \beta_2
+    =
+    \frac{\mu_4}{\sigma^4}
+    \qquad\text{(kurtosis)},
+\]
+where \(\sigma^2=\mu_2\). The excess kurtosis is
+\[
+    \gamma_2=\beta_2-3.
+\]
+
+\comment{The handwritten labels were \(r=1\): expected value; \(r=2\):
+variance; \(r=3\): ``fluctuations''; \(r=4\): kurtosis. As written, those labels
+mix raw, central, and standardized moments. In particular,
+\(\mathbb{E}[K^2]\) is not the variance, and
+\(\mathbb{E}[K^3]\), \(\mathbb{E}[K^4]\) are not themselves skewness and
+kurtosis.}
+
+\subsubsection{Moments of the binomial distribution}
+
+Starting from the normalization
+\[
+    \sum_{k=0}^{N}
+    \binom{N}{k}p^k(1-p)^{N-k}
+    =
+    1,
+\]
+differentiate with respect to \(p\):
+\[
+    \frac{\partial}{\partial p}
+    \sum_{k=0}^{N}
+    \binom{N}{k}p^k(1-p)^{N-k}
+    =
+    0.
+\]
+
+A cleaner way to obtain the moments is through the probability generating
+function
+\[
+    G_K(z)
+    =
+    \mathbb{E}[z^K]
+    =
+    (1-p+pz)^N.
+\]
+Then
+\[
+    G_K'(1)
+    =
+    \mathbb{E}[K]
+    =
+    Np,
+\]
+and
+\[
+    G_K''(1)
+    =
+    \mathbb{E}[K(K-1)]
+    =
+    N(N-1)p^2.
+\]
+Since
+\[
+    K^2=K(K-1)+K,
+\]
+we obtain
+\[
+    \mathbb{E}[K^2]
+    =
+    N(N-1)p^2+Np.
+\]
+Therefore,
+\[
+    \operatorname{Var}(K)
+    =
+    \mathbb{E}[K^2]-\mathbb{E}[K]^2
+    =
+    Np(1-p).
+\]
+
+
+\end{document}
