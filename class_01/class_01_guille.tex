@@ -1,0 +1,344 @@
+\chapter{Probability (I)}
+\label{chap:probability-1}
+
+\begin{center}
+\textit{14 August 2026}
+\end{center}
+
+\section{Sample Spaces, Events, and Probability}
+
+A probabilistic model describes uncertainty about the outcome of an
+experiment. The set of all possible outcomes is the sample space, and an event
+is a collection of outcomes whose occurrence can be assessed. The formal
+framework is the following.
+
+\begin{definition}[Probability space]\label{def:probability-space}
+A probability space is a triple $(\Omega,\mathcal{F},P)$, where $\Omega$ is the
+sample space, $\mathcal{F}$ is a collection of events, and
+$P:\mathcal{F}\to[0,1]$ is a probability measure satisfying:
+\begin{enumerate}
+  \item $P(\Omega)=1$;
+  \item $P(E)\geq 0$ for every $E\in\mathcal{F}$; and
+  \item if $E_1,E_2,\ldots$ are pairwise disjoint events, then
+  \begin{equation}
+    P\left(\bigcup_{j=1}^{\infty}E_j\right)
+    =\sum_{j=1}^{\infty}P(E_j).
+    \label{eq:countable-additivity}
+  \end{equation}
+\end{enumerate}
+The collection $\mathcal{F}$ is closed under complements and countable
+unions. These axioms are the standard foundation for probability theory.
+\end{definition}
+
+In the special case of a finite sample space with equally likely outcomes, the
+probability of an event is its number of outcomes divided by the total number
+of outcomes. This is the elementary interpretation used in the first
+probability examples in PRML \cite[Sec.~1.2]{bishop2006prml}.
+
+\begin{definition}[Finite equiprobable probability]\label{def:finite-equiprobable-probability}
+Let $\Omega$ be a finite sample space and let $E\subseteq\Omega$ be an event.
+If all outcomes have the same probability, then
+\begin{equation}
+  P(E)=\frac{|E|}{|\Omega|},
+  \qquad 0\leq P(E)\leq 1.
+  \label{eq:finite-equiprobable-probability}
+\end{equation}
+\end{definition}
+
+The certain event is the whole sample space, so $P(\Omega)=1$. The empty
+event has probability zero. For events $A$ and $B$, the union $A\cup B$ means
+that at least one of them occurs, while the intersection $A\cap B$ means that
+both occur. The addition rule follows from these set operations.
+
+\begin{proposition}[Addition rule]\label{prop:addition-rule}
+For any two events $A$ and $B$,
+\begin{equation}
+  P(A\cup B)=P(A)+P(B)-P(A\cap B).
+  \label{eq:addition-rule}
+\end{equation}
+\end{proposition}
+
+The complement $A^c$ is the event that $A$ does not occur. Since $A$ and
+$A^c$ are disjoint and together form $\Omega$,
+\begin{equation}
+  P(A)+P(A^c)=1,
+  \qquad
+  P(A\cap A^c)=0.
+  \label{eq:complement-probability}
+\end{equation}
+
+\section{Conditional Probability and Independence}
+
+Conditional probability measures an event after restricting attention to a
+given event. The condition $P(B)>0$ is necessary because $P(B)$ appears in the
+denominator.
+
+\begin{definition}[Conditional probability]\label{def:conditional-probability}
+For events $A$ and $B$ with $P(B)>0$, the probability of $A$ conditional on
+$B$ is
+\begin{equation}
+  P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+  \label{eq:conditional-probability}
+\end{equation}
+If $P(A)>0$, the reverse conditional probability is similarly
+\begin{equation}
+  P(B\mid A)=\frac{P(A\cap B)}{P(A)}.
+  \label{eq:reverse-conditional-probability}
+\end{equation}
+\end{definition}
+
+We will sometimes write $P(A,B)$ as shorthand for the joint probability
+$P(A\cap B)$. Rearranging the definition of conditional probability gives the
+product rule, one of the two basic rules emphasized in PRML
+\cite[Sec.~1.2, Eqs.~(1.10)--(1.11)]{bishop2006prml}.
+
+\begin{proposition}[Product rule]\label{prop:product-rule}
+Whenever the relevant conditional probability is defined,
+\begin{equation}
+  P(A\cap B)=P(A,B)
+  =P(A\mid B)P(B)
+  =P(B\mid A)P(A).
+  \label{eq:product-rule}
+\end{equation}
+\end{proposition}
+
+\begin{definition}[Independence]\label{def:independence}
+Events $A$ and $B$ are independent if
+\begin{equation}
+  P(A\cap B)=P(A)P(B).
+  \label{eq:independence}
+\end{equation}
+When $P(A)>0$ and $P(B)>0$, this is equivalent to
+$P(A\mid B)=P(A)$ and $P(B\mid A)=P(B)$. Thus, conditioning on one event
+does not change the probability of the other.
+\end{definition}
+
+\section{Partitions, Total Probability, and Bayes' Theorem}
+
+A partition divides the sample space into mutually exclusive and exhaustive
+events. Let $J$ be a finite or countable index set, and let
+$\{H_j\}_{j\in J}$ satisfy
+\begin{equation}
+  H_i\cap H_j=\varnothing\quad(i\neq j),
+  \qquad
+  \bigcup_{j\in J}H_j=\Omega.
+  \label{eq:partition}
+\end{equation}
+The events $H_j$ are the cells of a partition. Countable additivity gives
+their normalization:
+\begin{equation}
+  \sum_{j\in J}P(H_j)
+  =P\left(\bigcup_{j\in J}H_j\right)
+  =P(\Omega)=1.
+  \label{eq:partition-normalization}
+\end{equation}
+
+\begin{theorem}[Law of total probability]\label{thm:law-total-probability}
+For any event $A$ and any finite or countable partition $\{H_j\}_{j\in J}$,
+\begin{equation}
+  P(A)=\sum_{j\in J}P(A\cap H_j).
+  \label{eq:law-total-probability-intersections}
+\end{equation}
+If every partition cell has positive probability, then the product rule gives
+the equivalent conditional form
+\begin{equation}
+  P(A)=\sum_{j\in J}P(A\mid H_j)P(H_j).
+  \label{eq:law-total-probability}
+\end{equation}
+If a cell has probability zero, its intersection with $A$ also has probability
+zero and that cell is omitted from the conditional form.
+\end{theorem}
+
+\begin{proof}
+The events $A\cap H_j$ are pairwise disjoint and their union is $A$.
+Applying countable additivity from Definition~\ref{def:probability-space}
+proves the first equality. The second follows by applying the product rule
+(Proposition~\ref{prop:product-rule}) to each cell with $P(H_j)>0$.
+\end{proof}
+
+Suppose that $\{H_j\}_{j\in J}$ is a partition of hypotheses and that $E_i$
+is an observed event. The joint probability of the observation and hypothesis
+can be factored in two ways:
+\begin{equation}
+  P(E_i\cap H_j)
+  =P(E_i\mid H_j)P(H_j)
+  =P(H_j\mid E_i)P(E_i).
+  \label{eq:joint-hypothesis-observation}
+\end{equation}
+Here $P(E_i\mid H_j)$ is the \emph{likelihood} of the observation under
+hypothesis $H_j$, $P(H_j)$ is the \emph{prior} probability of that hypothesis,
+and
+\begin{equation}
+  Z_i=P(E_i)=\sum_{j\in J}P(E_i\mid H_j)P(H_j)
+  \label{eq:evidence}
+\end{equation}
+is the \emph{evidence}, or normalization constant. This terminology and the
+interpretation of the denominator are developed in PRML
+\cite[Sec.~1.2.3, Eqs.~(1.43)--(1.45)]{bishop2006prml}.
+
+\begin{theorem}[Bayes' theorem]\label{thm:bayes}
+For a hypothesis $H_j$ and an observation $E_i$ with $P(E_i)>0$,
+\begin{equation}
+  P(H_j\mid E_i)
+  =\frac{P(E_i\mid H_j)P(H_j)}{P(E_i)}
+  =\frac{P(E_i\mid H_j)P(H_j)}
+  {\displaystyle\sum_{k\in J}P(E_i\mid H_k)P(H_k)}.
+  \label{eq:bayes}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By the product rule (Proposition~\ref{prop:product-rule}),
+\(P(H_j\mid E_i)P(E_i)=P(E_i\mid H_j)P(H_j)\). Dividing by the positive
+quantity $P(E_i)$ gives the first equality. The law of total probability
+(Theorem~\ref{thm:law-total-probability}) gives the denominator in the second
+equality.
+\end{proof}
+
+\subsection{Example: HIV Test}
+
+Let $I$ denote the event that a person is infected, let $I^c$ denote the event
+that the person is not infected, and let $+$ denote a positive test result.
+Assume that the test has sensitivity one and a false-positive rate of $0.02$:
+\begin{equation}
+  P(+\mid I)=1,
+  \qquad
+  P(+\mid I^c)=0.02.
+  \label{eq:hiv-test-conditional-probabilities}
+\end{equation}
+The posterior probability is obtained from Bayes' theorem:
+\begin{equation}
+  P(I\mid +)
+  =\frac{P(+\mid I)P(I)}
+  {P(+\mid I)P(I)+P(+\mid I^c)P(I^c)}.
+  \label{eq:hiv-posterior}
+\end{equation}
+
+If the prior is specified through the prior odds
+\(P(I)/P(I^c)=10^{-3}\), it is convenient to compute posterior odds:
+\begin{align}
+  \frac{P(I\mid +)}{P(I^c\mid +)}
+  &=\frac{P(+\mid I)P(I)}{P(+\mid I^c)P(I^c)} \\
+  &=\frac{1}{0.02}\frac{P(I)}{P(I^c)}
+  =\frac{1}{0.02}10^{-3}
+  =\frac{1}{20}.
+  \label{eq:hiv-posterior-odds}
+\end{align}
+If $O$ denotes the posterior odds, then the corresponding posterior
+probability is $O/(1+O)$. Therefore,
+\begin{equation}
+  P(I\mid +)=\frac{1/20}{1+1/20}=\frac{1}{21}.
+  \label{eq:hiv-posterior-corrected}
+\end{equation}
+The value $1/3$ would instead require posterior odds $1/2$, which would be
+obtained from prior odds $10^{-2}$ under the same test assumptions.
+
+\section{Probability Distributions}
+
+A discrete random variable is a function from the sample space to a finite or
+countable set of numerical values. Its probability mass function (PMF) records
+the probability assigned to each value.
+
+\begin{definition}[Discrete probability mass function]\label{def:discrete-pmf}
+Let $K$ be a discrete random variable with support $\mathcal{K}$. Its PMF is
+the function
+\begin{equation}
+  p_K(k)=P(K=k),
+  \qquad
+  p_K(k)\geq 0,
+  \qquad
+  \sum_{k\in\mathcal{K}}p_K(k)=1.
+  \label{eq:discrete-pmf}
+\end{equation}
+Thus, a PMF maps possible values to $[0,1]$, and its values sum to one. The
+discrete and continuous forms of probability distributions are introduced in
+PRML \cite[Sec.~1.2.1]{bishop2006prml}.
+\end{definition}
+
+\subsection{Coin Example and the Binomial Distribution}
+
+For a fair coin, the two outcomes, heads $H$ and tails $T$, have probabilities
+\begin{equation}
+  P(H)=P(T)=\frac{1}{2}.
+  \label{eq:fair-coin}
+\end{equation}
+Assume that the trials are independent. For $N=5$ trials, one particular
+ordering containing $k=3$ heads and $N-k=2$ tails has probability
+\begin{equation}
+  \left(\frac{1}{2}\right)^3
+  \left(\frac{1}{2}\right)^2
+  =\left(\frac{1}{2}\right)^5.
+  \label{eq:one-coin-sequence}
+\end{equation}
+The event $K=3$, where $K$ is the number of heads, contains
+$\binom{5}{3}$ such orderings. Consequently,
+\begin{equation}
+  P(K=3)=\binom{5}{3}\left(\frac{1}{2}\right)^5=\frac{5}{16}.
+  \label{eq:three-heads}
+\end{equation}
+
+More generally, let $N$ be a fixed nonnegative integer, let $p\in[0,1]$ be the
+success probability, and let $K$ count the successes in $N$ independent
+Bernoulli trials. The binomial coefficient
+\[
+  \binom{N}{k}=\frac{N!}{k!(N-k)!}
+\]
+counts the number of orderings containing $k$ successes. The resulting
+distribution is the binomial distribution
+\cite[Sec.~2.1, Eqs.~(2.9)--(2.10)]{bishop2006prml}.
+
+\begin{definition}[Binomial distribution]\label{def:binomial-distribution}
+The random variable $K$ has a binomial distribution with parameters $N$ and
+$p$ if
+\begin{equation}
+  p_K(k)=P(K=k)=\operatorname{Bin}(k\mid N,p)
+  =\binom{N}{k}p^k(1-p)^{N-k},
+  \qquad k=0,1,\ldots,N.
+  \label{eq:binomial-distribution}
+\end{equation}
+When $N$ is treated as known, the notation $P(K=k\mid N)$ is sometimes used,
+but $N$ is the fixed number of trials here rather than a random conditioning
+event.
+\end{definition}
+
+\begin{theorem}[Binomial theorem]\label{thm:binomial-theorem}
+For a nonnegative integer $N$ and real numbers $x$ and $y$,
+\begin{equation}
+  (x+y)^N=\sum_{k=0}^{N}\binom{N}{k}x^ky^{N-k}.
+  \label{eq:binomial-theorem}
+\end{equation}
+\end{theorem}
+
+The binomial theorem is the algebraic identity used to verify normalization of
+the binomial PMF. Substituting $x=p$ and
+$y=1-p$ gives
+\begin{align}
+  \sum_{k=0}^{N}P(K=k)
+  &=\sum_{k=0}^{N}\binom{N}{k}p^k(1-p)^{N-k} \\
+  &=\bigl(p+(1-p)\bigr)^N
+  =1^N=1.
+  \label{eq:binomial-normalization}
+\end{align}
+
+\begin{definition}[Raw conditional moment]\label{def:raw-conditional-moment}
+For $r=0,1,2,\ldots$, the $r$-th raw moment of $K$ for fixed $N$ and $p$ is
+\begin{equation}
+  \mathbb{E}[K^r\mid N,p]
+  =\sum_{k=0}^{N}k^rP(K=k\mid N,p)
+  =\sum_{k=0}^{N}k^r\operatorname{Bin}(k\mid N,p).
+  \label{eq:raw-conditional-moment}
+\end{equation}
+This is the discrete form of the expectation definition in PRML
+\cite[Sec.~1.2.2, Eqs.~(1.33), (1.37)]{bishop2006prml}.
+\end{definition}
+
+\section{Exercise}
+
+Because the binomial PMF is normalized for every admissible $p$, differentiating
+the normalization identity with respect to $p$ gives
+\begin{equation}
+  \frac{\mathrm{d}}{\mathrm{d}p}
+  \sum_{k=0}^{N}\binom{N}{k}p^k(1-p)^{N-k}=0.
+  \label{eq:binomial-normalization-homework}
+\end{equation}
+Use the product rule for differentiation and simplify the resulting finite sum.

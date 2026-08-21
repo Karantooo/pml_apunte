@@ -1,0 +1,315 @@
+\chapter{Probability (II)}
+\label{chap:probability-2}
+
+\begin{center}
+\textit{17 August 2026}
+\end{center}
+
+\section{The Poisson Limit of the Binomial Distribution}
+
+The binomial distribution from the previous class (Definition~\ref{def:binomial-distribution})
+has probability mass function
+\begin{equation}
+  \operatorname{Bin}(k\mid N,p)
+  =\binom{N}{k}p^k(1-p)^{N-k}
+  =\frac{N!}{k!(N-k)!}p^k(1-p)^{N-k}.
+  \label{eq:binomial-pmf-recap}
+\end{equation}
+We will study the regime in which the number of trials is large, the success
+probability is small, and the expected number of successes remains fixed.
+
+\subsection{Stirling's Approximation}
+
+The factorial can be represented using the Gamma function:
+\begin{equation}
+  n!=\Gamma(n+1)=\int_0^\infty x^n e^{-x}\,\mathrm{d}x,
+  \qquad n=0,1,2,\ldots.
+  \label{eq:gamma-factorial}
+\end{equation}
+For large $n$, Stirling's approximation is
+\begin{equation}
+  n!\simeq \sqrt{2\pi n}\left(\frac{n}{e}\right)^n.
+  \label{eq:stirling-approximation}
+\end{equation}
+
+Applying~\eqref{eq:stirling-approximation} to $N!$ and $(N-k)!$, while keeping
+$k!$ exact, gives
+\begin{equation}
+  \binom{N}{k}
+  \simeq
+  \sqrt{\frac{N}{N-k}}
+  \frac{N^N}{k!(N-k)^{N-k}}e^{-k}.
+  \label{eq:binomial-stirling}
+\end{equation}
+
+\begin{proposition}[Binomial--Poisson limit]\label{prop:binomial-poisson-limit}
+Fix $k\in\{0,1,2,\ldots\}$ and $\lambda\geq 0$. If
+$p=\lambda/N$, then
+\begin{equation}
+  \lim_{N\to\infty}
+  \operatorname{Bin}\left(k\mid N,\frac{\lambda}{N}\right)
+  =\frac{e^{-\lambda}\lambda^k}{k!}.
+  \label{eq:binomial-poisson-limit}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Substitute $p=\lambda/N$ into the binomial PMF and use
+~\eqref{eq:binomial-stirling}:
+\begin{align}
+  \operatorname{Bin}\left(k\mid N,\frac{\lambda}{N}\right)
+  &\simeq
+  \sqrt{\frac{N}{N-k}}
+  \frac{N^N}{k!(N-k)^{N-k}}e^{-k}
+  \left(\frac{\lambda}{N}\right)^k
+  \left(1-\frac{\lambda}{N}\right)^{N-k} \\
+  &=\sqrt{\frac{N}{N-k}}
+  \frac{\lambda^k e^{-k}}{k!}
+  \frac{\left(1-\frac{\lambda}{N}\right)^{N-k}}
+       {\left(1-\frac{k}{N}\right)^{N-k}}.
+  \label{eq:binomial-poisson-rearrangement}
+\end{align}
+For fixed $k$, the square-root factor tends to $1$,
+$\left(1-k/N\right)^{N-k}\to e^{-k}$, and
+$\left(1-\lambda/N\right)^{N-k}\to e^{-\lambda}$. The factors involving
+$e^{-k}$ therefore cancel, leaving~\eqref{eq:binomial-poisson-limit}.
+\end{proof}
+
+The limiting parameter
+\begin{equation}
+  \lambda=Np
+  \label{eq:poisson-rate-parameter}
+\end{equation}
+is the expected number of successes in the binomial model. In a counting
+application, it is often written as a rate multiplied by an observation time,
+such as $\lambda=\rho t$.
+
+\section{The Poisson Distribution}
+
+\begin{definition}[Poisson distribution]\label{def:poisson-distribution}
+A nonnegative integer-valued random variable $K$ has a Poisson distribution with
+parameter $\lambda\geq0$ if
+\begin{equation}
+  P(K=k\mid\lambda)
+  =\operatorname{Poisson}(k\mid\lambda)
+  =\frac{e^{-\lambda}\lambda^k}{k!},
+  \qquad k=0,1,2,\ldots.
+  \label{eq:poisson-pmf}
+\end{equation}
+The distribution is the large-$N$, small-$p$ limit in
+Proposition~\ref{prop:binomial-poisson-limit}.
+\end{definition}
+
+\begin{theorem}[Poisson normalization]\label{thm:poisson-normalization}
+The Poisson PMF is normalized:
+\begin{equation}
+  \sum_{k=0}^{\infty}P(K=k\mid\lambda)=1.
+  \label{eq:poisson-normalization}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The exponential series gives the useful identity
+\begin{equation}
+  \sum_{k=0}^{\infty}\frac{\lambda^k}{k!}=e^\lambda.
+  \label{eq:exponential-series}
+\end{equation}
+Consequently,
+\begin{align}
+  \sum_{k=0}^{\infty}P(K=k\mid\lambda)
+  &=e^{-\lambda}\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}
+    =e^{-\lambda}e^\lambda
+    =1.
+  \label{eq:poisson-normalization-proof}
+\end{align}
+\end{proof}
+
+Differentiating the normalization identity with respect to $\lambda$ gives the
+zero-sum identity
+\begin{equation}
+  \frac{\partial}{\partial\lambda}
+  \sum_{k=0}^{\infty}P(K=k\mid\lambda)=0.
+  \label{eq:poisson-normalization-derivative}
+\end{equation}
+This identity is distinct from the definition of an expectation. Directly from
+the PMF,
+\begin{align}
+  \mathbb{E}[K]
+  &=\sum_{k=0}^{\infty}k\frac{e^{-\lambda}\lambda^k}{k!}
+    =\lambda, \\
+  \mathbb{E}[K(K-1)]
+  &=\sum_{k=0}^{\infty}k(k-1)\frac{e^{-\lambda}\lambda^k}{k!}
+    =\lambda^2,
+  \label{eq:poisson-moments}
+\end{align}
+and hence
+\begin{equation}
+  \operatorname{Var}(K)=\mathbb{E}[K^2]-\mathbb{E}[K]^2=\lambda.
+  \label{eq:poisson-mean-variance}
+\end{equation}
+
+\section{Gaussian Approximation to the Poisson Distribution}
+
+When $\lambda$ is large, the Poisson distribution is approximately Gaussian.
+To see this, write its log PMF as
+\begin{equation}
+  \ell_\lambda(k)
+  :=\log P(K=k\mid\lambda)
+  =-\lambda+k\log\lambda-\log k!.
+  \label{eq:poisson-log-pmf}
+\end{equation}
+Stirling's approximation gives
+\begin{equation}
+  \log k!
+  \simeq \frac12\log(2\pi k)+k\log k-k,
+  \label{eq:log-stirling}
+\end{equation}
+so that
+\begin{equation}
+  \ell_\lambda(k)
+  \simeq -\lambda+k\log\lambda-k\log k+k
+  -\frac12\log(2\pi k).
+  \label{eq:poisson-log-pmf-stirling}
+\end{equation}
+
+Treating $k$ as continuous for this approximation,
+\begin{equation}
+  \frac{\mathrm{d}}{\mathrm{d}k}\ell_\lambda(k)
+  \simeq \log\lambda-\log k-\frac{1}{2k}.
+  \label{eq:poisson-log-derivative}
+\end{equation}
+At the mode $\widehat{k}$, the derivative vanishes:
+\begin{equation}
+  \log\lambda-\log\widehat{k}-\frac{1}{2\widehat{k}}=0.
+  \label{eq:poisson-mode-equation}
+\end{equation}
+For large $\lambda$, the final term is negligible and
+$\widehat{k}\simeq\lambda$. The second derivative is
+\begin{equation}
+  \frac{\mathrm{d}^2}{\mathrm{d}k^2}\ell_\lambda(k)
+  \simeq -\frac1k+\frac{1}{2k^2}
+  \simeq -\frac1\lambda
+  \quad\text{at }k=\widehat{k}.
+  \label{eq:poisson-log-second-derivative}
+\end{equation}
+
+\begin{proposition}[Gaussian approximation to the Poisson distribution]
+\label{prop:poisson-gaussian-approximation}
+For large $\lambda$ and values of $k$ close to $\lambda$,
+\begin{equation}
+  P(K=k\mid\lambda)
+  \simeq \frac{1}{\sqrt{2\pi\lambda}}
+  \exp\left[-\frac{(k-\lambda)^2}{2\lambda}\right].
+  \label{eq:poisson-gaussian-approximation}
+\end{equation}
+Thus the approximating Gaussian has mean $\mu=\lambda$ and variance
+$\sigma^2=\lambda$.
+\end{proposition}
+
+\begin{proof}
+Taylor expansion around the mode gives
+\begin{align}
+  \ell_\lambda(k)
+  &\simeq \ell_\lambda(\widehat{k})
+  +(k-\widehat{k})\ell_\lambda'(\widehat{k})
+  +\frac{(k-\widehat{k})^2}{2}\ell_\lambda''(\widehat{k})
+  +O\bigl((k-\widehat{k})^3\bigr) \\
+  &\simeq -\frac12\log(2\pi\lambda)
+  -\frac{(k-\lambda)^2}{2\lambda}.
+  \label{eq:poisson-taylor-expansion}
+\end{align}
+The linear term vanishes at the mode, and the value of the log PMF at the mode
+is approximately $-\frac12\log(2\pi\lambda)$. Exponentiating gives
+~\eqref{eq:poisson-gaussian-approximation}.
+\end{proof}
+
+\section{The Gaussian Distribution}
+
+The preceding approximation has the form of a one-dimensional Gaussian. The
+Gaussian family is a central continuous distribution in probabilistic machine
+learning; see PRML~\cite[Sec.~2.3]{bishop2006prml}.
+
+\begin{definition}[One-dimensional Gaussian distribution]
+\label{def:one-dimensional-gaussian}
+For $\mu\in\mathbb{R}$ and $\sigma^2>0$, the one-dimensional Gaussian density is
+\begin{equation}
+  \mathcal{N}(x\mid\mu,\sigma^2)
+  =\frac{1}{\sqrt{2\pi\sigma^2}}
+  \exp\left[-\frac{(x-\mu)^2}{2\sigma^2}\right].
+  \label{eq:one-dimensional-gaussian}
+\end{equation}
+The parameter $\mu$ is the mean and $\sigma^2$ is the variance.
+\end{definition}
+
+\begin{proposition}[Normalization of the one-dimensional Gaussian]
+\label{prop:one-dimensional-gaussian-normalization}
+The density in Definition~\ref{def:one-dimensional-gaussian} integrates to one.
+\end{proposition}
+
+\begin{proof}
+Let
+\begin{equation}
+  I=\int_{-\infty}^{\infty}
+  C\exp\left[-\frac{(x-\mu)^2}{2\sigma^2}\right]dx.
+  \label{eq:gaussian-normalization-integral}
+\end{equation}
+Squaring the integral and introducing an independent variable $y$ gives
+\begin{align}
+  I^2
+  &=\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+  C^2\exp\left[
+  -\frac{(x-\mu)^2+(y-\mu)^2}{2\sigma^2}
+  \right]dx\,dy.
+  \label{eq:gaussian-normalization-double-integral}
+\end{align}
+Use polar coordinates centered at $(\mu,\mu)$:
+\begin{equation}
+  (x-\mu)^2+(y-\mu)^2=r^2,
+  \qquad dx\,dy=r\,dr\,d\theta.
+  \label{eq:gaussian-polar-coordinates}
+\end{equation}
+Then
+\begin{align}
+  I^2
+  &=\int_0^{2\pi}\int_0^\infty
+  C^2e^{-r^2/(2\sigma^2)}r\,dr\,d\theta \\
+  &=2\pi C^2\int_0^\infty e^{-r^2/(2\sigma^2)}r\,dr \\
+  &=2\pi C^2\sigma^2.
+  \label{eq:gaussian-normalization-result}
+\end{align}
+Taking $I=1$ and choosing the positive normalizing constant gives
+\begin{equation}
+  C=\frac{1}{\sqrt{2\pi\sigma^2}}.
+  \label{eq:gaussian-normalizing-constant}
+\end{equation}
+\end{proof}
+
+\subsection{The Multivariate Gaussian}
+
+\begin{definition}[Multivariate Gaussian distribution]
+\label{def:multivariate-gaussian}
+Let $\mathbf{x},\boldsymbol{\mu}\in\mathbb{R}^D$ and let
+$\boldsymbol{\Sigma}$ be a symmetric positive-definite $D\times D$ covariance
+matrix. The $D$-dimensional Gaussian density is
+\begin{equation}
+  \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+  =\frac{1}{(2\pi)^{D/2}|\boldsymbol{\Sigma}|^{1/2}}
+  \exp\left[
+  -\frac12(\mathbf{x}-\boldsymbol{\mu})^\mathsf{T}
+  \boldsymbol{\Sigma}^{-1}
+  (\mathbf{x}-\boldsymbol{\mu})
+  \right].
+  \label{eq:multivariate-gaussian}
+\end{equation}
+The quadratic expression
+\begin{equation}
+  Q(\mathbf{z})
+  =\mathbf{z}^{\mathsf{T}}\boldsymbol{\Sigma}^{-1}\mathbf{z},
+  \qquad Q:\mathbb{R}^D\to\mathbb{R},
+  \label{eq:gaussian-quadratic-form}
+\end{equation}
+is the quadratic form appearing in the exponent. The determinant factor and
+the quadratic form are what generalize the one-dimensional normalization and
+ squared distance, respectively. The multivariate form is developed in
+ PRML~\cite[Sec.~2.3.2]{bishop2006prml}.
+\end{definition}

@@ -1,0 +1,344 @@
+\chapter{Matrix Calculus and Gaussian Derivatives}
+\label{chap:matrix-calculus}
+
+\begin{center}
+\textit{21 August 2026}
+\end{center}
+
+\section{Multivariate Gaussian Review}
+
+The multivariate Gaussian introduced in
+Definition~\ref{def:multivariate-gaussian} is a distribution on vectors. Using
+the same dimension notation as in the previous class, let
+\(\mathbf{x},\boldsymbol{\mu}\in\mathbb{R}^D\) and let
+\(\boldsymbol{\Sigma}\) be a symmetric positive-definite covariance matrix. Its
+normalized density is
+\begin{equation}
+  \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+  =\frac{1}{(2\pi)^{D/2}|\boldsymbol{\Sigma}|^{1/2}}
+  \exp\left[
+  -\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+  \boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})
+  \right].
+  \label{eq:multivariate-gaussian-matrix-calculus}
+\end{equation}
+
+The expression in the exponent is a quadratic form. More generally, for a
+matrix \(A\), the associated bilinear form and quadratic form are
+\begin{equation}
+  B_A(\mathbf{u},\mathbf{v})
+  =\mathbf{u}^{\mathsf T}A\mathbf{v},
+  \qquad
+  B_A:\mathbb{R}^D\times\mathbb{R}^D\longrightarrow\mathbb{R},
+  \label{eq:matrix-bilinear-form}
+\end{equation}
+and
+\begin{equation}
+  Q_A(\mathbf{z})=B_A(\mathbf{z},\mathbf{z})
+  =\mathbf{z}^{\mathsf T}A\mathbf{z},
+  \qquad
+  Q_A:\mathbb{R}^D\longrightarrow\mathbb{R}.
+  \label{eq:matrix-quadratic-form}
+\end{equation}
+
+\section{Gradients and Jacobians}
+
+Derivatives provide tools for optimizing objectives in probabilistic machine
+learning. For example, gradients can be used to search for a maximum of a
+scalar objective, such as a log-likelihood or an inferential objective. The
+particular inferential objective was not specified in the photographed notes.
+
+\begin{definition}[Gradient]
+\label{def:gradient}
+Let \(f:\mathbb{R}^n\to\mathbb{R}\) be differentiable. Its gradient is the
+column vector
+\begin{equation}
+  \nabla_{\mathbf{x}}f
+  =\begin{pmatrix}
+    \partial f/\partial x_1\\
+    \vdots\\
+    \partial f/\partial x_n
+  \end{pmatrix}.
+  \label{eq:gradient}
+\end{equation}
+The gradient points in the direction of steepest local increase under the
+Euclidean inner product.
+\end{definition}
+
+\begin{definition}[Jacobian]
+\label{def:jacobian}
+Let \(F:\mathbb{R}^n\to\mathbb{R}^m\) have components
+\(F=(F_1,\ldots,F_m)\). Its Jacobian is the \(m\times n\) matrix
+\begin{equation}
+  J_F(\mathbf{x})
+  =\left[\frac{\partial F_i}{\partial x_j}\right]_{i,j},
+  \qquad
+  dF=J_F(\mathbf{x})\,d\mathbf{x}.
+  \label{eq:jacobian-definition}
+\end{equation}
+The Jacobian is the matrix representation of the linear operator that gives
+the first-order change of the vector-valued function.
+\end{definition}
+
+For the vector-valued function
+\begin{equation}
+  F(r,\theta,z)=(r\cos\theta,r\sin\theta,z),
+  \qquad F:\mathbb{R}^3\longrightarrow\mathbb{R}^3,
+  \label{eq:cylindrical-coordinate-map}
+\end{equation}
+the Jacobian is
+\begin{equation}
+  J_F=
+  \begin{pmatrix}
+    \partial_rF_1&\partial_\theta F_1&\partial_zF_1\\
+    \partial_rF_2&\partial_\theta F_2&\partial_zF_2\\
+    \partial_rF_3&\partial_\theta F_3&\partial_zF_3
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    \cos\theta&-r\sin\theta&0\\
+    \sin\theta&r\cos\theta&0\\
+    0&0&1
+  \end{pmatrix}.
+  \label{eq:cylindrical-coordinate-jacobian}
+\end{equation}
+
+\section{Matrix Properties}
+
+For a square matrix \(A\),
+\begin{equation}
+  A^{\mathsf T}=A
+  \quad\text{means that \(A\) is symmetric},
+  \qquad
+  A=-A^{\mathsf T}
+  \quad\text{means that \(A\) is antisymmetric}.
+  \label{eq:symmetric-antisymmetric-matrices}
+\end{equation}
+These properties apply only to the corresponding special classes of matrices.
+
+The trace and a cofactor expansion of the determinant are
+\begin{align}
+  \operatorname{Tr}(A)&=\sum_i a_{ii},
+  \label{eq:trace-definition}\\
+  \det(A)&=\sum_{j=1}^{n}a_{ij}(-1)^{i+j}\det(A_{ij}),
+  \qquad\text{for any fixed row \(i\)}.
+  \label{eq:determinant-cofactor-expansion}
+\end{align}
+Here \(A_{ij}\) is the minor obtained by deleting row \(i\) and column \(j\).
+
+Whenever the matrix products are defined, the trace satisfies
+\begin{align}
+  \operatorname{Tr}(A)&=\operatorname{Tr}(A^{\mathsf T}),
+  \label{eq:trace-transpose}\\
+  \operatorname{Tr}(AB)&=\operatorname{Tr}(BA),
+  \label{eq:trace-two-factor-cyclic}\\
+  \operatorname{Tr}(A+B)&=\operatorname{Tr}(A)+\operatorname{Tr}(B),
+  \label{eq:trace-additivity}\\
+  \operatorname{Tr}(ABC)&=\operatorname{Tr}(BCA)=\operatorname{Tr}(CAB).
+  \label{eq:trace-cyclic}
+\end{align}
+For a column vector \(a\), one also has
+\begin{equation}
+  a^{\mathsf T}a=\operatorname{Tr}(aa^{\mathsf T}).
+  \label{eq:vector-inner-product-trace}
+\end{equation}
+
+Further transpose and inverse identities are
+\begin{align}
+  (AB)^{\mathsf T}&=B^{\mathsf T}A^{\mathsf T},
+  & (A+B)^{\mathsf T}&=A^{\mathsf T}+B^{\mathsf T},
+  \label{eq:transpose-identities}\\
+  (AB)^{-1}&=B^{-1}A^{-1},
+  & (A^{\mathsf T})^{-1}&=(A^{-1})^{\mathsf T},
+  \label{eq:inverse-identities}\\
+  (ABC\cdots)^{\mathsf T}&=\cdots C^{\mathsf T}B^{\mathsf T}A^{\mathsf T},
+  & (ABC\cdots)^{-1}&=\cdots C^{-1}B^{-1}A^{-1}.
+  \label{eq:generalized-transpose-inverse-identities}
+\end{align}
+The inverse identities assume that all required inverses exist.
+
+\subsection{Vectorization and Outer Products}
+
+The vectorization operator stacks the columns of a matrix. For
+\begin{equation}
+  A=\begin{pmatrix}p&q\\r&s\end{pmatrix},
+  \qquad
+  \operatorname{vec}(A)=
+  \begin{pmatrix}p\\r\\q\\s\end{pmatrix}.
+  \label{eq:vec-two-by-two-example}
+\end{equation}
+
+For column vectors \(a,b\in\mathbb{R}^m\), the outer product is
+\begin{equation}
+  a\otimes b=ab^{\mathsf T}
+  =\begin{pmatrix}
+    a_1b_1&a_1b_2&\cdots&a_1b_m\\
+    \vdots&\vdots&&\vdots\\
+    a_mb_1&a_mb_2&\cdots&a_mb_m
+  \end{pmatrix}.
+  \label{eq:outer-product}
+\end{equation}
+
+\section{Frobenius Inner Product and Norm}
+
+\begin{definition}[Frobenius inner product]
+\label{def:frobenius-inner-product}
+For real matrices \(A,B\in\mathbb{R}^{m\times n}\), the Frobenius inner
+product is
+\begin{equation}
+  \langle A,B\rangle_F
+  =\sum_{i,j}A_{ij}B_{ij}
+  =\operatorname{vec}(A)^{\mathsf T}\operatorname{vec}(B)
+  =\operatorname{Tr}(A^{\mathsf T}B).
+  \label{eq:frobenius-inner-product}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Frobenius norm]
+\label{def:frobenius-norm}
+The norm induced by the Frobenius inner product is
+\begin{equation}
+  \langle A,A\rangle_F=\operatorname{Tr}(A^{\mathsf T}A),
+  \qquad
+  \|A\|_F=\sqrt{\operatorname{Tr}(A^{\mathsf T}A)}.
+  \label{eq:frobenius-norm}
+\end{equation}
+\end{definition}
+
+For \(A\neq0\), differentiating the Frobenius norm gives
+\begin{align}
+  d\|A\|_F
+  &=d\sqrt{\operatorname{Tr}(A^{\mathsf T}A)}
+  \label{eq:frobenius-norm-differential-start}\\
+  &=\frac{1}{2\sqrt{\operatorname{Tr}(A^{\mathsf T}A)}}
+    d\operatorname{Tr}(A^{\mathsf T}A)
+  \nonumber\\
+  &=\frac{1}{2\|A\|_F}
+    \operatorname{Tr}(dA^{\mathsf T}A+A^{\mathsf T}dA)
+  \nonumber\\
+  &=\frac{1}{\|A\|_F}\operatorname{Tr}(A^{\mathsf T}dA)
+  \nonumber\\
+  &=\left\langle\frac{A}{\|A\|_F},dA\right\rangle_F.
+  \label{eq:frobenius-norm-differential}
+\end{align}
+Thus, with the Frobenius inner product as the matrix-gradient convention,
+\begin{equation}
+  \nabla_A\|A\|_F=\frac{A}{\|A\|_F}, \qquad A\neq0. \label{eq:frobenius-norm-gradient} \end{equation}
+\section{The Precision Matrix}
+
+The inverse covariance matrix is called the precision matrix. Define
+\begin{equation}
+  \boldsymbol{\Sigma}^{-1}=\boldsymbol{\Lambda}.
+  \label{eq:precision-matrix}
+\end{equation}
+The quadratic form in the Gaussian density then becomes
+\begin{equation}
+  (\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+  \boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})
+  =(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+  \boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu}).
+  \label{eq:precision-quadratic-form}
+\end{equation}
+
+Expanding the quadratic form gives
+\begin{align}
+  &(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})
+  \nonumber\\
+  &\quad=\mathbf{x}^{\mathsf T}\boldsymbol{\Lambda}\mathbf{x}
+  -\mathbf{x}^{\mathsf T}\boldsymbol{\Lambda}\boldsymbol{\mu}
+  -\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}\mathbf{x}
+  +\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}\boldsymbol{\mu}
+  \nonumber\\
+  &\quad=\mathbf{x}^{\mathsf T}\boldsymbol{\Lambda}\mathbf{x}
+  -2\mathbf{x}^{\mathsf T}\boldsymbol{\Lambda}\boldsymbol{\mu}
+  +\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}\boldsymbol{\mu}.
+  \label{eq:expanded-gaussian-quadratic-form}
+\end{align}
+The last line uses the symmetry of \(\boldsymbol{\Lambda}\), which follows from
+the symmetry of the positive-definite covariance matrix.
+
+\section{Differentiating Gaussian Quadratic Forms}
+
+Let
+\begin{equation}
+  f(\boldsymbol{\mu})
+  =(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+  \boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu}).
+  \label{eq:gaussian-quadratic-function-of-mean}
+\end{equation}
+Holding \(\mathbf{x}\) and \(\boldsymbol{\Lambda}\) fixed, the differential with
+respect to \(\boldsymbol{\mu}\) is
+\begin{align}
+  df
+  &=-2\mathbf{x}^{\mathsf T}\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
+    +\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
+    +d\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}\boldsymbol{\mu}
+  \nonumber\\
+  &=-2\mathbf{x}^{\mathsf T}\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
+    +\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
+    +\boldsymbol{\mu}^{\mathsf T}\boldsymbol{\Lambda}^{\mathsf T}
+      d\boldsymbol{\mu}
+  \nonumber\\
+  &=-2(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \boldsymbol{\Lambda}\,d\boldsymbol{\mu},
+  \label{eq:gaussian-quadratic-mean-differential}
+\end{align}
+where \(\boldsymbol{\Lambda}=\boldsymbol{\Lambda}^{\mathsf T}\). Equivalently,
+\begin{equation}
+  \nabla_{\boldsymbol{\mu}}f
+  =-2\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu}).
+  \label{eq:gaussian-quadratic-mean-gradient}
+\end{equation}
+The transpose identity used here is
+\begin{equation}
+  (ABC)^{\mathsf T}=C^{\mathsf T}B^{\mathsf T}A^{\mathsf T}.
+  \label{eq:three-factor-transpose}
+\end{equation}
+
+Now hold \(\mathbf{x}\) and \(\boldsymbol{\mu}\) fixed and differentiate with
+respect to \(\boldsymbol{\Lambda}\). First, write the scalar quadratic form as
+a trace:
+\begin{align}
+  d\operatorname{Tr}\left((\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})\right)
+  &=\operatorname{Tr}\left\{
+    d\left[(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})\right]\right\}
+  \nonumber\\
+  &=\operatorname{Tr}\left\{
+    (\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}d\boldsymbol{\Lambda}
+    (\mathbf{x}-\boldsymbol{\mu})\right\}
+  \nonumber\\
+  &=\operatorname{Tr}\left\{
+    (\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    d\boldsymbol{\Lambda}\right\}.
+  \label{eq:gaussian-quadratic-precision-differential}
+\end{align}
+
+Using the Frobenius inner product, the last expression is
+\begin{align}
+  \operatorname{Tr}\left\{
+    [(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}]^{\mathsf T}
+    d\boldsymbol{\Lambda}\right\}
+  &=\left\langle
+    (\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T},
+    d\boldsymbol{\Lambda}\right\rangle_F.
+  \label{eq:gaussian-quadratic-frobenius-differential}
+\end{align}
+Therefore,
+\begin{equation}
+  \nabla_{\boldsymbol{\Lambda}}
+  \left[(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+  \boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})\right]
+  =(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}.
+  \label{eq:gaussian-quadratic-precision-gradient}
+\end{equation}
+
+\section{Exercises}
+
+\begin{enumerate}
+  \item Work out a concrete example using the cofactor expansion in
+  Equation~\eqref{eq:determinant-cofactor-expansion}.
+  \item For a square matrix \(A\), derive the differential \(d(A^3)\).
+\end{enumerate}
