@@ -1,0 +1,980 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[a4paper, margin=1.5cm]{geometry}
+
+\pagestyle{empty}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% MULTIVARIATE NORMAL DISTRIBUTION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Multivariate Normal Distribution}
+
+The probability density function of a multivariate normal distribution is
+defined as:
+
+\begin{equation}
+    \mathcal{N}(x \mid \mu, \Sigma)
+    =
+    \frac{1}
+    {(2\pi)^{\frac{N}{2}}|\Sigma|^{\frac{1}{2}}}
+    \exp\left(
+        -\frac{1}{2}
+        (x-\mu)^T
+        \Sigma^{-1}
+        (x-\mu)
+    \right)
+\end{equation}
+
+where:
+
+\begin{itemize}
+    \item $x \in \mathbb{R}^{N}$ is the vector of variables.
+    \item $\mu \in \mathbb{R}^{N}$ is the mean vector.
+    \item $\Sigma \in \mathbb{R}^{N\times N}$ is the covariance matrix.
+    \item $|\Sigma|$ denotes the determinant of $\Sigma$.
+    \item $\Sigma^{-1}$ denotes the inverse of $\Sigma$.
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% MATRICES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Matrices}
+
+A square matrix $A \in \mathbb{R}^{n\times n}$ has the following form:
+
+\begin{equation}
+A =
+\begin{pmatrix}
+a_{11} & a_{12} & \dots & a_{1n} \\
+a_{21} & a_{22} & \dots & a_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{n1} & a_{n2} & \dots & a_{nn}
+\end{pmatrix}
+\end{equation}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SYMMETRIC AND SKEW-SYMMETRIC MATRICES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection*{Symmetric Matrix}
+
+A matrix $A$ is symmetric if:
+
+\[
+A = A^T
+\]
+
+That is, a matrix is equal to its transpose.
+
+\subsection*{Skew-Symmetric Matrix}
+
+A matrix $A$ is skew-symmetric if:
+
+\[
+A = -A^T
+\]
+
+In particular, the elements on the main diagonal of a skew-symmetric
+matrix must be equal to zero.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TRACE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Trace of a Matrix}
+
+The trace of a square matrix $A$ is defined as the sum of the elements on
+its main diagonal:
+
+\[
+\operatorname{Tr}(A)
+=
+\sum_{i=1}^{n} a_{ii}
+\]
+
+Therefore, the trace function can be expressed as:
+
+\[
+\operatorname{Tr} :
+\mathbb{R}^{n\times n}
+\rightarrow
+\mathbb{R}
+\]
+
+Some important properties of the trace are:
+
+\[
+\operatorname{Tr}(A)
+=
+\operatorname{Tr}(A^T)
+\]
+
+\[
+\operatorname{Tr}(AB)
+=
+\operatorname{Tr}(BA)
+\]
+
+\[
+\operatorname{Tr}(A+B)
+=
+\operatorname{Tr}(A)
++
+\operatorname{Tr}(B)
+\]
+
+\subsection*{Vector as a Column Matrix}
+
+Let $A \in \mathbb{R}^{n}$ be represented as a column vector:
+
+\[
+A =
+\begin{pmatrix}
+a_1\\
+a_2\\
+\vdots\\
+a_n
+\end{pmatrix}
+\]
+
+Then:
+
+\[
+A^T A
+=
+\sum_{i=1}^{n} a_i^2
+\]
+
+while:
+
+\[
+AA^T
+=
+\begin{pmatrix}
+a_1^2 & a_1a_2 & \cdots & a_1a_n\\
+a_2a_1 & a_2^2 & \cdots & a_2a_n\\
+\vdots & \vdots & \ddots & \vdots\\
+a_na_1 & a_na_2 & \cdots & a_n^2
+\end{pmatrix}
+\]
+
+Therefore:
+
+\[
+\boxed{
+A^T A = \operatorname{Tr}(AA^T)
+}
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DETERMINANT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Determinant}
+
+The determinant of a square matrix $A$ is denoted by:
+
+\[
+|A| = \det(A)
+\]
+
+The determinant can be calculated using cofactor expansion. For a fixed
+row $i$:
+
+\[
+\det(A)
+=
+\sum_{j=1}^{n}
+a_{ij}(-1)^{i+j}|M_{ij}|
+\]
+
+where $M_{ij}$ is the minor matrix obtained by removing row $i$ and
+column $j$ from matrix $A$.
+
+The term
+
+\[
+C_{ij} = (-1)^{i+j}|M_{ij}|
+\]
+
+is called the \textit{cofactor} of the element $a_{ij}$.
+
+
+\subsection*{Example}
+
+Consider the matrix:
+
+\[
+A =
+\begin{pmatrix}
+1 & 2 & 4 \\
+0 & 1 & -2 \\
+7 & 0 & 0
+\end{pmatrix}
+\]
+
+Expanding the determinant along the first row:
+
+\begin{equation}
+\begin{aligned}
+\det(A)
+&=
+1
+\begin{vmatrix}
+1 & -2 \\
+0 & 0
+\end{vmatrix}
+-
+2
+\begin{vmatrix}
+0 & -2 \\
+7 & 0
+\end{vmatrix}
++
+4
+\begin{vmatrix}
+0 & 1 \\
+7 & 0
+\end{vmatrix}
+\\[6pt]
+&=
+1(1\cdot0-(-2)\cdot0)
+-
+2(0\cdot0-(-2)\cdot7)
++
+4(0\cdot0-1\cdot7)
+\\[6pt]
+&=
+0 - 28 - 28
+\\[6pt]
+&=
+-56
+\end{aligned}
+\end{equation}
+
+Therefore:
+
+\[
+\boxed{\det(A)=-56}
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TRANSFORMATIONS AND JACOBIAN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Transformations and Jacobian Matrix}
+
+A coordinate transformation can be represented by a function:
+
+\[
+F : \mathbb{R}^{3} \rightarrow \mathbb{R}^{3}
+\]
+
+For example, the transformation from cylindrical coordinates to Cartesian
+coordinates is given by:
+
+\[
+F(r,\theta,z)
+=
+(r\cos\theta,\,
+ r\sin\theta,\,
+ z)
+\]
+
+The Jacobian matrix of a function
+
+\[
+F(x_1,\dots,x_n)
+=
+(F_1,\dots,F_m)
+\]
+
+is defined as:
+
+\[
+J_F
+=
+\begin{pmatrix}
+\frac{\partial F_1}{\partial x_1}
+&
+\cdots
+&
+\frac{\partial F_1}{\partial x_n}
+\\
+\vdots
+&
+\ddots
+&
+\vdots
+\\
+\frac{\partial F_m}{\partial x_1}
+&
+\cdots
+&
+\frac{\partial F_m}{\partial x_n}
+\end{pmatrix}
+\]
+
+For the transformation
+
+\[
+F(r,\theta,z)
+=
+(r\cos\theta,r\sin\theta,z)
+\]
+
+its Jacobian matrix is:
+
+\[
+J_F
+=
+\begin{pmatrix}
+\cos\theta & -r\sin\theta & 0 \\
+\sin\theta & r\cos\theta & 0 \\
+0 & 0 & 1
+\end{pmatrix}
+\]
+
+and its determinant is:
+
+\[
+\det(J_F)=r
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% MATRIX VECTORIZATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Matrix Vectorization}
+
+The vectorization of a matrix $A$, denoted by $\operatorname{vec}(A)$,
+consists of transforming its elements into a single vector.
+
+For example, consider:
+
+\[
+A =
+\begin{pmatrix}
+a & b \\
+c & d
+\end{pmatrix}
+\]
+
+Using column-wise vectorization:
+
+\[
+\operatorname{vec}(A)
+=
+\begin{pmatrix}
+a \\
+c \\
+b \\
+d
+\end{pmatrix}
+\]
+
+In general, for a matrix $A\in\mathbb{R}^{m\times n}$:
+
+\[
+\operatorname{vec} :
+\mathbb{R}^{m\times n}
+\rightarrow
+\mathbb{R}^{mn}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% MATRIX IDENTITIES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Matrix Identities}
+
+Some important matrix identities are:
+
+\[
+(AB)^T = B^T A^T
+\]
+
+\[
+(AB)^{-1} = B^{-1}A^{-1}
+\]
+
+\[
+(A^T)^{-1} = (A^{-1})^T
+\]
+
+\[
+(A+B)^T = A^T+B^T
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FROBENIUS INNER PRODUCT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Frobenius Inner Product}
+
+The Frobenius inner product between two matrices $A$ and $B$ of the same
+dimensions is defined as:
+
+\[
+\langle A,B\rangle_F
+=
+\sum_{i,j} A_{ij}B_{ij}
+\]
+
+It can also be expressed using vectorization:
+
+\[
+\boxed{
+\langle A,B\rangle_F
+=
+\operatorname{vec}(A)^T
+\operatorname{vec}(B)
+}
+\]
+
+An equivalent expression using the trace is:
+
+\[
+\boxed{
+\langle A,B\rangle_F
+=
+\operatorname{Tr}(A^TB)
+}
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FROBENIUS NORM
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Frobenius Norm}
+
+The Frobenius norm of a matrix $A$ is defined as:
+
+\[
+\|A\|_F
+=
+\sqrt{
+\sum_{i,j} A_{ij}^2
+}
+\]
+
+Using the Frobenius inner product:
+
+\[
+\|A\|_F
+=
+\sqrt{\langle A,A\rangle_F}
+\]
+
+Using the trace:
+
+\[
+\boxed{
+\|A\|_F
+=
+\sqrt{\operatorname{Tr}(A^TA)}
+}
+\]
+
+Therefore:
+
+\[
+\boxed{
+\|A\|_F^2
+=
+\operatorname{Tr}(A^TA)
+}
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DIFFERENTIAL OF THE FROBENIUS NORM
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Differential of the Frobenius Norm}
+
+Starting from the definition:
+
+\[
+\|A\|_F
+=
+\sqrt{\operatorname{Tr}(A^TA)}
+\]
+
+the differential is:
+
+\begin{equation}
+\begin{aligned}
+d\|A\|_F
+&=
+d\left(
+\sqrt{\operatorname{Tr}(A^TA)}
+\right)
+\\[6pt]
+&=
+\frac{1}
+{2\sqrt{\operatorname{Tr}(A^TA)}}
+d\left(
+\operatorname{Tr}(A^TA)
+\right)
+\end{aligned}
+\end{equation}
+
+Since:
+
+\[
+d(A^TA)
+=
+(dA)^TA+A^TdA
+\]
+
+we obtain:
+
+\begin{equation}
+\begin{aligned}
+d\left(\operatorname{Tr}(A^TA)\right)
+&=
+\operatorname{Tr}
+\left(
+(dA)^TA+A^TdA
+\right)
+\\[6pt]
+&=
+2\operatorname{Tr}(A^TdA)
+\end{aligned}
+\end{equation}
+
+Therefore:
+
+\begin{equation}
+\boxed{
+d\|A\|_F
+=
+\frac{
+\operatorname{Tr}(A^TdA)
+}{
+\|A\|_F
+}
+}
+\end{equation}
+
+Equivalently, using the Frobenius inner product:
+
+\[
+\boxed{
+d\|A\|_F
+=
+\frac{
+\langle A,dA\rangle_F
+}{
+\|A\|_F
+}
+}
+\]
+
+for $A\neq0$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% QUADRATIC FORM
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Expansion of a Quadratic Form}
+
+Let
+
+\[
+\Lambda = \Sigma^{-1}
+\]
+
+Since the covariance matrix $\Sigma$ is symmetric,
+
+\[
+\Sigma = \Sigma^T
+\]
+
+and therefore its inverse is also symmetric:
+
+\[
+\Lambda^T
+=
+(\Sigma^{-1})^T
+=
+(\Sigma^T)^{-1}
+=
+\Sigma^{-1}
+=
+\Lambda
+\]
+
+Thus:
+
+\[
+\boxed{\Lambda = \Lambda^T}
+\]
+
+Consider the quadratic form:
+
+\[
+(x-\mu)^T\Lambda(x-\mu)
+\]
+
+Expanding the first term:
+
+\[
+(x-\mu)^T
+=
+x^T-\mu^T
+\]
+
+Therefore:
+
+\begin{equation}
+\begin{aligned}
+(x-\mu)^T\Lambda(x-\mu)
+&=
+(x^T-\mu^T)\Lambda(x-\mu)
+\\[6pt]
+&=
+x^T\Lambda x
+-
+x^T\Lambda\mu
+-
+\mu^T\Lambda x
++
+\mu^T\Lambda\mu
+\end{aligned}
+\end{equation}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SYMMETRY OF THE CROSS TERMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection*{Symmetry of the Cross Terms}
+
+Because $\Lambda$ is symmetric:
+
+\[
+\Lambda^T=\Lambda
+\]
+
+consider the term:
+
+\[
+\mu^T\Lambda x
+\]
+
+Since this expression is a scalar, it is equal to its transpose:
+
+\[
+\mu^T\Lambda x
+=
+\left(\mu^T\Lambda x\right)^T
+\]
+
+Using the transpose identity
+
+\[
+(ABC)^T=C^TB^TA^T
+\]
+
+we obtain:
+
+\begin{equation}
+\begin{aligned}
+\mu^T\Lambda x
+&=
+\left(\mu^T\Lambda x\right)^T
+\\
+&=
+x^T\Lambda^T\mu
+\\
+&=
+x^T\Lambda\mu
+\end{aligned}
+\end{equation}
+
+Therefore:
+
+\[
+\boxed{
+\mu^T\Lambda x
+=
+x^T\Lambda\mu
+}
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% FINAL EXPANSION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection*{Final Expansion}
+
+Substituting the previous result into the quadratic form gives:
+
+\begin{equation}
+(x-\mu)^T\Lambda(x-\mu)
+=
+x^T\Lambda x
+-x^T\Lambda\mu
+-x^T\Lambda\mu
++
+\mu^T\Lambda\mu
+\end{equation}
+
+
+\begin{equation}
+\boxed{
+(x-\mu)^T\Lambda(x-\mu)
+=
+x^T\Lambda x
+-
+2x^T\Lambda\mu
++
+\mu^T\Lambda\mu
+}
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DIFFERENTIAL WITH RESPECT TO THE MEAN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Differential with Respect to the Mean}
+
+Consider the quadratic form:
+
+\[
+f(\mu)
+=
+(x-\mu)^T\Lambda(x-\mu)
+\]
+
+where $\Lambda=\Lambda^T$.
+
+From the previous expansion:
+
+\[
+f(\mu)
+=
+x^T\Lambda x
+-
+2x^T\Lambda\mu
++
+\mu^T\Lambda\mu
+\]
+
+Since $x$ and $\Lambda$ are constant with respect to $\mu$:
+
+\begin{equation}
+\begin{aligned}
+df
+&=
+-2x^T\Lambda\,d\mu
++
+d(\mu^T\Lambda\mu)
+\end{aligned}
+\end{equation}
+
+For the last term:
+
+\begin{equation}
+\begin{aligned}
+d(\mu^T\Lambda\mu)
+&=
+d\mu^T\Lambda\mu
++
+\mu^T\Lambda\,d\mu
+\end{aligned}
+\end{equation}
+
+Since $\Lambda$ is symmetric:
+
+\[
+\Lambda^T=\Lambda
+\]
+
+and $d\mu^T\Lambda\mu$ is a scalar. Therefore:
+
+\begin{equation}
+\begin{aligned}
+d\mu^T\Lambda\mu
+&=
+(d\mu^T\Lambda\mu)^T
+\\
+&=
+\mu^T\Lambda^T d\mu
+\\
+&=
+\mu^T\Lambda d\mu
+\end{aligned}
+\end{equation}
+
+Thus:
+
+\begin{equation}
+\begin{aligned}
+df
+&=
+-2x^T\Lambda\,d\mu
++
+\mu^T\Lambda\,d\mu
++
+\mu^T\Lambda\,d\mu
+\\[6pt]
+&=
+-2x^T\Lambda\,d\mu
++
+2\mu^T\Lambda\,d\mu
+\\[6pt]
+&=
+(-2x^T\Lambda+2\mu^T\Lambda)d\mu
+\\[6pt]
+&=
+-2(x^T-\mu^T)\Lambda\,d\mu
+\\[6pt]
+&=
+-2(x-\mu)^T\Lambda\,d\mu
+\end{aligned}
+\end{equation}
+
+Therefore:
+
+\[
+\boxed{
+df
+=
+-2(x-\mu)^T\Lambda\,d\mu
+}
+\]
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% DIFFERENTIAL WITH RESPECT TO LAMBDA
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Differential with Respect to $\Lambda$}
+
+Consider the quadratic form:
+
+\[
+f(\Lambda)
+=
+(x-\mu)^T\Lambda(x-\mu)
+\]
+
+where $x$ and $\mu$ are constant with respect to $\Lambda$.
+
+Taking the differential:
+
+\begin{equation}
+\begin{aligned}
+df
+&=
+d\left((x-\mu)^T\Lambda(x-\mu)\right)
+\\[6pt]
+&=
+(x-\mu)^T d\Lambda (x-\mu)
+\end{aligned}
+\end{equation}
+
+Since the result is a scalar, it can be written using the trace:
+
+\begin{equation}
+\begin{aligned}
+df
+&=
+\operatorname{Tr}
+\left(
+(x-\mu)^T d\Lambda (x-\mu)
+\right)
+\\[6pt]
+&=
+\operatorname{Tr}
+\left(
+(x-\mu)(x-\mu)^T d\Lambda
+\right)
+\end{aligned}
+\end{equation}
+
+Using the definition of the Frobenius inner product:
+
+\[
+\langle A,B\rangle_F
+=
+\operatorname{Tr}(A^TB),
+\]
+
+we obtain:
+
+\begin{equation}
+\boxed{
+df
+=
+\left\langle
+(x-\mu)(x-\mu)^T,
+d\Lambda
+\right\rangle_F
+}
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PROPOSED EXERCISES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Proposed Exercises}
+
+Calculate the following matrix differentials:
+
+\[
+\boxed{
+d(A^3)
+}
+\]
+
+\[
+\boxed{
+d(A^{-1})
+}
+\]
+
+Remember that:
+
+\[
+d(AA^{-1})
+=
+d(I)
+=
+0
+\]
+
+and use the product rule:
+
+\[
+d(AB)
+=
+(dA)B+A(dB)
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}
+
