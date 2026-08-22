@@ -1,0 +1,555 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\geometry{margin=2.4cm}
+
+\newcommand{\original}[1]{\par\smallskip\noindent\textit{Original comment: ``#1''}\par\smallskip}
+\newcommand{\nota}[1]{\par\smallskip\noindent\textbf{Note / suggestion:} #1\par\smallskip}
+\newcommand{\error}[1]{\par\smallskip\noindent\textbf{Correction:} #1\par\smallskip}
+
+\title{PLM --- Class 2\\Transcription of notes}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Binomial distribution and Poisson approximation}
+
+The binomial distribution is
+\begin{align}
+B(k\mid N,p)
+&=
+\binom{N}{k}p^k(1-p)^{N-k}\\
+&=
+\frac{N!}{k!(N-k)!}\,p^k(1-p)^{N-k}.
+\end{align}
+
+\original{Let's remember the Stirling approx.}
+
+Recall that
+\begin{equation}
+n!
+=
+\int_0^\infty x^n e^{-x}\,dx
+=
+\Gamma(n+1),
+\end{equation}
+and Stirling's approximation is
+\begin{equation}
+n!
+\approx
+\sqrt{2\pi n}\left(\frac{n}{e}\right)^n.
+\end{equation}
+
+Applying it to $N!$ and $(N-k)!$:
+\begin{align}
+B(k\mid N,p)
+&\approx
+\frac{
+\sqrt{2\pi N}\left(\frac{N}{e}\right)^N
+}{
+k!\,
+\sqrt{2\pi(N-k)}
+\left(\frac{N-k}{e}\right)^{N-k}
+}
+p^k(1-p)^{N-k}\\
+&=
+\sqrt{\frac{N}{N-k}}\,
+\frac{N^N}{(N-k)^{N-k}}\,
+e^{-k}\,
+\frac{p^k(1-p)^{N-k}}{k!}.
+\end{align}
+
+\original{Now $N\to\infty \Rightarrow N\gg k$.}
+
+In the binomial $\to$ Poisson limit, we take
+\begin{equation}
+N\to\infty,
+\qquad
+p\to0,
+\qquad
+Np=\lambda\ \text{fixed}.
+\end{equation}
+
+For $N\gg k$,
+\begin{equation}
+\sqrt{\frac{N}{N-k}}\longrightarrow 1.
+\end{equation}
+
+Also,
+\begin{equation}
+\frac{N^N}{(N-k)^{N-k}}
+=
+\frac{N^k}{
+\left(1-\frac{k}{N}\right)^{N-k}
+}.
+\end{equation}
+
+We define
+\begin{equation}
+\lambda=Np,
+\qquad
+p=\frac{\lambda}{N}.
+\end{equation}
+
+Then
+\begin{align}
+B(k\mid N,p)
+&\approx
+\frac{
+\lambda^k e^{-k}
+\left(1-\frac{\lambda}{N}\right)^{N-k}
+}{
+\left(1-\frac{k}{N}\right)^{N-k}k!
+}.
+\end{align}
+
+For $N\to\infty$ with fixed $k$,
+\begin{equation}
+\left(1-\frac{a}{N}\right)^N\longrightarrow e^{-a}.
+\end{equation}
+
+Therefore,
+\begin{align}
+B(k\mid N,p)
+&\longrightarrow
+\frac{
+\lambda^k e^{-k}e^{-\lambda}
+}{
+e^{-k}k!
+}\\
+&=
+\frac{\lambda^k e^{-\lambda}}{k!}
+=
+p(k\mid\lambda).
+\end{align}
+
+Thus we obtain the Poisson distribution:
+\begin{equation}
+\boxed{
+p(k\mid\lambda)=\frac{e^{-\lambda}\lambda^k}{k!}
+},
+\qquad
+k=0,1,2,\ldots,
+\qquad
+\lambda\ge 0.
+\end{equation}
+
+\original{It is used typically for arrivals over time. Example: Physics. Here time is $\lambda=\gamma\,t$.}
+
+If $\gamma$ represents an event rate per unit time, then
+\begin{equation}
+\lambda=\gamma t
+\end{equation}
+is the expected number of events during a time interval of duration $t$.
+
+\section{Normalization of the Poisson distribution}
+
+\original{Now to see if it is normalized.}
+
+\begin{align}
+\sum_{k=0}^\infty p(k\mid\lambda)
+&=
+\sum_{k=0}^\infty
+\frac{\lambda^k e^{-\lambda}}{k!}\\
+&=
+e^{-\lambda}
+\sum_{k=0}^\infty\frac{\lambda^k}{k!}\\
+&=
+e^{-\lambda}e^\lambda\\
+&=1.
+\end{align}
+
+Here we use the expansion
+\begin{equation}
+e^\lambda
+=
+\sum_{k=0}^\infty\frac{\lambda^k}{k!}.
+\end{equation}
+
+For $p(k\mid\lambda)$ to define a Poisson distribution, we must have
+\begin{equation}
+\lambda\ge 0.
+\end{equation}
+
+Differentiating the normalization condition,
+\begin{equation}
+\frac{\partial}{\partial\lambda}
+\sum_{k=0}^\infty p(k\mid\lambda)
+=
+0.
+\end{equation}
+
+\original{Here the small normalizing constant is expected value, but soon I know what.}
+
+Differentiating the normalization gives
+\begin{equation}
+\sum_{k=0}^\infty
+\left(\frac{k}{\lambda}-1\right)p(k\mid\lambda)=0,
+\end{equation}
+from which it follows that
+\begin{equation}
+\mathbb{E}[K]=\lambda.
+\end{equation}
+
+Similarly,
+\begin{equation}
+\operatorname{Var}(K)=\lambda,
+\qquad
+\sigma=\sqrt{\lambda}.
+\end{equation}
+
+\section{Gaussian approximation to Poisson for $\lambda\gg 1$}
+
+\original{Now let's see what happens when $\lambda\gg1$; $k\to\infty$.}
+
+We start from
+\begin{equation}
+p(k\mid\lambda)
+=
+\frac{e^{-\lambda}\lambda^k}{k!}.
+\end{equation}
+
+Taking logarithms,
+\begin{align}
+\ln p(k\mid\lambda)
+&=
+\ln\left(
+\frac{e^{-\lambda}\lambda^k}{k!}
+\right)\\
+&=
+-\lambda+k\ln\lambda-\ln(k!).
+\end{align}
+
+Using Stirling's approximation for $k!$,
+\begin{equation}
+k!\approx \sqrt{2\pi k}\left(\frac{k}{e}\right)^k,
+\end{equation}
+so
+\begin{align}
+\ln(k!)
+&\approx
+\frac12\ln(2\pi k)+k\ln k-k,
+\end{align}
+and therefore
+\begin{align}
+\ln p(k\mid\lambda)
+&\approx
+-\lambda+k\ln\lambda
+-\frac12\ln(2\pi k)
+-k\ln k+k\\
+&=
+k\ln\lambda-\lambda-k\ln k
+-\frac12\ln(2\pi)
+-\frac12\ln k+k.
+\end{align}
+
+We look for the maximum with respect to $k$:
+\begin{align}
+\frac{\partial}{\partial k}\ln p(k\mid\lambda)
+&\approx
+\ln\lambda-\ln k-\frac{1}{2k}.
+\end{align}
+
+Hence,
+\begin{equation}
+\ln\lambda-\ln\hat{k}-\frac{1}{2\hat{k}}=0,
+\end{equation}
+or equivalently,
+\begin{equation}
+\ln\left(\frac{\lambda}{\hat{k}}\right)
+=
+\frac{1}{2\hat{k}}.
+\end{equation}
+
+For $\lambda\gg1$,
+\begin{equation}
+\hat{k}\approx\lambda.
+\end{equation}
+
+The exact mode of a Poisson random variable is
+\begin{equation}
+\operatorname{mode}(K)=\lfloor\lambda\rfloor
+\end{equation}
+when $\lambda$ is not an integer. If $\lambda$ is an integer, there are two modes:
+\begin{equation}
+\lambda-1
+\qquad\text{and}\qquad
+\lambda.
+\end{equation}
+The continuous derivation using Stirling gives an approximation to the mode for large $\lambda$.
+
+The second derivative is
+\begin{equation}
+\frac{\partial^2}{\partial k^2}\ln p(k\mid\lambda)
+\approx
+-\frac{1}{k}
++\frac{1}{2k^2}
+\approx
+-\frac{1}{\lambda}.
+\end{equation}
+
+We expand $\ln p(k\mid\lambda)$ around $\hat{k}$:
+\begin{align}
+\ln p(k\mid\lambda)
+&\approx
+\ln p(\hat{k}\mid\lambda)
++
+(k-\hat{k})
+\left.
+\frac{\partial\ln p(k\mid\lambda)}{\partial k}
+\right|_{\hat{k}}
+\\
+&\quad+
+\frac{(k-\hat{k})^2}{2!}
+\left.
+\frac{\partial^2\ln p(k\mid\lambda)}{\partial k^2}
+\right|_{\hat{k}}
++\cdots.
+\end{align}
+
+Since the first derivative vanishes at the maximum,
+\begin{equation}
+\ln p(k\mid\lambda)
+\approx
+\ln p(\hat{k}\mid\lambda)
+-
+\frac{(k-\lambda)^2}{2\lambda}.
+\end{equation}
+
+Also,
+\begin{equation}
+p(\hat{k}\mid\lambda)
+\approx
+\frac{1}{\sqrt{2\pi\lambda}}.
+\end{equation}
+
+Therefore,
+\begin{align}
+p(k\mid\lambda)
+&\approx
+\exp\left[
+-\ln\sqrt{2\pi\lambda}
+-\frac{(k-\lambda)^2}{2\lambda}
+\right]\\
+&=
+\frac{1}{\sqrt{2\pi\lambda}}
+\exp\left[
+-\frac{(k-\lambda)^2}{2\lambda}
+\right].
+\end{align}
+
+\original{Now because $\lambda\approx\sigma^2$ and $\lambda=\mu$.}
+
+For a Poisson random variable, the following equalities hold exactly:
+\begin{equation}
+\mathbb{E}[K]=\lambda,
+\qquad
+\operatorname{Var}(K)=\lambda.
+\end{equation}
+The approximation lies in replacing the discrete Poisson distribution by a normal distribution when $\lambda$ is sufficiently large.
+
+Thus,
+\begin{equation}
+\boxed{
+p(k\mid\lambda)
+\approx
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left[
+-\frac{(k-\mu)^2}{2\sigma^2}
+\right]
+},
+\qquad
+\mu=\lambda,
+\quad
+\sigma^2=\lambda.
+\end{equation}
+
+That is,
+\begin{equation}
+K\sim\operatorname{Pois}(\lambda)
+\quad\Longrightarrow\quad
+K\approx\mathcal{N}(\lambda,\lambda)
+\qquad(\lambda\gg1).
+\end{equation}
+
+Since the Poisson distribution is discrete and the normal distribution is continuous, the approximation is often improved by using a \emph{continuity correction}. For example,
+\begin{equation}
+P(K\le k)
+\approx
+P\!\left(
+Z\le
+\frac{k+1/2-\lambda}{\sqrt{\lambda}}
+\right).
+\end{equation}
+
+\section{Normalization of a two-dimensional Gaussian}
+
+\original{Now let's see that the 2D Gaussian distribution is normalized.}
+
+Consider an isotropic Gaussian in two dimensions:
+\begin{equation}
+p(x,y)
+=
+n^2
+\exp\left[
+-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}
+\right].
+\end{equation}
+
+We want to impose
+\begin{equation}
+\int_{-\infty}^{\infty}
+\int_{-\infty}^{\infty}
+n^2
+\exp\left[
+-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}
+\right]
+\,dx\,dy
+=1.
+\end{equation}
+
+\original{Let's apply a change of variable. Let's note that $(x-x_0)^2+(y-y_0)^2$ resembles the equation of a circle.}
+
+We introduce polar coordinates centered at $(x_0,y_0)$:
+\begin{equation}
+(x-x_0)^2+(y-y_0)^2=r^2,
+\end{equation}
+with
+\begin{equation}
+dx\,dy=r\,dr\,d\theta.
+\end{equation}
+
+Then
+\begin{align}
+1
+&=
+\int_0^{2\pi}
+\int_0^\infty
+n^2
+e^{-r^2/(2\sigma^2)}
+\,r\,dr\,d\theta.
+\end{align}
+
+We make the substitution
+\begin{equation}
+u=\frac{r^2}{2\sigma^2},
+\qquad
+du=\frac{r\,dr}{\sigma^2},
+\qquad
+r\,dr=\sigma^2\,du.
+\end{equation}
+
+Thus,
+\begin{align}
+1
+&=
+\int_0^{2\pi}
+n^2\,d\theta
+\int_0^\infty
+e^{-u}\sigma^2\,du\\
+&=
+2\pi n^2\sigma^2
+\int_0^\infty e^{-u}\,du\\
+&=
+2\pi n^2\sigma^2.
+\end{align}
+
+Therefore,
+\begin{equation}
+n^2=\frac{1}{2\pi\sigma^2},
+\qquad
+n=\frac{1}{\sqrt{2\pi\sigma^2}}.
+\end{equation}
+
+Consequently,
+\begin{equation}
+\boxed{
+p(x,y)
+=
+\frac{1}{2\pi\sigma^2}
+\exp\left[
+-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}
+\right]
+}.
+\end{equation}
+
+The normalization condition is completed explicitly by imposing
+\begin{equation}
+2\pi n^2\sigma^2=1.
+\end{equation}
+
+\section{Multivariate Gaussian}
+
+The general form of the multivariate normal distribution in dimension $d$ is
+\begin{equation}
+\boxed{
+\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\Sigma)
+=
+\frac{1}{
+(2\pi)^{d/2}\,|\Sigma|^{1/2}
+}
+\exp\left[
+-\frac12
+(\mathbf{x}-\boldsymbol{\mu})^\top
+\Sigma^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+\right]
+}.
+\end{equation}
+
+where
+\begin{equation}
+\mathbf{x},\boldsymbol{\mu}\in\mathbb{R}^d,
+\qquad
+\Sigma\in\mathbb{R}^{d\times d}.
+\end{equation}
+
+The notes also contain the idea of a map
+\begin{equation}
+Q:V\times V\longrightarrow\mathbb{R},
+\end{equation}
+or, in coordinates,
+\begin{equation}
+Q:\mathbb{R}^d\times\mathbb{R}^d\longrightarrow\mathbb{R}.
+\end{equation}
+
+In particular,
+\begin{equation}
+Q(\mathbf{u},\mathbf{v})
+=
+\mathbf{u}^{\top}\Sigma^{-1}\mathbf{v}
+\end{equation}
+is a bilinear form when $\Sigma^{-1}$ is fixed, while
+\begin{equation}
+Q(\mathbf{x}-\boldsymbol{\mu},\mathbf{x}-\boldsymbol{\mu})
+=
+(\mathbf{x}-\boldsymbol{\mu})^\top
+\Sigma^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+\end{equation}
+is the quadratic form appearing in the exponent. Its square root is the Mahalanobis distance.
+
+In addition, for a non-degenerate multivariate normal distribution, $\Sigma$ must be symmetric and positive definite. If
+\begin{equation}
+\Sigma=\sigma^2 I_d,
+\end{equation}
+then
+\begin{equation}
+p(\mathbf{x})
+=
+\frac{1}{(2\pi\sigma^2)^{d/2}}
+\exp\left(
+-\frac{\|\mathbf{x}-\boldsymbol{\mu}\|^2}{2\sigma^2}
+\right).
+\end{equation}
+
+\end{document}

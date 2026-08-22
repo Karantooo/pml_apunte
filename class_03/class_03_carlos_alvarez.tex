@@ -1,0 +1,649 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{enumitem}
+
+\geometry{margin=2.4cm}
+
+\newcommand{\original}[1]{\par\smallskip\noindent\textit{Original comment: ``#1''}\par\smallskip}
+
+\title{PLM --- Class 3\\Transcription and completion of notes}
+\author{Carlos Alvarez}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Multivariate Gaussian distribution}
+
+The multivariate normal distribution in dimension $n$ is
+\begin{equation}
+\boxed{
+\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\Sigma)
+=
+\frac{1}{(2\pi)^{n/2}}
+\frac{1}{|\Sigma|^{1/2}}
+\exp\left[
+-\frac{1}{2}
+(\mathbf{x}-\boldsymbol{\mu})^{T}
+\Sigma^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+\right]
+}.
+\end{equation}
+
+Here
+\begin{equation}
+\mathbf{x},\boldsymbol{\mu}\in\mathbb{R}^{n},
+\qquad
+\Sigma\in\mathbb{R}^{n\times n},
+\end{equation}
+and, for a non-degenerate normal distribution, $\Sigma$ is symmetric and positive definite.
+
+The quadratic expression appearing in the exponent defines a map
+\begin{equation}
+Q:\mathbb{R}^{n}\times\mathbb{R}^{n}\longrightarrow\mathbb{R},
+\qquad
+Q(\mathbf{u},\mathbf{v})
+=
+\mathbf{u}^{T}\Sigma^{-1}\mathbf{v}.
+\end{equation}
+
+In particular,
+\begin{equation}
+Q(\mathbf{x}-\boldsymbol{\mu},\mathbf{x}-\boldsymbol{\mu})
+=
+(\mathbf{x}-\boldsymbol{\mu})^{T}
+\Sigma^{-1}
+(\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+\section{Review: derivatives of scalar and vector-valued functions}
+
+\original{When we wanted to find min/max in 1D.}
+
+For a scalar function of one variable,
+\begin{equation}
+f:\mathbb{R}\longrightarrow\mathbb{R},
+\end{equation}
+stationary points satisfy
+\begin{equation}
+f'(x)=0.
+\end{equation}
+
+For a scalar function of several variables,
+\begin{equation}
+f:\mathbb{R}^{n}\longrightarrow\mathbb{R},
+\end{equation}
+the generalization is the gradient:
+\begin{equation}
+\nabla f(\mathbf{x})
+=
+\begin{pmatrix}
+\frac{\partial f}{\partial x_1}\\
+\vdots\\
+\frac{\partial f}{\partial x_n}
+\end{pmatrix},
+\qquad
+\nabla f(\mathbf{x})=\mathbf{0}
+\end{equation}
+at a stationary point.
+
+If the function is vector-valued,
+\begin{equation}
+F:\mathbb{R}^{n}\longrightarrow\mathbb{R}^{m},
+\end{equation}
+its derivative is represented by the Jacobian matrix
+\begin{equation}
+J_F(\mathbf{x})
+=
+\left[
+\frac{\partial F_i}{\partial x_j}
+\right]_{i=1,\ldots,m}^{j=1,\ldots,n}
+\in\mathbb{R}^{m\times n}.
+\end{equation}
+
+\section{Linear operators and matrices}
+
+\original{Let's remember what is a linear operator.}
+
+A linear map
+\begin{equation}
+T:\mathbb{R}^{n}\longrightarrow\mathbb{R}^{m}
+\end{equation}
+can be represented by a matrix
+\begin{equation}
+A=
+\begin{pmatrix}
+a_{11} & \cdots & a_{1n}\\
+\vdots & \ddots & \vdots\\
+a_{m1} & \cdots & a_{mn}
+\end{pmatrix}
+\in\mathbb{R}^{m\times n},
+\end{equation}
+so that
+\begin{equation}
+T(\mathbf{x})=A\mathbf{x}.
+\end{equation}
+
+For
+\begin{equation}
+\mathbf{a}
+=
+\begin{pmatrix}
+a_1\\
+\vdots\\
+a_n
+\end{pmatrix},
+\end{equation}
+the element $a_{ij}$ denotes the entry located in row $i$ and column $j$ of a matrix.
+
+\subsection{Symmetric matrices}
+
+The transpose of $A$ is defined by
+\begin{equation}
+(A^T)_{ij}=A_{ji}.
+\end{equation}
+
+Therefore, if
+\begin{equation}
+a_{ij}=a_{ji}
+\qquad\forall\,i,j,
+\end{equation}
+then
+\begin{equation}
+\boxed{A=A^T},
+\end{equation}
+and we say that $A$ is symmetric.
+
+\section{Trace}
+
+The trace of a square matrix $A\in\mathbb{R}^{n\times n}$ is
+\begin{equation}
+\boxed{
+\operatorname{Tr}(A)
+=
+\sum_{i=1}^{n}a_{ii}
+}.
+\end{equation}
+
+It can be viewed as a map
+\begin{equation}
+\operatorname{Tr}:\mathbb{R}^{n\times n}\longrightarrow\mathbb{R}.
+\end{equation}
+
+\original{Here some properties of trace.}
+
+The properties used in the notes are
+\begin{align}
+\operatorname{Tr}(A)
+&=
+\operatorname{Tr}(A^T),\\
+\operatorname{Tr}(AB)
+&=
+\operatorname{Tr}(BA),\\
+\operatorname{Tr}(A+B)
+&=
+\operatorname{Tr}(A)+\operatorname{Tr}(B).
+\end{align}
+
+More generally, for compatible matrix products,
+\begin{equation}
+\boxed{
+\operatorname{Tr}(ABC)
+=
+\operatorname{Tr}(BCA)
+=
+\operatorname{Tr}(CAB)
+}.
+\end{equation}
+
+This is the \emph{cyclic property} of the trace. The order may be rotated cyclically, but the factors cannot be exchanged arbitrarily.
+
+\section{Determinant}
+
+The determinant is a map
+\begin{equation}
+\det:\mathbb{R}^{n\times n}\longrightarrow\mathbb{R}.
+\end{equation}
+
+A cofactor expansion can be written as
+\begin{equation}
+\boxed{
+\det(A)
+=
+\sum_{j=1}^{n}
+(-1)^{i+j}a_{ij}\det(M_{ij})
+},
+\end{equation}
+for any fixed row $i$, where $M_{ij}$ is the matrix obtained by removing row $i$ and column $j$.
+
+Equivalently, the determinant may be expanded along any fixed column.
+
+For an invertible matrix,
+\begin{equation}
+\boxed{
+\det(A^{-1})
+=
+\frac{1}{\det(A)}
+}.
+\end{equation}
+
+Also,
+\begin{equation}
+\det(AB)=\det(A)\det(B).
+\end{equation}
+
+\section{Change of variables and the Jacobian}
+
+The notes contain the cylindrical-coordinate transformation
+\begin{equation}
+F(r,\theta,z)
+=
+\left(
+r\cos\theta,\,
+r\sin\theta,\,
+z
+\right),
+\end{equation}
+that is,
+\begin{equation}
+F:\mathbb{R}^{3}\longrightarrow\mathbb{R}^{3}.
+\end{equation}
+
+Its Jacobian matrix is
+\begin{align}
+J_F
+&=
+\begin{pmatrix}
+\frac{\partial F_1}{\partial r} &
+\frac{\partial F_1}{\partial \theta} &
+\frac{\partial F_1}{\partial z}\\
+\frac{\partial F_2}{\partial r} &
+\frac{\partial F_2}{\partial \theta} &
+\frac{\partial F_2}{\partial z}\\
+\frac{\partial F_3}{\partial r} &
+\frac{\partial F_3}{\partial \theta} &
+\frac{\partial F_3}{\partial z}
+\end{pmatrix}\\
+&=
+\begin{pmatrix}
+\cos\theta & -r\sin\theta & 0\\
+\sin\theta & r\cos\theta & 0\\
+0 & 0 & 1
+\end{pmatrix}.
+\end{align}
+
+Therefore,
+\begin{equation}
+\boxed{
+\det(J_F)=r
+}.
+\end{equation}
+
+This gives the volume element
+\begin{equation}
+dx\,dy\,dz
+=
+|\det(J_F)|\,dr\,d\theta\,dz
+=
+r\,dr\,d\theta\,dz.
+\end{equation}
+
+\section{Vectorization operator}
+
+\original{We have the vectorization operator (useful for flattening).}
+
+For a matrix, for example
+\begin{equation}
+A=
+\begin{pmatrix}
+p&q\\
+r&s
+\end{pmatrix},
+\end{equation}
+we may define vectorization by stacking its columns:
+\begin{equation}
+\boxed{
+\operatorname{vec}(A)
+=
+\begin{pmatrix}
+p\\
+r\\
+q\\
+s
+\end{pmatrix}
+}.
+\end{equation}
+
+In general, if $A\in\mathbb{R}^{m\times n}$, then
+\begin{equation}
+\operatorname{vec}(A)\in\mathbb{R}^{mn}.
+\end{equation}
+
+\section{Frobenius inner product}
+
+\original{Frobenius inner product.}
+
+For matrices $A,B\in\mathbb{R}^{m\times n}$, the Frobenius inner product is defined as
+\begin{align}
+\langle A,B\rangle_F
+&=
+\sum_{i,j}A_{ij}B_{ij}\\
+&=
+\operatorname{vec}(A)^T\operatorname{vec}(B)\\
+&=
+\boxed{\operatorname{Tr}(A^TB)}.
+\end{align}
+
+In particular,
+\begin{equation}
+\langle A,A\rangle_F
+=
+\operatorname{Tr}(A^TA).
+\end{equation}
+
+The Frobenius norm is
+\begin{equation}
+\boxed{
+\|A\|_F
+=
+\sqrt{\operatorname{Tr}(A^TA)}
+=
+\sqrt{\sum_{i,j}A_{ij}^2}
+}.
+\end{equation}
+
+\section{Differential and gradient of the Frobenius norm}
+
+For $A\neq 0$,
+\begin{align}
+d\|A\|_F
+&=
+d\left(\sqrt{\operatorname{Tr}(A^TA)}\right)\\
+&=
+\frac{1}{2\sqrt{\operatorname{Tr}(A^TA)}}
+\,d\operatorname{Tr}(A^TA)\\
+&=
+\frac{1}{2\|A\|_F}
+\operatorname{Tr}\left(dA^T A+A^T dA\right).
+\end{align}
+
+Since
+\begin{equation}
+\operatorname{Tr}(dA^T A)
+=
+\operatorname{Tr}(A^TdA),
+\end{equation}
+we obtain
+\begin{align}
+d\|A\|_F
+&=
+\frac{1}{\|A\|_F}
+\operatorname{Tr}(A^TdA)\\
+&=
+\left\langle
+\frac{A}{\|A\|_F},\,dA
+\right\rangle_F.
+\end{align}
+
+By identifying this with
+\begin{equation}
+df
+=
+\langle\nabla_A f,dA\rangle_F,
+\end{equation}
+we get
+\begin{equation}
+\boxed{
+\nabla_A\|A\|_F
+=
+\frac{A}{\|A\|_F}
+},
+\qquad A\neq0.
+\end{equation}
+
+At $A=0$, the Frobenius norm is not differentiable.
+
+\section{Useful rules for transposes and inverses}
+
+\original{Let's review this because it is confusing: in scalar inverse it was swapping two things; here means no outer product or smth.}
+
+The correct identities are
+\begin{align}
+(AB)^T
+&=
+B^TA^T,\\
+(AB)^{-1}
+&=
+B^{-1}A^{-1},\\
+(A^T)^{-1}
+&=
+(A^{-1})^T.
+\end{align}
+
+It is important to notice that, both when transposing and when inverting a product, the order of the factors is reversed.
+
+For vectors $\mathbf{a},\mathbf{b}\in\mathbb{R}^n$,
+\begin{equation}
+\mathbf{a}^T\mathbf{b}
+=
+\mathbf{b}^T\mathbf{a}
+\in\mathbb{R}
+\end{equation}
+is a scalar inner product, whereas
+\begin{equation}
+\mathbf{a}\mathbf{b}^T
+\in\mathbb{R}^{n\times n}
+\end{equation}
+is an outer product.
+
+\section{Quadratic form}
+
+Consider
+\begin{equation}
+f(\boldsymbol{\mu})
+=
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Lambda
+(\mathbf{x}-\boldsymbol{\mu}),
+\end{equation}
+where $\mathbf{x}$ and $\boldsymbol{\mu}$ are vectors and $\Lambda$ is a fixed matrix.
+
+Expanding,
+\begin{align}
+f(\boldsymbol{\mu})
+&=
+\mathbf{x}^T\Lambda\mathbf{x}
+-\mathbf{x}^T\Lambda\boldsymbol{\mu}
+-\boldsymbol{\mu}^T\Lambda\mathbf{x}
++\boldsymbol{\mu}^T\Lambda\boldsymbol{\mu}.
+\end{align}
+
+If $\Lambda=\Lambda^T$, the two cross terms are equal because they are scalars:
+\begin{equation}
+\mathbf{x}^T\Lambda\boldsymbol{\mu}
+=
+\boldsymbol{\mu}^T\Lambda\mathbf{x}.
+\end{equation}
+
+Therefore,
+\begin{equation}
+f(\boldsymbol{\mu})
+=
+\mathbf{x}^T\Lambda\mathbf{x}
+-
+2\mathbf{x}^T\Lambda\boldsymbol{\mu}
++
+\boldsymbol{\mu}^T\Lambda\boldsymbol{\mu}.
+\end{equation}
+
+\original{I couldn't finish.}
+
+We complete the derivation using differentials. Since $\mathbf{x}$ and $\Lambda$ are constant with respect to $\boldsymbol{\mu}$,
+\begin{align}
+df
+&=
+-2\mathbf{x}^T\Lambda\,d\boldsymbol{\mu}
++
+d\boldsymbol{\mu}^T\Lambda\boldsymbol{\mu}
++
+\boldsymbol{\mu}^T\Lambda\,d\boldsymbol{\mu}.
+\end{align}
+
+If $\Lambda=\Lambda^T$,
+\begin{equation}
+d\boldsymbol{\mu}^T\Lambda\boldsymbol{\mu}
+=
+\boldsymbol{\mu}^T\Lambda\,d\boldsymbol{\mu},
+\end{equation}
+so
+\begin{align}
+df
+&=
+-2\mathbf{x}^T\Lambda\,d\boldsymbol{\mu}
++
+2\boldsymbol{\mu}^T\Lambda\,d\boldsymbol{\mu}\\
+&=
+2(\boldsymbol{\mu}-\mathbf{x})^T
+\Lambda\,d\boldsymbol{\mu}.
+\end{align}
+
+Hence,
+\begin{equation}
+\boxed{
+\nabla_{\boldsymbol{\mu}}f
+=
+2\Lambda(\boldsymbol{\mu}-\mathbf{x})
+=
+-2\Lambda(\mathbf{x}-\boldsymbol{\mu})
+}
+\qquad
+(\Lambda=\Lambda^T).
+\end{equation}
+
+Without assuming symmetry,
+\begin{equation}
+\boxed{
+\nabla_{\boldsymbol{\mu}}f
+=
+(\Lambda+\Lambda^T)
+(\boldsymbol{\mu}-\mathbf{x})
+}.
+\end{equation}
+
+\section{The quadratic form written using traces}
+
+Since a scalar quantity is equal to its own trace,
+\begin{align}
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Lambda
+(\mathbf{x}-\boldsymbol{\mu})
+&=
+\operatorname{Tr}\left[
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Lambda
+(\mathbf{x}-\boldsymbol{\mu})
+\right].
+\end{align}
+
+Using the cyclic property,
+\begin{align}
+f
+&=
+\operatorname{Tr}\left[
+(\mathbf{x}-\boldsymbol{\mu})
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Lambda
+\right].
+\end{align}
+
+Define
+\begin{equation}
+S
+=
+(\mathbf{x}-\boldsymbol{\mu})
+(\mathbf{x}-\boldsymbol{\mu})^T.
+\end{equation}
+
+Then
+\begin{equation}
+f
+=
+\operatorname{Tr}(S\Lambda).
+\end{equation}
+
+Since $S=S^T$,
+\begin{equation}
+f
+=
+\langle S,\Lambda\rangle_F.
+\end{equation}
+
+Therefore, if we differentiate with respect to $\Lambda$,
+\begin{equation}
+df
+=
+\operatorname{Tr}(S\,d\Lambda)
+=
+\langle S,d\Lambda\rangle_F,
+\end{equation}
+and obtain
+\begin{equation}
+\boxed{
+\nabla_{\Lambda}
+\left[
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Lambda
+(\mathbf{x}-\boldsymbol{\mu})
+\right]
+=
+(\mathbf{x}-\boldsymbol{\mu})
+(\mathbf{x}-\boldsymbol{\mu})^T
+}.
+\end{equation}
+
+This identity completes the final unfinished line in the handwritten notes and will be useful when differentiating functions that contain the quadratic form of a multivariate Gaussian.
+
+\section{Matrix calculus identities useful for continuing}
+
+To connect these notes with derivatives of the multivariate Gaussian log-likelihood, it is useful to keep in mind
+\begin{align}
+d(A^{-1})
+&=
+-A^{-1}(dA)A^{-1},\\
+d\log|A|
+&=
+\operatorname{Tr}(A^{-1}dA),
+\end{align}
+for invertible $A$.
+
+Therefore,
+\begin{equation}
+\nabla_A\log|A|
+=
+A^{-T}.
+\end{equation}
+
+If $A$ is symmetric,
+\begin{equation}
+\nabla_A\log|A|
+=
+A^{-1}.
+\end{equation}
+
+These identities are especially relevant because the log-density of a multivariate normal contains both
+\begin{equation}
+\log|\Sigma|
+\qquad\text{and}\qquad
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Sigma^{-1}
+(\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+\end{document}
