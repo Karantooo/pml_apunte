@@ -1,0 +1,951 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\title{Clase 3}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================
+\section{Distribución normal multivariada}
+% ============================================================
+
+La distribución normal multivariada está dada por
+
+\begin{equation}
+    \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+    =
+    \frac{1}{
+        (2\pi)^{N/2}
+        |\boldsymbol{\Sigma}|^{1/2}
+    }
+    \exp\left[
+        -\frac{1}{2}
+        (\mathbf{x}-\boldsymbol{\mu})^T
+        \boldsymbol{\Sigma}^{-1}
+        (\mathbf{x}-\boldsymbol{\mu})
+    \right].
+\end{equation}
+
+En esta clase se introducen algunas herramientas de álgebra lineal y
+cálculo matricial necesarias para trabajar con expresiones de este tipo.
+
+
+% ============================================================
+\section{Funciones, gradientes y Jacobianos}
+% ============================================================
+
+Para una función escalar
+
+\begin{equation}
+    f:\mathbb{R}^N\rightarrow\mathbb{R},
+\end{equation}
+
+su gradiente es
+
+\begin{equation}
+    \nabla f
+    \in
+    \mathbb{R}^N.
+\end{equation}
+
+Para una función vectorial
+
+\begin{equation}
+    F:\mathbb{R}^N\rightarrow\mathbb{R}^M,
+\end{equation}
+
+se define la matriz Jacobiana
+
+\begin{equation}
+    J
+    =
+    \frac{\partial F}{\partial \mathbf{x}}
+    \in
+    \mathbb{R}^{M\times N}.
+\end{equation}
+
+Si
+
+\begin{equation}
+    F(\mathbf{x})
+    =
+    \begin{pmatrix}
+        F_1(\mathbf{x})\\
+        F_2(\mathbf{x})\\
+        \vdots\\
+        F_M(\mathbf{x})
+    \end{pmatrix},
+\end{equation}
+
+entonces
+
+\begin{equation}
+    J
+    =
+    \begin{pmatrix}
+        \dfrac{\partial F_1}{\partial x_1}
+        &
+        \cdots
+        &
+        \dfrac{\partial F_1}{\partial x_N}
+        \\[2ex]
+        \dfrac{\partial F_2}{\partial x_1}
+        &
+        \cdots
+        &
+        \dfrac{\partial F_2}{\partial x_N}
+        \\
+        \vdots & \ddots & \vdots
+        \\
+        \dfrac{\partial F_M}{\partial x_1}
+        &
+        \cdots
+        &
+        \dfrac{\partial F_M}{\partial x_N}
+    \end{pmatrix}.
+\end{equation}
+
+La derivada y la integral son operadores lineales.
+
+
+% ============================================================
+\subsection{Ejemplo: coordenadas cilíndricas}
+% ============================================================
+
+Consideremos la transformación
+
+\begin{equation}
+    F(r,\theta,z)
+    =
+    \begin{pmatrix}
+        r\cos\theta\\
+        r\sin\theta\\
+        z
+    \end{pmatrix},
+\end{equation}
+
+con
+
+\begin{equation}
+    F:\mathbb{R}^3\rightarrow\mathbb{R}^3.
+\end{equation}
+
+Su matriz Jacobiana es
+
+\begin{equation}
+    J
+    =
+    \begin{pmatrix}
+        \partial_r F_1 & \partial_\theta F_1 & \partial_z F_1\\
+        \partial_r F_2 & \partial_\theta F_2 & \partial_z F_2\\
+        \partial_r F_3 & \partial_\theta F_3 & \partial_z F_3
+    \end{pmatrix},
+\end{equation}
+
+por lo tanto,
+
+\begin{equation}
+    \boxed{
+    J
+    =
+    \begin{pmatrix}
+        \cos\theta & -r\sin\theta & 0\\
+        \sin\theta & r\cos\theta  & 0\\
+        0          & 0            & 1
+    \end{pmatrix}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Matrices y vectores}
+% ============================================================
+
+Sea una matriz
+
+\begin{equation}
+    A
+    =
+    \begin{pmatrix}
+        a_{11} & \cdots & a_{1n}\\
+        \vdots & \ddots & \vdots\\
+        a_{m1} & \cdots & a_{mn}
+    \end{pmatrix}
+    \in
+    \mathbb{R}^{m\times n}.
+\end{equation}
+
+Un vector columna puede escribirse como
+
+\begin{equation}
+    \mathbf{a}
+    =
+    \begin{pmatrix}
+        a_{11}\\
+        \vdots\\
+        a_{n1}
+    \end{pmatrix}.
+\end{equation}
+
+Un vector es una matriz de una sola columna, aunque no toda matriz es
+un vector.
+
+
+% ============================================================
+\subsection{Matrices simétricas y antisimétricas}
+% ============================================================
+
+Una matriz es \textbf{simétrica} si
+
+\begin{equation}
+    \boxed{
+    A=A^T
+    }.
+\end{equation}
+
+Por ejemplo, una matriz de covarianza es simétrica.
+
+Una matriz es \textbf{antisimétrica} si
+
+\begin{equation}
+    \boxed{
+    A=-A^T
+    }.
+\end{equation}
+
+
+% ============================================================
+\subsection{Matrices diagonales, identidad e inversa}
+% ============================================================
+
+Una matriz diagonal es una matriz cuyos elementos son cero excepto
+aquellos que pertenecen a la diagonal principal:
+
+\begin{equation}
+    D
+    =
+    \begin{pmatrix}
+        d_1 & 0 & \cdots & 0\\
+        0 & d_2 & \cdots & 0\\
+        \vdots & \vdots & \ddots & \vdots\\
+        0 & 0 & \cdots & d_n
+    \end{pmatrix}.
+\end{equation}
+
+La matriz identidad es
+
+\begin{equation}
+    I
+    =
+    \begin{pmatrix}
+        1 & 0 & \cdots & 0\\
+        0 & 1 & \cdots & 0\\
+        \vdots & \vdots & \ddots & \vdots\\
+        0 & 0 & \cdots & 1
+    \end{pmatrix}.
+\end{equation}
+
+La matriz inversa $A^{-1}$ satisface
+
+\begin{equation}
+    \boxed{
+    AA^{-1}=A^{-1}A=I
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Producto de matrices}
+% ============================================================
+
+Si $A$ y $B$ son matrices compatibles, los elementos del producto
+$AB$ están dados por
+
+\begin{equation}
+    \boxed{
+    (AB)_{ij}
+    =
+    \sum_k a_{ik}b_{kj}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Traza}
+% ============================================================
+
+La traza de una matriz cuadrada $A$ se define como
+
+\begin{equation}
+    \boxed{
+    \operatorname{Tr}(A)
+    =
+    \sum_i a_{ii}
+    }.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    \operatorname{Tr}:
+    \mathbb{R}^{n\times n}
+    \rightarrow
+    \mathbb{R}.
+\end{equation}
+
+Algunas propiedades importantes son
+
+\begin{equation}
+    \operatorname{Tr}(A)
+    =
+    \operatorname{Tr}(A^T),
+\end{equation}
+
+\begin{equation}
+    \operatorname{Tr}(AB)
+    =
+    \operatorname{Tr}(BA),
+\end{equation}
+
+\begin{equation}
+    \operatorname{Tr}(A+B)
+    =
+    \operatorname{Tr}(A)
+    +
+    \operatorname{Tr}(B),
+\end{equation}
+
+y, utilizando la propiedad cíclica,
+
+\begin{equation}
+    \boxed{
+    \operatorname{Tr}(ABC)
+    =
+    \operatorname{Tr}(BCA)
+    =
+    \operatorname{Tr}(CAB)
+    }.
+\end{equation}
+
+Además,
+
+\begin{equation}
+    \mathbf{x}^T\mathbf{x}
+    =
+    \operatorname{Tr}(\mathbf{x}\mathbf{x}^T).
+\end{equation}
+
+
+% ============================================================
+\section{Determinante}
+% ============================================================
+
+El determinante de una matriz se denota por
+
+\begin{equation}
+    |A|
+    =
+    \det(A).
+\end{equation}
+
+Mediante expansión por cofactores,
+
+\begin{equation}
+    \boxed{
+    \det(A)
+    =
+    \sum_j
+    a_{ij}
+    (-1)^{i+j}
+    \det(M_{ij})
+    },
+\end{equation}
+
+donde $M_{ij}$ es el menor obtenido al eliminar la fila $i$ y la
+columna $j$.
+
+
+% ============================================================
+\subsection{Ejemplo}
+% ============================================================
+
+Para
+
+\begin{equation}
+    A
+    =
+    \begin{pmatrix}
+        1 & 2 & 4\\
+        0 & 1 & -2\\
+        7 & 0 & 0
+    \end{pmatrix},
+\end{equation}
+
+es conveniente expandir por la tercera fila. El único elemento no nulo
+es $a_{31}=7$, por lo que
+
+\begin{equation}
+    \det(A)
+    =
+    7(-1)^{3+1}
+    \det
+    \begin{pmatrix}
+        2 & 4\\
+        1 & -2
+    \end{pmatrix}.
+\end{equation}
+
+
+% ============================================================
+\section{Transpuesta e inversa de productos}
+% ============================================================
+
+Para el producto de matrices,
+
+\begin{equation}
+    \boxed{
+    (AB)^T
+    =
+    B^T A^T
+    }.
+\end{equation}
+
+En general,
+
+\begin{equation}
+    \boxed{
+    (ABC)^T
+    =
+    C^T B^T A^T
+    }.
+\end{equation}
+
+Además,
+
+\begin{equation}
+    (A^T)^T=A.
+\end{equation}
+
+Para matrices invertibles,
+
+\begin{equation}
+    \boxed{
+    (AB)^{-1}
+    =
+    B^{-1}A^{-1}
+    },
+\end{equation}
+
+y, en general,
+
+\begin{equation}
+    \boxed{
+    (ABC\cdots)^{-1}
+    =
+    \cdots C^{-1}B^{-1}A^{-1}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Vectorización y producto exterior}
+% ============================================================
+
+Por ejemplo, para
+
+\begin{equation}
+    A=
+    \begin{pmatrix}
+        p & q\\
+        r & s
+    \end{pmatrix},
+\end{equation}
+
+podemos vectorizar la matriz como
+
+\begin{equation}
+    \operatorname{vec}(A)
+    =
+    \begin{pmatrix}
+        p\\
+        r\\
+        q\\
+        s
+    \end{pmatrix}.
+\end{equation}
+
+Sean
+
+\begin{equation}
+    \mathbf{a}
+    =
+    \begin{pmatrix}
+        a_1\\
+        \vdots\\
+        a_n
+    \end{pmatrix},
+    \qquad
+    \mathbf{b}
+    =
+    \begin{pmatrix}
+        b_1\\
+        \vdots\\
+        b_m
+    \end{pmatrix}.
+\end{equation}
+
+El producto exterior es
+
+\begin{equation}
+    \boxed{
+    \mathbf{a}\otimes\mathbf{b}
+    =
+    \mathbf{a}\mathbf{b}^T
+    }.
+\end{equation}
+
+Explícitamente,
+
+\begin{equation}
+    \mathbf{a}\mathbf{b}^T
+    =
+    \begin{pmatrix}
+        a_1b_1 & a_1b_2 & \cdots & a_1b_m\\
+        a_2b_1 & a_2b_2 & \cdots & a_2b_m\\
+        \vdots & \vdots & \ddots & \vdots\\
+        a_nb_1 & a_nb_2 & \cdots & a_nb_m
+    \end{pmatrix}.
+\end{equation}
+
+
+% ============================================================
+\section{Producto interno de Frobenius}
+% ============================================================
+
+El producto interno de Frobenius entre dos matrices $A$ y $B$ es
+
+\begin{equation}
+    \boxed{
+    \langle A,B\rangle_F
+    =
+    \sum_{i,j}A_{ij}B_{ij}
+    }.
+\end{equation}
+
+Utilizando la vectorización,
+
+\begin{equation}
+    \langle A,B\rangle_F
+    =
+    \operatorname{vec}(A)^T
+    \operatorname{vec}(B).
+\end{equation}
+
+También puede escribirse como
+
+\begin{equation}
+    \boxed{
+    \langle A,B\rangle_F
+    =
+    \operatorname{Tr}(A^TB)
+    }.
+\end{equation}
+
+En particular,
+
+\begin{equation}
+    \langle A,A\rangle_F
+    =
+    \operatorname{Tr}(A^TA).
+\end{equation}
+
+Por lo tanto, la norma de Frobenius es
+
+\begin{equation}
+    \boxed{
+    \|A\|_F
+    =
+    \sqrt{\operatorname{Tr}(A^TA)}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Diferencial de la norma de Frobenius}
+% ============================================================
+
+Partimos de
+
+\begin{equation}
+    \|A\|_F
+    =
+    \sqrt{\operatorname{Tr}(A^TA)}.
+\end{equation}
+
+Entonces,
+
+\begin{align}
+    d\|A\|_F
+    &=
+    d\left[
+        \sqrt{\operatorname{Tr}(A^TA)}
+    \right]
+    \\
+    &=
+    \frac{1}{
+        2\sqrt{\operatorname{Tr}(A^TA)}
+    }
+    d\left[
+        \operatorname{Tr}(A^TA)
+    \right]
+    \\
+    &=
+    \frac{1}{2\|A\|_F}
+    d\left[
+        \operatorname{Tr}(A^TA)
+    \right].
+\end{align}
+
+Usando la linealidad de la traza,
+
+\begin{align}
+    d\|A\|_F
+    &=
+    \frac{1}{2\|A\|_F}
+    \operatorname{Tr}
+    \left[
+        d(A^TA)
+    \right]
+    \\
+    &=
+    \frac{1}{2\|A\|_F}
+    \operatorname{Tr}
+    \left[
+        dA^T A + A^T dA
+    \right]
+    \\
+    &=
+    \frac{1}{2\|A\|_F}
+    \left[
+        \operatorname{Tr}(dA^T A)
+        +
+        \operatorname{Tr}(A^T dA)
+    \right].
+\end{align}
+
+Como
+
+\begin{equation}
+    \operatorname{Tr}(dA^T A)
+    =
+    \operatorname{Tr}(A^T dA),
+\end{equation}
+
+obtenemos
+
+\begin{equation}
+    \boxed{
+    d\|A\|_F
+    =
+    \frac{1}{\|A\|_F}
+    \operatorname{Tr}(A^T dA)
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Forma cuadrática}
+% ============================================================
+
+Consideremos la forma cuadrática que aparece en la distribución normal
+multivariada:
+
+\begin{equation}
+    f
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+Definimos
+
+\begin{equation}
+    \Lambda
+    =
+    \boldsymbol{\Sigma}^{-1}.
+\end{equation}
+
+Como una matriz de covarianza es simétrica,
+
+\begin{equation}
+    \boldsymbol{\Sigma}
+    =
+    \boldsymbol{\Sigma}^T,
+\end{equation}
+
+y por lo tanto
+
+\begin{equation}
+    \Lambda
+    =
+    \Lambda^T.
+\end{equation}
+
+La forma cuadrática puede escribirse como
+
+\begin{equation}
+    f
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \Lambda
+    (\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+Expandiendo,
+
+\begin{align}
+    f
+    &=
+    \mathbf{x}^T\Lambda\mathbf{x}
+    -
+    \mathbf{x}^T\Lambda\boldsymbol{\mu}
+    -
+    \boldsymbol{\mu}^T\Lambda\mathbf{x}
+    +
+    \boldsymbol{\mu}^T\Lambda\boldsymbol{\mu}.
+\end{align}
+
+Como cada uno de los términos cruzados es un escalar,
+
+\begin{equation}
+    \boldsymbol{\mu}^T\Lambda\mathbf{x}
+    =
+    \mathbf{x}^T\Lambda^T\boldsymbol{\mu}.
+\end{equation}
+
+Dado que $\Lambda=\Lambda^T$,
+
+\begin{equation}
+    \boldsymbol{\mu}^T\Lambda\mathbf{x}
+    =
+    \mathbf{x}^T\Lambda\boldsymbol{\mu}.
+\end{equation}
+
+Así,
+
+\begin{equation}
+    \boxed{
+    f
+    =
+    \mathbf{x}^T\Lambda\mathbf{x}
+    -
+    2\mathbf{x}^T\Lambda\boldsymbol{\mu}
+    +
+    \boldsymbol{\mu}^T\Lambda\boldsymbol{\mu}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Diferencial de la forma cuadrática respecto a $\boldsymbol{\mu}$}
+% ============================================================
+
+Considerando $\mathbf{x}$ y $\Lambda$ constantes y diferenciando respecto
+a $\boldsymbol{\mu}$,
+
+\begin{align}
+    df
+    &=
+    -2\mathbf{x}^T\Lambda\,d\boldsymbol{\mu}
+    +
+    d\left(
+        \boldsymbol{\mu}^T
+        \Lambda
+        \boldsymbol{\mu}
+    \right)
+    \\
+    &=
+    -2\mathbf{x}^T\Lambda\,d\boldsymbol{\mu}
+    +
+    d\boldsymbol{\mu}^T
+    \Lambda
+    \boldsymbol{\mu}
+    +
+    \boldsymbol{\mu}^T
+    \Lambda
+    d\boldsymbol{\mu}.
+\end{align}
+
+El término
+
+\begin{equation}
+    d\boldsymbol{\mu}^T
+    \Lambda
+    \boldsymbol{\mu}
+\end{equation}
+
+es un escalar, por lo que
+
+\begin{align}
+    d\boldsymbol{\mu}^T
+    \Lambda
+    \boldsymbol{\mu}
+    &=
+    \left(
+        d\boldsymbol{\mu}^T
+        \Lambda
+        \boldsymbol{\mu}
+    \right)^T
+    \\
+    &=
+    \boldsymbol{\mu}^T
+    \Lambda^T
+    d\boldsymbol{\mu}.
+\end{align}
+
+Como $\Lambda=\Lambda^T$,
+
+\begin{equation}
+    d\boldsymbol{\mu}^T
+    \Lambda
+    \boldsymbol{\mu}
+    =
+    \boldsymbol{\mu}^T
+    \Lambda
+    d\boldsymbol{\mu}.
+\end{equation}
+
+Entonces,
+
+\begin{align}
+    df
+    &=
+    -2\mathbf{x}^T\Lambda\,d\boldsymbol{\mu}
+    +
+    2\boldsymbol{\mu}^T\Lambda\,d\boldsymbol{\mu}
+    \\
+    &=
+    -2
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \Lambda
+    d\boldsymbol{\mu}.
+\end{align}
+
+Equivalentemente,
+
+\begin{equation}
+    \boxed{
+    df
+    =
+    -2
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \Lambda^T
+    d\boldsymbol{\mu}
+    }.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    \boxed{
+    \nabla_{\boldsymbol{\mu}} f
+    =
+    -2\Lambda(\mathbf{x}-\boldsymbol{\mu})
+    =
+    2\Lambda(\boldsymbol{\mu}-\mathbf{x})
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Diferencial de la forma cuadrática respecto a $\Lambda$}
+% ============================================================
+
+Consideremos ahora
+
+\begin{equation}
+    f
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \Lambda
+    (\mathbf{x}-\boldsymbol{\mu}),
+\end{equation}
+
+y diferenciemos respecto a $\Lambda$:
+
+\begin{equation}
+    df
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    d\Lambda
+    (\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+Como el resultado es un escalar, puede escribirse utilizando la traza:
+
+\begin{align}
+    df
+    &=
+    \operatorname{Tr}
+    \left[
+        (\mathbf{x}-\boldsymbol{\mu})^T
+        d\Lambda
+        (\mathbf{x}-\boldsymbol{\mu})
+    \right].
+\end{align}
+
+Usando la propiedad cíclica de la traza,
+
+\begin{align}
+    df
+    &=
+    \operatorname{Tr}
+    \left[
+        (\mathbf{x}-\boldsymbol{\mu})
+        (\mathbf{x}-\boldsymbol{\mu})^T
+        d\Lambda
+    \right].
+\end{align}
+
+Recordando que
+
+\begin{equation}
+    \langle A,B\rangle_F
+    =
+    \operatorname{Tr}(A^TB),
+\end{equation}
+
+podemos escribir
+
+\begin{equation}
+    df
+    =
+    \left\langle
+        (\mathbf{x}-\boldsymbol{\mu})
+        (\mathbf{x}-\boldsymbol{\mu})^T,
+        d\Lambda
+    \right\rangle_F.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    \boxed{
+    \nabla_{\Lambda}f
+    =
+    (\mathbf{x}-\boldsymbol{\mu})
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    }.
+\end{equation}
+
+\end{document}

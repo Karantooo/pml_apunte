@@ -1,0 +1,797 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\title{Clase 2}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================
+\section{Distribución binomial}
+% ============================================================
+
+La distribución binomial está dada por
+
+\begin{equation}
+    B(k\mid N,p)
+    =
+    \binom{N}{k}p^k(1-p)^{N-k}.
+\end{equation}
+
+Su condición de normalización es
+
+\begin{equation}
+    \sum_k
+    \binom{N}{k}p^k(1-p)^{N-k}
+    =
+    1.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    \frac{d}{dp}
+    \sum_k
+    \binom{N}{k}p^k(1-p)^{N-k}
+    =
+    0.
+\end{equation}
+
+Escribiendo explícitamente el coeficiente binomial,
+
+\begin{equation}
+    B(k\mid N,p)
+    =
+    \frac{N!}{k!(N-k)!}
+    p^k(1-p)^{N-k}.
+\end{equation}
+
+
+% ============================================================
+\section{Límite de la binomial a Poisson}
+% ============================================================
+
+Consideramos el límite
+
+\begin{equation}
+    N\rightarrow\infty,
+    \qquad
+    N\gg k,
+\end{equation}
+
+y definimos
+
+\begin{equation}
+    \lambda=Np.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    p=\frac{\lambda}{N}.
+\end{equation}
+
+
+% ============================================================
+\subsection{Función Gamma y aproximación de Stirling}
+% ============================================================
+
+El factorial puede expresarse mediante la función Gamma:
+
+\begin{equation}
+    N!
+    =
+    \int_0^\infty x^N e^{-x}\,dx
+    =
+    \Gamma(N+1).
+\end{equation}
+
+Para valores grandes de $N$, utilizamos la aproximación de Stirling:
+
+\begin{equation}
+    N!
+    \approx
+    \sqrt{2\pi N}
+    \left(\frac{N}{e}\right)^N.
+\end{equation}
+
+Aplicándola a la distribución binomial,
+
+\begin{align}
+    B(k\mid N,p)
+    &=
+    \frac{N!}{k!(N-k)!}
+    p^k(1-p)^{N-k}
+    \\[1ex]
+    &\approx
+    \frac{
+        \sqrt{2\pi N}
+        \left(\frac{N}{e}\right)^N
+    }{
+        k!\sqrt{2\pi(N-k)}
+        \left(\frac{N-k}{e}\right)^{N-k}
+    }
+    p^k(1-p)^{N-k}.
+\end{align}
+
+Reordenando,
+
+\begin{equation}
+    B(k\mid N,p)
+    \approx
+    \sqrt{\frac{N}{N-k}}\,
+    \frac{N^N}{(N-k)^{N-k}}
+    \frac{e^{-k}}{k!}
+    p^k(1-p)^{N-k}.
+\end{equation}
+
+Como
+
+\begin{equation}
+    N-k
+    =
+    N\left(1-\frac{k}{N}\right),
+\end{equation}
+
+tenemos
+
+\begin{equation}
+    (N-k)^{N-k}
+    =
+    N^{N-k}
+    \left(1-\frac{k}{N}\right)^{N-k}.
+\end{equation}
+
+Para $N\gg k$,
+
+\begin{equation}
+    \sqrt{\frac{N}{N-k}}\approx 1.
+\end{equation}
+
+Utilizando además
+
+\begin{equation}
+    p=\frac{\lambda}{N},
+\end{equation}
+
+obtenemos
+
+\begin{equation}
+    B(k\mid N,p)
+    \approx
+    \frac{
+        \lambda^k e^{-k}
+        \left(1-\frac{\lambda}{N}\right)^{N-k}
+    }{
+        k!
+        \left(1-\frac{k}{N}\right)^{N-k}
+    }.
+\end{equation}
+
+Para $N\rightarrow\infty$ podemos utilizar
+
+\begin{equation}
+    N-k\simeq N
+\end{equation}
+
+y el límite
+
+\begin{equation}
+    \boxed{
+    \lim_{N\rightarrow\infty}
+    \left(1-\frac{x}{N}\right)^N
+    =
+    e^{-x}
+    }.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    \left(1-\frac{\lambda}{N}\right)^N
+    \rightarrow
+    e^{-\lambda},
+\end{equation}
+
+mientras que
+
+\begin{equation}
+    \left(1-\frac{k}{N}\right)^N
+    \rightarrow
+    e^{-k}.
+\end{equation}
+
+Así,
+
+\begin{align}
+    B(k\mid N,p)
+    &\approx
+    \frac{
+        \lambda^k e^{-k}e^{-\lambda}
+    }{
+        k!e^{-k}
+    }
+    \\[1ex]
+    &=
+    \frac{\lambda^k e^{-\lambda}}{k!}.
+\end{align}
+
+
+% ============================================================
+\section{Distribución de Poisson}
+% ============================================================
+
+En consecuencia, obtenemos la distribución de Poisson:
+
+\begin{equation}
+    \boxed{
+    P(k\mid\lambda)
+    =
+    \frac{\lambda^k e^{-\lambda}}{k!}
+    }.
+\end{equation}
+
+
+% ============================================================
+\subsection{Normalización}
+% ============================================================
+
+Recordemos la expansión exponencial
+
+\begin{equation}
+    \sum_{k=0}^{\infty}
+    \frac{\lambda^k}{k!}
+    =
+    e^\lambda.
+\end{equation}
+
+Entonces,
+
+\begin{align}
+    \sum_{k=0}^{\infty}P(k\mid\lambda)
+    &=
+    \sum_{k=0}^{\infty}
+    \frac{\lambda^k e^{-\lambda}}{k!}
+    \\
+    &=
+    e^{-\lambda}
+    \sum_{k=0}^{\infty}
+    \frac{\lambda^k}{k!}
+    \\
+    &=
+    e^{-\lambda}e^\lambda
+    \\
+    &=1.
+\end{align}
+
+Por lo tanto,
+
+\begin{equation}
+    \boxed{
+    \sum_k P(k\mid\lambda)=1
+    }.
+\end{equation}
+
+También se cumple
+
+\begin{equation}
+    \frac{d}{d\lambda}
+    \sum_k
+    \frac{\lambda^k e^{-\lambda}}{k!}
+    =
+    0.
+\end{equation}
+
+
+% ============================================================
+\section{Aproximación gaussiana de la distribución de Poisson}
+% ============================================================
+
+Partimos de
+
+\begin{equation}
+    P(k\mid\lambda)
+    =
+    \frac{e^{-\lambda}\lambda^k}{k!}.
+\end{equation}
+
+Tomando logaritmo,
+
+\begin{align}
+    \ln P(k\mid\lambda)
+    &=
+    \ln
+    \left[
+        \frac{e^{-\lambda}\lambda^k}{k!}
+    \right]
+    \\
+    &=
+    -\lambda+k\ln\lambda-\ln k!.
+\end{align}
+
+Utilizando nuevamente la aproximación de Stirling,
+
+\begin{equation}
+    k!
+    \approx
+    \sqrt{2\pi k}
+    \left(\frac{k}{e}\right)^k,
+\end{equation}
+
+tenemos
+
+\begin{equation}
+    \ln k!
+    \approx
+    \frac{1}{2}\ln(2\pi k)
+    +
+    k\ln k-k.
+\end{equation}
+
+Por lo tanto,
+
+\begin{align}
+    \ln P(k\mid\lambda)
+    &\approx
+    -\lambda
+    +
+    k\ln\lambda
+    -
+    \frac{1}{2}\ln(2\pi k)
+    -
+    k\ln k
+    +
+    k
+    \\
+    &=
+    k\ln\lambda
+    -
+    \lambda
+    -
+    k\ln k
+    -
+    \ln\sqrt{2\pi}
+    -
+    \frac{1}{2}\ln k
+    +
+    k.
+\end{align}
+
+
+% ============================================================
+\subsection{Máximo de la distribución}
+% ============================================================
+
+Consideramos $k$ como una variable continua y derivamos:
+
+\begin{align}
+    \frac{d}{dk}\ln P(k\mid\lambda)
+    &=
+    \ln\lambda
+    -
+    (\ln k+1)
+    -
+    \frac{1}{2k}
+    +
+    1
+    \\
+    &=
+    \ln\lambda
+    -
+    \ln k
+    -
+    \frac{1}{2k}.
+\end{align}
+
+Sea $\hat{k}$ el valor correspondiente al máximo. Entonces,
+
+\begin{equation}
+    \ln\lambda
+    -
+    \ln\hat{k}
+    -
+    \frac{1}{2\hat{k}}
+    =
+    0.
+\end{equation}
+
+Para $\lambda\gg1$,
+
+\begin{equation}
+    \frac{1}{2\hat{k}}
+    \approx
+    \frac{1}{2\lambda}
+    \approx
+    0,
+\end{equation}
+
+por lo que
+
+\begin{equation}
+    \boxed{
+    \hat{k}\approx\lambda
+    }.
+\end{equation}
+
+
+% ============================================================
+\subsection{Expansión alrededor del máximo}
+% ============================================================
+
+Realizamos una expansión de Taylor de $\ln P(k\mid\lambda)$ alrededor
+de $k=\hat{k}$:
+
+\begin{align}
+    \ln P(k\mid\lambda)
+    \approx{}&
+    \ln P(\hat{k}\mid\lambda)
+    +
+    (k-\hat{k})
+    \left.
+    \frac{d\ln P(k\mid\lambda)}{dk}
+    \right|_{\hat{k}}
+    \\
+    &+
+    \frac{(k-\hat{k})^2}{2!}
+    \left.
+    \frac{d^2\ln P(k\mid\lambda)}{dk^2}
+    \right|_{\hat{k}}
+    +\cdots.
+\end{align}
+
+Como $\hat{k}$ corresponde al máximo,
+
+\begin{equation}
+    \left.
+    \frac{d\ln P(k\mid\lambda)}{dk}
+    \right|_{\hat{k}}
+    =
+    0.
+\end{equation}
+
+Evaluando $\ln P$ alrededor de $\hat{k}\approx\lambda$,
+
+\begin{align}
+    \ln P(\hat{k}\mid\lambda)
+    &\approx
+    \hat{k}\ln\lambda
+    -
+    \lambda
+    -
+    \hat{k}\ln\hat{k}
+    -
+    \ln\sqrt{2\pi}
+    -
+    \frac{1}{2}\ln\hat{k}
+    +
+    \hat{k}
+    \\
+    &\approx
+    -\frac{1}{2}\ln(2\pi\lambda)
+    \\
+    &=
+    -\ln\sqrt{2\pi\lambda}.
+\end{align}
+
+La segunda derivada es
+
+\begin{equation}
+    \frac{d^2}{dk^2}\ln P(k\mid\lambda)
+    =
+    -\frac{1}{k}
+    +
+    \frac{1}{2k^2}.
+\end{equation}
+
+Evaluando en $k=\hat{k}\approx\lambda$,
+
+\begin{equation}
+    \left.
+    \frac{d^2}{dk^2}\ln P(k\mid\lambda)
+    \right|_{\hat{k}}
+    \approx
+    -\frac{1}{\lambda}
+    +
+    \frac{1}{2\lambda^2}
+    \approx
+    -\frac{1}{\lambda}.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    \ln P(k\mid\lambda)
+    \approx
+    -\ln\sqrt{2\pi\lambda}
+    -
+    \frac{(k-\lambda)^2}{2\lambda}.
+\end{equation}
+
+Exponentiando,
+
+\begin{align}
+    P(k\mid\lambda)
+    &\approx
+    \exp
+    \left[
+        -\ln\sqrt{2\pi\lambda}
+        -
+        \frac{(k-\lambda)^2}{2\lambda}
+    \right]
+    \\
+    &=
+    \frac{1}{\sqrt{2\pi\lambda}}
+    \exp
+    \left[
+        -\frac{(k-\lambda)^2}{2\lambda}
+    \right].
+\end{align}
+
+Esta expresión tiene la forma de una distribución normal,
+
+\begin{equation}
+    \boxed{
+    \mathcal{N}(k\mid\mu,\sigma^2)
+    =
+    \frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp
+    \left[
+        -\frac{(k-\mu)^2}{2\sigma^2}
+    \right]
+    }.
+\end{equation}
+
+Comparando ambas expresiones,
+
+\begin{equation}
+    \boxed{
+    \mu=\lambda,
+    \qquad
+    \sigma^2=\lambda
+    }.
+\end{equation}
+
+Así, para valores grandes de $\lambda$,
+
+\begin{equation}
+    \boxed{
+    \operatorname{Poisson}(\lambda)
+    \approx
+    \mathcal{N}(\lambda,\lambda)
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Normalización de la distribución normal}
+% ============================================================
+
+Consideremos una distribución gaussiana de la forma
+
+\begin{equation}
+    p(x)
+    =
+    N
+    \exp
+    \left[
+        -\frac{(x-x_0)^2}{2\sigma^2}
+    \right],
+\end{equation}
+
+donde $N$ es la constante de normalización.
+
+La condición de normalización es
+
+\begin{equation}
+    \int_{-\infty}^{+\infty}
+    N
+    e^{-\frac{(x-x_0)^2}{2\sigma^2}}
+    \,dx
+    =
+    1.
+\end{equation}
+
+Para calcular la integral, definimos
+
+\begin{equation}
+    I
+    =
+    \int_{-\infty}^{+\infty}
+    N
+    e^{-\frac{(x-x_0)^2}{2\sigma^2}}
+    \,dx.
+\end{equation}
+
+Entonces,
+
+\begin{align}
+    I^2
+    &=
+    \left(
+    \int_{-\infty}^{+\infty}
+    N
+    e^{-\frac{(x-x_0)^2}{2\sigma^2}}
+    \,dx
+    \right)
+    \left(
+    \int_{-\infty}^{+\infty}
+    N
+    e^{-\frac{(y-y_0)^2}{2\sigma^2}}
+    \,dy
+    \right)
+    \\
+    &=
+    \int_{-\infty}^{+\infty}
+    \int_{-\infty}^{+\infty}
+    N^2
+    \exp
+    \left[
+        -\frac{
+            (x-x_0)^2+(y-y_0)^2
+        }{2\sigma^2}
+    \right]
+    dx\,dy.
+\end{align}
+
+Utilizamos coordenadas polares:
+
+\begin{equation}
+    (x-x_0)^2+(y-y_0)^2=r^2,
+\end{equation}
+
+con
+
+\begin{equation}
+    dx\,dy=r\,dr\,d\theta.
+\end{equation}
+
+Así,
+
+\begin{align}
+    I^2
+    &=
+    \int_0^{2\pi}
+    \int_0^\infty
+    N^2
+    e^{-\frac{r^2}{2\sigma^2}}
+    r\,dr\,d\theta.
+\end{align}
+
+Realizamos el cambio de variable
+
+\begin{equation}
+    u=\frac{r^2}{2\sigma^2},
+\end{equation}
+
+de donde
+
+\begin{equation}
+    du
+    =
+    \frac{r\,dr}{\sigma^2},
+    \qquad
+    r\,dr=\sigma^2du.
+\end{equation}
+
+Entonces,
+
+\begin{align}
+    I^2
+    &=
+    \int_0^{2\pi}
+    \int_0^\infty
+    N^2e^{-u}\sigma^2
+    \,du\,d\theta
+    \\
+    &=
+    2\pi N^2\sigma^2
+    \int_0^\infty e^{-u}\,du
+    \\
+    &=
+    2\pi N^2\sigma^2.
+\end{align}
+
+Como $I=1$,
+
+\begin{equation}
+    2\pi N^2\sigma^2=1.
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+    N^2
+    =
+    \frac{1}{2\pi\sigma^2},
+\end{equation}
+
+y finalmente,
+
+\begin{equation}
+    \boxed{
+    N
+    =
+    \frac{1}{\sqrt{2\pi\sigma^2}}
+    =
+    \frac{1}{\sqrt{2\pi}\sigma}
+    }.
+\end{equation}
+
+
+% ============================================================
+\section{Distribución normal multivariada}
+% ============================================================
+
+En el caso multivariado,
+
+\begin{equation}
+    \mathbf{x}\in\mathbb{R}^N,
+    \qquad
+    \boldsymbol{\mu}\in\mathbb{R}^N,
+\end{equation}
+
+y la matriz de covarianza es
+
+\begin{equation}
+    \boldsymbol{\Sigma}\in\mathbb{R}^{N\times N}.
+\end{equation}
+
+La distribución normal multivariada está dada por
+
+\begin{equation}
+    \boxed{
+    \mathcal{N}
+    (\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+    =
+    \frac{1}{
+        (2\pi)^{N/2}
+        |\boldsymbol{\Sigma}|^{1/2}
+    }
+    \exp
+    \left[
+        -\frac{1}{2}
+        (\mathbf{x}-\boldsymbol{\mu})^T
+        \boldsymbol{\Sigma}^{-1}
+        (\mathbf{x}-\boldsymbol{\mu})
+    \right]
+    }.
+\end{equation}
+
+El término
+
+\begin{equation}
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu})
+\end{equation}
+
+es un escalar, es decir,
+
+\begin{equation}
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu})
+    \in\mathbb{R}.
+\end{equation}
+
+En términos de dimensiones,
+
+\begin{equation}
+    \mathbb{R}^{1\times N}
+    \times
+    \mathbb{R}^{N\times N}
+    \times
+    \mathbb{R}^{N\times 1}
+    \longrightarrow
+    \mathbb{R}.
+\end{equation}
+
+\end{document}
