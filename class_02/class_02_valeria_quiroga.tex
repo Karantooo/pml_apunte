@@ -1,0 +1,664 @@
+\documentclass{article}
+
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{bm}
+
+\title{Probabilistic Machine Learning - Class 02}
+\author{Valeria Quiroga\quad | \quad 17/08/2026}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Binomial Distribution and the Poisson Limit}
+
+The binomial distribution is given by
+
+\begin{equation}
+\operatorname{Bin}(k\mid N,p)
+=
+\binom{N}{k}p^k(1-p)^{N-k}
+=
+\frac{N!}{k!(N-k)!}p^k(1-p)^{N-k}.
+\end{equation}
+
+\subsection{Stirling Approximation}
+
+Recall that
+
+\begin{equation}
+N!
+=
+\int_0^\infty x^N e^{-x}\,dx
+=
+\Gamma(N),
+\footnotemark
+\end{equation}
+\footnotetext{Pierluigi wrote that, but gpt says its $\Gamma(N+1)$.}
+
+where $\Gamma$ is the Gamma function.
+
+For large $N$,
+
+\begin{equation}
+N!
+\approx
+\sqrt{2\pi N}
+\left(\frac{N}{e}\right)^N.
+\end{equation}
+
+This is Stirling's approximation.
+
+As $N\to\infty$, the binomial distribution tends asymptotically to the Poisson distribution.
+
+Using Stirling's approximation,
+
+\begin{align}
+\operatorname{Bin}(k\mid N,p)
+&\approx
+\frac{
+\sqrt{2\pi N}\left(\frac{N}{e}\right)^N
+}{
+k!\sqrt{2\pi(N-k)}
+\left(\frac{N-k}{e}\right)^{N-k}
+}
+p^k(1-p)^{N-k}
+\\[4pt]
+&=
+\sqrt{\frac{N}{N-k}}
+\frac{N^N}{(N-k)^{N-k}}
+\frac{e^{-k}}{k!}
+p^k(1-p)^{N-k}.
+\end{align}
+
+For $N\to\infty$, we have $N\gg k$, so
+
+\begin{equation}
+\sqrt{\frac{N}{N-k}}\approx 1.
+\end{equation}
+
+Define
+
+\begin{equation}
+\lambda = Np,
+\qquad
+p=\frac{\lambda}{N}.
+\end{equation}
+
+Then
+
+\begin{align}
+\operatorname{Bin}(k\mid N,p)
+&\approx
+\frac{
+N^N
+}{
+(N-k)^{N-k}
+}
+\frac{e^{-k}}{k!}
+\left(\frac{\lambda}{N}\right)^k
+\left(1-\frac{\lambda}{N}\right)^{N-k}
+\\[4pt]
+&=
+\frac{
+\lambda^k
+\left(1-\frac{\lambda}{N}\right)^{N-k}
+e^{-\lambda}
+}{
+\left(1-\frac{k}{N}\right)^{N-k}k!
+}.
+\end{align}
+
+Using
+
+\begin{equation}
+\lim_{N\to\infty}
+\left(1-\frac{x}{N}\right)^N
+=
+e^{-x},
+\end{equation}
+
+we obtain
+
+\begin{align}
+\operatorname{Bin}(k\mid N,p)
+&\approx
+\frac{
+\lambda^k
+\left(1-\frac{\lambda}{N}\right)^N
+e^{-\lambda}
+}{
+\left(1-\frac{k}{N}\right)^N k!
+}
+\\[4pt]
+&\approx
+\frac{
+\lambda^k e^{-\lambda}
+}{
+k!
+}.
+\end{align}
+
+Therefore,
+
+\begin{equation}
+P(k\mid\lambda)
+=
+\frac{\lambda^k e^{-\lambda}}{k!},
+\end{equation}
+
+which is the \textbf{Poisson distribution}.
+
+Here, $\lambda$ is the expected value and the variance:
+
+\begin{equation}
+\mathbb{E}[K]=\lambda,
+\qquad
+\operatorname{Var}(K)=\lambda.
+\end{equation}
+
+The Poisson distribution is used for experiments describing the occurrence of something that happens within a certain time range.
+
+For example,
+
+\begin{equation}
+\lambda = r_0 t,
+\end{equation}
+
+where $r_0$ is a rate and $t$ is a time interval.
+
+
+\section{Normalization of the Poisson Distribution}
+
+To prove that the distribution is normalized,
+
+\begin{align}
+\sum_k P(k\mid\lambda)
+&=
+\sum_k
+\frac{\lambda^k e^{-\lambda}}{k!}
+\\
+&=
+e^{-\lambda}
+\sum_k\frac{\lambda^k}{k!}
+\\
+&=
+e^{-\lambda}e^\lambda
+\\
+&=1.
+\end{align}
+
+We use the Taylor expansion
+
+\begin{equation}
+\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}
+=
+e^\lambda.
+\end{equation}
+
+Thus,
+
+\begin{equation}
+\sum_k
+\frac{\lambda^k e^{-\lambda}}{k!}
+=1.
+\end{equation}
+
+
+\section{Poisson Distribution for Large $\lambda$}
+
+What happens to the Poisson distribution when $\lambda$ is large?
+
+\begin{equation}
+\lambda\gg1
+\qquad\Longrightarrow\qquad
+\lambda\to\infty.
+\end{equation}
+
+The Poisson distribution is
+
+\begin{equation}
+P(k\mid\lambda)
+=
+\frac{e^{-\lambda}\lambda^k}{k!}.
+\end{equation}
+
+Taking the logarithm,
+
+\begin{align}
+\ln P(k\mid\lambda)
+&=
+\ln\left[
+\frac{e^{-\lambda}\lambda^k}{k!}
+\right]
+\\
+&=
+\ln e^{-\lambda}
++
+\ln\lambda^k
+-
+\ln k!
+\\
+&=
+-\lambda+k\ln\lambda-\ln k!.
+\end{align}
+
+For large $k$, use Stirling's approximation,
+
+\begin{equation}
+k!
+\approx
+\sqrt{2\pi k}
+\left(\frac{k}{e}\right)^k.
+\end{equation}
+
+Therefore,
+
+\begin{align}
+\ln(k!)
+&\approx
+\ln\left[
+\sqrt{2\pi k}
+\left(\frac{k}{e}\right)^k
+\right]
+\\
+&=
+\ln\sqrt{2\pi k}
++
+k\ln k-k.
+\end{align}
+
+Hence,
+
+\begin{align}
+\ln P(k\mid\lambda)
+&\approx
+-\lambda
++k\ln\lambda
+-\ln\sqrt{2\pi k}
+-k\ln k+k.
+\end{align}
+
+Differentiating with respect to $k$,
+
+\begin{align}
+\frac{d\ln P(k\mid\lambda)}{dk}
+&=
+\ln\lambda
+-
+\left(\ln k+\frac{k}{k}\right)
+-\frac{1}{2k}
++1
+\\
+&=
+\ln\lambda-\ln k-\frac{1}{2k}.
+\end{align}
+
+For $\lambda\to\infty$,
+
+\begin{equation}
+\ln\lambda-\ln k-\frac{1}{2k}=0.
+\end{equation}
+
+Thus with $\hat{k}$ the expected value of k,
+
+\begin{equation}
+\ln\lambda-\ln\hat{k}
+-\frac{1}{2\hat{k}}
+=0.
+\end{equation}
+
+For large $\lambda$, $\hat{k}$ is also large, so
+
+\begin{equation}
+\frac{1}{2\hat{k}}
+\approx
+\frac{1}{2\lambda}
+\approx0.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+\hat{k}\approx\lambda.
+\end{equation}
+
+
+\section{Taylor Expansion Around the Maximum}
+
+Expand $\ln P(k\mid\lambda)$ around its maximum $\hat{k}$:
+
+\begin{align}
+\ln P(k\mid\lambda)
+\approx{}&
+\ln P(\hat{k}\mid\lambda)
++
+(k-\hat{k})
+\left.
+\frac{d\ln P(k\mid\lambda)}{dk}
+\right|_{\hat{k}}
+\\
+&+
+\frac{(k-\hat{k})^2}{2!}
+\left.
+\frac{d^2\ln P(k\mid\lambda)}{dk^2}
+\right|_{\hat{k}}
++
+O(k^3).
+\end{align}
+
+At the maximum,
+
+\begin{equation}
+\left.
+\frac{d\ln P(k\mid\lambda)}{dk}
+\right|_{\hat{k}}
+=0.
+\end{equation}
+
+The second derivative is
+
+\begin{equation}
+\frac{d^2\ln P(k\mid\lambda)}{dk^2}
+=
+-\frac{1}{k}
++
+\frac{1}{2k^2}.
+\end{equation}
+
+Evaluated at $\hat{k}$,
+
+\begin{align}
+\left.
+\frac{d^2\ln P(k\mid\lambda)}{dk^2}
+\right|_{\hat{k}}
+&=
+-\frac{1}{\lambda}
++
+\frac{1}{2\lambda^2}
+\\
+&\approx
+-\frac{1}{\lambda}.
+\end{align}
+
+Thus, around the maximum,
+
+\begin{equation}
+\ln P(k\mid\lambda)
+\approx
+\ln P(\hat{k}\mid\lambda)
+-
+\frac{(k-\lambda)^2}{2\lambda}
++
+O(k^3).
+\end{equation}
+
+At the maximum,
+
+\begin{equation}
+\ln P(\hat{k}\mid\lambda)
+\approx
+-\ln\sqrt{2\pi\lambda}.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+\ln P(k\mid\lambda)
+\approx
+-\ln\sqrt{2\pi\lambda}
+-
+\frac{(k-\lambda)^2}{2\lambda}
++
+O(k^3).
+\end{equation}
+
+Exponentiating,
+
+\begin{align}
+P(k\mid\lambda)
+&\approx
+\exp\left[
+-\ln\sqrt{2\pi\lambda}
+-
+\frac{(k-\lambda)^2}{2\lambda}
+\right]
+\\
+&=
+\frac{1}{\sqrt{2\pi\lambda}}
+\exp\left[
+-\frac{(k-\lambda)^2}{2\lambda}
+\right].
+\end{align}
+
+
+\section{Gaussian Distribution}
+
+Identifying
+
+\begin{equation}
+\lambda=\sigma^2,
+\qquad
+\lambda=\mu,
+\end{equation}
+
+gives
+
+\begin{equation}
+P(k\mid\lambda)
+\approx
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left[
+-\frac{(k-\mu)^2}{2\sigma^2}
+\right].
+\end{equation}
+
+This is the Gaussian distribution,
+
+\begin{equation}
+\mathcal{N}(k\mid\mu,\sigma^2).
+\end{equation}
+
+The Gaussian is one of the most commonly assumed distributions for random variables
+(but not always).
+
+It cannot be chosen for strictly positive variables, since a Gaussian has support over
+the entire real line.
+
+
+\section{Normalization of the Gaussian}
+
+Consider
+
+\begin{equation}
+\int_{-\infty}^{\infty}
+N
+\exp\left[
+-\frac{(x-x_0)^2}{2\sigma^2}
+\right]dx
+=1.
+\end{equation}
+
+We must determine $N$.
+
+Instead of calculating the integral directly, calculate its square:
+
+\begin{align}
+\left(
+\int_{-\infty}^{\infty}
+N
+\exp\left[
+-\frac{(x-x_0)^2}{2\sigma^2}
+\right]dx
+\right)^2
+&=
+\int_{-\infty}^{\infty}
+\int_{-\infty}^{\infty}
+N^2
+\exp\left[
+-\frac{(x-x_0)^2}{2\sigma^2}
+\right]
+\\
+&\qquad\qquad\times
+\exp\left[
+-\frac{(y-y_0)^2}{2\sigma^2}
+\right]
+\,dx\,dy
+\\
+&=
+\int_{-\infty}^{\infty}
+\int_{-\infty}^{\infty}
+N^2
+\exp\left[
+-\frac{(x-x_0)^2+(y-y_0)^2}
+{2\sigma^2}
+\right]
+dx\,dy.
+\end{align}
+
+
+\section{Gaussian Normalization Using Polar Coordinates}
+
+Change variables to a polar coordinate system:
+
+\begin{equation}
+(x-x_0)^2+(y-y_0)^2=r^2.
+\end{equation}
+
+The Jacobian is
+
+\begin{equation}
+|dx\,dy|
+=
+r\,dr\,d\theta.
+\end{equation}
+
+Define
+
+\begin{equation}
+u=\frac{r^2}{2\sigma^2},
+\end{equation}
+
+so that
+
+\begin{equation}
+du
+=
+\frac{2r\,dr}{2\sigma^2}
+=
+\frac{r\,dr}{\sigma^2}.
+\end{equation}
+
+Therefore,
+
+\begin{align}
+\left(
+\int_{-\infty}^{\infty}
+N
+e^{-\frac{(x-x_0)^2}{2\sigma^2}}
+dx
+\right)^2
+&=
+\int_0^{2\pi}
+\int_0^\infty
+N^2
+e^{-\frac{r^2}{2\sigma^2}}
+r\,dr\,d\theta
+\\
+&=
+\int_0^{2\pi}
+N^2
+\int_0^\infty
+e^{-u}\sigma^2\,du\,d\theta
+\\
+&=
+\int_0^{2\pi}
+N^2\,d\theta
+\int_0^\infty
+e^{-u}\sigma^2\,du
+\\
+&=
+2\pi N^2\sigma^2
+\int_0^\infty e^{-u}\,du
+\\
+&=
+2\pi N^2\sigma^2
+\left[-e^{-u}\right]_0^\infty
+\\
+&=
+2\pi N^2\sigma^2.
+\end{align}
+
+For the Gaussian distribution to be normalized, set this equal to $1$:
+
+\begin{equation}
+2\pi N^2\sigma^2=1.
+\end{equation}
+
+Thus,
+
+\begin{equation}
+N^2=\frac{1}{2\pi\sigma^2},
+\end{equation}
+
+and
+
+\begin{equation}
+N=\frac{1}{\sqrt{2\pi\sigma^2}}.
+\end{equation}
+
+
+\section{Multivariate Gaussian Distribution}
+
+The multivariate Gaussian distribution is
+
+\begin{equation}
+\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\Sigma)
+=
+\frac{1}{(2\pi)^{n/2}}
+\frac{1}{|\Sigma|^{1/2}}
+\exp\left\{
+-\frac{1}{2}
+(\mathbf{x}-\boldsymbol{\mu})^T
+\Sigma^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+\right\}.
+\end{equation}
+
+Here,
+
+\begin{itemize}
+    \item $\mathbf{x}$ and $\boldsymbol{\mu}$ are vector variables.
+    \item $\boldsymbol{\mu}$ is the expected value.
+    \item $\Sigma$ is the covariance matrix.
+\end{itemize}
+
+The term
+
+\begin{equation}
+Q:
+V\times V\rightarrow\mathbb{R}
+\end{equation}
+
+or
+
+\begin{equation}
+Q:
+\mathbb{R}^D\times\mathbb{R}^D\rightarrow\mathbb{R}
+\end{equation}
+
+is a \textbf{quadratic form}.
+
+
+\section{Poisson Distribution: Interpretation}
+
+The Poisson distribution describes experiments or events that occur within a block of time.
+
+\begin{equation}
+\#\text{ trials: large}
+\qquad
+\#\text{ events: low}.
+\end{equation}
+
+\end{document}
