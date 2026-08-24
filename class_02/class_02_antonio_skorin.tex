@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 2}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{The binomial and its large-\(N\) limit}
+
+Recall the binomial distribution introduced in the previous class,
+\[
+    \operatorname{Bin}(k \mid N, p)
+    =
+    \binom{N}{k} p^k (1-p)^{N-k}
+    =
+    \frac{N!}{k!\,(N-k)!}\, p^k (1-p)^{N-k}.
+\]
+We study the regime of many trials, \(N \to \infty\) with \(N \gg k\), while
+holding the expected number of successes fixed by setting
+\[
+    \lambda = Np,
+    \qquad\text{so that}\qquad
+    p = \frac{\lambda}{N}.
+\]
+In this limit the binomial collapses to a one-parameter distribution --- the
+Poisson distribution --- as we show below. The main technical tool is
+Stirling's approximation for the factorials appearing in \(\binom{N}{k}\).
+
+\section{The Gamma function and Stirling's approximation}
+
+The factorial extends to the Gamma function through the integral
+representation
+\[
+    N!
+    =
+    \int_0^\infty x^N e^{-x}\, \mathrm{d}x
+    =
+    \Gamma(N + 1).
+\]
+% Correction: the handwritten notes write this integral as Gamma(N); the
+% integral of x^N e^{-x} over (0, infinity) equals N! = Gamma(N+1), not
+% Gamma(N). Corrected here.
+For large \(N\) this integral is dominated by a sharp peak in its integrand,
+and a Laplace (saddle-point) analysis of that peak yields Stirling's
+approximation
+\[
+    N!
+    \approx
+    \sqrt{2\pi N}\, \left(\frac{N}{e}\right)^{N}.
+\]
+We will use this form twice: first to take the binomial to the Poisson, and
+later to take the Poisson to a Gaussian.
+
+\section{From the binomial to the Poisson distribution}
+
+\noindent\textbf{Theorem.} As \(N \to \infty\) with \(\lambda = Np\) held
+fixed, \(\operatorname{Bin}(k \mid N, p)\) tends to the Poisson distribution
+\(\lambda^k e^{-\lambda} / k!\).
+
+\medskip
+
+\noindent\textbf{Proof.} Applying Stirling's approximation to the factorials
+\(N!\) and \((N-k)!\) in the binomial coefficient (the \(k!\) is left as is),
+\[
+    \operatorname{Bin}(k \mid N, p)
+    =
+    \frac{N!}{k!\,(N-k)!}\, p^k (1-p)^{N-k}
+    \approx
+    \frac{
+        \sqrt{2\pi N}\,\left(\frac{N}{e}\right)^{N}
+    }{
+        k!\,\sqrt{2\pi(N-k)}\,\left(\frac{N-k}{e}\right)^{N-k}
+    }\,
+    p^k (1-p)^{N-k}.
+\]
+The factors of \(e\) combine as \(e^{-N}/e^{-(N-k)} = e^{-k}\), and the square
+roots combine as \(\sqrt{N/(N-k)}\), so
+\[
+    \operatorname{Bin}(k \mid N, p)
+    \approx
+    \sqrt{\frac{N}{N-k}}\;
+    \frac{N^{N}}{(N-k)^{N-k}}\;
+    \frac{e^{-k}}{k!}\;
+    p^k (1-p)^{N-k}.
+\]
+Write \(N - k = N\bigl(1 - \tfrac{k}{N}\bigr)\), so that
+\((N-k)^{N-k} = N^{N-k}\bigl(1 - \tfrac{k}{N}\bigr)^{N-k}\) and hence
+\(N^{N}/(N-k)^{N-k} = N^{k}\bigl(1 - \tfrac{k}{N}\bigr)^{-(N-k)}\). Substituting
+also \(p = \lambda/N\), the factor \(N^{k} p^{k} = \lambda^{k}\), and
+\[
+    \operatorname{Bin}(k \mid N, p)
+    \approx
+    \sqrt{\frac{N}{N-k}}\;
+    \frac{\lambda^{k} e^{-k}}{k!}\;
+    \frac{\bigl(1 - \tfrac{\lambda}{N}\bigr)^{N-k}}
+         {\bigl(1 - \tfrac{k}{N}\bigr)^{N-k}}.
+\]
+Now let \(N \to \infty\) with \(k\) and \(\lambda\) fixed. The prefactor
+\(\sqrt{N/(N-k)} \to 1\), and using the standard limit
+\[
+    \lim_{N \to \infty}\left(1 - \frac{x}{N}\right)^{N} = e^{-x},
+    \qquad\text{together with}\qquad
+    N - k \simeq N,
+\]
+we get \(\bigl(1 - \tfrac{\lambda}{N}\bigr)^{N-k} \to e^{-\lambda}\) and
+\(\bigl(1 - \tfrac{k}{N}\bigr)^{N-k} \to e^{-k}\). The factor \(e^{-k}\) in the
+denominator cancels the \(e^{-k}\) already present, leaving
+\[
+    \operatorname{Bin}(k \mid N, p)
+    \;\xrightarrow[N \to \infty]{}\;
+    \frac{\lambda^{k} e^{-\lambda}}{k!}.
+    \qquad\blacksquare
+\]
+% Reconstructed: page 7 of the handwritten notes (the explicit N -> infinity
+% limit) is water-damaged and largely illegible. The algebra above fills in
+% that gap, following the same Stirling route the notes had started on page 6.
+
+\section{The Poisson distribution}
+
+The limit above defines the Poisson distribution with rate \(\lambda\),
+\[
+    P(k \mid \lambda)
+    =
+    \frac{\lambda^{k} e^{-\lambda}}{k!},
+    \qquad k = 0, 1, 2, \ldots
+\]
+It is properly normalized: using the power series
+\(\sum_{k=0}^{\infty} \lambda^k / k! = e^{\lambda}\),
+\[
+    \sum_{k=0}^{\infty} P(k \mid \lambda)
+    =
+    e^{-\lambda} \sum_{k=0}^{\infty} \frac{\lambda^{k}}{k!}
+    =
+    e^{-\lambda} e^{\lambda}
+    =
+    1.
+\]
+
+\section{Gaussian approximation of the Poisson (\(\lambda \to \infty\))}
+
+For large \(\lambda\) the Poisson distribution is sharply peaked, and a Laplace
+approximation about its peak turns it into a Gaussian. It is convenient to work
+with the logarithm of the pmf,
+\[
+    \ln P(k \mid \lambda)
+    =
+    \ln\!\left[\frac{e^{-\lambda}\lambda^{k}}{k!}\right]
+    =
+    -\lambda + k \ln \lambda - \ln k!.
+\]
+Treating \(k\) as a continuous variable and applying Stirling in the form
+\(\ln k! \approx \tfrac12 \ln(2\pi k) + k \ln k - k\),
+\[
+    \ln P(k \mid \lambda)
+    \approx
+    -\lambda + k \ln \lambda
+    - \tfrac12 \ln(2\pi k) - k \ln k + k.
+\]
+% Correction: on page 8 the sign of the (1/2)ln(2 pi k) term is written as +;
+% since it comes from - ln(k!), it must be negative, as written here. The
+% subsequent derivative in the notes already uses the correct (negative) sign.
+
+\subsection*{Locating the maximum}
+
+Differentiating with respect to \(k\),
+\[
+    \frac{\mathrm{d}}{\mathrm{d}k} \ln P(k \mid \lambda)
+    =
+    \ln \lambda - (\ln k + 1) - \frac{1}{2k} + 1
+    =
+    \ln \lambda - \ln k - \frac{1}{2k}.
+\]
+Let \(\hat{k}\) denote the location of the maximum, where this derivative
+vanishes,
+\[
+    \ln \lambda - \ln \hat{k} - \frac{1}{2\hat{k}} = 0.
+\]
+For \(\lambda \gg 1\) the peak sits near \(\hat{k} \approx \lambda\), so
+\(\tfrac{1}{2\hat{k}} \approx \tfrac{1}{2\lambda} \approx 0\) is negligible next
+to the logarithmic terms, and to leading order
+\[
+    \ln \lambda - \ln \hat{k} = 0
+    \quad\Longrightarrow\quad
+    \hat{k} \approx \lambda.
+\]
+
+\subsection*{Expansion about the maximum}
+
+We Taylor-expand \(\ln P(k \mid \lambda)\) about \(k = \hat{k}\):
+\[
+    \ln P(k \mid \lambda)
+    \approx
+    \ln P(\hat{k} \mid \lambda)
+    + (k - \hat{k})
+      \left.\frac{\mathrm{d}\ln P}{\mathrm{d}k}\right|_{\hat{k}}
+    + \frac{(k - \hat{k})^{2}}{2}
+      \left.\frac{\mathrm{d}^{2}\ln P}{\mathrm{d}k^{2}}\right|_{\hat{k}}
+    + \cdots
+\]
+% Reconstructed: page 8 ends at this Taylor expansion; the remainder of the
+% derivation (evaluating the terms and exponentiating) is completed below.
+The first-order term vanishes because \(\hat{k}\) is a maximum. The second
+derivative is
+\[
+    \frac{\mathrm{d}^{2}}{\mathrm{d}k^{2}} \ln P(k \mid \lambda)
+    =
+    -\frac{1}{k} + \frac{1}{2k^{2}},
+    \qquad
+    \left.\frac{\mathrm{d}^{2}\ln P}{\mathrm{d}k^{2}}\right|_{\hat{k} \approx \lambda}
+    \approx
+    -\frac{1}{\lambda} + \frac{1}{2\lambda^{2}}
+    \approx
+    -\frac{1}{\lambda}.
+\]
+Evaluating the constant term at \(\hat{k} = \lambda\), the \(\lambda\)-linear
+and \(k\ln\lambda\) pieces cancel,
+\[
+    \ln P(\hat{k} \mid \lambda)
+    \approx
+    -\lambda + \lambda \ln \lambda - \tfrac12 \ln(2\pi\lambda) - \lambda \ln \lambda + \lambda
+    =
+    -\tfrac12 \ln(2\pi\lambda).
+\]
+Collecting the surviving terms,
+\[
+    \ln P(k \mid \lambda)
+    \approx
+    -\tfrac12 \ln(2\pi\lambda) - \frac{(k - \lambda)^{2}}{2\lambda}.
+\]
+
+\subsection*{Result}
+
+Exponentiating,
+\[
+    P(k \mid \lambda)
+    \approx
+    \frac{1}{\sqrt{2\pi\lambda}}\,
+    \exp\!\left[-\frac{(k - \lambda)^{2}}{2\lambda}\right],
+\]
+which is exactly a normal density
+\[
+    \mathcal{N}(k \mid \mu, \sigma^{2})
+    =
+    \frac{1}{\sqrt{2\pi\sigma^{2}}}\,
+    \exp\!\left[-\frac{(k - \mu)^{2}}{2\sigma^{2}}\right]
+\]
+with
+\[
+    \mu = \lambda,
+    \qquad
+    \sigma^{2} = \lambda.
+\]
+Thus, for large \(\lambda\), the Poisson distribution is well approximated by a
+Gaussian with equal mean and variance,
+\[
+    \operatorname{Poisson}(\lambda)
+    \;\approx\;
+    \mathcal{N}(\lambda, \lambda).
+\]
+
+\end{document}

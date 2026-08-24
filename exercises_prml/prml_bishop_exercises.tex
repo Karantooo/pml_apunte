@@ -328,6 +328,44 @@ Substituting back,
 so the maximum-likelihood variance is biased, underestimating \(\sigma^2\) by
 the factor \(\tfrac{N-1}{N}\).
 
+\problem{Problem 1.14}
+
+Any square matrix \(M=(w_{ij})\) can be written as the sum of a symmetric and an
+antisymmetric matrix,
+\[
+    w_{ij}=w_{ij}^{S}+w_{ij}^{A},
+    \qquad
+    w_{ij}^{S}=\frac{w_{ij}+w_{ji}}{2},
+    \qquad
+    w_{ij}^{A}=\frac{w_{ij}-w_{ji}}{2}.
+\]
+Indeed \(w_{ij}^{S}=w_{ji}^{S}\) and \(w_{ij}^{A}=-w_{ji}^{A}\), and their sum
+returns \(w_{ij}\).
+
+Now consider the second-order term \(\sum_{i=1}^{D}\sum_{j=1}^{D}w_{ij}x_ix_j\).
+The antisymmetric part contributes nothing: because \(x_ix_j\) is symmetric under
+\(i\leftrightarrow j\), relabelling the summation indices gives
+\[
+    \sum_{i}\sum_{j}w_{ij}^{A}x_ix_j
+    =
+    \sum_{i}\sum_{j}w_{ji}^{A}x_jx_i
+    =
+    -\sum_{i}\sum_{j}w_{ij}^{A}x_ix_j,
+\]
+so the sum equals its own negative and therefore vanishes. Consequently
+\[
+    \sum_{i=1}^{D}\sum_{j=1}^{D}w_{ij}x_ix_j
+    =
+    \sum_{i=1}^{D}\sum_{j=1}^{D}w_{ij}^{S}x_ix_j,
+\]
+which is why the coefficient matrix of a quadratic form may always be taken to
+be symmetric. Such a symmetric matrix is fixed by its \(D\) diagonal entries and
+its \(\tfrac12(D^2-D)\) independent off-diagonal entries, giving
+\[
+    \frac{D^2-D}{2}+D=\frac{D(D+1)}{2}
+\]
+independent parameters.
+
 \problem{Problem 1.18}
 
 Starting from the identity obtained by a change to polar coordinates,
@@ -462,5 +500,369 @@ distance from the centre to a face is simply
 \]
 Thus almost all of the cube's volume is concentrated in its many corners, which
 lie ever further from the centre as the dimension grows.
+
+\problem{Problem 1.20}
+
+Consider the isotropic Gaussian in \(D\) dimensions,
+\[
+    p(\vec x)
+    =
+    \frac{1}{(2\pi\sigma^2)^{D/2}}
+    \exp\!\left(-\frac{\lVert\vec x\rVert^2}{2\sigma^2}\right).
+\]
+We find the induced density on the radius \(r=\lVert\vec x\rVert\), locate its
+maximum, examine its shape near the maximum, and compare the density at the
+origin with that on the most probable shell.
+
+Because \(p(\vec x)\) depends on \(\vec x\) only through \(r\), it is constant
+over the sphere of radius \(r\), whose surface area is \(S_D r^{D-1}\). The mass
+of a thin shell of radius \(r\) and thickness \(\epsilon\ll1\) is therefore
+\(p(r)\,\epsilon\), with
+\[
+    p(r)
+    =
+    \frac{S_D r^{D-1}}{(2\pi\sigma^2)^{D/2}}
+    \exp\!\left(-\frac{r^2}{2\sigma^2}\right).
+\]
+(Equivalently, this is the derivative with respect to \(r_0\) of the cumulative
+probability \(P(\lVert\vec x\rVert\le r_0)
+=\int_0^{r_0}\tfrac{S_D r^{D-1}}{(2\pi\sigma^2)^{D/2}}e^{-r^2/2\sigma^2}\,dr\).)
+
+Work with \(f(r)=\ln p(r)=\ln C+(D-1)\ln r-\tfrac{r^2}{2\sigma^2}\), where
+\(C=S_D/(2\pi\sigma^2)^{D/2}\). Then
+\[
+    f'(r)=\frac{D-1}{r}-\frac{r}{\sigma^2},
+    \qquad
+    f''(r)=-\frac{D-1}{r^2}-\frac{1}{\sigma^2}.
+\]
+The unique stationary point \(\hat r\) satisfies \(f'(\hat r)=0\), i.e.
+\((D-1)/\hat r=\hat r/\sigma^2\), so
+\[
+    \hat r=\sigma\sqrt{D-1}\;\approx\;\sigma\sqrt{D}
+    \qquad(D\gg1).
+\]
+For large \(D\) the most probable radius grows like \(\sqrt D\), so the mass of
+the distribution concentrates on a thin shell far from the mean
+\(\vec\mu=\vec0\).
+
+To see the shape near the peak, Taylor-expand \(f\) about \(\hat r\); the
+first-order term vanishes, and using \(\hat r^2=\sigma^2(D-1)\) the curvature is
+\[
+    f''(\hat r)
+    =
+    -\frac{D-1}{\sigma^2(D-1)}-\frac{1}{\sigma^2}
+    =
+    -\frac{2}{\sigma^2},
+\]
+so
+\[
+    f(\hat r+\epsilon)
+    \approx
+    f(\hat r)+\tfrac12 f''(\hat r)\,\epsilon^2
+    =
+    f(\hat r)-\frac{\epsilon^2}{\sigma^2},
+\]
+and exponentiating,
+\[
+    p(\hat r+\epsilon)\approx p(\hat r)\,\exp\!\left(-\frac{\epsilon^2}{\sigma^2}\right).
+\]
+
+Thus, moving a small distance \(\epsilon\) off the shell, the radial density
+falls off like a Gaussian in \(\epsilon\).
+
+Finally, compare point densities. At the origin
+\(p(\vec 0)=(2\pi\sigma^2)^{-D/2}\), while at any point on the shell
+\(\lVert\vec x\rVert=\hat r\approx\sigma\sqrt D\),
+\[
+    p(\vec x)\big|_{\lVert\vec x\rVert=\hat r}
+    =
+    \frac{1}{(2\pi\sigma^2)^{D/2}}
+    \exp\!\left(-\frac{\hat r^2}{2\sigma^2}\right)
+    \approx
+    \frac{1}{(2\pi\sigma^2)^{D/2}}\,e^{-D/2}.
+\]
+Their ratio is \(e^{D/2}\): the density is larger at the origin than on the
+most probable shell by a factor \(\exp(D/2)\). The apparent paradox --- most of
+the probability \emph{mass} sits near \(\hat r\), yet the \emph{density} is
+largest at the centre --- is resolved by the \(r^{D-1}\) volume factor, which in
+high dimensions dominates the exponential until \(r\sim\sigma\sqrt D\).
+
+\section*{Chapter 2}
+
+\problem{Problem 2.5}
+
+We show the beta distribution
+\[
+    \operatorname{Beta}(\mu\mid a,b)
+    =
+    \frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\,\mu^{a-1}(1-\mu)^{b-1}
+\]
+is normalized on \([0,1]\); equivalently, that
+\[
+    \int_0^1\mu^{a-1}(1-\mu)^{b-1}\,d\mu=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)}.
+\]
+Starting from the product of two Gamma integrals,
+\[
+    \Gamma(a)\Gamma(b)
+    =
+    \int_0^\infty\!\!\int_0^\infty e^{-(x+y)}x^{a-1}y^{b-1}\,dx\,dy,
+\]
+substitute \(t=x+y\) at fixed \(y\) (so \(x=t-y\), with \(t\) ranging over
+\([y,\infty)\)) and exchange the order of integration,
+\[
+    \Gamma(a)\Gamma(b)
+    =
+    \int_0^\infty y^{b-1}\!\int_y^\infty e^{-t}(t-y)^{a-1}\,dt\,dy
+    =
+    \int_0^\infty\!\!\int_0^t y^{b-1}e^{-t}(t-y)^{a-1}\,dy\,dt.
+\]
+Now set \(y=t\mu\) (\(dy=t\,d\mu\), \(\mu\in[0,1]\)); then
+\((t-y)^{a-1}=t^{a-1}(1-\mu)^{a-1}\) and the double integral factorizes,
+\[
+    \Gamma(a)\Gamma(b)
+    =
+    \int_0^\infty t^{a+b-1}e^{-t}\,dt
+    \int_0^1\mu^{b-1}(1-\mu)^{a-1}\,d\mu
+    =
+    \Gamma(a+b)\int_0^1\mu^{b-1}(1-\mu)^{a-1}\,d\mu.
+\]
+The remaining integral is symmetric under \(a\leftrightarrow b\), so it equals
+\(\int_0^1\mu^{a-1}(1-\mu)^{b-1}\,d\mu\); dividing by \(\Gamma(a+b)\) gives the
+normalizer, and hence \(\int_0^1\operatorname{Beta}(\mu\mid a,b)\,d\mu=1\).
+
+\problem{Problem 2.6}
+
+Using the previous result, we compute the mean, variance, and mode of the beta
+distribution, repeatedly applying
+\(\int_0^1\mu^{\alpha-1}(1-\mu)^{\beta-1}\,d\mu=\Gamma(\alpha)\Gamma(\beta)/\Gamma(\alpha+\beta)\)
+and the recurrence \(\Gamma(z+1)=z\Gamma(z)\).
+
+For the mean,
+\[
+    \mathbb{E}[\mu]
+    =
+    \frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}
+    \int_0^1\mu^{a}(1-\mu)^{b-1}\,d\mu
+    =
+    \frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\cdot
+    \frac{\Gamma(a+1)\Gamma(b)}{\Gamma(a+b+1)}
+    =
+    \frac{a}{a+b}.
+\]
+For the second moment, one more power of \(\mu\) gives
+\[
+    \mathbb{E}[\mu^2]
+    =
+    \frac{\Gamma(a+b)}{\Gamma(a)\Gamma(b)}\cdot
+    \frac{\Gamma(a+2)\Gamma(b)}{\Gamma(a+b+2)}
+    =
+    \frac{a(a+1)}{(a+b)(a+b+1)},
+\]
+so
+\[
+    \operatorname{Var}[\mu]
+    =
+    \mathbb{E}[\mu^2]-\mathbb{E}[\mu]^2
+    =
+    \frac{a(a+1)}{(a+b)(a+b+1)}-\frac{a^2}{(a+b)^2}
+    =
+    \frac{ab}{(a+b)^2(a+b+1)},
+\]
+the last equality following from \(a(a+1)(a+b)-a^2(a+b+1)=ab\).
+
+For the mode, set the derivative of the density to zero. Dropping the positive
+constant,
+\[
+    \frac{d}{d\mu}\Bigl[\mu^{a-1}(1-\mu)^{b-1}\Bigr]
+    =
+    \mu^{a-2}(1-\mu)^{b-2}\bigl[(a-1)(1-\mu)-(b-1)\mu\bigr],
+\]
+which vanishes in the interior when \((a-1)(1-\mu)=(b-1)\mu\), i.e.
+\[
+    \hat\mu=\frac{a-1}{a+b-2}.
+\]
+This is the mode when \(a>1\) and \(b>1\): then the density vanishes at both
+endpoints and the interior stationary point is the maximum. If \(a\le1\) or
+\(b\le1\), a factor \(\mu^{a-1}\) or \((1-\mu)^{b-1}\) diverges at an endpoint and
+the density is monotone or U-shaped rather than having an interior mode.
+
+\problem{Problem 2.17}
+
+For the multivariate Gaussian
+\[
+    \mathcal{N}(\vec x\mid\vec\mu,\Sigma)
+    =
+    \frac{1}{(2\pi)^{D/2}|\Sigma|^{1/2}}
+    \exp\!\left(-\tfrac12(\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x-\vec\mu)\right),
+\]
+we show the precision matrix \(\Sigma^{-1}\) may be taken symmetric without loss
+of generality, and hence so may \(\Sigma\).
+
+The exponent is the quadratic form
+\((\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x-\vec\mu)
+=\sum_i\sum_j(\Sigma^{-1})_{ij}(x_i-\mu_i)(x_j-\mu_j)\). By Problem~1.14 such a
+form sees only the symmetric part of its matrix, so replacing \(\Sigma^{-1}\) by
+\(\tfrac12(\Sigma^{-1}+\Sigma^{-\mathsf T})\) leaves the exponent, and hence the
+density, unchanged. We may therefore assume \(\Sigma^{-1}\) symmetric.
+
+A symmetric invertible matrix has a symmetric inverse: if
+\(\Sigma^{-1}=(\Sigma^{-1})^{\mathsf T}\), then
+\[
+    \Sigma
+    =
+    (\Sigma^{-1})^{-1}
+    =
+    \bigl((\Sigma^{-1})^{\mathsf T}\bigr)^{-1}
+    =
+    \bigl((\Sigma^{-1})^{-1}\bigr)^{\mathsf T}
+    =
+    \Sigma^{\mathsf T},
+\]
+so the covariance matrix is symmetric as well.
+
+\problem{Problem 2.18}
+
+Let \(\Sigma\) be a real symmetric matrix with eigenpairs
+\(\Sigma\vec u_i=\lambda_i\vec u_i\). We show the eigenvalues are real, that
+eigenvectors for distinct eigenvalues are orthogonal, and that an orthonormal
+eigenbasis can always be chosen.
+
+\emph{Real eigenvalues.} Take the complex conjugate of the eigenvalue equation;
+as \(\Sigma\) is real, \(\Sigma\vec u_i^{*}=\lambda_i^{*}\vec u_i^{*}\). Forming
+\(\vec u_i^{*\mathsf T}\Sigma\vec u_i\) in two ways and using
+\(\Sigma=\Sigma^{\mathsf T}\),
+\[
+    \lambda_i\,\vec u_i^{*\mathsf T}\vec u_i
+    =
+    \vec u_i^{*\mathsf T}\Sigma\vec u_i
+    =
+    (\Sigma\vec u_i^{*})^{\mathsf T}\vec u_i
+    =
+    \lambda_i^{*}\,\vec u_i^{*\mathsf T}\vec u_i .
+\]
+Since \(\vec u_i^{*\mathsf T}\vec u_i=\lVert\vec u_i\rVert^2>0\), we conclude
+\(\lambda_i=\lambda_i^{*}\), i.e. \(\lambda_i\in\mathbb{R}\).
+
+\emph{Orthogonality.} For eigenpairs \((\lambda_i,\vec u_i)\) and
+\((\lambda_j,\vec u_j)\), symmetry gives
+\[
+    \lambda_i\,\vec u_i^{\mathsf T}\vec u_j
+    =
+    (\Sigma\vec u_i)^{\mathsf T}\vec u_j
+    =
+    \vec u_i^{\mathsf T}\Sigma\vec u_j
+    =
+    \lambda_j\,\vec u_i^{\mathsf T}\vec u_j,
+\]
+so \((\lambda_i-\lambda_j)\vec u_i^{\mathsf T}\vec u_j=0\); if
+\(\lambda_i\neq\lambda_j\) then \(\vec u_i^{\mathsf T}\vec u_j=0\).
+
+\emph{Orthonormal basis.} Eigenvectors for distinct eigenvalues are orthogonal
+and can be normalized. Within the eigenspace of a repeated eigenvalue every
+vector is again an eigenvector, so Gram--Schmidt inside that eigenspace produces
+an orthonormal set of eigenvectors for it. Collecting these across all
+eigenspaces yields an orthonormal eigenbasis, \(\vec u_i^{\mathsf T}\vec u_j=I_{ij}\),
+valid even when some \(\lambda_i=0\). Placing the \(\vec u_i\) as the columns of
+\(U\), this reads \(U^{\mathsf T}U=I\).
+Note: this is the finite-dimensional real spectral theorem; Bishop uses the orthonormal eigenbasis without proving it.
+
+\problem{Problem 2.19}
+
+With the orthonormal eigenbasis of the previous exercise, we derive the spectral
+expansions of \(\Sigma\) and \(\Sigma^{-1}\). From \(\Sigma\vec u_i=\lambda_i\vec u_i\),
+right-multiplying by \(\vec u_i^{\mathsf T}\) and summing over \(i\),
+\[
+    \Sigma\sum_{i=1}^{D}\vec u_i\vec u_i^{\mathsf T}
+    =
+    \sum_{i=1}^{D}\lambda_i\vec u_i\vec u_i^{\mathsf T}.
+\]
+For the square matrix \(U=[\vec u_1\mid\cdots\mid\vec u_D]\), orthonormality
+\(U^{\mathsf T}U=I\) implies \(UU^{\mathsf T}=I\); and
+\(UU^{\mathsf T}=\sum_i\vec u_i\vec u_i^{\mathsf T}\). Hence the left-hand side is
+just \(\Sigma\), giving
+\[
+    \Sigma=\sum_{i=1}^{D}\lambda_i\vec u_i\vec u_i^{\mathsf T}.
+\]
+Because \(\Sigma^{-1}\) shares these eigenvectors with reciprocal eigenvalues
+\(1/\lambda_i\), the same argument yields
+\[
+    \Sigma^{-1}=\sum_{i=1}^{D}\frac{1}{\lambda_i}\vec u_i\vec u_i^{\mathsf T}.
+\]
+
+\problem{Problem 2.20}
+
+A symmetric matrix \(\Sigma\) is positive definite if
+\(\vec a^{\mathsf T}\Sigma\vec a>0\) for every \(\vec a\neq\vec0\). We show this
+holds if and only if all eigenvalues \(\lambda_i\) are positive. (Symmetry is
+assumed, so that by Problem~2.18 the eigenvectors form an orthonormal basis.)
+
+\((\Rightarrow)\) If \(\Sigma\) is positive definite, then choosing
+\(\vec a=\vec u_i\) a unit eigenvector,
+\[
+    0<\vec u_i^{\mathsf T}\Sigma\vec u_i
+    =
+    \lambda_i\,\vec u_i^{\mathsf T}\vec u_i
+    =
+    \lambda_i,
+\]
+so every eigenvalue is positive.
+
+\((\Leftarrow)\) Conversely, suppose all \(\lambda_i>0\), and expand an arbitrary
+\(\vec a\neq\vec0\) in the orthonormal eigenbasis, \(\vec a=\sum_i c_i\vec u_i\)
+with the \(c_i\) not all zero. Then, using orthonormality,
+\[
+    \vec a^{\mathsf T}\Sigma\vec a
+    =
+    \sum_i\sum_j c_ic_j\,\lambda_j\,\vec u_i^{\mathsf T}\vec u_j
+    =
+    \sum_i\lambda_i c_i^{2}
+    >0,
+\]
+so \(\Sigma\) is positive definite.
+
+\problem{Problem 2.23}
+
+Using the eigendecomposition \(\Sigma=\sum_i\lambda_i\vec u_i\vec u_i^{\mathsf T}
+=ULU^{\mathsf T}\) (with \(L=\operatorname{diag}(\lambda_1,\dots,\lambda_D)\) and
+\(U\) orthogonal), we compute the volume enclosed by the surface of constant
+Mahalanobis distance
+\[
+    \Delta^2=(\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x-\vec\mu),
+\]
+i.e. the volume of
+\(E=\{\vec x:(\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x-\vec\mu)\le\Delta^2\}\).
+
+Change variables by \(\vec x=\vec\mu+UL^{1/2}\vec w\). Since
+\(\Sigma^{-1}=UL^{-1}U^{\mathsf T}\) and \(U^{\mathsf T}U=I\),
+\[
+    (\vec x-\vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x-\vec\mu)
+    =
+    \vec w^{\mathsf T}L^{1/2}U^{\mathsf T}\,UL^{-1}U^{\mathsf T}\,UL^{1/2}\vec w
+    =
+    \vec w^{\mathsf T}\vec w,
+\]
+so in the \(\vec w\) coordinates \(E\) is the ball \(\lVert\vec w\rVert\le\Delta\).
+The Jacobian of the change of variables is
+\[
+    \left|\frac{\partial\vec x}{\partial\vec w}\right|
+    =
+    \bigl|UL^{1/2}\bigr|
+    =
+    |U|\,\bigl|L^{1/2}\bigr|
+    =
+    \prod_{i=1}^{D}\sqrt{\lambda_i}
+    =
+    |\Sigma|^{1/2},
+\]
+using \(|U|=1\) and \(|\Sigma|=\prod_i\lambda_i\). Therefore
+\[
+    \operatorname{vol}(E)
+    =
+    \int_{\lVert\vec w\rVert\le\Delta}|\Sigma|^{1/2}\,d\vec w
+    =
+    |\Sigma|^{1/2}\,V_D\,\Delta^{D},
+\]
+where \(V_D\Delta^D\) is the volume of the ball of radius \(\Delta\) and \(V_D\)
+is the unit-ball volume from Problem~1.18.
 
 \end{document}

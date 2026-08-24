@@ -1,0 +1,387 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 1}
+\author{}
+\date{14 August 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Probability}
+
+Probability is understood here as the degree of belief that a given event will
+occur. This subjective, or Bayesian, reading is the one used throughout the
+course: probabilities quantify uncertainty about propositions rather than only
+long-run frequencies.
+
+Let \(A\) and \(B\) be propositions. We write \(p(A)\) for the probability
+that \(A\) is true. Propositions can equally well be regarded as sets of
+outcomes, in which case the logical connectives ``and'' and ``or'' become the
+set operations \(\cap\) and \(\cup\). Viewing \(A\) and \(B\) as sets, the
+probability of their union is
+\[
+    p(A \cup B)
+    =
+    p(A) + p(B) - p(A \cap B),
+\]
+the inclusion--exclusion (addition) rule: adding \(p(A)\) and \(p(B)\)
+double-counts the overlap \(A \cap B\), which is therefore subtracted once.
+
+\subsection{Conditional probability}
+
+The conditional probability of an event \(A\) given an event \(B\) is defined
+as
+\[
+    p(A \mid B)
+    =
+    \frac{p(A \cap B)}{p(B)},
+\]
+% Added: the condition p(B) > 0 is implicit in the notes; stated here for completeness.
+provided \(p(B) > 0\). Rearranging this definition (and the symmetric one for
+\(p(B \mid A)\)) gives the \emph{product rule}
+\[
+    p(A \cap B)
+    =
+    p(A, B)
+    =
+    p(A \mid B)\, p(B)
+    =
+    p(A)\, p(B \mid A),
+\]
+where \(p(A, B)\) is shorthand for the joint probability \(p(A \cap B)\).
+
+\subsection{Independence}
+
+Two events \(A\) and \(B\) are said to be independent if
+\[
+    p(A \cap B) = p(A)\, p(B).
+\]
+Equivalently, when \(p(A) > 0\) and \(p(B) > 0\), independence means that
+conditioning on one event leaves the other unchanged:
+\[
+    p(A \mid B) = p(A)
+    \qquad\text{and}\qquad
+    p(B \mid A) = p(B).
+\]
+
+\subsection{Complementary events}
+
+Let \(\overline{A}\) denote the complement of \(A\), i.e.\ the event that \(A\)
+does not occur. Since \(A\) and \(\overline{A}\) are mutually exclusive and
+together exhaust the sample space,
+\[
+    p(A) + p(\overline{A}) = 1,
+\]
+and, because they cannot occur simultaneously,
+\[
+    p(A \cap \overline{A}) = 0,
+    \qquad\text{as}\qquad
+    A \cap \overline{A} = \varnothing.
+\]
+
+% ============================================================
+% Added section: the Kolmogorov axioms were not covered in class,
+% but were requested as a foundational addition. Everything in this
+% section is supplementary to the handwritten notes.
+% ============================================================
+\section{Kolmogorov axioms}
+
+The rules above can all be derived from a small set of axioms, due to
+Kolmogorov, which any probability measure \(p\) defined on the events of a
+sample space \(\Omega\) is required to satisfy:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Non-negativity:} \(p(A) \geq 0\) for every event \(A\).
+  \item \textbf{Normalization:} \(p(\Omega) = 1\), where \(\Omega\) is the
+        certain event (the whole sample space).
+  \item \textbf{Countable additivity:} if \(A_1, A_2, \ldots\) are pairwise
+        disjoint events (\(A_i \cap A_j = \varnothing\) for \(i \neq j\)),
+        then
+        \[
+            p\!\left(\bigcup_{i} A_i\right)
+            =
+            \sum_{i} p(A_i).
+        \]
+\end{enumerate}
+The addition rule, the identity \(p(\overline{A}) = 1 - p(A)\), and the
+normalization of a partition below are all consequences of these three axioms.
+
+\section{Partitions and normalization}
+
+Let \(\{H_j\}\) be a family of events forming a \emph{complete class}
+(equivalently, a partition) of the sample space \(\Omega\). This means the
+events are mutually exclusive,
+\[
+    H_i \cap H_j = \varnothing
+    \qquad (i \neq j),
+\]
+and exhaustive,
+\[
+    \bigcup_j H_j = \Omega.
+\]
+By countable additivity together with \(p(\Omega) = 1\), the probabilities of
+the cells of a partition sum to one,
+\[
+    \sum_j p(H_j)
+    =
+    p\!\left(\bigcup_j H_j\right)
+    =
+    p(\Omega)
+    =
+    1,
+\]
+which is the normalization condition.
+
+\subsection{Marginalization}
+
+Let \(A\) be an event and \(\{H_j\}\) a partition. Because the events
+\(A \cap H_j\) are disjoint and their union is \(A\), we may write
+\[
+    p(A)
+    =
+    \sum_j p(A, H_j)
+    =
+    \sum_j p(A \mid H_j)\, p(H_j),
+\]
+the second equality following from the product rule. This is the law of total
+probability, also called \emph{marginalization}.
+
+\section{Bayes' theorem}
+
+Consider two families of events \(\{H_j\}\) and \(\{E_i\}\), each forming a
+complete class, and a pair \((E_i, H_j) \in \{E_i\} \times \{H_j\}\). We think
+of the \(H_j\) as competing hypotheses and of \(E_i\) as an observed evidence
+event. By marginalization,
+\begin{equation}
+    p(E_i)
+    =
+    \sum_j p(E_i \mid H_j)\, p(H_j).
+    \label{eq:evidence}
+\end{equation}
+The joint probability of an observation and a hypothesis can be factored in two
+ways,
+\[
+    p(E_i, H_j)
+    =
+    p(E_i \mid H_j)\, p(H_j)
+    =
+    p(H_j \mid E_i)\, p(E_i),
+\]
+and solving for the conditional probability of the hypothesis gives
+\[
+    p(H_j \mid E_i)
+    =
+    \frac{p(H_j \cap E_i)}{p(E_i)}
+    =
+    \frac{p(E_i \mid H_j)\, p(H_j)}{p(E_i)}.
+\]
+Substituting the marginal~\eqref{eq:evidence} in the denominator yields Bayes'
+theorem in its usual form,
+\[
+    p(H_j \mid E_i)
+    =
+    \frac{
+        p(E_i \mid H_j)\, p(H_j)
+    }{
+        \displaystyle\sum_k p(E_i \mid H_k)\, p(H_k)
+    }.
+\]
+The individual terms carry standard names:
+\[
+    \underbrace{p(E_i \mid H_j)}_{\text{likelihood}}
+    \qquad
+    \underbrace{p(H_j)}_{\text{prior}}
+    \qquad
+    \underbrace{\sum_k p(E_i \mid H_k)\, p(H_k)}_{\text{evidence (marginal)}}
+    \qquad
+    \underbrace{p(H_j \mid E_i)}_{\text{posterior}}.
+\]
+
+\section{Application: HIV test}
+
+Consider the outcome of an HIV test applied to a random person. Let \(I\) be
+the event that the person is infected, \(\overline{I}\) that they are not, and
+\(+\) that the test is positive. We are told
+\[
+    p(+ \mid \overline{I}) = 0.02
+    \quad\text{(false positive rate)},
+    \qquad
+    p(+ \mid I) = 1
+    \quad\text{(true positive rate)}.
+\]
+We wish to compute the probability \(p(I \mid +)\) that a person who tests
+positive is in fact infected. Bayes' theorem gives
+\[
+    p(I \mid +)
+    =
+    \frac{
+        p(+ \mid I)\, p(I)
+    }{
+        p(+ \mid I)\, p(I) + p(+ \mid \overline{I})\, p(\overline{I})
+    }.
+\]
+
+Because the prior \(p(I)\) is not given directly, it is convenient to work with
+\emph{odds}. Dividing the posterior for \(I\) by that for \(\overline{I}\), the
+common denominator cancels and we obtain
+\[
+    \underbrace{
+        \frac{p(I \mid +)}{p(\overline{I} \mid +)}
+    }_{\text{posterior odds}}
+    =
+    \underbrace{
+        \frac{p(+ \mid I)}{p(+ \mid \overline{I})}
+    }_{\text{likelihood ratio}}
+    \;
+    \underbrace{
+        \frac{p(I)}{p(\overline{I})}
+    }_{\text{prior odds}}.
+\]
+Taking prior odds of \(10^{-3}\),
+\[
+    \frac{p(I \mid +)}{p(\overline{I} \mid +)}
+    =
+    \frac{1}{0.02}\, \cdot 10^{-3}
+    =
+    50 \times 10^{-3}
+    =
+    \frac{1}{20}.
+\]
+% Correction: the handwritten notes record this value as 1/2; the arithmetic
+% (1/0.02) * 10^{-3} = 0.05 gives 1/20. Corrected here.
+These are posterior \emph{odds}, not a probability. Converting back through
+\(p = O / (1 + O)\) for odds \(O\),
+\[
+    p(I \mid +)
+    =
+    \frac{1/20}{1 + 1/20}
+    =
+    \frac{1}{21}
+    \approx 0.0476.
+\]
+Even with a perfectly sensitive test, a positive result raises the probability
+of infection only to about \(4.8\%\), because the disease is rare a priori ---
+the base-rate effect.
+
+\section{Probability distributions}
+
+We now turn from events to random variables. For a discrete random variable
+\(K\), a probability mass function (pmf) is a function
+\[
+    p_K : \mathcal{K} \to [0, 1],
+\]
+defined on the support \(\mathcal{K}\) of \(K\), assigning to each value the
+probability \(p_K(k) = p(K = k)\) and satisfying the normalization
+\[
+    \sum_{k \in \mathcal{K}} p_K(k) = 1.
+\]
+
+\subsection{Binomial distribution}
+
+Consider tossing a coin whose probability of heads is \(p(H) = p\); for a fair
+coin \(p = \tfrac12\). Toss it \(N\) times independently and let \(K\) count the
+number of heads. Suppose \(N = 5\) and we ask for the probability of exactly
+\(k = 3\) heads. By independence, any \emph{particular} sequence of three heads
+and two tails has probability
+\[
+    \left(\tfrac12\right)^3 \left(\tfrac12\right)^2 = \left(\tfrac12\right)^5,
+\]
+and there are \(\binom{5}{3}\) such sequences (the number of ways of placing the
+three heads), so
+\[
+    p(K = 3 \mid N = 5)
+    =
+    \binom{5}{3} \left(\tfrac12\right)^5
+    =
+    \frac{10}{32}.
+\]
+
+In general, if \(K\) counts the successes in \(N\) independent Bernoulli trials
+each with success probability \(p\), then \(K\) follows the binomial
+distribution
+\[
+    p(K = k \mid N, p)
+    =
+    \operatorname{Bin}(k \mid N, p)
+    =
+    \binom{N}{k} p^k (1-p)^{N-k},
+    \qquad k = 0, 1, \ldots, N,
+\]
+where the binomial coefficient \(\binom{N}{k} = \frac{N!}{k!\,(N-k)!}\) counts
+the orderings with \(k\) successes.
+
+\subsection{Normalization}
+
+That the binomial pmf sums to one is exactly the binomial theorem with
+\(x = p\) and \(y = 1 - p\):
+\[
+    \sum_{k=0}^{N} \binom{N}{k} p^k (1-p)^{N-k}
+    =
+    \bigl(p + (1 - p)\bigr)^N
+    =
+    1^N
+    =
+    1.
+\]
+
+% ============================================================
+% Added: the mean of the binomial is not worked out in the handwritten
+% notes for this class, but the other students close Class 1 with it, so
+% it is included here for completeness. The differentiation trick shown
+% is the one hinted at in the Class 1 exercise.
+% ============================================================
+\subsection{Exercise: mean of the binomial}
+
+The differentiation trick that recovers moments starts from the normalization
+identity, which holds for every admissible \(p\). Differentiating both sides
+with respect to \(p\),
+\[
+    \frac{\mathrm{d}}{\mathrm{d}p}
+    \sum_{k=0}^{N} \binom{N}{k} p^k (1-p)^{N-k}
+    =
+    0,
+\]
+and carrying the derivative inside the sum gives
+\[
+    \sum_{k=0}^{N} \binom{N}{k}
+    \Bigl[ k\, p^{k-1}(1-p)^{N-k} - (N-k)\, p^k (1-p)^{N-k-1} \Bigr]
+    =
+    0.
+\]
+Multiplying through by \(p(1-p)\) and simplifying the bracket,
+\(k(1-p) - (N-k)p = k - Np\), so
+\[
+    \sum_{k=0}^{N} \binom{N}{k} (k - Np)\, p^k (1-p)^{N-k}
+    =
+    0
+    \quad\Longrightarrow\quad
+    \sum_{k=0}^{N} k\, p(K = k)
+    =
+    Np \sum_{k=0}^{N} p(K = k).
+\]
+Since the right-hand sum is one, the mean of the binomial distribution is
+\[
+    \mathbb{E}[K] = Np,
+\]
+which for a fair coin gives \(\mathbb{E}[K] = N/2\).
+
+\end{document}
