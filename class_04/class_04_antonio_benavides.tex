@@ -1,0 +1,266 @@
+\documentclass[12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[a4paper, margin=1.5cm]{geometry}
+
+\pagestyle{empty}
+
+\begin{document}
+
+% ============================================================
+% Multinomial Coefficient
+% ============================================================
+
+\section*{Multinomial Coefficient}
+
+For non-negative integers $k_1,\ldots,k_m$ such that
+\[
+\sum_{i=1}^{m} k_i = N,
+\]
+the multinomial coefficient is
+\[
+\binom{N}{k_1,\ldots,k_m}
+=
+\frac{N!}{k_1!k_2!\cdots k_m!}.
+\]
+
+It can also be obtained sequentially:
+\[
+\binom{N}{k_1}
+\binom{N-k_1}{k_2}
+\cdots
+\binom{N-\sum_{i=1}^{m-1}k_i}{k_m}.
+\]
+
+% ============================================================
+% Multinomial Theorem
+% ============================================================
+
+\section*{Multinomial Theorem}
+
+The multinomial theorem states that
+\[
+(x_1+\cdots+x_m)^N
+=
+\sum_{\substack{k_1,\ldots,k_m\geq 0\\
+k_1+\cdots+k_m=N}}
+\binom{N}{k_1,\ldots,k_m}
+\prod_{i=1}^{m}x_i^{k_i}.
+\]
+
+% ============================================================
+% Multinomial Distribution
+% ============================================================
+
+\section*{Multinomial Distribution}
+
+Let $X=(X_1,\ldots,X_k)$ follow a multinomial distribution:
+\[
+P(X=x\mid\theta)
+=
+\binom{N}{x_1,\ldots,x_k}
+\prod_{i=1}^{k}\theta_i^{x_i},
+\]
+where
+\[
+\sum_{i=1}^{k}x_i=N,
+\qquad
+\sum_{i=1}^{k}\theta_i=1,
+\qquad
+\theta_i\geq0.
+\]
+
+% ============================================================
+% Bayes' Theorem
+% ============================================================
+
+\section*{Bayes' Theorem}
+
+\[
+P(A\mid B)
+=
+\frac{P(B\mid A)P(A)}{P(B)}.
+\]
+
+For a uniform distribution on $[a,b]$,
+\[
+U(a,b):
+\qquad
+f(x)=\frac{1}{b-a},
+\quad a\leq x\leq b.
+\]
+
+A Gamma distribution is commonly used as a prior for positive parameters such
+as rates or waiting-time parameters.
+
+% ============================================================
+% Gamma Distribution from Waiting Times
+% ============================================================
+
+\section*{Gamma Distribution}
+
+Let $W$ denote a waiting time and let $w$ be a particular value of $W$.
+
+For a Poisson process with rate $\lambda$, the waiting time until the
+$\alpha$-th event has cumulative distribution function
+\[
+F(w)=P(W\leq w)
+=
+1-P(W>w).
+\]
+
+Therefore,
+\[
+F(w)
+=
+1-
+\sum_{k=0}^{\alpha-1}
+\frac{(\lambda w)^k e^{-\lambda w}}{k!}.
+\]
+
+Differentiating,
+\[
+f(w)=F'(w)
+=
+\frac{\lambda^\alpha w^{\alpha-1}e^{-\lambda w}}
+{(\alpha-1)!}.
+\]
+
+Using
+\[
+\Gamma(\alpha)
+=
+\int_0^\infty t^{\alpha-1}e^{-t}\,dt
+=
+(\alpha-1)!,
+\]
+we obtain the Gamma density
+\[
+f(w\mid\alpha,\lambda)
+=
+\frac{\lambda^\alpha}{\Gamma(\alpha)}
+w^{\alpha-1}e^{-\lambda w}.
+\]
+
+If
+\[
+\lambda=\frac{1}{\theta},
+\]
+then
+\[
+f(w\mid\alpha,\theta)
+=
+\frac{1}{\Gamma(\alpha)\theta^\alpha}
+w^{\alpha-1}
+e^{-w/\theta}.
+\]
+
+% ============================================================
+% Multivariate Normal Distribution
+% ============================================================
+
+\section*{Multivariate Normal Distribution}
+
+The $N$-dimensional Gaussian distribution is
+\[
+f(x\mid\mu,\Sigma)
+=
+\frac{1}
+{(2\pi)^{N/2}|\Sigma|^{1/2}}
+\exp\left(
+-\frac{1}{2}
+(x-\mu)^T\Sigma^{-1}(x-\mu)
+\right).
+\]
+
+For a random variable $X$,
+\[
+\operatorname{Var}(X)
+=
+E[X^2]-E[X]^2.
+\]
+
+% ============================================================
+% Eigenvalue Decomposition
+% ============================================================
+
+\section*{Eigenvalue Decomposition}
+
+Let $u_i$ be an eigenvector of $\Sigma$ with eigenvalue $\lambda_i$:
+\[
+\Sigma u_i=\lambda_i u_i,
+\qquad
+\lambda_i\in\mathbb{R}.
+\]
+
+For an orthonormal set of eigenvectors,
+\[
+u_i^T u_j=\delta_{ij}.
+\]
+
+The eigendecomposition of $\Sigma$ is
+\[
+\Sigma
+=
+\sum_{i=1}^{N}\lambda_i u_i u_i^T,
+\]
+and, assuming $\lambda_i\neq0$,
+\[
+\Sigma^{-1}
+=
+\sum_{i=1}^{N}
+\frac{1}{\lambda_i}u_i u_i^T.
+\]
+
+Define the projection of $x-\mu$ onto the eigenvector $u_i$ as
+\[
+y_i
+=
+u_i^T(x-\mu)
+=
+(x-\mu)^Tu_i.
+\]
+
+% ============================================================
+% Quadratic Form
+% ============================================================
+
+\section*{Quadratic Form}
+
+The quadratic term in the multivariate Gaussian can be rewritten using the
+eigendecomposition of $\Sigma$:
+
+\[
+\begin{aligned}
+(x-\mu)^T\Sigma^{-1}(x-\mu)
+&=
+(x-\mu)^T
+\left(
+\sum_{i=1}^{N}
+\frac{1}{\lambda_i}u_i u_i^T
+\right)
+(x-\mu)
+\\[4pt]
+&=
+\sum_{i=1}^{N}
+\frac{1}{\lambda_i}
+(x-\mu)^Tu_i
+u_i^T(x-\mu)
+\\[4pt]
+&=
+\sum_{i=1}^{N}
+\frac{y_i^2}{\lambda_i}.
+\end{aligned}
+\]
+
+Thus, the Gaussian exponent can be expressed as
+\[
+-\frac{1}{2}
+\sum_{i=1}^{N}
+\frac{y_i^2}{\lambda_i}.
+\]
+
+\end{document}
+
