@@ -1,0 +1,52 @@
+name: Compilar Notas Finales de LaTeX
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'final_notes/*.tex'
+
+permissions:
+  contents: write
+
+jobs:
+  build_latex:
+    name: Compilar documentos LaTeX
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-fonts-recommended \
+            texlive-latex-extra \
+            texlive-science
+
+      - name: Compilar cada archivo .tex
+        run: |
+          mkdir -p pdf
+
+          for file in final_notes/*.tex; do
+            [ -e "$file" ] || continue
+
+            echo "Compilando: $file"
+
+            latexmk \
+              -pdf \
+              -jobname="$(basename "$file" .tex)" \
+              -outdir=pdf \
+              "$file"
+          done
+
+      - name: Subir PDFs al repositorio
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Automático: PDFs de final_notes actualizados"
+          file_pattern: 'pdf/*.pdf'
