@@ -27,7 +27,8 @@ jobs:
             texlive-latex-recommended \
             texlive-fonts-recommended \
             texlive-latex-extra \
-            texlive-science
+            texlive-science \
+            latexmk
 
       - name: Compilar cada archivo .tex
         run: |
