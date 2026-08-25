@@ -1,0 +1,372 @@
+\chapter{Probability (III)}
+\label{chap:probability-3}
+
+\begin{center}
+  \textit{24 August 2026}
+\end{center}
+
+The photographed pages for this class develop multinomial coefficients and
+their normalization, the Gamma distribution as a waiting-time distribution, and
+the eigendecomposition of the multivariate Gaussian. Bayesian linear regression,
+which is listed for this date in the syllabus, does not appear in the available
+pages.
+
+\section{Multinomial Coefficients}
+
+Suppose that $N$ objects are divided among $m$ categories, with $k_i$ objects
+assigned to category $i$. The counts satisfy
+\begin{equation}
+  k_i\geq 0,
+  \qquad
+  \sum_{i=1}^m k_i=N.
+  \label{eq:multinomial-count-constraint}
+\end{equation}
+Choose $k_1$ objects first, then $k_2$ objects from those that remain, and
+continue in this way. The number of possible assignments is
+\begin{align}
+  &\binom{N}{k_1}
+   \binom{N-k_1}{k_2}
+   \binom{N-k_1-k_2}{k_3}
+   \cdots
+   \binom{N-\sum_{i=1}^{m-1}k_i}{k_m}
+  \nonumber\\
+  &\qquad
+  =\frac{N!}{k_1!k_2!\cdots k_m!}.
+  \label{eq:multinomial-sequential-selection}
+\end{align}
+
+\begin{definition}[Multinomial coefficient]
+\label{def:multinomial-coefficient}
+Under the constraint in~\eqref{eq:multinomial-count-constraint}, the
+multinomial coefficient is
+\begin{equation}
+  \binom{N}{k_1,\ldots,k_m}
+  :=\frac{N!}{\prod_{i=1}^m k_i!}.
+  \label{eq:multinomial-coefficient}
+\end{equation}
+For $m=2$, this reduces to the ordinary binomial coefficient:
+\begin{equation}
+  \binom{N}{k,N-k}=\binom{N}{k}.
+  \label{eq:binomial-as-multinomial}
+\end{equation}
+\end{definition}
+
+The cancellation behind~\eqref{eq:multinomial-sequential-selection} can be
+seen by writing the product in full:
+\begin{equation}
+  \prod_{j=1}^m
+  \binom{N-\sum_{i=1}^{j-1}k_i}{k_j}
+  =\prod_{j=1}^m
+  \frac{\left(N-\sum_{i=1}^{j-1}k_i\right)!}
+       {k_j!\left(N-\sum_{i=1}^{j}k_i\right)!}.
+  \label{eq:multinomial-factorial-telescope}
+\end{equation}
+All intermediate factorials cancel, and the final factorial is $0!=1$.
+
+\begin{theorem}[Multinomial theorem]
+\label{thm:multinomial-theorem}
+For a nonnegative integer $N$ and real numbers $x_1,\ldots,x_m$,
+\begin{equation}
+  \left(\sum_{i=1}^m x_i\right)^N
+  =\sum_{\substack{k_1,\ldots,k_m\geq 0\\
+                  \sum_{i=1}^m k_i=N}}
+    \binom{N}{k_1,\ldots,k_m}
+    \prod_{i=1}^m x_i^{k_i}.
+  \label{eq:multinomial-theorem}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+In the expansion of $N$ factors of $(x_1+\cdots+x_m)$, consider a term in
+which $x_i$ is selected $k_i$ times. The counts necessarily satisfy
+\eqref{eq:multinomial-count-constraint}, and the resulting monomial is
+$\prod_i x_i^{k_i}$. The number of ways to choose which factors contribute
+each $x_i$ is the multinomial coefficient in~\eqref{eq:multinomial-coefficient}.
+Summing over every admissible count vector gives~\eqref{eq:multinomial-theorem}.
+\end{proof}
+
+\section{The Multinomial Distribution}
+
+Let $X_i$ count the number of observations in category $i$, and let
+$\boldsymbol{X}=(X_1,\ldots,X_m)$. If each observation belongs to category $i$
+with probability $\theta_i$, then
+\begin{equation}
+  \theta_i\geq 0,
+  \qquad
+  \sum_{i=1}^m\theta_i=1.
+  \label{eq:multinomial-parameter-constraint}
+\end{equation}
+
+\begin{definition}[Multinomial distribution]
+\label{def:multinomial-distribution}
+For a count vector $\mathbf{x}=(x_1,\ldots,x_m)$ satisfying
+$x_i\geq0$ and $\sum_i x_i=N$, the multinomial PMF is
+\begin{equation}
+  M(\mathbf{x}\mid N,\boldsymbol{\theta})
+  =\binom{N}{x_1,\ldots,x_m}
+    \prod_{i=1}^m\theta_i^{x_i}.
+  \label{eq:multinomial-pmf}
+\end{equation}
+\end{definition}
+
+The multinomial PMF is normalized by applying the multinomial theorem with
+$x_i=\theta_i$:
+\begin{align}
+  \sum_{\substack{x_1,\ldots,x_m\geq0\\
+                  \sum_{i=1}^m x_i=N}}
+    M(\mathbf{x}\mid N,\boldsymbol{\theta})
+  &=\sum_{\substack{x_1,\ldots,x_m\geq0\\
+                    \sum_{i=1}^m x_i=N}}
+    \binom{N}{x_1,\ldots,x_m}
+    \prod_{i=1}^m\theta_i^{x_i} \\
+  &=\left(\sum_{i=1}^m\theta_i\right)^N
+   =1.
+  \label{eq:multinomial-normalization}
+\end{align}
+
+\section{The Gamma Distribution}
+
+The Gamma calculation in the photographed notes starts from a waiting-time
+interpretation. Let a Poisson process have event rate $\lambda$, and let $W$
+be the time until the $\alpha$-th event, where $\alpha$ is a positive integer.
+The event $W>w$ means that at most $\alpha-1$ events have occurred by time $w$.
+Since the number of events by time $w$ has a Poisson distribution with
+parameter $\lambda w$,
+\begin{equation}
+  P(W>w)=\sum_{k=0}^{\alpha-1}
+  \frac{(\lambda w)^k e^{-\lambda w}}{k!}.
+  \label{eq:gamma-survival-from-poisson}
+\end{equation}
+Therefore, the cumulative distribution function of $W$ is
+\begin{equation}
+  F_W(w)=P(W\leq w)
+  =1-P(W>w)
+  =1-\sum_{k=0}^{\alpha-1}
+  \frac{(\lambda w)^k e^{-\lambda w}}{k!},
+  \qquad w\geq0.
+  \label{eq:gamma-cdf-integer-shape}
+\end{equation}
+
+The Gamma function generalizes the factorial:
+\begin{definition}[Gamma function]
+\label{def:gamma-function}
+For $\alpha>0$,
+\begin{equation}
+  \Gamma(\alpha)=\int_0^\infty t^{\alpha-1}e^{-t}\,\mathrm{d}t.
+  \label{eq:gamma-function}
+\end{equation}
+For a positive integer $\alpha$, $\Gamma(\alpha)=(\alpha-1)!$.
+\end{definition}
+
+Differentiating~\eqref{eq:gamma-cdf-integer-shape} produces a telescoping sum:
+\begin{align}
+  f_W(w)
+  &=\frac{\mathrm{d}}{\mathrm{d}w}F_W(w) \\
+  &=\lambda e^{-\lambda w}
+    +\lambda\sum_{k=1}^{\alpha-1}
+    \left[
+      \frac{(\lambda w)^k e^{-\lambda w}}{k!}
+      -\frac{(\lambda w)^{k-1}e^{-\lambda w}}{(k-1)!}
+    \right] \\
+  &=\frac{\lambda(\lambda w)^{\alpha-1}e^{-\lambda w}}
+          {(\alpha-1)!}.
+  \label{eq:gamma-density-telescoping}
+\end{align}
+
+\begin{definition}[Gamma distribution]
+\label{def:gamma-distribution}
+For shape $\alpha>0$ and scale $\theta>0$, the Gamma density is
+\begin{equation}
+  \operatorname{Gamma}(w\mid\alpha,\theta)
+  =\frac{1}{\Gamma(\alpha)\theta^\alpha}
+    w^{\alpha-1}e^{-w/\theta},
+  \qquad w\geq0.
+  \label{eq:gamma-density-scale}
+\end{equation}
+Equivalently, using the rate $\lambda=1/\theta$,
+\begin{equation}
+  \operatorname{Gamma}(w\mid\alpha,\lambda)
+  =\frac{\lambda^\alpha}{\Gamma(\alpha)}
+    w^{\alpha-1}e^{-\lambda w}.
+  \label{eq:gamma-density-rate}
+\end{equation}
+The waiting-time derivation above is the integer-shape case, also called an
+Erlang distribution.
+\end{definition}
+
+\section{The Multivariate Gaussian in an Eigenbasis}
+
+The multivariate Gaussian from Definition~\ref{def:multivariate-gaussian} has
+density
+\begin{equation}
+  \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+  =\frac{1}{(2\pi)^{D/2}|\boldsymbol{\Sigma}|^{1/2}}
+  \exp\left[
+    -\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})
+  \right].
+  \label{eq:multivariate-gaussian-eigenbasis-review}
+\end{equation}
+The covariance matrix controls the scale and orientation of this density; see
+PRML~\cite[Sec.~2.3.2]{bishop2006prml}.
+
+\begin{definition}[Covariance matrix]
+\label{def:covariance-matrix}
+Let $\mathbf{X}\in\mathbb{R}^D$ be a random vector with mean
+$\boldsymbol{\mu}=\mathbb{E}[\mathbf{X}]$. Its covariance matrix is
+\begin{equation}
+  \boldsymbol{\Sigma}
+  =\operatorname{Cov}(\mathbf{X})
+  =\mathbb{E}\left[
+    (\mathbf{X}-\boldsymbol{\mu})
+    (\mathbf{X}-\boldsymbol{\mu})^{\mathsf T}
+  \right].
+  \label{eq:covariance-definition}
+\end{equation}
+Its entries are
+\begin{equation}
+  \Sigma_{ij}=\operatorname{Cov}(X_i,X_j).
+  \label{eq:covariance-components}
+\end{equation}
+\end{definition}
+
+For example, if two coordinates are uncorrelated and have variances $4$ and
+$1$, then
+\begin{equation}
+  \boldsymbol{\Sigma}
+  =\begin{pmatrix}4&0\\0&1\end{pmatrix}.
+  \label{eq:diagonal-covariance-example}
+\end{equation}
+The corresponding quadratic form is
+\begin{equation}
+  (\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+  \boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})
+  =\frac{(x_1-\mu_1)^2}{4}+(x_2-\mu_2)^2.
+  \label{eq:diagonal-covariance-quadratic-example}
+\end{equation}
+
+Because a covariance matrix is symmetric, it has an orthonormal eigenbasis.
+To distinguish the eigenvectors from the Gaussian mean, write the eigenvectors
+as $\mathbf{u}_1,\ldots,\mathbf{u}_D$ and the eigenvalues as
+$\lambda_1,\ldots,\lambda_D$:
+\begin{equation}
+  \boldsymbol{\Sigma}\mathbf{u}_i
+  =\lambda_i\mathbf{u}_i,
+  \qquad
+  \mathbf{u}_i^{\mathsf T}\mathbf{u}_j=\delta_{ij}.
+  \label{eq:covariance-eigenvector-equation}
+\end{equation}
+For a positive-definite covariance matrix, $\lambda_i>0$. The spectral
+decomposition and its inverse are
+\begin{align}
+  \boldsymbol{\Sigma}
+  &=\sum_{i=1}^D\lambda_i\mathbf{u}_i\mathbf{u}_i^{\mathsf T},
+  \label{eq:covariance-spectral-decomposition}\\
+  \boldsymbol{\Sigma}^{-1}
+  &=\sum_{i=1}^D\frac{1}{\lambda_i}
+    \mathbf{u}_i\mathbf{u}_i^{\mathsf T},
+  \label{eq:precision-spectral-decomposition}\\
+  |\boldsymbol{\Sigma}|
+  &=\prod_{i=1}^D\lambda_i.
+  \label{eq:covariance-determinant-eigenvalues}
+\end{align}
+
+Define the centered coordinates in the eigenbasis by
+\begin{equation}
+  y_i=\mathbf{u}_i^{\mathsf T}(\mathbf{x}-\boldsymbol{\mu})
+  =(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}\mathbf{u}_i.
+  \label{eq:gaussian-eigen-coordinates}
+\end{equation}
+Substitution of~\eqref{eq:precision-spectral-decomposition} into the quadratic
+form gives
+\begin{align}
+  &(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})
+  \nonumber\\
+  &\quad=(\mathbf{x}-\boldsymbol{\mu})^{\mathsf T}
+    \left(\sum_{i=1}^D\frac{1}{\lambda_i}
+    \mathbf{u}_i\mathbf{u}_i^{\mathsf T}\right)
+    (\mathbf{x}-\boldsymbol{\mu})
+  =\sum_{i=1}^D\frac{y_i^2}{\lambda_i}.
+  \label{eq:gaussian-quadratic-eigenbasis}
+\end{align}
+
+Thus, the constant-density contours satisfy
+\begin{equation}
+  \sum_{i=1}^D\frac{y_i^2}{\lambda_i}=c.
+  \label{eq:gaussian-ellipsoid-contours}
+\end{equation}
+They are ellipsoids centered at $\boldsymbol{\mu}$, with principal directions
+$\mathbf{u}_i$ and semi-axis lengths $\sqrt{c\lambda_i}$. Large eigenvalues
+therefore correspond to directions of greater variance, while the precision
+matrix weights those directions less heavily in the quadratic form.
+
+\section{Exercises}
+
+\begin{enumerate}
+  \item Verify the normalization of the multinomial PMF directly from the
+  multinomial theorem.
+  \begin{proof}[Solution]
+  Summing over all nonnegative count vectors whose entries add to $N$ and
+  applying Theorem~\ref{thm:multinomial-theorem} with $x_i=\theta_i$ gives
+  \begin{align}
+    \sum_{\substack{x_1,\ldots,x_m\geq0\\
+                    \sum_{i=1}^m x_i=N}}
+      M(\mathbf{x}\mid N,\boldsymbol{\theta})
+    &=\sum_{\substack{x_1,\ldots,x_m\geq0\\
+                      \sum_{i=1}^m x_i=N}}
+      \binom{N}{x_1,\ldots,x_m}\prod_{i=1}^m\theta_i^{x_i}
+    \nonumber\\
+    &=\left(\sum_{i=1}^m\theta_i\right)^N
+      =1^N=1,
+  \end{align}
+  since the multinomial parameters satisfy
+  $\sum_{i=1}^m\theta_i=1$.
+  \end{proof}
+
+  \item For the covariance matrix in~\eqref{eq:diagonal-covariance-example},
+  identify the eigenvectors, eigenvalues, and constant-density contours.
+  \begin{proof}[Solution]
+  Let
+  \[
+    \mathbf{e}_1=\begin{pmatrix}1\\0\end{pmatrix},
+    \qquad
+    \mathbf{e}_2=\begin{pmatrix}0\\1\end{pmatrix}.
+  \]
+  Then
+  \[
+    \boldsymbol{\Sigma}\mathbf{e}_1=4\mathbf{e}_1,
+    \qquad
+    \boldsymbol{\Sigma}\mathbf{e}_2=1\mathbf{e}_2.
+  \]
+  Thus the eigenvectors are $\mathbf{e}_1,\mathbf{e}_2$ and the corresponding
+  eigenvalues are $4,1$. Since
+  $\boldsymbol{\Sigma}^{-1}=\operatorname{diag}(1/4,1)$, the constant-density
+  contours are, for $c>0$,
+  \begin{equation}
+    \frac{(x_1-\mu_1)^2}{4}+(x_2-\mu_2)^2=c.
+    \label{eq:diagonal-covariance-exercise-contours}
+  \end{equation}
+  They are ellipses centered at $\boldsymbol{\mu}$, with semi-axis lengths
+  $2\sqrt{c}$ in the $\mathbf{e}_1$ direction and $\sqrt{c}$ in the
+  $\mathbf{e}_2$ direction.
+  \end{proof}
+
+  \item Explain how the rate $\lambda$ and scale $\theta$ parameterizations of
+  the Gamma distribution are related.
+  \begin{proof}[Solution]
+  Comparing the exponential factors in
+  \eqref{eq:gamma-density-scale} and~\eqref{eq:gamma-density-rate} gives
+  \[
+    e^{-w/\theta}=e^{-\lambda w},
+    \qquad\text{so}\qquad
+    \lambda=\frac{1}{\theta}
+    \quad\text{and}\quad
+    \theta=\frac{1}{\lambda}.
+  \]
+  Substituting $\theta=1/\lambda$ into the scale normalization factor gives
+  $1/(\Gamma(\alpha)\theta^\alpha)=\lambda^\alpha/\Gamma(\alpha)$,
+  which confirms that the two displayed densities are identical. The scale
+  has units of time, whereas the rate has units of inverse time.
+  \end{proof}
+\end{enumerate}
