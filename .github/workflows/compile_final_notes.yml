@@ -35,8 +35,8 @@ jobs:
         run: |
           mkdir -p pdf
 
-          for file in final_notes/*.tex; do
-            [ -e "$file" ] || continue
+          for file in $(git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'final_notes/*.tex'); do 
+            [ -f "$file" ] || continue
 
             echo "Compilando: $file"
 
