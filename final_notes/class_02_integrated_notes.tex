@@ -1,0 +1,647 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\geometry{margin=2.35cm}
+\definecolor{suppblue}{RGB}{0,70,160}
+\definecolor{suppgreen}{RGB}{0,100,45}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black}
+
+\newenvironment{supplementary}
+  {\par\smallskip\begingroup\color{suppblue}\noindent\textbf{Supplementary explanation.}\ }
+  {\par\endgroup\smallskip}
+\newenvironment{suppExample}
+  {\par\smallskip\begingroup\color{suppgreen}\noindent\textbf{Supplementary example.}\ }
+  {\par\endgroup\smallskip}
+\newcommand{\sourceissue}[1]{\par\smallskip\noindent\textbf{Source discrepancy / correction.} #1\par\smallskip}
+\newcommand{\classcomment}[1]{\par\smallskip\noindent\textit{Recorded class comment: ``#1''}\par\smallskip}
+
+\title{Probabilistic Machine Learning --- Class 02\\\large Probability II: Binomial, Poisson, and Gaussian Distributions}
+\author{}
+\date{17 August 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Legend and provenance}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{Black:} material integrated from the original class-note versions, including recorded derivations, formulas, examples, comments, and observations.
+    \item {\color{suppblue}\textbf{Blue:} supplementary conceptual explanations added afterward for study purposes.}
+    \item {\color{suppgreen}\textbf{Dark green:} supplementary examples added afterward for study purposes.}
+\end{itemize}
+\noindent The blue and dark-green material was \textbf{not present in the original class notes} and should not be attributed to the lecturer or to the original note-takers. Source discrepancies, suspected transcription errors, and explicit corrections are identified in black rather than silently changed.
+
+\tableofcontents
+\newpage
+
+\section{Binomial Distribution}
+
+The binomial distribution, recalled from the previous class, is
+\begin{align}
+B(k\mid N,p)
+&=\binom{N}{k}p^k(1-p)^{N-k}\\
+&=\frac{N!}{k!(N-k)!}\,p^k(1-p)^{N-k},
+\end{align}
+where $k$ is the number of successes in $N$ trials.
+
+Its normalization condition is
+\begin{equation}
+\sum_k \binom{N}{k}p^k(1-p)^{N-k}=1.
+\end{equation}
+Therefore,
+\begin{equation}
+\frac{d}{dp}\sum_k \binom{N}{k}p^k(1-p)^{N-k}=0.
+\end{equation}
+
+We are interested in the regime
+\begin{equation}
+N\to\infty,\qquad p\to0,\qquad N\gg k,
+\end{equation}
+while keeping the expected number of successes fixed by defining
+\begin{equation}
+\lambda=Np,
+\qquad
+p=\frac{\lambda}{N}.
+\end{equation}
+In this limit the binomial distribution approaches the Poisson distribution.
+
+\begin{supplementary}
+The essential scaling is not merely ``large $N$'': $p$ must decrease so that $Np=\lambda$ remains finite. This is the rare-event regime: there are many opportunities for an event, each with small probability, while the expected total number of events stays of order one.
+\end{supplementary}
+
+\section{Gamma Function and Stirling's Approximation}
+
+\classcomment{Let's remember the Stirling approximation.}
+
+The factorial can be represented using the Gamma function. The consistent identity is
+\begin{equation}
+N!=\int_0^\infty x^N e^{-x}\,dx=\Gamma(N+1).
+\end{equation}
+
+\sourceissue{One version records the last term as $\Gamma(N)$ and explicitly notes that another transcription/check gives $\Gamma(N+1)$. Since $\Gamma(s)=\int_0^\infty x^{s-1}e^{-x}\,dx$, the integral above equals $\Gamma(N+1)=N!$. The integrated notes therefore use $\Gamma(N+1)$.}
+
+For large $N$, Stirling's approximation is
+\begin{equation}
+N!\approx\sqrt{2\pi N}\left(\frac{N}{e}\right)^N.
+\end{equation}
+The notes use this approximation twice: first in the binomial-to-Poisson limit and later in the Gaussian approximation to the Poisson distribution.
+
+\section{Binomial-to-Poisson Limit}
+
+Applying Stirling's approximation to $N!$ and $(N-k)!$, while keeping $k!$ exact,
+\begin{align}
+B(k\mid N,p)
+&=\frac{N!}{k!(N-k)!}\,p^k(1-p)^{N-k}\\
+&\approx
+\frac{\sqrt{2\pi N}\left(\frac{N}{e}\right)^N}
+{k!\sqrt{2\pi(N-k)}\left(\frac{N-k}{e}\right)^{N-k}}
+\,p^k(1-p)^{N-k}\\
+&=\sqrt{\frac{N}{N-k}}\,
+\frac{N^N}{(N-k)^{N-k}}\,
+\frac{e^{-k}}{k!}\,
+p^k(1-p)^{N-k}.
+\end{align}
+
+\classcomment{Now $N\to\infty \Rightarrow N\gg k$.}
+
+Since
+\begin{equation}
+N-k=N\left(1-\frac{k}{N}\right),
+\end{equation}
+we have
+\begin{equation}
+(N-k)^{N-k}=N^{N-k}\left(1-\frac{k}{N}\right)^{N-k},
+\end{equation}
+and therefore
+\begin{equation}
+\frac{N^N}{(N-k)^{N-k}}
+=
+\frac{N^k}{\left(1-\frac{k}{N}\right)^{N-k}}.
+\end{equation}
+
+For $N\gg k$,
+\begin{equation}
+\sqrt{\frac{N}{N-k}}\longrightarrow1.
+\end{equation}
+Using $p=\lambda/N$ gives
+\begin{equation}
+N^k p^k=\lambda^k,
+\end{equation}
+and hence
+\begin{equation}
+B(k\mid N,p)
+\approx
+\sqrt{\frac{N}{N-k}}\,
+\frac{\lambda^k e^{-k}}{k!}
+\frac{\left(1-\frac{\lambda}{N}\right)^{N-k}}
+{\left(1-\frac{k}{N}\right)^{N-k}}.
+\end{equation}
+
+For fixed $k$ as $N\to\infty$, $N-k\simeq N$, and we use
+\begin{equation}
+\boxed{\lim_{N\to\infty}\left(1-\frac{x}{N}\right)^N=e^{-x}}.
+\end{equation}
+Thus,
+\begin{equation}
+\left(1-\frac{\lambda}{N}\right)^{N-k}\to e^{-\lambda},
+\qquad
+\left(1-\frac{k}{N}\right)^{N-k}\to e^{-k}.
+\end{equation}
+The $e^{-k}$ factors cancel, so
+\begin{align}
+B(k\mid N,p)
+&\longrightarrow
+\frac{\lambda^k e^{-k}e^{-\lambda}}{k!e^{-k}}\\
+&=\frac{\lambda^k e^{-\lambda}}{k!}.
+\end{align}
+Therefore,
+\begin{equation}
+\boxed{
+\lim_{N\to\infty}
+\operatorname{Bin}\!\left(k\mid N,\frac{\lambda}{N}\right)
+=
+\frac{e^{-\lambda}\lambda^k}{k!}
+}.
+\end{equation}
+
+\sourceissue{One version contains an intermediate binomial-to-Poisson line with an extra $e^{-\lambda}$ before the limiting step. The other versions and the surrounding algebra support the derivation above; the extra factor appears to be a transcription/algebra error and is not retained in the corrected line.}
+
+\section{Poisson Distribution}
+
+The limiting distribution is the Poisson distribution:
+\begin{equation}
+\boxed{
+P(K=k\mid\lambda)
+=\operatorname{Poisson}(k\mid\lambda)
+=\frac{e^{-\lambda}\lambda^k}{k!}
+},
+\qquad
+k=0,1,2,\ldots,
+\qquad
+\lambda\ge0.
+\end{equation}
+
+The notes describe it as a distribution for events occurring within a block or interval of time, in a regime with a large number of opportunities/trials and a low number of events. A typical parameterization is
+\begin{equation}
+\lambda=\gamma t
+\qquad\text{or}\qquad
+\lambda=r_0t,
+\end{equation}
+where the first factor is an event rate per unit time and $t$ is the observation interval. Then $\lambda$ is the expected number of events in that interval.
+
+\classcomment{It is used typically for arrivals over time. Example: Physics. Here time is $\lambda=\gamma t$.}
+
+\subsection{Normalization}
+
+\classcomment{Now to see if it is normalized.}
+
+Recall the exponential expansion
+\begin{equation}
+e^\lambda=\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}.
+\end{equation}
+Then
+\begin{align}
+\sum_{k=0}^{\infty}P(K=k\mid\lambda)
+&=\sum_{k=0}^{\infty}\frac{\lambda^k e^{-\lambda}}{k!}\\
+&=e^{-\lambda}\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}\\
+&=e^{-\lambda}e^\lambda\\
+&=1.
+\end{align}
+Therefore,
+\begin{equation}
+\boxed{\sum_{k=0}^{\infty}P(K=k\mid\lambda)=1}.
+\end{equation}
+
+Differentiating the normalization identity with respect to $\lambda$ gives
+\begin{equation}
+\frac{\partial}{\partial\lambda}
+\sum_{k=0}^{\infty}P(K=k\mid\lambda)=0.
+\end{equation}
+Since
+\begin{equation}
+\frac{\partial}{\partial\lambda}P(K=k\mid\lambda)
+=
+\left(\frac{k}{\lambda}-1\right)P(K=k\mid\lambda),
+\end{equation}
+we obtain
+\begin{equation}
+\sum_{k=0}^{\infty}
+\left(\frac{k}{\lambda}-1\right)P(K=k\mid\lambda)=0,
+\end{equation}
+which implies
+\begin{equation}
+\mathbb{E}[K]=\lambda.
+\end{equation}
+
+The notes also record
+\begin{align}
+\mathbb{E}[K]
+&=\sum_{k=0}^{\infty}k\frac{e^{-\lambda}\lambda^k}{k!}=\lambda,\\
+\mathbb{E}[K(K-1)]
+&=\sum_{k=0}^{\infty}k(k-1)\frac{e^{-\lambda}\lambda^k}{k!}=\lambda^2,
+\end{align}
+and hence
+\begin{equation}
+\boxed{\operatorname{Var}(K)=\lambda},
+\qquad
+\sigma=\sqrt{\lambda}.
+\end{equation}
+
+\begin{suppExample}
+If events arrive at rate $r_0=2$ per hour and the observation interval is $t=1.5$ hours, then $\lambda=r_0t=3$. The probability of exactly two events is
+\[
+P(K=2\mid\lambda=3)=\frac{e^{-3}3^2}{2!}=\frac{9}{2}e^{-3}\approx0.224.
+\]
+This example is added for study support; it was not in the original notes.
+\end{suppExample}
+
+\section{Gaussian Approximation to the Poisson Distribution for Large \texorpdfstring{$\lambda$}{lambda}}
+
+\classcomment{Now let's see what happens when $\lambda\gg1$; $k\to\infty$.}
+
+Starting from
+\begin{equation}
+P(K=k\mid\lambda)=\frac{e^{-\lambda}\lambda^k}{k!},
+\end{equation}
+take logarithms:
+\begin{align}
+\ln P(K=k\mid\lambda)
+&=\ln\left(\frac{e^{-\lambda}\lambda^k}{k!}\right)\\
+&=-\lambda+k\ln\lambda-\ln(k!).
+\end{align}
+
+For large $k$, Stirling's approximation gives
+\begin{equation}
+k!\approx\sqrt{2\pi k}\left(\frac{k}{e}\right)^k,
+\end{equation}
+so
+\begin{equation}
+\ln(k!)\approx\frac12\ln(2\pi k)+k\ln k-k.
+\end{equation}
+Therefore,
+\begin{align}
+\ln P(K=k\mid\lambda)
+&\approx
+-\lambda+k\ln\lambda
+-\frac12\ln(2\pi k)-k\ln k+k\\
+&=
+k\ln\lambda-\lambda-k\ln k
+-\frac12\ln(2\pi)-\frac12\ln k+k.
+\end{align}
+
+\sourceissue{One handwritten-source correction preserved in a transcription notes that the sign of the $\tfrac12\ln(2\pi k)$ contribution had been written as positive on one page. Because it comes from $-\ln(k!)$, the sign must be negative, as used above; the subsequent derivative in that source was already consistent with the negative sign.}
+
+\subsection{Location of the Maximum}
+
+Treat $k$ as a continuous variable for the approximation. Differentiating,
+\begin{align}
+\frac{d}{dk}\ln P(K=k\mid\lambda)
+&\approx
+\ln\lambda-(\ln k+1)-\frac{1}{2k}+1\\
+&=\ln\lambda-\ln k-\frac{1}{2k}.
+\end{align}
+Let $\hat{k}$ denote the value corresponding to the maximum. Then
+\begin{equation}
+\ln\lambda-\ln\hat{k}-\frac{1}{2\hat{k}}=0,
+\end{equation}
+or equivalently,
+\begin{equation}
+\ln\left(\frac{\lambda}{\hat{k}}\right)=\frac{1}{2\hat{k}}.
+\end{equation}
+For $\lambda\gg1$, $\hat{k}$ is also large, so
+\begin{equation}
+\frac{1}{2\hat{k}}\approx\frac{1}{2\lambda}\approx0,
+\end{equation}
+and therefore
+\begin{equation}
+\boxed{\hat{k}\approx\lambda}.
+\end{equation}
+
+\sourceissue{One version calls $\hat{k}$ ``the expected value of $k$''. In this derivation $\hat{k}$ is introduced by setting the derivative of the log PMF to zero, so it is the location of the maximum in the continuous approximation. The Poisson expectation is separately $\mathbb{E}[K]=\lambda$.}
+
+The exact mode of a Poisson random variable is
+\begin{equation}
+\operatorname{mode}(K)=\lfloor\lambda\rfloor
+\end{equation}
+when $\lambda$ is not an integer. If $\lambda$ is an integer, the two modes are
+\begin{equation}
+\lambda-1
+\qquad\text{and}\qquad
+\lambda.
+\end{equation}
+The continuous Stirling derivation gives a large-$\lambda$ approximation to this mode.
+
+\subsection{Taylor Expansion Around the Maximum}
+
+Expand $\ln P(K=k\mid\lambda)$ around $k=\hat{k}$:
+\begin{align}
+\ln P(K=k\mid\lambda)
+\approx{}&
+\ln P(K=\hat{k}\mid\lambda)
++(k-\hat{k})
+\left.\frac{d\ln P}{dk}\right|_{\hat{k}}\\
+&+\frac{(k-\hat{k})^2}{2!}
+\left.\frac{d^2\ln P}{dk^2}\right|_{\hat{k}}
++O\!\left((k-\hat{k})^3\right).
+\end{align}
+At the maximum,
+\begin{equation}
+\left.\frac{d\ln P}{dk}\right|_{\hat{k}}=0.
+\end{equation}
+
+\sourceissue{One version writes the Taylor remainder as $O(k^3)$. Since the expansion is around $\hat{k}$, the local remainder is naturally expressed in powers of $k-\hat{k}$; the integrated derivation uses $O((k-\hat{k})^3)$.}
+
+The second derivative is
+\begin{equation}
+\frac{d^2}{dk^2}\ln P(K=k\mid\lambda)
+=-\frac{1}{k}+\frac{1}{2k^2}.
+\end{equation}
+Evaluating at $k=\hat{k}\approx\lambda$,
+\begin{equation}
+\left.\frac{d^2\ln P}{dk^2}\right|_{\hat{k}}
+\approx
+-\frac{1}{\lambda}+\frac{1}{2\lambda^2}
+\approx
+-\frac{1}{\lambda}.
+\end{equation}
+
+The constant term is
+\begin{align}
+\ln P(K=\hat{k}\mid\lambda)
+&\approx
+\hat{k}\ln\lambda-\lambda-\hat{k}\ln\hat{k}
+-\ln\sqrt{2\pi}-\frac12\ln\hat{k}+\hat{k}\\
+&\approx-\frac12\ln(2\pi\lambda)\\
+&=-\ln\sqrt{2\pi\lambda}.
+\end{align}
+Thus,
+\begin{equation}
+\ln P(K=k\mid\lambda)
+\approx
+-\ln\sqrt{2\pi\lambda}
+-\frac{(k-\lambda)^2}{2\lambda}.
+\end{equation}
+Exponentiating,
+\begin{align}
+P(K=k\mid\lambda)
+&\approx
+\exp\left[-\ln\sqrt{2\pi\lambda}-\frac{(k-\lambda)^2}{2\lambda}\right]\\
+&=\boxed{
+\frac{1}{\sqrt{2\pi\lambda}}
+\exp\left[-\frac{(k-\lambda)^2}{2\lambda}\right]
+}.
+\end{align}
+
+\begin{supplementary}
+This is a local Laplace-type argument: near a smooth maximum, the logarithm of a sharply peaked distribution is approximately a downward-opening quadratic. Exponentiating a quadratic produces a Gaussian shape. The curvature $-1/\lambda$ determines the Gaussian variance $\lambda$.
+\end{supplementary}
+
+\section{The Gaussian Distribution}
+
+Comparing the preceding expression with
+\begin{equation}
+\boxed{
+\mathcal{N}(x\mid\mu,\sigma^2)
+=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left[-\frac{(x-\mu)^2}{2\sigma^2}\right]
+},
+\end{equation}
+we identify
+\begin{equation}
+\boxed{\mu=\lambda,\qquad\sigma^2=\lambda}.
+\end{equation}
+For a Poisson random variable these mean and variance equalities are exact; the approximation is the replacement of the discrete Poisson PMF by a continuous Gaussian density when $\lambda$ is sufficiently large:
+\begin{equation}
+\boxed{
+K\sim\operatorname{Pois}(\lambda)
+\quad\Longrightarrow\quad
+K\approx\mathcal{N}(\lambda,\lambda),
+\qquad \lambda\gg1.
+}
+\end{equation}
+
+The notes describe the Gaussian as one of the most commonly assumed distributions for random variables, although not always an appropriate choice. One version states that it ``cannot be chosen for strictly positive variables, since a Gaussian has support over the entire real line.''
+
+\sourceissue{The quoted statement is stronger than necessary as a general mathematical claim. A Gaussian does assign density to negative values, so it may be unsuitable when strict positivity must be respected exactly; however, Gaussian approximations are still sometimes used for positive quantities when the negative-tail probability is negligible. The original warning is preserved here together with this qualification.}
+
+Because the Poisson is discrete while the Gaussian is continuous, one version records the continuity-corrected approximation
+\begin{equation}
+P(K\le k)
+\approx
+P\!\left(
+Z\le\frac{k+\tfrac12-\lambda}{\sqrt{\lambda}}
+\right),
+\end{equation}
+where $Z$ denotes a standard normal variable.
+
+\begin{suppExample}
+For $\lambda=100$, the Gaussian approximation is $\mathcal{N}(100,100)$, so the standard deviation is $10$. Values within roughly $100\pm20$ are within two standard deviations of the center. This example is added only to make the scale $\sigma=\sqrt{\lambda}$ concrete.
+\end{suppExample}
+
+\section{Normalization of the One-Dimensional Gaussian}
+
+Consider a Gaussian-shaped function
+\begin{equation}
+p(x)=C\exp\left[-\frac{(x-x_0)^2}{2\sigma^2}\right],
+\end{equation}
+with normalization condition
+\begin{equation}
+I=
+\int_{-\infty}^{\infty}
+C\exp\left[-\frac{(x-x_0)^2}{2\sigma^2}\right]dx
+=1.
+\end{equation}
+Instead of evaluating the integral directly, square it and introduce an independent variable $y$:
+\begin{align}
+I^2
+&=
+\left(\int_{-\infty}^{\infty}C e^{-(x-x_0)^2/(2\sigma^2)}dx\right)
+\left(\int_{-\infty}^{\infty}C e^{-(y-y_0)^2/(2\sigma^2)}dy\right)\\
+&=
+\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+C^2
+\exp\left[-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}\right]dx\,dy.
+\end{align}
+
+\classcomment{Let's apply a change of variable. Let's note that $(x-x_0)^2+(y-y_0)^2$ resembles the equation of a circle.}
+
+Introduce polar coordinates centered at $(x_0,y_0)$:
+\begin{equation}
+(x-x_0)^2+(y-y_0)^2=r^2,
+\end{equation}
+with Jacobian
+\begin{equation}
+dx\,dy=r\,dr\,d\theta.
+\end{equation}
+Then
+\begin{align}
+I^2
+&=\int_0^{2\pi}\int_0^\infty
+C^2e^{-r^2/(2\sigma^2)}r\,dr\,d\theta.
+\end{align}
+Use
+\begin{equation}
+u=\frac{r^2}{2\sigma^2},
+\qquad
+du=\frac{r\,dr}{\sigma^2},
+\qquad
+r\,dr=\sigma^2du.
+\end{equation}
+Therefore,
+\begin{align}
+I^2
+&=\int_0^{2\pi}C^2\,d\theta\int_0^\infty e^{-u}\sigma^2\,du\\
+&=2\pi C^2\sigma^2\int_0^\infty e^{-u}\,du\\
+&=2\pi C^2\sigma^2.
+\end{align}
+Since $I=1$,
+\begin{equation}
+2\pi C^2\sigma^2=1,
+\end{equation}
+so
+\begin{equation}
+C^2=\frac{1}{2\pi\sigma^2},
+\qquad
+\boxed{C=\frac{1}{\sqrt{2\pi\sigma^2}}=\frac{1}{\sqrt{2\pi}\sigma}}.
+\end{equation}
+Hence the normalized one-dimensional Gaussian density is
+\begin{equation}
+\mathcal{N}(x\mid x_0,\sigma^2)
+=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left[-\frac{(x-x_0)^2}{2\sigma^2}\right].
+\end{equation}
+
+\section{Equivalent Two-Dimensional Normalization View}
+
+One version states the same squared-integral argument directly as the normalization of an isotropic two-dimensional Gaussian:
+\begin{equation}
+p(x,y)=n^2
+\exp\left[-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}\right].
+\end{equation}
+Imposing
+\begin{equation}
+\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}p(x,y)\,dx\,dy=1
+\end{equation}
+and using the same polar-coordinate calculation gives
+\begin{equation}
+2\pi n^2\sigma^2=1,
+\qquad
+n^2=\frac{1}{2\pi\sigma^2},
+\qquad
+n=\frac{1}{\sqrt{2\pi\sigma^2}}.
+\end{equation}
+Consequently,
+\begin{equation}
+\boxed{
+p(x,y)=\frac{1}{2\pi\sigma^2}
+\exp\left[-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}\right]
+}.
+\end{equation}
+
+\begin{supplementary}
+The two presentations are the same calculation viewed differently. Squaring the one-dimensional normalization integral creates a two-dimensional radial integral; alternatively, one can start directly from the isotropic two-dimensional Gaussian. The factor $r$ in $dx\,dy=r\,dr\,d\theta$ is what makes the remaining radial integral elementary after the substitution $u=r^2/(2\sigma^2)$.
+\end{supplementary}
+
+\section{Multivariate Gaussian Distribution}
+
+For
+\begin{equation}
+\mathbf{x},\boldsymbol{\mu}\in\mathbb{R}^D,
+\qquad
+\boldsymbol{\Sigma}\in\mathbb{R}^{D\times D},
+\end{equation}
+the multivariate Gaussian distribution is
+\begin{equation}
+\boxed{
+\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+=
+\frac{1}{(2\pi)^{D/2}|\boldsymbol{\Sigma}|^{1/2}}
+\exp\left[-\frac12
+(\mathbf{x}-\boldsymbol{\mu})^T
+\boldsymbol{\Sigma}^{-1}
+(\mathbf{x}-\boldsymbol{\mu})\right]
+}.
+\end{equation}
+Here $\boldsymbol{\mu}$ is the expected-value vector and $\boldsymbol{\Sigma}$ is the covariance matrix. One version explicitly states that, for a non-degenerate multivariate normal distribution, $\boldsymbol{\Sigma}$ is symmetric and positive definite.
+
+The exponent contains the scalar
+\begin{equation}
+(\mathbf{x}-\boldsymbol{\mu})^T
+\boldsymbol{\Sigma}^{-1}
+(\mathbf{x}-\boldsymbol{\mu})\in\mathbb{R}.
+\end{equation}
+In terms of dimensions,
+\begin{equation}
+\mathbb{R}^{1\times D}\times
+\mathbb{R}^{D\times D}\times
+\mathbb{R}^{D\times1}
+\longrightarrow\mathbb{R}.
+\end{equation}
+
+Some versions write a two-argument map
+\begin{equation}
+Q:V\times V\to\mathbb{R},
+\qquad\text{or}\qquad
+Q:\mathbb{R}^D\times\mathbb{R}^D\to\mathbb{R},
+\end{equation}
+with
+\begin{equation}
+Q(\mathbf{u},\mathbf{v})
+=\mathbf{u}^T\boldsymbol{\Sigma}^{-1}\mathbf{v}.
+\end{equation}
+With fixed $\boldsymbol{\Sigma}^{-1}$, this is a bilinear form. Setting the two arguments equal gives the quadratic form
+\begin{equation}
+q(\mathbf{z})
+=\mathbf{z}^T\boldsymbol{\Sigma}^{-1}\mathbf{z},
+\qquad
+q:\mathbb{R}^D\to\mathbb{R},
+\end{equation}
+which appears in the Gaussian exponent for $\mathbf{z}=\mathbf{x}-\boldsymbol{\mu}$.
+
+\sourceissue{At least one version labels the map $Q:V\times V\to\mathbb{R}$ itself as a ``quadratic form''. In standard terminology that two-argument map is bilinear; the associated one-argument map $q(\mathbf{z})=Q(\mathbf{z},\mathbf{z})$ is the quadratic form. The distinction above preserves both recorded formulations while resolving the terminology.}
+
+The square root
+\begin{equation}
+\sqrt{(\mathbf{x}-\boldsymbol{\mu})^T
+\boldsymbol{\Sigma}^{-1}
+(\mathbf{x}-\boldsymbol{\mu})}
+\end{equation}
+is recorded in one version as the Mahalanobis distance.
+
+If
+\begin{equation}
+\boldsymbol{\Sigma}=\sigma^2 I_D,
+\end{equation}
+then the density becomes
+\begin{equation}
+p(\mathbf{x})
+=\frac{1}{(2\pi\sigma^2)^{D/2}}
+\exp\left[-\frac{\|\mathbf{x}-\boldsymbol{\mu}\|^2}{2\sigma^2}\right].
+\end{equation}
+
+\begin{supplementary}
+The determinant $|\boldsymbol{\Sigma}|$ controls the volume scale of the Gaussian, while the quadratic form measures displacement from the mean in covariance-adjusted units. When $\boldsymbol{\Sigma}=\sigma^2I_D$, all directions have the same variance and the quadratic form reduces to $\|\mathbf{x}-\boldsymbol{\mu}\|^2/\sigma^2$.
+\end{supplementary}
+
+\begin{suppExample}
+In two dimensions, if $\boldsymbol{\mu}=(0,0)^T$ and $\boldsymbol{\Sigma}=4I_2$, then
+\[
+\mathcal{N}(\mathbf{x}\mid\mathbf{0},4I_2)
+=\frac{1}{8\pi}\exp\left[-\frac{x_1^2+x_2^2}{8}\right].
+\]
+Points with the same value of $x_1^2+x_2^2$ have the same density, so the equal-density contours are circles. This example was added for study support.
+\end{suppExample}
+
+\end{document}

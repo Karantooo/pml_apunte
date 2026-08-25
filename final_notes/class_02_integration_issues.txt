@@ -1,0 +1,34 @@
+Class 02 integration report
+
+1. Gamma-function indexing discrepancy
+   - One source writes N! = integral_0^infinity x^N e^{-x} dx = Gamma(N).
+   - Other sources write Gamma(N+1), and one source explicitly flags the disagreement.
+   - Correct identity: N! = Gamma(N+1). The integrated notes use this and explicitly mark the correction.
+
+2. Binomial-to-Poisson intermediate algebra
+   - One version contains an extra e^{-lambda} in an intermediate expression before the limit is taken.
+   - The other versions and the surrounding derivation support the standard expression without that extra factor. The integrated notes flag this as a likely transcription/algebra error.
+
+3. Meaning of k-hat in the large-lambda Poisson derivation
+   - One version calls k-hat the expected value of k.
+   - In the derivation, k-hat is introduced by setting d/dk log P = 0, so it is the location of the maximum of the continuous/Stirling approximation. The expectation E[K] = lambda is a separate result.
+
+4. Sign in the logarithmic Stirling term
+   - One source reports that a handwritten page had + (1/2) ln(2 pi k) in log P.
+   - Since the contribution comes from -ln(k!), the correct sign is negative. The integrated notes use the negative sign and record the correction.
+
+5. Taylor remainder notation
+   - One version writes O(k^3) in an expansion around k-hat.
+   - The integrated notes use O((k-k-hat)^3), which is the appropriate local expansion variable, and mark the correction.
+
+6. Gaussian support statement
+   - One version says a Gaussian "cannot be chosen" for strictly positive variables because its support is all real numbers.
+   - This is too absolute as a general statement. The integrated notes preserve the warning but qualify that a Gaussian can still be used as an approximation when negative-tail mass is negligible; it is unsuitable when strict positivity must be enforced exactly.
+
+7. Bilinear form vs. quadratic form
+   - A version labels Q: V x V -> R as a quadratic form.
+   - With Q(u,v)=u^T Sigma^{-1} v, this is a bilinear form. The associated q(z)=z^T Sigma^{-1} z is the quadratic form. The integrated notes explicitly distinguish them.
+
+8. Reconstruction status from a source
+   - One uploaded transcription states that part of the binomial-to-Poisson limit and the end of the Taylor derivation were reconstructed because the handwritten source was damaged/incomplete.
+   - The same missing algebra is independently present in other uploaded versions, so the integrated document can reconstruct those steps with substantially higher confidence. This provenance is reflected in the issue handling rather than treated as lecturer-authored wording.

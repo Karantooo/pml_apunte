@@ -1,0 +1,762 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+
+\geometry{margin=2.25cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em}
+\setlist[enumerate]{topsep=0.25em,itemsep=0.25em}
+
+\definecolor{StudyBlue}{RGB}{0,70,165}
+\definecolor{StudyGreen}{RGB}{0,95,55}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=StudyBlue}
+
+\newcommand{\supp}[1]{{\color{StudyBlue}#1}}
+\newcommand{\exampletext}[1]{{\color{StudyGreen}#1}}
+\newcommand{\sourceissue}[1]{\par\smallskip\noindent\textbf{Source issue / ambiguity.} #1\par\smallskip}
+
+\newenvironment{supplementary}
+{\begin{tcolorbox}[colback=white,colframe=StudyBlue,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyBlue}\textbf{Supplementary explanation.} }
+{\end{tcolorbox}}
+
+\newenvironment{suppexample}
+{\begin{tcolorbox}[colback=white,colframe=StudyGreen,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyGreen}\textbf{Supplementary example.} }
+{\end{tcolorbox}}
+
+\title{PLM --- Class 03\\Integrated Study Notes}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.8pt,arc=1mm]
+\textbf{Legend and provenance}
+\begin{itemize}
+    \item \textbf{Black:} material derived from the original class notes, including translated material, merged duplicated passages, original examples, comments, derivations, and source-side caveats.
+    \item \supp{\textbf{Blue:} supplementary conceptual explanations added afterward for study purposes.}
+    \item \exampletext{\textbf{Dark green:} supplementary examples added afterward for study purposes.}
+\end{itemize}
+\textbf{The blue and dark-green material was not present in the original notes and should not be attributed to the lecturer or to the original note-takers.}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+\section{Multivariate Gaussian Distribution}
+
+The multivariate normal distribution in dimension $N$ is
+\begin{equation}
+\boxed{
+\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+=
+\frac{1}{(2\pi)^{N/2}|\boldsymbol{\Sigma}|^{1/2}}
+\exp\left[
+-\frac{1}{2}
+(\mathbf{x}-\boldsymbol{\mu})^T
+\boldsymbol{\Sigma}^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+\right]
+}.
+\end{equation}
+Here
+\begin{equation}
+\mathbf{x},\boldsymbol{\mu}\in\mathbb{R}^{N},
+\qquad
+\boldsymbol{\Sigma}\in\mathbb{R}^{N\times N},
+\end{equation}
+where $\mathbf{x}$ is the vector of variables, $\boldsymbol{\mu}$ is the mean vector, $|\boldsymbol{\Sigma}|$ is the determinant of the covariance matrix, and $\boldsymbol{\Sigma}^{-1}$ is its inverse. For a non-degenerate multivariate Gaussian, the covariance matrix is symmetric and positive definite.
+
+The expression in the exponent is a quadratic expression. One version of the notes introduces the two-argument map
+\begin{equation}
+Q:\mathbb{R}^{N}\times\mathbb{R}^{N}\longrightarrow\mathbb{R},
+\qquad
+Q(\mathbf{u},\mathbf{v})=\mathbf{u}^T\boldsymbol{\Sigma}^{-1}\mathbf{v},
+\end{equation}
+and then evaluates it at the same vector in both arguments:
+\begin{equation}
+Q(\mathbf{x}-\boldsymbol{\mu},\mathbf{x}-\boldsymbol{\mu})
+=
+(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+\sourceissue{The two-argument map $Q(\mathbf{u},\mathbf{v})=\mathbf{u}^T\boldsymbol{\Sigma}^{-1}\mathbf{v}$ is technically a \emph{bilinear form}; the associated one-argument map $Q(\mathbf{z})=\mathbf{z}^T\boldsymbol{\Sigma}^{-1}\mathbf{z}$ is the quadratic form. Another source version makes this distinction explicitly.}
+
+\begin{supplementary}
+For a positive-definite covariance matrix, $|\boldsymbol{\Sigma}|>0$ and $\boldsymbol{\Sigma}^{-1}$ exists. The quadratic form measures displacement from the mean in a geometry determined by the covariance; it is the squared Mahalanobis distance between $\mathbf{x}$ and $\boldsymbol{\mu}$.
+\end{supplementary}
+
+\section{Scalar Derivatives, Gradients, and Jacobians}
+
+For a scalar function of one variable,
+\begin{equation}
+f:\mathbb{R}\longrightarrow\mathbb{R},
+\end{equation}
+stationary points satisfy
+\begin{equation}
+f'(x)=0.
+\end{equation}
+The notes connect this review with the usual search for minima and maxima in one dimension.
+
+For a scalar function of several variables,
+\begin{equation}
+f:\mathbb{R}^{N}\longrightarrow\mathbb{R},
+\end{equation}
+the gradient is the column vector
+\begin{equation}
+\boxed{
+\nabla_{\mathbf{x}}f
+=
+\begin{pmatrix}
+\dfrac{\partial f}{\partial x_1}\\
+\vdots\\
+\dfrac{\partial f}{\partial x_N}
+\end{pmatrix}
+\in\mathbb{R}^{N}
+}.
+\end{equation}
+At a stationary point,
+\begin{equation}
+\nabla f(\mathbf{x})=\mathbf{0}.
+\end{equation}
+
+For a vector-valued function
+\begin{equation}
+F:\mathbb{R}^{N}\longrightarrow\mathbb{R}^{M},
+\qquad
+F(\mathbf{x})=
+\begin{pmatrix}
+F_1(\mathbf{x})\\
+\vdots\\
+F_M(\mathbf{x})
+\end{pmatrix},
+\end{equation}
+the derivative is represented by the Jacobian matrix
+\begin{equation}
+\boxed{
+J_F(\mathbf{x})
+=
+\left[\frac{\partial F_i}{\partial x_j}\right]_{i,j}
+\in\mathbb{R}^{M\times N}
+}.
+\end{equation}
+Equivalently, the first-order differential relation is
+\begin{equation}
+dF=J_F(\mathbf{x})\,d\mathbf{x}.
+\end{equation}
+The derivative and the integral were also noted as linear operators.
+
+\begin{supplementary}
+A zero gradient is a necessary condition for an interior differentiable local maximum or minimum, but by itself it does not determine which one occurs; the point can also be a saddle point. The Jacobian is the matrix representation of the first-order linear approximation of a vector-valued map.
+\end{supplementary}
+
+\subsection{Cylindrical-coordinate transformation}
+
+Consider the transformation from cylindrical coordinates to Cartesian coordinates,
+\begin{equation}
+F(r,\theta,z)
+=
+\begin{pmatrix}
+r\cos\theta\\
+r\sin\theta\\
+z
+\end{pmatrix},
+\qquad
+F:\mathbb{R}^{3}\longrightarrow\mathbb{R}^{3}.
+\end{equation}
+Its Jacobian is
+\begin{align}
+J_F
+&=
+\begin{pmatrix}
+\dfrac{\partial F_1}{\partial r} & \dfrac{\partial F_1}{\partial \theta} & \dfrac{\partial F_1}{\partial z}\\
+\dfrac{\partial F_2}{\partial r} & \dfrac{\partial F_2}{\partial \theta} & \dfrac{\partial F_2}{\partial z}\\
+\dfrac{\partial F_3}{\partial r} & \dfrac{\partial F_3}{\partial \theta} & \dfrac{\partial F_3}{\partial z}
+\end{pmatrix}\\
+&=
+\boxed{
+\begin{pmatrix}
+\cos\theta & -r\sin\theta & 0\\
+\sin\theta & r\cos\theta & 0\\
+0 & 0 & 1
+\end{pmatrix}}
+.
+\end{align}
+Its determinant is
+\begin{equation}
+\boxed{\det(J_F)=r}.
+\end{equation}
+Thus the corresponding volume element is
+\begin{equation}
+dx\,dy\,dz
+=|\det(J_F)|\,dr\,d\theta\,dz
+=r\,dr\,d\theta\,dz,
+\end{equation}
+for the usual cylindrical-coordinate domain $r\ge 0$.
+
+\begin{suppexample}
+At $r=2$, $|\det(J_F)|=2$. Locally, a small coordinate box $dr\,d\theta\,dz$ therefore corresponds to a Cartesian volume approximately $2\,dr\,d\theta\,dz$.
+\end{suppexample}
+
+\section{Matrices and Linear Operators}
+
+A linear map
+\begin{equation}
+T:\mathbb{R}^{n}\longrightarrow\mathbb{R}^{m}
+\end{equation}
+can be represented by a matrix $A\in\mathbb{R}^{m\times n}$ such that
+\begin{equation}
+T(\mathbf{x})=A\mathbf{x}.
+\end{equation}
+A general matrix has the form
+\begin{equation}
+A=
+\begin{pmatrix}
+a_{11} & \cdots & a_{1n}\\
+\vdots & \ddots & \vdots\\
+a_{m1} & \cdots & a_{mn}
+\end{pmatrix}
+\in\mathbb{R}^{m\times n},
+\end{equation}
+where $a_{ij}$ denotes the element in row $i$ and column $j$.
+
+A column vector can be regarded as a one-column matrix, for example
+\begin{equation}
+\mathbf{a}=
+\begin{pmatrix}
+a_1\\
+\vdots\\
+a_n
+\end{pmatrix}.
+\end{equation}
+Thus a vector is a matrix with one column, although not every matrix is a vector.
+
+If $A$ and $B$ are compatible matrices, the entries of their product satisfy
+\begin{equation}
+\boxed{(AB)_{ij}=\sum_k a_{ik}b_{kj}}.
+\end{equation}
+
+\subsection{Symmetric, skew-symmetric, diagonal, identity, and inverse matrices}
+
+The transpose is defined by
+\begin{equation}
+(A^T)_{ij}=A_{ji}.
+\end{equation}
+A matrix is symmetric if
+\begin{equation}
+\boxed{A=A^T},
+\end{equation}
+and skew-symmetric (also called antisymmetric in the notes) if
+\begin{equation}
+\boxed{A=-A^T}.
+\end{equation}
+In particular, the diagonal entries of a real skew-symmetric matrix are zero. A covariance matrix is symmetric.
+
+A diagonal matrix has zeros away from its main diagonal:
+\begin{equation}
+D=
+\begin{pmatrix}
+d_1&0&\cdots&0\\
+0&d_2&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+0&0&\cdots&d_n
+\end{pmatrix}.
+\end{equation}
+The identity matrix is
+\begin{equation}
+I=
+\begin{pmatrix}
+1&0&\cdots&0\\
+0&1&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+0&0&\cdots&1
+\end{pmatrix}.
+\end{equation}
+For an invertible matrix $A$, its inverse satisfies
+\begin{equation}
+\boxed{AA^{-1}=A^{-1}A=I}.
+\end{equation}
+
+\begin{suppexample}
+The matrix $\begin{psmallmatrix}0&2\\-2&0\end{psmallmatrix}$ is skew-symmetric because its transpose is its negative. Its diagonal is therefore zero, as required.
+\end{suppexample}
+
+\section{Trace}
+
+For a square matrix $A\in\mathbb{R}^{n\times n}$, the trace is the sum of the main diagonal entries:
+\begin{equation}
+\boxed{\operatorname{Tr}(A)=\sum_{i=1}^{n}a_{ii}}.
+\end{equation}
+It is a map
+\begin{equation}
+\operatorname{Tr}:\mathbb{R}^{n\times n}\longrightarrow\mathbb{R}.
+\end{equation}
+The properties used in the notes are
+\begin{align}
+\operatorname{Tr}(A)&=\operatorname{Tr}(A^T),\\
+\operatorname{Tr}(AB)&=\operatorname{Tr}(BA),\\
+\operatorname{Tr}(A+B)&=\operatorname{Tr}(A)+\operatorname{Tr}(B),\\
+\boxed{\operatorname{Tr}(ABC)}&=\boxed{\operatorname{Tr}(BCA)=\operatorname{Tr}(CAB)}.
+\end{align}
+The last identity is the cyclic property of the trace.
+
+For a column vector $\mathbf{a}$,
+\begin{equation}
+\mathbf{a}^T\mathbf{a}=\sum_{i=1}^n a_i^2,
+\end{equation}
+while
+\begin{equation}
+\mathbf{a}\mathbf{a}^T
+=
+\begin{pmatrix}
+a_1^2&a_1a_2&\cdots&a_1a_n\\
+a_2a_1&a_2^2&\cdots&a_2a_n\\
+\vdots&\vdots&\ddots&\vdots\\
+a_na_1&a_na_2&\cdots&a_n^2
+\end{pmatrix}.
+\end{equation}
+Therefore,
+\begin{equation}
+\boxed{\mathbf{a}^T\mathbf{a}=\operatorname{Tr}(\mathbf{a}\mathbf{a}^T)}.
+\end{equation}
+
+\begin{supplementary}
+Cyclic permutation does \emph{not} mean arbitrary reordering. For example, $\operatorname{Tr}(ABC)=\operatorname{Tr}(BCA)$, but in general this does not imply $\operatorname{Tr}(ABC)=\operatorname{Tr}(ACB)$.
+\end{supplementary}
+
+\section{Determinant}
+
+The determinant is denoted by
+\begin{equation}
+|A|=\det(A),
+\end{equation}
+and can be regarded as a map
+\begin{equation}
+\det:\mathbb{R}^{n\times n}\longrightarrow\mathbb{R}.
+\end{equation}
+A cofactor expansion along any fixed row $i$ is
+\begin{equation}
+\boxed{
+\det(A)=\sum_{j=1}^{n}a_{ij}(-1)^{i+j}\det(M_{ij})
+},
+\end{equation}
+where $M_{ij}$ is the minor obtained by deleting row $i$ and column $j$. The quantity
+\begin{equation}
+C_{ij}=(-1)^{i+j}\det(M_{ij})
+\end{equation}
+is the cofactor of $a_{ij}$. The determinant can likewise be expanded along a fixed column.
+
+For invertible matrices,
+\begin{equation}
+\boxed{\det(A^{-1})=\frac{1}{\det(A)}},
+\end{equation}
+and
+\begin{equation}
+\det(AB)=\det(A)\det(B).
+\end{equation}
+
+\subsection{Original example: cofactor expansion}
+
+Consider
+\begin{equation}
+A=
+\begin{pmatrix}
+1&2&4\\
+0&1&-2\\
+7&0&0
+\end{pmatrix}.
+\end{equation}
+One version expands along the first row:
+\begin{align}
+\det(A)
+&=1\begin{vmatrix}1&-2\\0&0\end{vmatrix}
+-2\begin{vmatrix}0&-2\\7&0\end{vmatrix}
++4\begin{vmatrix}0&1\\7&0\end{vmatrix}\\
+&=1(1\cdot0-(-2)\cdot0)
+-2(0\cdot0-(-2)\cdot7)
++4(0\cdot0-1\cdot7)\\
+&=0-28-28\\
+&=\boxed{-56}.
+\end{align}
+Another version observes that expansion along the third row is shorter because $a_{31}=7$ is the only nonzero entry there:
+\begin{align}
+\det(A)
+&=7(-1)^{3+1}
+\det\begin{pmatrix}2&4\\1&-2\end{pmatrix}\\
+&=7((-4)-4)=-56.
+\end{align}
+
+\section{Transpose and Inverse Identities}
+
+The identities recorded in the notes include
+\begin{align}
+\boxed{(AB)^T}&=B^TA^T,\\
+(A+B)^T&=A^T+B^T,\\
+(A^T)^T&=A,\\
+\boxed{(AB)^{-1}}&=B^{-1}A^{-1},\\
+(A^T)^{-1}&=(A^{-1})^T.
+\end{align}
+More generally,
+\begin{align}
+\boxed{(ABC\cdots)^T}&=\cdots C^TB^TA^T,\\
+\boxed{(ABC\cdots)^{-1}}&=\cdots C^{-1}B^{-1}A^{-1},
+\end{align}
+whenever the required inverses exist.
+
+One set of notes explicitly flags these rules as potentially confusing: both transposition and inversion reverse the order of factors.
+
+For vectors $\mathbf{a},\mathbf{b}\in\mathbb{R}^n$,
+\begin{equation}
+\mathbf{a}^T\mathbf{b}=\mathbf{b}^T\mathbf{a}\in\mathbb{R}
+\end{equation}
+is a scalar inner product, whereas
+\begin{equation}
+\mathbf{a}\mathbf{b}^T\in\mathbb{R}^{n\times n}
+\end{equation}
+is an outer product.
+
+\section{Vectorization and Outer Products}
+
+The vectorization operator stacks the columns of a matrix. For example, if
+\begin{equation}
+A=\begin{pmatrix}p&q\\r&s\end{pmatrix},
+\end{equation}
+then
+\begin{equation}
+\boxed{
+\operatorname{vec}(A)=
+\begin{pmatrix}p\\r\\q\\s\end{pmatrix}
+}.
+\end{equation}
+In general,
+\begin{equation}
+\operatorname{vec}:\mathbb{R}^{m\times n}\longrightarrow\mathbb{R}^{mn}.
+\end{equation}
+The notes mention vectorization as useful for ``flattening'' a matrix.
+
+For column vectors
+\begin{equation}
+\mathbf{a}=\begin{pmatrix}a_1\\\vdots\\a_n\end{pmatrix},
+\qquad
+\mathbf{b}=\begin{pmatrix}b_1\\\vdots\\b_m\end{pmatrix},
+\end{equation}
+the outer product is recorded as
+\begin{equation}
+\boxed{\mathbf{a}\otimes\mathbf{b}=\mathbf{a}\mathbf{b}^T},
+\end{equation}
+with
+\begin{equation}
+\mathbf{a}\mathbf{b}^T=
+\begin{pmatrix}
+a_1b_1&a_1b_2&\cdots&a_1b_m\\
+a_2b_1&a_2b_2&\cdots&a_2b_m\\
+\vdots&\vdots&\ddots&\vdots\\
+a_nb_1&a_nb_2&\cdots&a_nb_m
+\end{pmatrix}.
+\end{equation}
+
+\sourceissue{The notation $\mathbf{a}\otimes\mathbf{b}$ is used in one version for the outer product $\mathbf{a}\mathbf{b}^T$. In standard linear-algebra notation, $\otimes$ often denotes the Kronecker/tensor product instead. The equality is therefore notation-dependent; the unambiguous matrix outer product in these notes is $\mathbf{a}\mathbf{b}^T$.}
+
+\section{Frobenius Inner Product and Norm}
+
+For matrices $A,B\in\mathbb{R}^{m\times n}$, the Frobenius inner product is
+\begin{align}
+\boxed{\langle A,B\rangle_F}
+&=\boxed{\sum_{i,j}A_{ij}B_{ij}}\\
+&=\operatorname{vec}(A)^T\operatorname{vec}(B)\\
+&=\boxed{\operatorname{Tr}(A^TB)}.
+\end{align}
+In particular,
+\begin{equation}
+\langle A,A\rangle_F=\operatorname{Tr}(A^TA).
+\end{equation}
+The Frobenius norm is
+\begin{equation}
+\boxed{
+\|A\|_F
+=\sqrt{\sum_{i,j}A_{ij}^2}
+=\sqrt{\langle A,A\rangle_F}
+=\sqrt{\operatorname{Tr}(A^TA)}
+},
+\end{equation}
+and hence
+\begin{equation}
+\boxed{\|A\|_F^2=\operatorname{Tr}(A^TA)}.
+\end{equation}
+
+\begin{suppexample}
+For $A=\begin{psmallmatrix}1&2\\-1&2\end{psmallmatrix}$,
+\[
+\|A\|_F=\sqrt{1^2+2^2+(-1)^2+2^2}=\sqrt{10}.
+\]
+This is exactly the Euclidean norm of $\operatorname{vec}(A)$.
+\end{suppexample}
+
+\subsection{Differential and gradient of the Frobenius norm}
+
+Starting from
+\begin{equation}
+\|A\|_F=\sqrt{\operatorname{Tr}(A^TA)},
+\end{equation}
+for $A\neq0$,
+\begin{align}
+d\|A\|_F
+&=d\left[\sqrt{\operatorname{Tr}(A^TA)}\right]\\
+&=\frac{1}{2\sqrt{\operatorname{Tr}(A^TA)}}
+\,d\left[\operatorname{Tr}(A^TA)\right]\\
+&=\frac{1}{2\|A\|_F}\operatorname{Tr}\left[d(A^TA)\right]\\
+&=\frac{1}{2\|A\|_F}\operatorname{Tr}\left[dA^T A+A^TdA\right]\\
+&=\frac{1}{2\|A\|_F}
+\left[\operatorname{Tr}(dA^TA)+\operatorname{Tr}(A^TdA)\right].
+\end{align}
+Because
+\begin{equation}
+\operatorname{Tr}(dA^TA)=\operatorname{Tr}(A^TdA),
+\end{equation}
+we obtain
+\begin{align}
+\boxed{d\|A\|_F}
+&=\boxed{\frac{1}{\|A\|_F}\operatorname{Tr}(A^TdA)}\\
+&=\frac{\langle A,dA\rangle_F}{\|A\|_F}\\
+&=\left\langle\frac{A}{\|A\|_F},dA\right\rangle_F.
+\end{align}
+Identifying this with the matrix-gradient convention
+\begin{equation}
+df=\langle\nabla_A f,dA\rangle_F,
+\end{equation}
+gives
+\begin{equation}
+\boxed{\nabla_A\|A\|_F=\frac{A}{\|A\|_F}},
+\qquad A\neq0.
+\end{equation}
+At $A=0$, the Frobenius norm is not differentiable.
+
+\begin{supplementary}
+The matrix differential is handled using the same product rule idea as ordinary calculus, but factor order must be preserved because matrix multiplication is not commutative. The Frobenius inner product supplies the convention that turns a differential of the form $df=\langle G,dA\rangle_F$ into the gradient $\nabla_A f=G$.
+\end{supplementary}
+
+\section{Precision Matrix and Gaussian Quadratic Form}
+
+Define the inverse covariance, or precision matrix,
+\begin{equation}
+\boxed{\boldsymbol{\Lambda}=\boldsymbol{\Sigma}^{-1}}.
+\end{equation}
+Since the covariance matrix is symmetric,
+\begin{equation}
+\boldsymbol{\Sigma}=\boldsymbol{\Sigma}^T,
+\end{equation}
+and therefore
+\begin{align}
+\boldsymbol{\Lambda}^T
+&=(\boldsymbol{\Sigma}^{-1})^T\\
+&=(\boldsymbol{\Sigma}^T)^{-1}\\
+&=\boldsymbol{\Sigma}^{-1}\\
+&=\boldsymbol{\Lambda}.
+\end{align}
+Thus
+\begin{equation}
+\boxed{\boldsymbol{\Lambda}=\boldsymbol{\Lambda}^T}.
+\end{equation}
+
+The quadratic form in the Gaussian exponent becomes
+\begin{equation}
+f=(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+Expanding,
+\begin{align}
+f
+&=(\mathbf{x}^T-\boldsymbol{\mu}^T)\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})\\
+&=\mathbf{x}^T\boldsymbol{\Lambda}\mathbf{x}
+-\mathbf{x}^T\boldsymbol{\Lambda}\boldsymbol{\mu}
+-\boldsymbol{\mu}^T\boldsymbol{\Lambda}\mathbf{x}
++\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu}.
+\end{align}
+The two cross terms are equal. Indeed, since $\boldsymbol{\mu}^T\boldsymbol{\Lambda}\mathbf{x}$ is a scalar,
+\begin{align}
+\boldsymbol{\mu}^T\boldsymbol{\Lambda}\mathbf{x}
+&=(\boldsymbol{\mu}^T\boldsymbol{\Lambda}\mathbf{x})^T\\
+&=\mathbf{x}^T\boldsymbol{\Lambda}^T\boldsymbol{\mu}\\
+&=\mathbf{x}^T\boldsymbol{\Lambda}\boldsymbol{\mu}.
+\end{align}
+Therefore,
+\begin{equation}
+\boxed{
+f
+=\mathbf{x}^T\boldsymbol{\Lambda}\mathbf{x}
+-2\mathbf{x}^T\boldsymbol{\Lambda}\boldsymbol{\mu}
++\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu}
+}.
+\end{equation}
+
+\begin{supplementary}
+Because $\boldsymbol{\Lambda}$ is positive definite, the quadratic form is nonnegative and is zero only when $\mathbf{x}=\boldsymbol{\mu}$. Larger precision in a direction means that displacement in that direction contributes more strongly to the Gaussian exponent.
+\end{supplementary}
+
+\section{Differential with Respect to the Mean}
+
+Let
+\begin{equation}
+f(\boldsymbol{\mu})=(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu}),
+\qquad
+\boldsymbol{\Lambda}=\boldsymbol{\Lambda}^T,
+\end{equation}
+and hold $\mathbf{x}$ and $\boldsymbol{\Lambda}$ fixed. From the expanded expression,
+\begin{align}
+df
+&=-2\mathbf{x}^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
++d(\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu})\\
+&=-2\mathbf{x}^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
++d\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu}
++\boldsymbol{\mu}^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}.
+\end{align}
+Because $d\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu}$ is a scalar,
+\begin{align}
+d\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu}
+&=(d\boldsymbol{\mu}^T\boldsymbol{\Lambda}\boldsymbol{\mu})^T\\
+&=\boldsymbol{\mu}^T\boldsymbol{\Lambda}^T d\boldsymbol{\mu}\\
+&=\boldsymbol{\mu}^T\boldsymbol{\Lambda}d\boldsymbol{\mu}.
+\end{align}
+Thus
+\begin{align}
+df
+&=-2\mathbf{x}^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}
++2\boldsymbol{\mu}^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}\\
+&=2(\boldsymbol{\mu}-\mathbf{x})^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}\\
+&=-2(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Lambda}\,d\boldsymbol{\mu}.
+\end{align}
+Therefore,
+\begin{equation}
+\boxed{
+\nabla_{\boldsymbol{\mu}}f
+=2\boldsymbol{\Lambda}(\boldsymbol{\mu}-\mathbf{x})
+=-2\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})
+}.
+\end{equation}
+
+One source also records the expression without assuming symmetry:
+\begin{equation}
+\boxed{
+\nabla_{\boldsymbol{\mu}}f
+=(\boldsymbol{\Lambda}+\boldsymbol{\Lambda}^T)(\boldsymbol{\mu}-\mathbf{x})
+}.
+\end{equation}
+
+A note in one version says ``I couldn't finish'' at this stage; the other versions contain the continuation above, so the derivation can be reconstructed consistently from the combined notes.
+
+\begin{suppexample}
+Let $\boldsymbol{\Lambda}=I$, $\mathbf{x}=(3,1)^T$, and $\boldsymbol{\mu}=(1,2)^T$. Then
+\[
+\nabla_{\boldsymbol{\mu}}f=2(\boldsymbol{\mu}-\mathbf{x})=(-4,2)^T.
+\]
+The gradient points in the direction in which the squared displacement grows fastest as the mean is moved.
+\end{suppexample}
+
+\section{Differential with Respect to the Precision Matrix}
+
+Now hold $\mathbf{x}$ and $\boldsymbol{\mu}$ fixed and differentiate
+\begin{equation}
+f(\boldsymbol{\Lambda})
+=(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})
+\end{equation}
+with respect to $\boldsymbol{\Lambda}$:
+\begin{equation}
+df=(\mathbf{x}-\boldsymbol{\mu})^T\,d\boldsymbol{\Lambda}\,(\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+Since the result is a scalar, it can be written as a trace:
+\begin{align}
+df
+&=\operatorname{Tr}\left[(\mathbf{x}-\boldsymbol{\mu})^T d\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})\right]\\
+&=\operatorname{Tr}\left[(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^T d\boldsymbol{\Lambda}\right],
+\end{align}
+where the cyclic property of the trace was used.
+
+Define
+\begin{equation}
+S=(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^T.
+\end{equation}
+Then $S=S^T$ and
+\begin{align}
+f&=\operatorname{Tr}(S\boldsymbol{\Lambda})=\langle S,\boldsymbol{\Lambda}\rangle_F,\\
+df&=\operatorname{Tr}(S\,d\boldsymbol{\Lambda})=\langle S,d\boldsymbol{\Lambda}\rangle_F.
+\end{align}
+Therefore,
+\begin{equation}
+\boxed{
+\nabla_{\boldsymbol{\Lambda}}
+\left[(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Lambda}(\mathbf{x}-\boldsymbol{\mu})\right]
+=(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^T
+}.
+\end{equation}
+One version explicitly notes that this identity completes the final unfinished line in the handwritten notes.
+
+\begin{supplementary}
+The gradient with respect to $\boldsymbol{\Lambda}$ is an outer product, so it is a rank-one positive-semidefinite matrix unless $\mathbf{x}=\boldsymbol{\mu}$, in which case it is the zero matrix.
+\end{supplementary}
+
+\section{Additional Matrix-Calculus Identities Recorded in the Notes}
+
+To continue toward derivatives of the multivariate Gaussian log-likelihood, one source records
+\begin{align}
+\boxed{d(A^{-1})}&=-A^{-1}(dA)A^{-1},\\
+\boxed{d\log|A|}&=\operatorname{Tr}(A^{-1}dA),
+\end{align}
+for invertible $A$, and consequently
+\begin{equation}
+\boxed{\nabla_A\log|A|=A^{-T}}.
+\end{equation}
+If $A$ is symmetric,
+\begin{equation}
+\boxed{\nabla_A\log|A|=A^{-1}}.
+\end{equation}
+These identities are relevant because the log-density of a multivariate Gaussian contains both
+\begin{equation}
+\log|\boldsymbol{\Sigma}|
+\qquad\text{and}\qquad
+(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}).
+\end{equation}
+
+\sourceissue{The source states the $d\log|A|$ identity for an arbitrary invertible matrix while also using $|A|$ to denote $\det(A)$. Over the real numbers, $\log(\det A)$ requires $\det A>0$; alternatively one may mean $\log|\det A|$. For the covariance matrices relevant to the Gaussian, $\det\boldsymbol{\Sigma}>0$, so the formula is unambiguous in the intended application.}
+
+\section{Exercises Recorded in the Notes}
+
+The notes propose the following exercises:
+\begin{enumerate}
+    \item Work out a concrete cofactor-expansion example for a determinant. The integrated notes above preserve the explicit $3\times3$ example with result $-56$.
+    \item Derive the differential
+    \begin{equation}
+    \boxed{d(A^3)}.
+    \end{equation}
+    \item Derive
+    \begin{equation}
+    \boxed{d(A^{-1})}.
+    \end{equation}
+    The notes give the hints
+    \begin{equation}
+    d(AA^{-1})=d(I)=0
+    \end{equation}
+    and the product rule
+    \begin{equation}
+    \boxed{d(AB)=(dA)B+A(dB)}.
+    \end{equation}
+\end{enumerate}
+
+\begin{supplementary}
+For the $A^3$ exercise, the factor order should be retained:
+\[
+d(A^3)=(dA)A^2+A(dA)A+A^2(dA).
+\]
+This cannot in general be simplified to $3A^2dA$ because $A$ and $dA$ need not commute.
+\end{supplementary}
+
+\end{document}

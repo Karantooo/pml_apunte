@@ -1,0 +1,229 @@
+I have several versions of notes from the same class, written by different people. I want you to build a single set of study notes in LaTeX following these rules strictly.
+
+## Language requirement
+
+The final integrated notes must be written in **English**, regardless of the language used in the original notes.
+
+Translate the original material faithfully into English while preserving its meaning, terminology, mathematical notation, structure, and level of detail.
+
+Do not simplify content just because you are translating it.
+
+## Main objective
+
+I do **not** want a summary.
+
+I want the most complete possible set of notes that integrates all the information contained in the different versions.
+
+Treat the uploaded files as complementary records of the same class:
+
+* Merge duplicated information.
+* Preserve information that appears only in one set of notes.
+* Keep relevant derivations, equations, examples, comments, and observations.
+* Do not remove details simply because they seem secondary.
+* Organize the material coherently for studying.
+* Do not invent information to fill gaps.
+
+The result should function as a complete study document for the class, not as a condensed overview.
+
+## Fundamental rule: preserve the original content
+
+Content derived from the original class notes must appear in **black**.
+
+Do not unnecessarily change the meaning, formulation, or level of detail of the original material.
+
+You may:
+
+* merge duplicated passages;
+* reorganize fragments that clearly refer to the same concept;
+* translate them into English;
+* correct obvious spelling or transcription errors;
+* fix mathematical notation or LaTeX syntax when necessary;
+* reconstruct a derivation when its steps are distributed across several versions of the notes.
+
+However, do not replace original material with your own explanation merely because you think your version is clearer.
+
+If two sets of notes contradict each other, do not silently choose one version. Clearly indicate the discrepancy.
+
+If something appears mathematically incorrect, ambiguous, or potentially mistranscribed, point this out instead of silently rewriting it.
+
+## Supplementary conceptual material
+
+After integrating the original notes, identify concepts that would be useful to add in order to make the material easier to study.
+
+You may add supplementary explanations when they:
+
+* directly clarify something already present in the notes;
+* connect two concepts covered in the class;
+* explain a formula that appears without sufficient interpretation;
+* formalize something the notes use implicitly;
+* introduce a property that is especially useful for understanding the material.
+
+All supplementary conceptual content must appear in **blue**.
+
+It must be explicit that blue text:
+
+* does not come from the original class notes;
+* was added afterward as study support;
+* should not be attributed to the lecturer or to the original note-takers.
+
+Do not add advanced or tangential material merely because it is related to the topic.
+
+The goal is still to study this particular class, not to turn the document into a full textbook chapter.
+
+## Supplementary examples
+
+Add short examples when they materially improve the understanding of an abstract concept, definition, formula, or derivation.
+
+Examples created by you must appear in **dark green**, clearly different from the blue used for supplementary conceptual explanations.
+
+The examples should be:
+
+* short;
+* directly connected to the concept immediately around them;
+* numerical when this improves understanding;
+* simple enough to review quickly while studying;
+* different from examples that already appear in the original notes.
+
+Do not replace or recolor examples that were originally present in the class notes. Original examples remain part of the black content.
+
+Use a small heading such as:
+
+**Supplementary example.**
+
+when appropriate.
+
+## Legend at the beginning
+
+At the beginning of the document, before the main content, include a clearly visible legend explaining the color system.
+
+It should communicate approximately:
+
+* **Black:** material derived from the original class notes.
+* **Blue:** supplementary conceptual explanations added afterward for study purposes.
+* **Dark green:** supplementary examples added afterward for study purposes.
+
+Explicitly state that the blue and green material was not present in the original notes and should not be attributed to the lecturer or the original note-takers.
+
+The legend itself must be written in English.
+
+## Structure
+
+Use a clear academic note-taking structure.
+
+A reasonable structure is:
+
+1. Class title.
+2. Legend explaining the origin and colors of the content.
+3. Table of contents, if the document is long enough to justify one.
+4. Sections and subsections following the logical progression of the class.
+5. Definitions.
+6. Properties and formulas.
+7. Derivations.
+8. Original examples.
+9. Blue supplementary explanations placed near the concepts they clarify.
+10. Green supplementary examples placed near the concepts they illustrate.
+
+Do not create one large separate section called something like "Additional Material."
+
+Supplementary material should be integrated locally next to the relevant original concept.
+
+## Mathematics
+
+For mathematical material:
+
+* use consistent notation;
+* preserve the notation used in the original notes whenever reasonable;
+* use appropriate LaTeX environments such as `align`, `equation`, `cases`, etc.;
+* preserve relevant intermediate steps in derivations;
+* do not replace complete derivations with only their final formulas;
+* make equations readable and suitable for studying.
+
+If you correct an evident mathematical error, state explicitly that a correction was made.
+
+If you cannot determine with confidence what an expression was intended to mean, preserve that uncertainty in the document.
+
+## Integrating notes from multiple authors
+
+The result should read as one coherent set of notes.
+
+Do not organize it as:
+
+* "Student A wrote..."
+* "Student B added..."
+* "Student C mentioned..."
+
+Only mention differences between versions when there is:
+
+* a contradiction;
+* an ambiguity;
+* a potentially incorrect transcription;
+* or a case where the source difference is important for understanding the material.
+
+Otherwise, integrate the information directly.
+
+## Fidelity when translating to English
+
+Because the final document must be in English, translation should be handled carefully.
+
+Preserve:
+
+* technical terminology;
+* mathematical meaning;
+* distinctions between concepts;
+* lecturer comments when they are understandable;
+* uncertainty or informality that may be relevant;
+* the original logical progression.
+
+Do not reinterpret a vague sentence into a stronger or more precise statement unless the combined notes clearly justify that interpretation.
+
+If a technical term has a standard English equivalent, use it.
+
+## What to do before producing the final document
+
+First, read **all uploaded note files completely**.
+
+Do not begin constructing the final notes from only one file or from isolated excerpts.
+
+Before writing, identify the union of topics covered across all versions.
+
+Then integrate the material into one coherent document.
+
+Before finishing, verify that:
+
+* no unique content from any note file was omitted;
+* duplicated information was merged appropriately;
+* original content remains distinguishable from added material;
+* all supplementary material is correctly colored;
+* equations and notation are internally consistent;
+* ambiguous material is marked instead of guessed;
+* the entire document is in English;
+* the LaTeX compiles successfully.
+
+## Deliverables
+
+Produce:
+
+1. The final `.tex` file.
+2. The compiled PDF.
+3. A short report listing any issues discovered, such as:
+
+   * contradictions between the different notes;
+   * possible mathematical mistakes;
+   * ambiguous or potentially mistranscribed sentences;
+   * sections that could not be reconstructed confidently.
+
+Do not provide a separate summary of the class unless specifically requested.
+
+The integrated document itself should be the complete study resource.
+
+## Priority order
+
+When decisions are necessary, use this priority order:
+
+1. **Fidelity to the original notes**
+2. **Completeness**
+3. **Clear organization for studying**
+4. **Useful supplementary explanations**
+5. **Useful supplementary examples**
+
+The objective is to preserve what was actually recorded in class while producing a cleaner, more complete, and more useful English study document.

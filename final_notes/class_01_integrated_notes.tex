@@ -1,0 +1,855 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+% Supplementary additions made after integrating the original class notes.
+\definecolor{additionblue}{RGB}{0,76,153}
+\newenvironment{addedmaterial}{%
+  \par\medskip\begingroup\color{additionblue}%
+}{%
+  \par\medskip\endgroup%
+}
+
+% Supplementary examples added after the conceptual additions.
+\definecolor{examplegreen}{RGB}{0,110,70}
+\newenvironment{examplematerial}{%
+  \par\medskip\begingroup\color{examplegreen}%
+}{%
+  \par\medskip\endgroup%
+}
+
+\geometry{margin=2.5cm}
+
+\newcommand{\sourcecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Note preserved from the class notes: #1}}
+  \par\smallskip
+}
+\newcommand{\uncertain}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Uncertain/transcription note: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 1\\Integrated Study Notes}
+\author{}
+\date{14 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{addedmaterial}
+\noindent\textbf{Note to readers.} The text in black is the integrated content of the original Class 1 notes. Text in blue was added afterward as supplementary study material to clarify or connect ideas that are useful for studying. These blue additions were not taken from the original notes and should not be attributed to the lecturer or to the original note-takers.
+\end{addedmaterial}
+
+\noindent\textbf{Color legend.}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{Black:} integrated content from the original Class 1 notes.
+    \item \textcolor{additionblue}{\textbf{Blue:} supplementary conceptual material added after integration for studying.}
+    \item \textcolor{examplegreen}{\textbf{Green:} supplementary examples added after integration to illustrate the concepts.}
+\end{itemize}
+\noindent The blue and green material is supplementary and should not be attributed to the lecturer or to the original note-takers.
+
+\tableofcontents
+
+\section{Probability: sample spaces, events, and propositions}
+
+A probabilistic model describes uncertainty about the outcome of an experiment.
+The set of all possible outcomes is the \emph{sample space}, denoted by
+$\Omega$ (or $S$ in some of the notes). An \emph{event} is a subset of the
+sample space. Events may also be interpreted as logical propositions: for a
+proposition $A$, $P(A)$ denotes the probability that $A$ is true.
+
+In a finite sample space with equally likely elementary outcomes,
+\begin{equation}
+    P(E)=\frac{|E|}{|\Omega|},
+\end{equation}
+where $E\subseteq\Omega$. More generally,
+\begin{equation}
+    0\leq P(E)\leq 1.
+\end{equation}
+
+The event $\Omega$ represents the tautology, or certain event, so
+\begin{equation}
+    P(\Omega)=1.
+\end{equation}
+The empty event has probability zero:
+\begin{equation}
+    P(\varnothing)=0.
+\end{equation}
+
+\subsection{Set operations and the addition rule}
+
+For events $A$ and $B$:
+\begin{itemize}
+    \item $A\cup B$ means that at least one of $A$ or $B$ occurs;
+    \item $A\cap B$ means that both $A$ and $B$ occur.
+\end{itemize}
+
+The probability of the union is
+\begin{equation}
+    \boxed{P(A\cup B)=P(A)+P(B)-P(A\cap B).}
+\end{equation}
+The subtraction is required because $P(A)+P(B)$ counts the overlap
+$A\cap B$ twice.
+
+\begin{examplematerial}
+\subsection*{Supplementary example: addition rule}
+Draw one card uniformly from a standard $52$-card deck. Let $A$ be the event ``the card is a heart'' and $B$ the event ``the card is a king.'' Then
+\begin{equation}
+    P(A)=\frac{13}{52},\qquad P(B)=\frac{4}{52},\qquad P(A\cap B)=\frac{1}{52},
+\end{equation}
+because the king of hearts belongs to both events. Therefore,
+\begin{equation}
+    P(A\cup B)=\frac{13}{52}+\frac{4}{52}-\frac{1}{52}=\frac{16}{52}=\frac{4}{13}.
+\end{equation}
+The intersection is subtracted because the king of hearts was counted once in $P(A)$ and once again in $P(B)$.
+\end{examplematerial}
+
+\subsection{Complement}
+
+Let $A^c$ (also written $\overline{A}$ or $\neg A$ in the notes) denote the
+complement of $A$. Since $A$ and $A^c$ are mutually exclusive and together
+exhaust the sample space,
+\begin{equation}
+    A\cup A^c=\Omega,
+    \qquad
+    A\cap A^c=\varnothing.
+\end{equation}
+Therefore,
+\begin{equation}
+    \boxed{P(A)+P(A^c)=1},
+    \qquad
+    \boxed{P(A\cap A^c)=0}.
+\end{equation}
+
+\section{Conditional probability}
+
+Conditional probability measures the probability of $A$ after restricting
+attention to cases in which $B$ has occurred. For $P(B)>0$,
+\begin{equation}
+    \boxed{P(A\mid B)=\frac{P(A\cap B)}{P(B)}.}
+\end{equation}
+Similarly, for $P(A)>0$,
+\begin{equation}
+    P(B\mid A)=\frac{P(A\cap B)}{P(A)}.
+\end{equation}
+
+Rearranging gives the \emph{product rule}. We may write $P(A,B)$ as shorthand
+for the joint probability $P(A\cap B)$:
+\begin{equation}
+    \boxed{
+    P(A\cap B)=P(A,B)=P(A\mid B)P(B)=P(B\mid A)P(A).
+    }
+\end{equation}
+
+\begin{examplematerial}
+\subsection*{Supplementary example: conditional probability}
+Draw one card uniformly from a standard deck and suppose we are told that it is a face card (jack, queen, or king). There are $12$ face cards in total and $4$ of them are kings. Hence
+\begin{equation}
+    P(\text{king}\mid\text{face card})=\frac{4}{12}=\frac{1}{3}.
+\end{equation}
+Conditioning on ``face card'' restricts the relevant sample space from all $52$ cards to the $12$ face cards.
+\end{examplematerial}
+
+\sourcecomment{One set of notes contains the comment: ``If $\pi$ is a function of $\theta$, we can't establish correctly causation without further info (check this).'' The transcription interprets this as a warning that statistical dependence alone does not determine causal direction. The exact original notation/context is unclear.}
+
+\section{Independence}
+
+Events $A$ and $B$ are independent if
+\begin{equation}
+    \boxed{P(A\cap B)=P(A)P(B).}
+\end{equation}
+When the relevant probabilities are nonzero, this is equivalent to
+\begin{equation}
+    P(A\mid B)=P(A),
+    \qquad
+    P(B\mid A)=P(B).
+\end{equation}
+Thus, under independence, learning that one event occurred does not change the
+probability assigned to the other.
+
+\begin{addedmaterial}
+\subsection*{Supplementary: mutually exclusive vs. independent events}
+Mutual exclusivity and independence describe different relationships. Events are \emph{mutually exclusive} when
+\begin{equation}
+    A\cap B=\varnothing,
+\end{equation}
+so they cannot occur together. Events are \emph{independent} when
+\begin{equation}
+    P(A\cap B)=P(A)P(B),
+\end{equation}
+so observing one does not change the probability of the other.
+
+If $A$ and $B$ are mutually exclusive and both have positive probability, then
+\begin{equation}
+    P(A\cap B)=0 \neq P(A)P(B),
+\end{equation}
+so they are \emph{not} independent. Mutual exclusivity therefore generally creates dependence rather than independence.
+\end{addedmaterial}
+
+\begin{examplematerial}
+\subsection*{Supplementary example: independence vs. mutual exclusivity}
+Toss a fair coin twice. Let $A$ be ``the first toss is heads'' and $B$ be ``the second toss is heads.'' Then
+\begin{equation}
+    P(A)=P(B)=\frac12,\qquad P(A\cap B)=\frac14=P(A)P(B),
+\end{equation}
+so $A$ and $B$ are independent.
+
+Now consider a single fair toss. Let $C$ be ``heads'' and $D$ be ``tails.'' These events are mutually exclusive because $C\cap D=\varnothing$, but
+\begin{equation}
+    P(C\cap D)=0\neq\frac14=P(C)P(D),
+\end{equation}
+so they are not independent.
+\end{examplematerial}
+
+\section{Partitions and normalization}
+
+Consider a family of events $\{H_j\}$ (called $\{M_i\}$ in one set of notes).
+It forms a \emph{partition} or \emph{complete class} of the sample space when:
+\begin{enumerate}
+    \item the events are mutually exclusive,
+    \begin{equation}
+        H_i\cap H_j=\varnothing,\qquad i\neq j;
+    \end{equation}
+    \item the events are exhaustive,
+    \begin{equation}
+        \bigcup_j H_j=\Omega.
+    \end{equation}
+\end{enumerate}
+
+Since exactly one cell of the partition occurs,
+\begin{equation}
+    \boxed{\sum_j P(H_j)=P\!\left(\bigcup_j H_j\right)=P(\Omega)=1.}
+\end{equation}
+This is a normalization condition.
+
+\sourcecomment{One transcription records the lecturer's comment ``This is our first distribution'' immediately after the normalization of a partition.}
+
+\subsection{Marginalization / law of total probability}
+
+Let $A$ be any event and $\{H_j\}$ a partition. The intersections
+$A\cap H_j$ are mutually exclusive and together form $A$. Therefore,
+\begin{equation}
+    P(A)=\sum_j P(A,H_j).
+\end{equation}
+Using the product rule,
+\begin{equation}
+    \boxed{P(A)=\sum_j P(A\mid H_j)P(H_j).}
+\end{equation}
+This is the \emph{law of total probability}, also called
+\emph{marginalization}. Conceptually, a variable/hypothesis indexed by $j$ is
+``summed out.''
+
+\begin{examplematerial}
+\subsection*{Supplementary example: law of total probability}
+Suppose we first choose one of two coins with equal probability. Coin $C_1$ lands heads with probability $0.8$, while coin $C_2$ lands heads with probability $0.3$. Then
+\begin{align}
+    P(H)
+    &=P(H\mid C_1)P(C_1)+P(H\mid C_2)P(C_2)\\
+    &=(0.8)(0.5)+(0.3)(0.5)\\
+    &=0.55.
+\end{align}
+The identity marginalizes over which coin was selected: the coin is an unobserved alternative that is summed out.
+\end{examplematerial}
+
+\section{Bayes' theorem}
+
+Suppose that $\{H_j\}$ is a set of mutually exclusive and exhaustive
+hypotheses and $E_i$ denotes observed evidence. By marginalization,
+\begin{equation}
+    P(E_i)=\sum_j P(E_i,H_j)
+          =\sum_j P(E_i\mid H_j)P(H_j).
+\end{equation}
+
+The joint probability of a hypothesis and the evidence can be factored in two
+ways:
+\begin{equation}
+    P(E_i,H_j)
+    =P(E_i\mid H_j)P(H_j)
+    =P(H_j\mid E_i)P(E_i).
+\end{equation}
+Solving for the posterior probability of the hypothesis yields
+\begin{equation}
+    P(H_j\mid E_i)
+    =\frac{P(E_i\mid H_j)P(H_j)}{P(E_i)}.
+\end{equation}
+Replacing the evidence by its marginalized form gives
+\begin{equation}
+    \boxed{
+    P(H_j\mid E_i)
+    =
+    \frac{P(E_i\mid H_j)P(H_j)}
+    {\displaystyle\sum_k P(E_i\mid H_k)P(H_k)}.
+    }
+\end{equation}
+
+The standard terminology is
+\begin{align}
+    P(H_j\mid E_i) &:\quad \text{posterior},\\
+    P(E_i\mid H_j) &:\quad \text{likelihood},\\
+    P(H_j) &:\quad \text{prior},\\
+    P(E_i)=\sum_kP(E_i\mid H_k)P(H_k) &:\quad \text{evidence / marginal likelihood}.
+\end{align}
+
+The conceptual update is therefore
+\begin{equation}
+    \boxed{\text{posterior}\propto\text{likelihood}\times\text{prior},}
+\end{equation}
+with the evidence providing the normalization required for the posterior to
+sum to one over the hypotheses.
+
+\begin{examplematerial}
+\subsection*{Supplementary example: a simple Bayesian update}
+Choose one of two bags with equal probability. Bag $B_1$ produces a red ball with probability $3/4$, while bag $B_2$ produces a red ball with probability $1/4$. After observing a red ball $R$,
+\begin{align}
+    P(B_1\mid R)
+    &=\frac{P(R\mid B_1)P(B_1)}{P(R\mid B_1)P(B_1)+P(R\mid B_2)P(B_2)}\\
+    &=\frac{(3/4)(1/2)}{(3/4)(1/2)+(1/4)(1/2)}\\
+    &=\frac34.
+\end{align}
+The observation changes the probability assigned to the hidden choice of bag from the prior $1/2$ to the posterior $3/4$.
+\end{examplematerial}
+
+\sourcecomment{The notation in one set of notes explicitly labels $E$ as evidence and $M$ as a hypothesis.}
+
+\begin{addedmaterial}
+\subsection*{Supplementary: likelihood as a function of the hypothesis}
+Once the evidence $E$ has been observed, the quantity
+\begin{equation}
+    L(H;E)=P(E\mid H)
+\end{equation}
+is called the \emph{likelihood}. The numerical expression is a conditional probability of the evidence given a hypothesis, but in inference it is viewed as a function of $H$ while $E$ is held fixed.
+
+This distinction matters because a likelihood is not, by itself, a probability distribution over hypotheses. In general there is no requirement that
+\begin{equation}
+    \sum_H L(H;E)=1.
+\end{equation}
+Bayes' theorem combines this likelihood with the prior and then normalizes the result to obtain a valid posterior distribution.
+\end{addedmaterial}
+
+\begin{examplematerial}
+\subsection*{Supplementary example: likelihood}
+Suppose we observe exactly $3$ heads in $4$ independent coin tosses. Keep that observation fixed and compare two possible values of the coin's head probability, $p=0.5$ and $p=0.8$. Their likelihoods are
+\begin{align}
+    L(0.5)&=\binom{4}{3}(0.5)^3(0.5)=0.25,\\
+    L(0.8)&=\binom{4}{3}(0.8)^3(0.2)=0.4096.
+\end{align}
+For these observed data, $p=0.8$ has the larger likelihood. The data are fixed; the quantity being varied is the hypothesis or parameter $p$.
+\end{examplematerial}
+
+\begin{addedmaterial}
+\subsection*{Supplementary: proportional form and normalization}
+For fixed observed evidence $E$, the denominator $P(E)$ does not depend on which hypothesis $H$ is being considered. Therefore Bayes' theorem can be written as
+\begin{equation}
+    \boxed{P(H\mid E)\propto P(E\mid H)P(H).}
+\end{equation}
+The expression on the right is an unnormalized posterior. If the hypotheses $\{H_j\}$ form a discrete partition, the normalizing constant is obtained by summing over all hypotheses:
+\begin{equation}
+    Z=P(E)=\sum_j P(E\mid H_j)P(H_j).
+\end{equation}
+Hence
+\begin{equation}
+    P(H_j\mid E)=\frac{P(E\mid H_j)P(H_j)}{Z}.
+\end{equation}
+This is why the shorthand ``posterior $\propto$ likelihood $\times$ prior'' is valid: the omitted factor is exactly the inverse evidence, $1/P(E)$.
+\end{addedmaterial}
+
+\section{Bayes in odds form}
+
+For two competing hypotheses $H_1$ and $H_0$, divide their posterior
+probabilities. The common evidence term cancels:
+\begin{equation}
+    \frac{P(H_1\mid E)}{P(H_0\mid E)}
+    =
+    \frac{P(E\mid H_1)}{P(E\mid H_0)}
+    \frac{P(H_1)}{P(H_0)}.
+\end{equation}
+Thus,
+\begin{equation}
+    \boxed{
+    \text{posterior odds}
+    =
+    \text{likelihood ratio (Bayes factor)}
+    \times
+    \text{prior odds}.
+    }
+\end{equation}
+
+If odds are written as
+\begin{equation}
+    O=\frac{p}{1-p},
+\end{equation}
+then the corresponding probability is
+\begin{equation}
+    \boxed{p=\frac{O}{1+O}.}
+\end{equation}
+
+\section{Application: HIV test}
+
+Let
+\begin{align}
+    I &= \{\text{person is infected}\},\\
+    I^c &= \{\text{person is not infected}\},\\
+    + &= \{\text{test result is positive}\}.
+\end{align}
+The notes use
+\begin{equation}
+    P(+\mid I^c)=0.02
+    \qquad\text{(false-positive rate)}
+\end{equation}
+and, in the numerical calculation,
+\begin{equation}
+    P(+\mid I)=1
+    \qquad\text{(sensitivity / true-positive rate)}.
+\end{equation}
+
+The desired quantity is the probability of infection after observing a
+positive result:
+\begin{equation}
+    P(I\mid +).
+\end{equation}
+Bayes' theorem gives
+\begin{equation}
+    \boxed{
+    P(I\mid +)
+    =
+    \frac{P(+\mid I)P(I)}
+    {P(+\mid I)P(I)+P(+\mid I^c)P(I^c)}.
+    }
+\end{equation}
+
+\subsection{Computation using odds}
+
+The posterior odds are
+\begin{equation}
+    \frac{P(I\mid +)}{P(I^c\mid +)}
+    =
+    \frac{P(+\mid I)}{P(+\mid I^c)}
+    \frac{P(I)}{P(I^c)}.
+\end{equation}
+If the prior \emph{odds} are $10^{-3}$, then
+\begin{align}
+    \frac{P(I\mid +)}{P(I^c\mid +)}
+    &=\frac{1}{0.02}\,10^{-3}\\
+    &=50\times10^{-3}\\
+    &=0.05=\frac{1}{20}.
+\end{align}
+Converting these posterior odds to probability,
+\begin{equation}
+    \boxed{
+    P(I\mid +)
+    =\frac{1/20}{1+1/20}
+    =\frac{1}{21}
+    \approx0.0476.
+    }
+\end{equation}
+
+This example shows why a positive test need not imply a high posterior
+probability when the condition is rare: the prior probability/base rate is
+part of Bayes' theorem and can dominate when false positives are common
+relative to the prevalence.
+
+\uncertain{The source notes are not perfectly consistent here. One earlier handwritten/transcribed value appears to have treated the posterior odds as $1/2$, which is arithmetically incompatible with $(1/0.02)10^{-3}$; the correct value is $1/20$. Also, if $10^{-3}$ denotes prior probability rather than prior odds, the exact prior odds are $10^{-3}/(1-10^{-3})$, producing an almost identical numerical posterior at this precision.}
+
+\begin{addedmaterial}
+\subsection*{Supplementary: natural-frequency interpretation of the HIV example}
+A frequency interpretation makes the base-rate effect easier to see. Suppose, for illustration, that $10^{-3}$ is interpreted as a prevalence probability and consider $100{,}000$ people. Approximately
+\begin{itemize}
+    \item $100$ are infected; with $P(+\mid I)=1$, all $100$ test positive;
+    \item $99{,}900$ are not infected; with a $2\%$ false-positive rate, approximately $1{,}998$ of them test positive.
+\end{itemize}
+There are therefore about
+\begin{equation}
+    100+1{,}998=2{,}098
+\end{equation}
+positive tests, of which only $100$ correspond to infected people. Thus
+\begin{equation}
+    P(I\mid +)\approx\frac{100}{2098}\approx0.0477.
+\end{equation}
+The result is close to the odds-based calculation above. The example illustrates that test accuracy alone is not enough: the prevalence or prior probability strongly affects the posterior probability after a positive result.
+\end{addedmaterial}
+
+\section{Random variables and discrete probability distributions}
+
+The class then moves from probabilities of events to probability distributions
+of random variables. A discrete random variable $K$ assigns numerical values
+to outcomes and has a probability mass function (PMF)
+\begin{equation}
+    p_K(k)=P(K=k).
+\end{equation}
+For support $\mathcal{K}$, a valid PMF satisfies
+\begin{equation}
+    p_K(k)\geq0,
+    \qquad
+    \boxed{\sum_{k\in\mathcal{K}}p_K(k)=1.}
+\end{equation}
+
+One transcription writes a discrete distribution schematically as a function
+$P:\mathbb{N}\to\mathbb{R}$; the PMF formulation above makes explicit that
+probabilities lie in $[0,1]$ and sum to one over the support.
+
+\section{Coin tosses and the binomial distribution}
+
+For one coin toss, let
+\begin{equation}
+    P(H)=p,
+    \qquad
+    P(T)=1-p.
+\end{equation}
+For a fair coin,
+\begin{equation}
+    p=\frac12.
+\end{equation}
+A single binary trial with success probability $p$ is a Bernoulli trial. For a
+fair coin the two-outcome distribution is also uniform over its two outcomes.
+
+\begin{addedmaterial}
+\subsection*{Supplementary: Bernoulli distribution}
+A Bernoulli random variable formalizes a single binary trial. If $X\in\{0,1\}$, with $X=1$ denoting success and $X=0$ failure, then
+\begin{equation}
+    X\sim\operatorname{Bernoulli}(p)
+\end{equation}
+means
+\begin{equation}
+    P(X=x)=p^x(1-p)^{1-x},\qquad x\in\{0,1\}.
+\end{equation}
+Equivalently,
+\begin{equation}
+    P(X=1)=p,\qquad P(X=0)=1-p.
+\end{equation}
+If $X_1,\ldots,X_N$ are independent Bernoulli$(p)$ random variables, then the total number of successes
+\begin{equation}
+    K=\sum_{i=1}^{N}X_i
+\end{equation}
+has a binomial distribution:
+\begin{equation}
+    K\sim\operatorname{Binomial}(N,p).
+\end{equation}
+This gives a direct connection between a single Bernoulli trial and the binomial model for repeated independent trials.
+\end{addedmaterial}
+
+Now toss the coin independently $N$ times and let $K$ be the number of heads
+(successes). For example, with $N=5$ and $K=3$, one particular ordering with
+three heads and two tails has probability
+\begin{equation}
+    \left(\frac12\right)^3\left(\frac12\right)^2
+    =\left(\frac12\right)^5.
+\end{equation}
+There are
+\begin{equation}
+    \binom{5}{3}=10
+\end{equation}
+such orderings, so
+\begin{equation}
+    P(K=3\mid N=5)
+    =\binom53\left(\frac12\right)^5
+    =\frac{10}{32}=\frac{5}{16}.
+\end{equation}
+The same count gives $10/32$ for exactly two heads, because
+$\binom52=\binom53=10$.
+
+In general, if $K$ counts the number of successes in $N$ independent Bernoulli
+trials with success probability $p$, then
+\begin{equation}
+    \boxed{
+    P(K=k\mid N,p)
+    =\operatorname{Bin}(k\mid N,p)
+    =\binom Nk p^k(1-p)^{N-k},
+    \qquad k=0,1,\ldots,N.
+    }
+\end{equation}
+The binomial coefficient
+\begin{equation}
+    \binom Nk=\frac{N!}{k!(N-k)!}
+\end{equation}
+counts the number of orderings containing exactly $k$ successes among the $N$
+trials.
+
+\begin{examplematerial}
+\subsection*{Supplementary example: a non-fair binomial model}
+Suppose an event occurs independently with probability $p=0.2$ on each of $N=10$ trials. If $K$ counts the number of occurrences, then
+\begin{equation}
+    K\sim\operatorname{Binomial}(10,0.2).
+\end{equation}
+The probability of observing exactly two successes is
+\begin{equation}
+    P(K=2)=\binom{10}{2}(0.2)^2(0.8)^8\approx0.302.
+\end{equation}
+Thus, the binomial model is not restricted to fair coins; $p$ can be any probability in $[0,1]$.
+\end{examplematerial}
+
+\subsection{Normalization of the binomial PMF}
+
+The probabilities of all possible values of $K$ must sum to one:
+\begin{equation}
+    \sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}=1.
+\end{equation}
+This follows directly from the binomial theorem,
+\begin{equation}
+    (x+y)^N=\sum_{k=0}^{N}\binom Nk x^ky^{N-k},
+\end{equation}
+by taking $x=p$ and $y=1-p$:
+\begin{align}
+    \sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}
+    &=[p+(1-p)]^N\\
+    &=1^N=1.
+\end{align}
+
+\section{Moments and expectation}
+
+For a discrete random variable $K$, the $r$-th \emph{raw moment} (moment about
+the origin) is
+\begin{equation}
+    \boxed{
+    m_r'=\mathbb{E}[K^r]=\sum_k k^r p_K(k).
+    }
+\end{equation}
+For a binomial variable with fixed $N,p$,
+\begin{equation}
+    \mathbb{E}[K^r\mid N,p]
+    =\sum_{k=0}^{N}k^r\operatorname{Bin}(k\mid N,p).
+\end{equation}
+
+The first raw moment is the mean:
+\begin{equation}
+    m_1'=\mathbb{E}[K].
+\end{equation}
+The second raw moment is
+\begin{equation}
+    m_2'=\mathbb{E}[K^2],
+\end{equation}
+and is \emph{not} itself the variance. The variance is the second central
+moment:
+\begin{equation}
+    \boxed{
+    \operatorname{Var}(K)
+    =\mathbb{E}[(K-\mathbb{E}[K])^2]
+    =\mathbb{E}[K^2]-\mathbb{E}[K]^2.
+    }
+\end{equation}
+More generally, the $r$-th central moment is
+\begin{equation}
+    \mu_r=\mathbb{E}[(K-\mathbb{E}[K])^r].
+\end{equation}
+Hence,
+\begin{equation}
+    \mu_1=0,
+    \qquad
+    \mu_2=\operatorname{Var}(K).
+\end{equation}
+
+The third and fourth central moments describe aspects of distribution shape.
+Their standardized forms are
+\begin{equation}
+    \gamma_1=\frac{\mu_3}{\sigma^3}
+    \qquad\text{(skewness)},
+\end{equation}
+and
+\begin{equation}
+    \beta_2=\frac{\mu_4}{\sigma^4}
+    \qquad\text{(kurtosis)},
+\end{equation}
+where $\sigma^2=\mu_2$. Excess kurtosis is
+\begin{equation}
+    \gamma_2=\beta_2-3.
+\end{equation}
+
+\uncertain{One handwritten labeling apparently associated $r=1$ with expected value, $r=2$ with variance, $r=3$ with ``fluctuations,'' and $r=4$ with kurtosis. This mixes raw, central, and standardized moments. The formulas above preserve the mathematically corrected distinction already made in the transcribed notes.}
+
+\subsection{Mean of a binomial random variable}
+
+The class exercise starts from binomial normalization,
+\begin{equation}
+    \sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}=1,
+\end{equation}
+and differentiates with respect to $p$:
+\begin{equation}
+    \frac{d}{dp}
+    \sum_{k=0}^{N}\binom Nk p^k(1-p)^{N-k}=0.
+\end{equation}
+Taking the derivative inside the finite sum,
+\begin{equation}
+    \sum_{k=0}^{N}\binom Nk
+    \left[
+       k p^{k-1}(1-p)^{N-k}
+       -(N-k)p^k(1-p)^{N-k-1}
+    \right]=0.
+\end{equation}
+Multiply by $p(1-p)$:
+\begin{equation}
+    \sum_{k=0}^{N}\binom Nk
+    [k(1-p)-(N-k)p]p^k(1-p)^{N-k}=0.
+\end{equation}
+Since
+\begin{equation}
+    k(1-p)-(N-k)p=k-Np,
+\end{equation}
+we obtain
+\begin{equation}
+    \sum_{k=0}^{N}(k-Np)P(K=k)=0.
+\end{equation}
+Therefore,
+\begin{align}
+    \sum_{k=0}^{N}kP(K=k)
+    &=Np\sum_{k=0}^{N}P(K=k)\\
+    &=Np,
+\end{align}
+because the PMF is normalized. Hence
+\begin{equation}
+    \boxed{\mathbb{E}[K]=Np.}
+\end{equation}
+For a fair coin,
+\begin{equation}
+    \boxed{\mathbb{E}[K]=\frac{N}{2}.}
+\end{equation}
+
+\subsection{Second moment and variance of the binomial}
+
+One set of notes goes one step further using the probability generating
+function
+\begin{equation}
+    G_K(z)=\mathbb{E}[z^K]=(1-p+pz)^N.
+\end{equation}
+Then
+\begin{equation}
+    G_K'(1)=\mathbb{E}[K]=Np
+\end{equation}
+and
+\begin{equation}
+    G_K''(1)=\mathbb{E}[K(K-1)]=N(N-1)p^2.
+\end{equation}
+Since
+\begin{equation}
+    K^2=K(K-1)+K,
+\end{equation}
+we get
+\begin{equation}
+    \mathbb{E}[K^2]=N(N-1)p^2+Np.
+\end{equation}
+Consequently,
+\begin{align}
+    \operatorname{Var}(K)
+    &=\mathbb{E}[K^2]-\mathbb{E}[K]^2\\
+    &=N(N-1)p^2+Np-N^2p^2\\
+    &=\boxed{Np(1-p)}.
+\end{align}
+
+\begin{addedmaterial}
+\subsection*{Supplementary: useful expectation and variance rules}
+For constants $a,b$ and random variables for which the relevant moments exist, expectation is linear:
+\begin{equation}
+    \boxed{\mathbb{E}[aX+b]=a\mathbb{E}[X]+b.}
+\end{equation}
+More generally, linearity does not require independence:
+\begin{equation}
+    \mathbb{E}\!\left[\sum_i X_i\right]=\sum_i\mathbb{E}[X_i].
+\end{equation}
+Variance transforms as
+\begin{equation}
+    \boxed{\operatorname{Var}(aX+b)=a^2\operatorname{Var}(X).}
+\end{equation}
+For two random variables,
+\begin{equation}
+    \operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y).
+\end{equation}
+Therefore, if $X$ and $Y$ are independent, their covariance is zero and
+\begin{equation}
+    \boxed{\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y).}
+\end{equation}
+
+These identities provide another derivation of the binomial mean and variance. If
+\begin{equation}
+    K=\sum_{i=1}^{N}X_i,\qquad X_i\overset{\text{iid}}{\sim}\operatorname{Bernoulli}(p),
+\end{equation}
+then
+\begin{equation}
+    \mathbb{E}[X_i]=p,\qquad \operatorname{Var}(X_i)=p(1-p).
+\end{equation}
+By linearity of expectation,
+\begin{equation}
+    \mathbb{E}[K]=\sum_{i=1}^{N}\mathbb{E}[X_i]=Np.
+\end{equation}
+Because the Bernoulli trials are independent,
+\begin{equation}
+    \operatorname{Var}(K)=\sum_{i=1}^{N}\operatorname{Var}(X_i)=Np(1-p).
+\end{equation}
+This derivation emphasizes the structural interpretation of a binomial random variable as a sum of independent Bernoulli variables.
+\end{addedmaterial}
+
+
+\begin{examplematerial}
+\subsection*{Supplementary example: interpreting binomial mean and variance}
+Let
+\begin{equation}
+    K\sim\operatorname{Binomial}(100,0.3).
+\end{equation}
+Then
+\begin{equation}
+    \mathbb{E}[K]=100(0.3)=30,
+\end{equation}
+and
+\begin{equation}
+    \operatorname{Var}(K)=100(0.3)(0.7)=21,
+    \qquad
+    \sigma=\sqrt{21}\approx4.58.
+\end{equation}
+Across repeated sets of $100$ trials, the number of successes is centered around $30$. The standard deviation indicates a typical scale of variation of about $4.6$ successes around that mean.
+\end{examplematerial}
+
+\section{Supplementary material already present in some versions of the notes}
+
+The following material appears explicitly in some of the provided files but is
+also labeled there as foundational/supplementary material rather than content
+necessarily covered in the original class. It is retained here so that the
+integrated document does not lose information from those files.
+
+\subsection{Kolmogorov axioms and probability spaces}
+
+A probability space can be written as $(\Omega,\mathcal{F},P)$, where
+$\Omega$ is the sample space, $\mathcal{F}$ is a collection of events closed
+under the required set operations, and $P$ is a probability measure. The
+Kolmogorov axioms are:
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{Non-negativity:} $P(A)\geq0$ for every event $A$.
+    \item \textbf{Normalization:} $P(\Omega)=1$.
+    \item \textbf{Countable additivity:} for pairwise disjoint events
+    $A_1,A_2,\ldots$,
+    \begin{equation}
+        P\!\left(\bigcup_i A_i\right)=\sum_iP(A_i).
+    \end{equation}
+\end{enumerate}
+The complement rule, partition normalization, and the law of total probability
+can be derived from these axioms.
+
+\section{Compact study map}
+
+The logical dependency of the class is:
+\begin{enumerate}
+    \item Define events and probabilities.
+    \item Define conditional probability.
+    \item Rearrange conditional probability to obtain the product rule.
+    \item Define independence as factorization of the joint probability.
+    \item Partition the sample space and sum over the partition to obtain
+          marginalization / total probability.
+    \item Combine the product rule with marginalization to obtain Bayes'
+          theorem.
+    \item Apply Bayes to a diagnostic-test problem, including the odds form.
+    \item Move from events to random variables and PMFs.
+    \item Derive the binomial PMF from independent Bernoulli trials and
+          combinatorial counting.
+    \item Verify its normalization with the binomial theorem.
+    \item Define moments and obtain the binomial mean (and, in one set of
+          notes, its variance).
+\end{enumerate}
+
+\end{document}
