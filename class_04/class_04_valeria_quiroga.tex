@@ -1,0 +1,322 @@
+\documentclass{article}
+
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{bm}
+
+\title{Probabilistic Machine Learning - Class 04}
+\author{Valeria Quiroga}
+\date{24/08/2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{Idempotency}
+
+Idempotencia: Execute la operation varias veces deja el sistema en el mismo estado.
+
+\section*{Multinomial Coefficients}
+
+\textbf{Choose objects of type $k_i$ between $N$ elements}
+
+\[
+N \ldots k_1,k_2,k_3,k_4,\ldots,k_m
+\]
+
+\[
+\binom{N}{k_1}
+\binom{N-k_1}{k_2}
+\binom{N-k_1-k_2}{k_3}
+\cdots
+\binom{N-\sum_{i=1}^{m-1}k_i}{k_m}
+=
+\frac{N!}{k_1!k_2!k_3!\cdots k_m!}
+\]
+
+Can be demonstrated with induction that
+
+\[
+\sum_{i=1}^{m} k_i=n
+\]
+
+\[
+\sum_{\substack{k_1,\ldots,k_m\\
+\sum_{i=1}^{m}k_i=n}}
+\binom{n}{k_1,k_2,\ldots,k_m}
+x_1^{k_1}x_2^{k_2}\cdots x_m^{k_m}
+=
+\sum_{i=1}^{m}x_i^n
+\]
+
+\[
+\boxed{\text{Multinomial Theorem}}
+\]
+
+Used for a generalization of the binomial distribution.\footnote{Example: Roll of a dice.}
+
+
+\[
+\text{Multinomial Distribution}
+\]
+
+\[
+M(x_{ik}\mid\theta)
+=
+M(x_1,\ldots,x_k)
+\prod_{i=1}^{k}\theta_i^{x_{ik}}
+\]
+
+with the condition
+
+\[
+\sum_{i=1}^{k}\theta_i=1.
+\]
+
+\section*{Uniform and Gamma Distribution}
+
+\[
+U(a,b)=\frac{1}{b-a}
+\]
+
+but there are other distributions.
+
+The gamma distribution is to describe random variables.
+
+\[
+\lambda:\text{ a rate, describes the frequency of a certain event}
+\]
+
+\[
+W:\text{ random variable represents waiting time}
+\]
+
+\[
+w:\text{ value of waiting time}
+\]
+
+\[
+F(w)
+=
+P(W\leq w)
+=
+1-P(W>w)
+=
+1-\sum_{k=0}^{\alpha-1}
+\frac{(\lambda w)^k e^{-\lambda w}}{k!}
+\]
+
+\[
+\lambda w
+=
+\text{the number of particles (a) in a certain surface}
+\]
+
+\[
+F(w)
+=
+1-
+\frac{(\lambda w)^0e^{-\lambda w}}{0!}
+-
+\sum_{k=1}^{\alpha-1}
+\frac{(\lambda w)^k e^{-\lambda w}}{k!}
+\]
+
+\[
+=
+1-e^{-\lambda w}
+-
+\sum_{k=1}^{\alpha-1}
+\frac{(\lambda w)^k e^{-\lambda w}}{k!}
+\]
+
+Taking the derivative,
+
+\[
+F'(w)
+=
+\lambda e^{-\lambda w}
+-
+\sum_{k=1}^{\alpha-1}
+\frac{(\lambda w)^{k-1}\lambda^k e^{-\lambda w}}{k!}
++
+\sum_{k=1}^{\alpha-1}
+\frac{\lambda(\lambda w)^k e^{-\lambda w}}{k!}
+\]
+
+\[
+F'(w)
+=
+\lambda e^{-\lambda w}
++
+\lambda
+\left\{
+\sum_{k=1}^{\alpha-1}
+\left[
+\frac{(\lambda w)^k e^{-\lambda w}}{k!}
+-
+\frac{(\lambda w)^{k-1}e^{-\lambda w}}{(k-1)!}
+\right]
+\right\}
+\]
+
+\[
+=
+\lambda e^{-\lambda w}
++
+\lambda
+\left\{
+\frac{(\lambda w)^{\alpha-1}e^{-\lambda w}}{(\alpha-1)!}
+-
+e^{-\lambda w}
+\right\}
+\]
+
+\[
+=
+\frac{(\lambda w)^{\alpha-1}\lambda e^{-\lambda w}}
+{(\alpha-1)!}
+\]
+
+\[
+\text{* $\alpha$ is a real number}
+\]
+
+\section*{Generalization of Integers to Real Numbers}
+
+\[
+\Gamma(\alpha)
+=
+\int_0^\infty
+t^{\alpha-1}e^{-t}\,dt
+\]
+
+\[
+\boxed{\lambda=\frac{1}{\theta}}
+\]
+
+\[
+=
+\frac{\left(\frac{w}{\theta}\right)^{\alpha-1}}
+{\Gamma(\alpha)}
+\cdot
+\frac{1}{\theta}
+e^{-w/\theta}
+\]
+
+\[
+=
+\frac{1}{\Gamma(\alpha)}
+\cdot
+\frac{1}{\theta^\alpha}
+\cdot
+w^{\alpha-1}
+e^{-w/\theta}
+\]
+
+We want to know the expected value of:
+
+\[
+K=\frac{1}{\theta}\cdot w
+\]
+
+Our phenomenon occurs in a certain frequency \(\frac{1}{\theta}\),
+
+
+\[
+P(x\mid k)
+=
+\frac{P(k\mid x)P(x)}{Z}
+=
+\frac{P(k\mid w,\theta)P(w\mid\theta)}{Z}
+\]
+
+The gamma distribution describes waiting times.
+
+\section*{Multidimensional Gaussian Distribution}
+
+\[
+\mathcal{N}(x\mid\mu,\Sigma)
+=
+\frac{1}{(2\pi)^{N/2}}
+\frac{1}{|\Sigma|^{1/2}}
+\exp
+\left\{
+-\frac{1}{2}
+(x-\mu)^T
+\Sigma^{-1}
+(x-\mu)
+\right\}
+\]
+
+\text{*With $x$ and $\mu$ vectors.}
+
+\subsection*{Covariance}
+
+Covariance is a generalization of the variance. It's a measure of how independent are two variables from each other.
+
+\[
+\text{EIGENVECTORS}
+\]
+
+\[
+\Sigma\mu_i=\lambda_i\mu_i,
+\qquad
+\lambda_i\in\mathbb{R}
+\]
+
+\[
+\mu_i^T\mu_i=I_{ij}
+\]
+
+\[
+\Sigma
+=
+\sum_{i=1}^{N}
+\lambda_i\mu_i\mu_i^T
+\]
+
+\[
+\Sigma^{-1}
+=
+\sum_{i=1}^{N}
+\frac{1}{\lambda_i}\mu_i\mu_i^T
+\]
+
+\[
+y_i
+=
+\mu_i^T(x-\mu)
+=
+(x-\mu)^T\mu_i
+\]
+
+\[
+(x-\mu)^T\Sigma^{-1}(x-\mu)
+=
+(x-\mu)^T
+\sum_{i=1}^{N}
+\frac{1}{\lambda_i}
+\mu_i\mu_i^T
+(x-\mu)
+\]
+
+\[
+=
+\sum_{i=1}^{N}
+\frac{1}{\lambda_i}
+(x-\mu)^T
+\mu_i\mu_i^T
+(x-\mu)
+=
+\sum_{i=1}^{N}
+\frac{y_i^2}{\lambda_i}
+\]
+
+If we have a set of random variables which follow multivariate Gaussian
+distribution,
+
+\subsection*{Conditional Gaussian Distribution}
+
+partition covariance matrix
+
+\end{document}
