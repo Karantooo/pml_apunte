@@ -1,0 +1,440 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{bm}
+
+
+\title{Probabilistic Machine Learning - Class 05}
+\author{Valeria Paulette Quiroga Carrere - August 28, 2026}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Bayesian Estimation of $\mu$}
+
+Where $x$ is a vector,
+
+\begin{equation}
+p(x\mid\mu)
+=
+\text{Probability of observing }
+p(x_1,x_2,\ldots,x_n\mid\mu)
+\end{equation}
+
+A certain value of the Gaussian distribution.
+
+Independent measurements.
+
+\begin{align}
+p(x\mid\mu)
+&=
+\prod_{i=1}^{n}p(x_i\mid\mu)
+\\
+&=
+\frac{1}{(2\pi\sigma^2)^{N/2}}
+\exp\left(
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+\right).
+\end{align}
+
+\textit{Reminds the $k$ square.}
+
+We are interested in estimating $\mu$.
+
+Assume $\mu$ is distributed as Gaussian so we get a Gaussian prior.
+
+\begin{equation}
+p(\mu)
+=
+\frac{1}{(2\pi\sigma_0^2)^{1/2}}
+\exp\left[
+-\frac{1}{2}
+\frac{(\mu-\mu_0)^2}{\sigma^2}
+\right].
+\end{equation}
+
+We set $\sigma$ according they are the hyper-parameters.
+
+\begin{equation}
+p(\mu\mid x)
+=
+\frac{
+p(x\mid\mu)\,p(\mu)
+}{
+\displaystyle
+\int_{-\infty}^{\infty}
+p(x\mid\mu)\,p(\mu)\,d\mu
+}
+\end{equation}
+
+The Gaussian distribution depends on $\mu$ and $\sigma$.
+
+\begin{equation}
+\int_{-\infty}^{\infty}
+p(x\mid\mu)\,p(\mu)\,d\mu
+\qquad\longrightarrow\qquad
+\text{normalization factor}
+\end{equation}
+
+There are different ways of estimating $\mu$:
+
+\begin{itemize}
+    \item Expected value of the distribution.
+    \item Median of the distribution.
+\end{itemize}
+
+\begin{align}
+p(\mu\mid x)
+&\propto
+p(x\mid\mu)p(\mu)
+\\
+&=
+\frac{1}{(2\pi\sigma^2)^{N/2}}
+\cdot
+\frac{1}{(2\pi\sigma_0^2)^{1/2}}
+\cdot
+\exp\left[
+-\frac{1}{2}
+\sum_{i=1}^{N}
+\frac{(x_i-\mu)^2}{\sigma^2}
+-
+\frac{1}{2}
+\frac{(\mu-\mu_0)^2}{\sigma_0^2}
+\right].
+\end{align}
+
+If it is a Gaussian distribution, the exponent must be the exponent of a Gaussian distribution.
+
+
+\newpage
+
+\section{Posterior Distribution of $\mu$}
+
+\begin{align}
+&-\frac{1}{2}
+\sum_{i=1}^{N}
+\frac{(x_i-\mu)^2}{\sigma^2}
+-\frac{1}{2}
+\frac{(\mu-\mu_0)^2}{\sigma_0^2}
+\\
+&=
+-\frac{1}{2}
+\sum_{i=1}^{N}
+\frac{x_i^2}{\sigma^2}
++
+\sum_{i=1}^{N}
+\frac{x_i\mu}{\sigma^2}
+-
+\left(
+\frac{1}{2}
+\sum_{i=1}^{N}
+\frac{\mu^2}{\sigma^2}
+-
+\frac{1}{2}
+\frac{\mu^2}{\sigma_0^2}
++
+\frac{\mu\mu_0}{\sigma_0^2}
+-
+\frac{1}{2}
+\frac{\mu_0^2}{\sigma_0^2}
+\right). \label{eq:first}
+\end{align}
+
+\begin{equation}
+=
+-\frac{1}{2}
+\frac{(\mu-\mu_N)^2}{\sigma_N^2}
+\qquad\longrightarrow\qquad
+\sigma_N^2=\text{variance}
+\end{equation}
+
+We know $\mu$ is distributed like a Gaussian.
+
+\begin{center}
+\textit{[Gaussian sketch centered at $\mu_0$, variance $\sigma_0^2$]}
+\end{center}
+
+We measure a variable $\mu$ like a gaussian distribution, but we don't know the central value. We need to estimate it with the prior and the data $x$.
+
+\begin{center}
+\textit{[Gaussian sketch centered at $\mu_N$, variance $\sigma_N^2$]}
+\end{center}
+
+\begin{equation}
+-\frac{1}{2}
+\frac{(\mu-\mu_N)^2}{\sigma_N^2}
+=
+-\frac{\mu^2}{2\sigma_N^2}
++
+\frac{\mu\mu_N}{\sigma_N^2}
+-
+\frac{\mu_N^2}{2\sigma_N^2}.
+\label{eq:second}
+\end{equation}
+
+Complete the square for eq. \eqref{eq:first} to be like \eqref{eq:second}.
+
+\begin{align}
+&=
+\mu^2
+\left(
+-\frac{1}{2}\frac{N}{\sigma^2}
+-\frac{1}{2\sigma_0^2}
+\right)
++
+\mu
+\left(
+\sum_{i=1}^{N}
+\frac{x_i}{\sigma^2}
++
+\frac{\mu_0}{\sigma_0^2}
+\right)
+\\
+&\qquad
+-\frac{1}{2}
+\frac{\mu_0^2}{\sigma_0^2}
+-
+\frac{1}{2}
+\sum_{i=1}^{N}
+\frac{x_i^2}{\sigma^2}.
+\end{align}
+
+\begin{equation}
+\frac{1}{\sigma_N^2}
+=
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}
+\end{equation}
+
+\begin{align}
+\frac{\mu_N}{\sigma_N^2}
+&=
+\frac{\mu_0}{\sigma_0^2}
++
+\sum_{i=1}^{N}
+\frac{x_i}{\sigma^2},
+\end{align}
+
+\begin{equation}
+\mu_N
+=
+\frac{
+\mu_0\sigma^2
++
+N\bar{x}\sigma_0^2
+}{
+N\sigma_0^2+\sigma^2
+}
+\end{equation}
+
+\begin{equation}
+\bar{x}
+=
+\frac{1}{N}
+\sum_{i=1}^{N}x_i
+\qquad
+\text{Average}
+\end{equation}
+
+$\sigma_N$ and $\mu_N$ characterize the posterior.
+
+\begin{equation}
+E[X]
+=
+\int x\cdot p(x)\,dx
+\end{equation}
+
+In a Gaussian distribution the expected value coincides with $\mu$.
+
+We want to fit the Gaussian distribution to a set of the data.
+
+How do we make sure the fit is reliable?
+
+
+\section{Fitting Linear Regression}
+
+\begin{equation}
+y=a+bx
+\end{equation}
+
+\textit{[Linear regression sketch]}
+
+Each point moves in a range.
+
+\begin{equation}
+\mu_y=a+bx
+\end{equation}
+
+$\rightarrow$ expected value for $y$ will be in factor of $x$.
+
+\begin{equation}
+f(x)=x^T w
+\end{equation}
+
+$w$ $\rightarrow$ weight vector, stores the params $(a\times2)$
+
+$f(x)$ expected value
+
+$\epsilon$ noise
+
+\begin{equation}
+y=f(x)+\epsilon,
+\qquad
+\epsilon\sim\mathcal{N}(0,\sigma_N^2)
+\end{equation}
+
+\begin{align}
+p(y\mid X,w)
+&=
+\prod_{i=1}^{N}
+p(y_i\mid x_i,w)
+\\
+&=
+\prod_{i=1}^{N}
+\frac{1}{\sqrt{2\pi}\sigma_N}
+\exp\left[
+-\frac{1}{2}
+\frac{(y_i-x_i^Tw)^2}{\sigma_N^2}
+\right].
+\end{align}
+
+Let's consider $x$ is an $N$-dimensional variable.
+
+
+\newpage
+
+\section{Estimating the Weight}
+\begin{equation}
+\underbrace{
+\begin{pmatrix}
+x_{11} & x_{12} & 1\\
+x_{21} & x_{22} & 1\\
+x_{31} & x_{32} & 1
+\end{pmatrix}
+}_{x}
+\underbrace{
+\begin{pmatrix}
+a\\
+b\\
+c
+\end{pmatrix}
+}_{w}
+=
+\begin{pmatrix}
+ax_{11}+bx_{12}+c\\
+ax_{21}+bx_{22}+c\\
+ax_{31}+bx_{32}+c
+\end{pmatrix}
+=
+\underbrace{
+\begin{pmatrix}
+y_1\\
+y_2\\
+y_3
+\end{pmatrix}
+}_{y}
+\end{equation}
+
+Now estimate the probability of the weight given the data.
+
+\begin{equation}
+p(w\mid y,x)
+=
+\frac{
+p(y\mid x,w)\,p(w)
+}{
+p(y\mid x)
+}
+\propto
+p(y\mid x,w)p(w)
+\end{equation}
+
+From $p(w)$ we choose
+
+\begin{equation}
+p(w)=\mathcal{N}(0,\Sigma_p)
+\end{equation}
+
+We assume the central val is $0$ and variance is $\Sigma_p$.
+
+My prior knowledge is that the correlated value is $0$.
+
+We want to figure out the correlation and update our knowledge.
+
+\begin{align}
+n &= \text{number of measurements},
+\\
+D &= \#\text{ of parameters}.
+\end{align}
+
+\begin{align}
+p(w\mid y,x)
+&\propto
+\frac{1}{(2\pi\sigma_n^2)^{n/2}}
+\cdot
+\frac{1}{(2\pi)^{D/2}|\Sigma_p|^{1/2}}
+\\
+&\qquad\cdot
+\exp\left[
+-\frac{1}{2\sigma_n^2}
+(y-X^Tw)^T(y-X^Tw)
+-\frac{1}{2}w^T\Sigma_p^{-1}w
+\right].
+\end{align}
+
+\begin{align}
+(y-X^Tw)^T(y-X^Tw)
+&=
+y^Ty-y^TX^Tw-w^TXy+w^TXX^Tw.
+\end{align}
+
+
+\newpage
+
+\begin{align}
+p(w\mid y,x)
+&\propto
+\exp\left[
+-\frac{1}{2\sigma_n^2}
+\left(
+y^Ty-y^TX^Tw-w^TXy+w^TXX^Tw
+\right)
+-\frac{1}{2}w^T\Sigma_p^{-1}w
+\right]
+\\
+&=
+\exp\left[
+-\frac{1}{2}
+(w-\bar{w})^T
+A^{-1}
+(w-\bar{w})
+\right].
+\end{align}
+
+\begin{center}
+$\bar{w}$ $\rightarrow$ central value of Gaussian distribution
+\end{center}
+
+$\rightarrow$ comparing the equation we can obtain $\bar{\mu}$, the central value of distribution.\\
+
+
+\textbf{We learnt:}
+
+\begin{itemize}
+    \item How to get the central value of a Gaussian distribution posterior in terms of the value of prior and data.
+
+    \item ML is just the fitting of a mathematical model to a data.
+
+    \item For the Gaussian distribution once we know $\mu$ and $\sigma$, we know the expected value.
+    For other distributions, it must be determined with an integral.
+
+    \item If we want to know the parameters of Gaussian distribution, use Bayes Theorem and conjugate priors.
+
+    \item For a Gaussian distribution the central value is the expected value.
+\end{itemize}
+
+\end{document}
