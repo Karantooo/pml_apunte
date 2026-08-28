@@ -1,0 +1,767 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\title{Bayesian Inference and Linear Regression}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Inferring the Mean of a Gaussian Distribution}
+
+Suppose that we have a set of observations
+
+$$
+x = \{x_1,x_2,\dots,x_N\},
+$$
+
+which are assumed to be independent and identically distributed according to a Gaussian distribution with mean $\mu$ and variance $\sigma^2$:
+
+$$
+x_i \sim \mathcal{N}(\mu,\sigma^2).
+$$
+
+The objective is to determine the central value $\mu$ of the distribution from the observed data.
+
+\subsection{Likelihood Function}
+
+Since the observations are independent, the joint probability of the data can be expressed as the product of the individual probabilities:
+
+$$
+p(x\mid\mu)
+=
+p(x_1,x_2,\dots,x_N\mid\mu)
+=
+\prod_{i=1}^{N}p(x_i\mid\mu).
+$$
+
+For a Gaussian distribution:
+
+$$
+p(x_i\mid\mu)
+=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{(x_i-\mu)^2}{2\sigma^2}
+\right).
+$$
+
+Therefore, the likelihood function is
+
+$$
+p(x\mid\mu)
+=
+\prod_{i=1}^{N}
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{(x_i-\mu)^2}{2\sigma^2}
+\right),
+$$
+
+which can be written as
+
+$$
+p(x\mid\mu)
+=
+\frac{1}{(2\pi\sigma^2)^{N/2}}
+\exp\left(
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+\right).
+$$
+
+\subsection{Prior Distribution}
+
+In the Bayesian approach, in addition to the observed data, we incorporate prior information about the possible value of $\mu$ through a prior distribution.
+
+Suppose that
+
+$$
+\mu\sim\mathcal{N}(\mu_0,\sigma_0^2).
+$$
+
+Then,
+
+$$
+p(\mu)
+=
+\frac{1}{\sqrt{2\pi\sigma_0^2}}
+\exp\left(
+-\frac{(\mu-\mu_0)^2}{2\sigma_0^2}
+\right).
+$$
+
+Here:
+
+\begin{itemize}
+\item $\mu_0$ represents our prior estimate of the mean.
+\item $\sigma_0^2$ represents the uncertainty associated with this prior estimate.
+\end{itemize}
+
+\subsection{Posterior Distribution}
+
+Applying Bayes' theorem:
+
+$$
+p(\mu\mid x)
+=
+\frac{p(x\mid\mu)p(\mu)}
+{\displaystyle\int_{-\infty}^{\infty}p(x\mid\mu)p(\mu)\,d\mu}.
+$$
+
+Since the denominator does not depend on $\mu$, we can write
+
+$$
+p(\mu\mid x)
+\propto
+p(x\mid\mu)p(\mu).
+$$
+
+Substituting the likelihood and prior distributions:
+
+$$
+p(\mu\mid x)
+\propto
+\exp\left(
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+-
+\frac{(\mu-\mu_0)^2}{2\sigma_0^2}
+\right).
+$$
+
+We now manipulate the exponent in order to identify the resulting Gaussian distribution.
+
+\subsection{Expanding the Exponent}
+
+Starting with
+
+$$
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+-
+\frac{(\mu-\mu_0)^2}{2\sigma_0^2},
+$$
+
+we expand the squared terms:
+
+$$
+(x_i-\mu)^2
+=
+x_i^2-2x_i\mu+\mu^2,
+$$
+
+and
+
+$$
+(\mu-\mu_0)^2
+=
+\mu^2-2\mu\mu_0+\mu_0^2.
+$$
+
+Therefore,
+
+\begin{align*}
+&-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}
+(x_i^2-2x_i\mu+\mu^2)
+-
+\frac{1}{2\sigma_0^2}
+(\mu^2-2\mu\mu_0+\mu_0^2)
+\\[4pt]
+&=
+-\frac{1}{2\sigma^2}\sum_{i=1}^{N}x_i^2
++
+\frac{\mu}{\sigma^2}\sum_{i=1}^{N}x_i
+-
+\frac{N\mu^2}{2\sigma^2}
+-
+\frac{\mu^2}{2\sigma_0^2}
++
+\frac{\mu\mu_0}{\sigma_0^2}
+-
+\frac{\mu_0^2}{2\sigma_0^2}.
+\end{align*}
+
+The terms that do not depend on $\mu$ can be incorporated into the normalization constant. Therefore, we focus on
+
+$$
+-\frac{1}{2}
+\left(
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}
+\right)\mu^2
++
+\left(
+\frac{1}{\sigma^2}\sum_{i=1}^{N}x_i
++
+\frac{\mu_0}{\sigma_0^2}
+\right)\mu.
+$$
+
+We want to express this in the form of a Gaussian distribution:
+
+$$
+-\frac{1}{2\sigma_N^2}
+(\mu-\mu_N)^2.
+$$
+
+Expanding this expression gives
+
+$$
+-\frac{1}{2\sigma_N^2}
+(\mu-\mu_N)^2
+=
+-\frac{\mu^2}{2\sigma_N^2}
++
+\frac{\mu\mu_N}{\sigma_N^2}
+-
+\frac{\mu_N^2}{2\sigma_N^2}.
+$$
+
+By comparing the coefficients of $\mu^2$ and $\mu$, we can determine the mean and variance of the posterior distribution.
+
+\subsection{Posterior Variance}
+
+Comparing the quadratic terms:
+
+$$
+\frac{1}{\sigma_N^2}
+=
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}.
+$$
+
+Therefore,
+
+$$
+\boxed{
+\sigma_N^2
+=
+\left(
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}
+\right)^{-1}
+}
+$$
+
+This shows that the precisions, defined as the inverse of the variances, are additive:
+
+$$
+\frac{1}{\sigma_N^2}
+=
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}.
+$$
+
+\subsection{Posterior Mean}
+
+Comparing the linear terms:
+
+$$
+\frac{\mu_N}{\sigma_N^2}
+=
+\frac{\mu_0}{\sigma_0^2}
++
+\frac{1}{\sigma^2}
+\sum_{i=1}^{N}x_i.
+$$
+
+Define the sample mean as
+
+$$
+\bar{x}
+=
+\frac{1}{N}
+\sum_{i=1}^{N}x_i.
+$$
+
+Thus,
+
+$$
+\sum_{i=1}^{N}x_i=N\bar{x},
+$$
+
+and therefore
+
+$$
+\frac{\mu_N}{\sigma_N^2}
+=
+\frac{\mu_0}{\sigma_0^2}
++
+\frac{N\bar{x}}{\sigma^2}.
+$$
+
+Using the expression for $\sigma_N^2$:
+
+$$
+\boxed{
+\mu_N
+=
+\sigma_N^2
+\left(
+\frac{\mu_0}{\sigma_0^2}
++
+\frac{N\bar{x}}{\sigma^2}
+\right)
+}
+$$
+
+or equivalently,
+
+$$
+\boxed{
+\mu_N
+=
+\frac{
+\frac{\mu_0}{\sigma_0^2}
++
+\frac{N\bar{x}}{\sigma^2}
+}{
+\frac{1}{\sigma_0^2}
++
+\frac{N}{\sigma^2}
+}
+}
+$$
+
+Multiplying the numerator and denominator by $\sigma^2\sigma_0^2$ gives
+
+$$
+\boxed{
+\mu_N
+=
+\frac{
+\mu_0\sigma^2
++
+N\bar{x}\sigma_0^2
+}{
+\sigma^2+N\sigma_0^2
+}
+}
+$$
+
+Therefore, the posterior distribution is
+
+$$
+\boxed{
+p(\mu\mid x)
+=
+\mathcal{N}(\mu_N,\sigma_N^2)
+}
+$$
+
+where
+
+$$
+\boxed{
+\sigma_N^2
+=
+\left(
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}
+\right)^{-1}
+}
+$$
+
+and
+
+$$
+\boxed{
+\mu_N
+=
+\frac{
+\mu_0\sigma^2
++
+N\bar{x}\sigma_0^2
+}{
+\sigma^2+N\sigma_0^2
+}.
+}
+$$
+
+The posterior mean can be interpreted as a weighted average between the prior estimate $\mu_0$ and the information provided by the observed data $\bar{x}$.
+
+\section{Expected Value}
+
+The expected value of a continuous random variable $x$ is defined as
+
+$$
+\mathbb{E}[x]
+=
+\int_{-\infty}^{\infty}xp(x)\,dx.
+$$
+
+For a Gaussian distribution, the expected value corresponds to its mean:
+
+$$
+\mathbb{E}[x]=\mu.
+$$
+
+\section{Linear Regression}
+
+The same inference framework can be extended to the problem of linear regression.
+
+In the simplest case, a linear regression model can be written as
+
+$$
+y=a+bx+\epsilon,
+$$
+
+where
+
+$$
+\epsilon\sim\mathcal{N}(0,\sigma_N^2).
+$$
+
+Consequently, the expected value of $y$ given $x$ is
+
+$$
+\mu_y
+=
+\mathbb{E}[y\mid x]
+=
+a+bx.
+$$
+
+The term $\epsilon$ represents the random noise or error in the model.
+
+\subsection{Matrix Representation}
+
+Linear regression can be expressed more generally using the matrix formulation
+
+$$
+f(x)=x^TW,
+$$
+
+where:
+
+\begin{itemize}
+\item $x$ is the vector of input features.
+\item $W$ is the vector of model parameters or weights.
+\item $x^TW$ represents the inner product between the features and the weights.
+\end{itemize}
+
+The complete model is
+
+$$
+y=x^TW+\epsilon,
+$$
+
+with
+
+$$
+\epsilon\sim\mathcal{N}(0,\sigma_N^2).
+$$
+
+\section{Likelihood of Linear Regression}
+
+Suppose that we have $N$ observations:
+
+$$
+\{(x_i,y_i)\}_{i=1}^{N}.
+$$
+
+Assuming that the errors are independent, the joint likelihood is
+
+$$
+p(y\mid X,W)
+=
+\prod_{i=1}^{N}
+p(y_i\mid x_i,W).
+$$
+
+Each observation follows a Gaussian distribution:
+
+$$
+p(y_i\mid x_i,W)
+=
+\frac{1}{\sqrt{2\pi\sigma_N^2}}
+\exp\left(
+-\frac{(y_i-x_i^TW)^2}
+{2\sigma_N^2}
+\right).
+$$
+
+Therefore,
+
+$$
+p(y\mid X,W)
+=
+\prod_{i=1}^{N}
+\frac{1}{\sqrt{2\pi\sigma_N^2}}
+\exp\left(
+-\frac{(y_i-x_i^TW)^2}
+{2\sigma_N^2}
+\right).
+$$
+
+In matrix form:
+
+$$
+\boxed{
+p(y\mid X,W)
+\propto
+\exp\left(
+-\frac{1}{2\sigma_N^2}
+(y-XW)^T(y-XW)
+\right)
+}
+$$
+
+where $X$ is the design matrix and $y$ is the vector of observed outputs.
+
+\section{Bayesian Inference of the Weights}
+
+Instead of treating the weights $W$ as completely unknown values, we can define a prior distribution:
+
+$$
+W\sim\mathcal{N}(0,\Sigma_p).
+$$
+
+The posterior distribution is obtained using Bayes' theorem:
+
+$$
+p(W\mid y,X)
+=
+\frac{
+p(y\mid X,W)p(W)
+}{
+p(y\mid X)
+}.
+$$
+
+Since $p(y\mid X)$ does not depend on $W$:
+
+$$
+\boxed{
+p(W\mid y,X)
+\propto
+p(y\mid X,W)p(W)
+}
+$$
+
+The prior distribution has the form
+
+$$
+p(W)
+\propto
+\exp\left(
+-\frac{1}{2}
+W^T\Sigma_p^{-1}W
+\right).
+$$
+
+Therefore,
+
+$$
+p(W\mid y,X)
+\propto
+\exp\left[
+-\frac{1}{2\sigma_N^2}
+(y-XW)^T(y-XW)
+-
+\frac{1}{2}
+W^T\Sigma_p^{-1}W
+\right].
+$$
+
+\subsection{Expanding the Quadratic Term}
+
+Consider
+
+$$
+(y-XW)^T(y-XW).
+$$
+
+Expanding:
+
+\begin{align*}
+(y-XW)^T(y-XW)
+&=
+y^Ty-y^TXW-W^TX^Ty+W^TX^TXW.
+\end{align*}
+
+Since $y^TXW$ is a scalar,
+
+$$
+y^TXW=W^TX^Ty.
+$$
+
+Therefore,
+
+$$
+\boxed{
+(y-XW)^T(y-XW)
+=
+y^Ty
+-
+2W^TX^Ty
++
+W^TX^TXW
+}
+$$
+
+The exponent of the posterior distribution can then be written as
+
+$$
+-\frac{1}{2}
+W^T
+\left(
+\frac{X^TX}{\sigma_N^2}
++
+\Sigma_p^{-1}
+\right)
+W
++
+W^T
+\frac{X^Ty}{\sigma_N^2}
++
+\text{constant}.
+$$
+
+Define
+
+$$
+\boxed{
+\Sigma_N^{-1}
+=
+\frac{X^TX}{\sigma_N^2}
++
+\Sigma_p^{-1}
+}
+$$
+
+and
+
+$$
+\boxed{
+\mu_N
+=
+\Sigma_N
+\frac{X^Ty}{\sigma_N^2}.
+}
+$$
+
+The posterior distribution of the weights is therefore also Gaussian:
+
+$$
+\boxed{
+p(W\mid y,X)
+=
+\mathcal{N}(W\mid\mu_N,\Sigma_N).
+}
+$$
+
+Here, $\Sigma_N$ is the posterior covariance matrix and $\mu_N$ is the posterior mean vector.
+
+\section{Model Fitting}
+
+\textit{Model fitting}, also called model fitting or model adjustment, refers to the process of finding the parameters of a mathematical model that provide an adequate representation of the observed data.
+
+For example, in a linear regression model:
+
+$$
+y=a+bx+\epsilon,
+$$
+
+the parameters that must be determined are $a$ and $b$.
+
+In general:
+
+$$
+\boxed{
+\text{Model fitting}
+=
+\text{determining the model parameters from the data}.
+}
+$$
+
+In machine learning, this process is part of \textit{training} the model.
+
+The objective of training is to determine the parameters that allow the model to produce predictions that adequately represent the observed data. Depending on the approach, this can be formulated as minimizing a loss function or, from a probabilistic perspective, maximizing the likelihood of the observed data.
+
+\section{Summary}
+
+The inference process studied in these notes can be summarized as
+
+$$
+\text{Data}
+\longrightarrow
+\text{Likelihood}
+\longrightarrow
+\text{Prior}
+\longrightarrow
+\text{Bayes' Theorem}
+\longrightarrow
+\text{Posterior}.
+$$
+
+For inference of the mean of a Gaussian distribution:
+
+$$
+x_i\sim\mathcal{N}(\mu,\sigma^2),
+$$
+
+with prior
+
+$$
+\mu\sim\mathcal{N}(\mu_0,\sigma_0^2),
+$$
+
+we obtain
+
+$$
+\boxed{
+\mu\mid x
+\sim
+\mathcal{N}(\mu_N,\sigma_N^2)
+}
+$$
+
+with
+
+$$
+\boxed{
+\sigma_N^2
+=
+\left(
+\frac{N}{\sigma^2}
++
+\frac{1}{\sigma_0^2}
+\right)^{-1}
+}
+$$
+
+and
+
+$$
+\boxed{
+\mu_N
+=
+\frac{
+\mu_0\sigma^2
++
+N\bar{x}\sigma_0^2
+}{
+\sigma^2+N\sigma_0^2
+}.
+}
+$$
+
+This result provides a fundamental example of Bayesian inference and serves as a basis for understanding more general probabilistic models, such as Bayesian linear regression.
+
+\end{document}
+
