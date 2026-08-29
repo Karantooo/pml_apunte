@@ -1,0 +1,415 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\title{Probability and Machine Learning Notes}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% Image order used:
+% 20260829_170155.jpg
+% 20260829_170202.jpg
+% 20260829_170207.jpg
+% 20260829_170214.jpg
+% 20260829_170218.jpg
+
+\section{Class 4}
+
+\subsection{Multinomial coefficients}
+
+Let there be \(N\) objects divided into groups of sizes
+\[
+    k_1,k_2,\dots,k_m,
+\]
+with
+\[
+    k_i\in\mathbb{N}_0,
+    \qquad
+    \sum_{i=1}^{m}k_i=N.
+\]
+
+Successively choosing each group gives
+\[
+    \binom{N}{k_1}
+    \binom{N-k_1}{k_2}
+    \binom{N-k_1-k_2}{k_3}
+    \cdots
+    \binom{N-\sum_{i=1}^{m-1}k_i}{k_m}.
+\]
+
+This simplifies to
+\[
+    \frac{N!}{k_1!k_2!\cdots k_m!}.
+\]
+
+This quantity is the multinomial coefficient:
+\[
+    \binom{N}{k_1,k_2,\dots,k_m}
+    =
+    \frac{N!}{k_1!k_2!\cdots k_m!}.
+\]
+
+\subsection{Multinomial theorem}
+
+The multinomial theorem is
+\[
+    \sum_{\substack{k_1,\dots,k_m\geq0\\k_1+\cdots+k_m=N}}
+    \binom{N}{k_1,k_2,\dots,k_m}
+    x_1^{k_1}x_2^{k_2}\cdots x_m^{k_m}
+    =
+    \left(\sum_{i=1}^{m}x_i\right)^N.
+\]
+
+\subsection{Multinomial distribution}
+
+If
+\[
+    (K_1,\dots,K_m)
+    \sim
+    \operatorname{Multinomial}
+    \left(N;\theta_1,\dots,\theta_m\right),
+\]
+with
+\[
+    \theta_i\geq0,
+    \qquad
+    \sum_{i=1}^{m}\theta_i=1,
+\]
+then
+\[
+    P(K_1=k_1,\dots,K_m=k_m)
+    =
+    \frac{N!}{k_1!\cdots k_m!}
+    \prod_{i=1}^{m}\theta_i^{k_i},
+\]
+for
+\[
+    k_i\in\mathbb{N}_0,
+    \qquad
+    \sum_{i=1}^{m}k_i=N.
+\]
+
+Equivalently, with
+\[
+    \mathbf{k}=(k_1,\dots,k_m),
+    \qquad
+    \boldsymbol{\theta}=(\theta_1,\dots,\theta_m),
+\]
+we may write
+\[
+    p(\mathbf{k}\mid\boldsymbol{\theta})
+    =
+    \binom{N}{k_1,\dots,k_m}
+    \prod_{i=1}^{m}\theta_i^{k_i}.
+\]
+
+\notecomment{``I think he called it multinomial distribution.''}
+
+\section{Bayes' Theorem}
+
+Let's recall Bayes' theorem:
+\[
+    p(A\mid B)
+    =
+    \frac{p(B\mid A)\,p(A)}{p(B)}.
+\]
+
+If we do not have strong prior information, one possible modeling choice is to
+use a uniform prior. However, this is not automatically the unique or correct
+``non-informative'' prior, because uniformity depends on the parametrization.
+
+For a continuous uniform distribution on \([a,b]\),
+\[
+    f(x)
+    =
+    \begin{cases}
+        \dfrac{1}{b-a}, & a\leq x\leq b,\\[6pt]
+        0, & \text{otherwise}.
+    \end{cases}
+\]
+
+\notecomment{``If we don't have a prior we assume uniformly.''}
+
+\unclear{There is a parenthetical note after ``uniformly'' that seems to question whether the lecturer said ``non-informative'' or something similar.}
+
+\section{Waiting-Time Example and the Gamma/Erlang Distribution}
+
+Let's go with the gamma function.
+
+\begin{itemize}
+    \item \(W\): waiting time.
+    \item \(w\): value of the waiting time.
+\end{itemize}
+
+For an Erlang waiting-time model with integer shape parameter
+\[
+    \alpha\in\{1,2,3,\dots\},
+\]
+rate parameter \(\lambda>0\), and support \(w\geq0\),
+\[
+    F_W(w)
+    =
+    P(W\leq w)
+    =
+    1-P(W>w)
+    =
+    1-
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k e^{-\lambda w}}{k!}.
+\]
+
+\notecomment{``He gave an example about something random and how it is measured, how much did it rain.''}
+
+Starting from
+\[
+    F_W(w)
+    =
+    1-
+    e^{-\lambda w}
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k}{k!},
+\]
+we differentiate:
+\[
+    f_W(w)=F_W'(w).
+\]
+
+Using the product rule,
+\begin{align*}
+    F_W'(w)
+    &=
+    \lambda e^{-\lambda w}
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k}{k!}
+    -
+    e^{-\lambda w}
+    \sum_{k=1}^{\alpha-1}
+    \frac{k\lambda(\lambda w)^{k-1}}{k!}
+    \\
+    &=
+    \lambda e^{-\lambda w}
+    \left[
+        \sum_{k=0}^{\alpha-1}
+        \frac{(\lambda w)^k}{k!}
+        -
+        \sum_{k=1}^{\alpha-1}
+        \frac{(\lambda w)^{k-1}}{(k-1)!}
+    \right].
+\end{align*}
+
+The sums telescope, so
+\[
+    f_W(w)
+    =
+    \lambda e^{-\lambda w}
+    \frac{(\lambda w)^{\alpha-1}}{(\alpha-1)!}.
+\]
+
+For integer \(\alpha\),
+\[
+    \Gamma(\alpha)=(\alpha-1)!,
+\]
+hence
+\[
+    f_W(w)
+    =
+    \frac{\lambda^\alpha}{\Gamma(\alpha)}
+    w^{\alpha-1}e^{-\lambda w},
+    \qquad w\geq0.
+\]
+
+Using the scale parameter
+\[
+    \theta=\frac{1}{\lambda},
+\]
+the same density is
+\[
+    f_W(w)
+    =
+    \frac{1}{\Gamma(\alpha)\theta^\alpha}
+    w^{\alpha-1}e^{-w/\theta},
+    \qquad w\geq0.
+\]
+
+The Erlang distribution is the special case of the gamma distribution in which
+the shape parameter \(\alpha\) is a positive integer. For a general gamma
+distribution, \(\alpha>0\) need not be integer; its CDF is then generally
+expressed using the incomplete gamma function rather than the finite sum above.
+
+\unclear{A handwritten comment at the bottom appears to say approximately: ``pierdo un número mucho y no alcanzo a anotar.''}
+
+\section{Bayesian Form}
+
+Bayes' rule can be written as
+\[
+    p(\theta\mid x)
+    =
+    \frac{p(x\mid\theta)p(\theta)}{p(x)}.
+\]
+
+The denominator
+\[
+    p(x)
+\]
+is the \emph{evidence} or \emph{marginal likelihood}. It is often denoted by
+\(Z\):
+\[
+    Z=p(x).
+\]
+
+For a continuous parameter \(\theta\),
+\[
+    Z
+    =
+    p(x)
+    =
+    \int p(x\mid\theta)p(\theta)\,d\theta.
+\]
+
+Thus,
+\[
+    p(\theta\mid x)
+    =
+    \frac{p(x\mid\theta)p(\theta)}{Z}.
+\]
+
+For the waiting-time example,
+\[
+    p(\theta\mid w)
+    =
+    \frac{p(w\mid\theta)p(\theta)}{p(w)}.
+\]
+
+\section{Multivariate Gaussian}
+
+The multivariate normal density in \(d\) dimensions is
+\[
+    \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+    =
+    \frac{1}{(2\pi)^{d/2}}
+    \frac{1}{|\boldsymbol{\Sigma}|^{1/2}}
+    \exp\left[
+        -\frac12
+        (\mathbf{x}-\boldsymbol{\mu})^{T}
+        \boldsymbol{\Sigma}^{-1}
+        (\mathbf{x}-\boldsymbol{\mu})
+    \right].
+\]
+
+For a nonsingular multivariate Gaussian,
+\(\boldsymbol{\Sigma}\) is symmetric positive definite. Therefore,
+\[
+    \boldsymbol{\Sigma}\mathbf{u}_i
+    =
+    \lambda_i\mathbf{u}_i,
+    \qquad
+    \lambda_i>0.
+\]
+
+The eigenvectors can be chosen orthonormal:
+\[
+    \mathbf{u}_i^{T}\mathbf{u}_j
+    =
+    \delta_{ij}.
+\]
+
+Hence,
+\[
+    \boldsymbol{\Sigma}
+    =
+    \sum_{i=1}^{d}
+    \lambda_i\mathbf{u}_i\mathbf{u}_i^{T},
+\]
+and
+\[
+    \boldsymbol{\Sigma}^{-1}
+    =
+    \sum_{i=1}^{d}
+    \frac{1}{\lambda_i}
+    \mathbf{u}_i\mathbf{u}_i^{T}.
+\]
+
+Therefore,
+\begin{align*}
+    (\mathbf{x}-\boldsymbol{\mu})^{T}
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu})
+    &=
+    (\mathbf{x}-\boldsymbol{\mu})^{T}
+    \left(
+        \sum_{i=1}^{d}
+        \frac{1}{\lambda_i}
+        \mathbf{u}_i\mathbf{u}_i^{T}
+    \right)
+    (\mathbf{x}-\boldsymbol{\mu})
+    \\
+    &=
+    \sum_{i=1}^{d}
+    \frac{1}{\lambda_i}
+    \left[
+        \mathbf{u}_i^{T}(\mathbf{x}-\boldsymbol{\mu})
+    \right]^2.
+\end{align*}
+
+Define
+\[
+    y_i
+    =
+    \mathbf{u}_i^{T}(\mathbf{x}-\boldsymbol{\mu}).
+\]
+
+Then
+\[
+    (\mathbf{x}-\boldsymbol{\mu})^{T}
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu})
+    =
+    \sum_{i=1}^{d}\frac{y_i^2}{\lambda_i}.
+\]
+
+This quadratic form is the squared Mahalanobis distance:
+\[
+    d_M^2(\mathbf{x},\boldsymbol{\mu})
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^{T}
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu}).
+\]
+
+Thus,
+\[
+    d_M(\mathbf{x},\boldsymbol{\mu})
+    =
+    \sqrt{
+        (\mathbf{x}-\boldsymbol{\mu})^{T}
+        \boldsymbol{\Sigma}^{-1}
+        (\mathbf{x}-\boldsymbol{\mu})
+    }.
+\]
+
+\end{document}

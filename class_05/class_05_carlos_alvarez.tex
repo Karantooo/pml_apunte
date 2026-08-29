@@ -1,0 +1,499 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{bm}
+
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\title{Probability and Machine Learning Notes --- Class 05}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% Images were sorted lexicographically:
+% 20260829_170239.jpg
+% 20260829_170249.jpg
+% 20260829_170258.jpg
+% 20260829_170302.jpg
+% 20260829_170312.jpg
+
+\section{Bayesian Estimation of the Mean of a Gaussian}
+
+Suppose we have a set of data
+\[
+    \mathbf{x}=(x_1,\dots,x_N)
+\]
+drawn independently from a Gaussian distribution with unknown mean \(\mu\)
+and known variance \(\sigma^2\):
+\[
+    x_i\mid\mu \sim \mathcal{N}(\mu,\sigma^2).
+\]
+
+The likelihood is
+\[
+    p(\mathbf{x}\mid\mu)
+    =
+    \prod_{i=1}^{N}p(x_i\mid\mu).
+\]
+
+Therefore,
+\[
+    p(\mathbf{x}\mid\mu)
+    =
+    \left(\frac{1}{\sqrt{2\pi\sigma^2}}\right)^N
+    \exp\left[
+        -\frac{1}{2\sigma^2}
+        \sum_{i=1}^{N}(x_i-\mu)^2
+    \right].
+\]
+
+We place a Gaussian prior on the unknown mean:
+\[
+    p(\mu)
+    =
+    \mathcal{N}(\mu\mid\mu_0,\sigma_0^2)
+    =
+    \frac{1}{\sqrt{2\pi\sigma_0^2}}
+    \exp\left[
+        -\frac{1}{2}
+        \frac{(\mu-\mu_0)^2}{\sigma_0^2}
+    \right].
+\]
+
+\subsection{Posterior distribution}
+
+Bayes' rule gives
+\[
+    p(\mu\mid\mathbf{x})
+    =
+    \frac{
+        p(\mathbf{x}\mid\mu)p(\mu)
+    }{
+        \displaystyle
+        \int_{-\infty}^{\infty}
+        p(\mathbf{x}\mid\mu)p(\mu)\,d\mu
+    }.
+\]
+
+The denominator is the evidence,
+\[
+    p(\mathbf{x})
+    =
+    \int_{-\infty}^{\infty}
+    p(\mathbf{x}\mid\mu)p(\mu)\,d\mu.
+\]
+
+\notecomment{``This is not always integrable.''}
+
+For identifying the posterior as a function of \(\mu\), we may write
+\[
+    p(\mu\mid\mathbf{x})
+    \propto
+    p(\mathbf{x}\mid\mu)p(\mu).
+\]
+
+Ignoring factors that do not depend on \(\mu\),
+\begin{align*}
+    p(\mu\mid\mathbf{x})
+    &\propto
+    \exp\left[
+        -\frac{1}{2\sigma^2}
+        \sum_{i=1}^{N}(x_i-\mu)^2
+        -
+        \frac{1}{2\sigma_0^2}
+        (\mu-\mu_0)^2
+    \right].
+\end{align*}
+
+Expand the terms involving \(\mu\):
+\begin{align*}
+    \sum_{i=1}^{N}(x_i-\mu)^2
+    &=
+    \sum_{i=1}^{N}x_i^2
+    -
+    2\mu\sum_{i=1}^{N}x_i
+    +
+    N\mu^2,
+    \\
+    (\mu-\mu_0)^2
+    &=
+    \mu^2-2\mu\mu_0+\mu_0^2.
+\end{align*}
+
+Hence the posterior exponent can be collected as
+\[
+    -\frac12
+    \left[
+        \left(
+            \frac{N}{\sigma^2}
+            +
+            \frac{1}{\sigma_0^2}
+        \right)\mu^2
+        -
+        2
+        \left(
+            \frac{\sum_{i=1}^{N}x_i}{\sigma^2}
+            +
+            \frac{\mu_0}{\sigma_0^2}
+        \right)\mu
+    \right]
+    + \text{const}.
+\]
+
+We want to write this in Gaussian form,
+\[
+    p(\mu\mid\mathbf{x})
+    =
+    \mathcal{N}(\mu\mid\mu_N,\sigma_N^2).
+\]
+
+Matching coefficients gives the posterior precision
+\[
+    \boxed{
+    \frac{1}{\sigma_N^2}
+    =
+    \frac{1}{\sigma_0^2}
+    +
+    \frac{N}{\sigma^2}
+    }
+\]
+and
+\[
+    \boxed{
+    \frac{\mu_N}{\sigma_N^2}
+    =
+    \frac{\mu_0}{\sigma_0^2}
+    +
+    \frac{\sum_{i=1}^{N}x_i}{\sigma^2}
+    }.
+\]
+
+Since
+\[
+    \bar{x}
+    =
+    \frac{1}{N}\sum_{i=1}^{N}x_i,
+\]
+the posterior variance is
+\[
+    \sigma_N^2
+    =
+    \left(
+        \frac{1}{\sigma_0^2}
+        +
+        \frac{N}{\sigma^2}
+    \right)^{-1}
+    =
+    \frac{\sigma_0^2\sigma^2}
+         {\sigma^2+N\sigma_0^2},
+\]
+and the posterior mean is
+\[
+    \mu_N
+    =
+    \sigma_N^2
+    \left(
+        \frac{\mu_0}{\sigma_0^2}
+        +
+        \frac{N\bar{x}}{\sigma^2}
+    \right).
+\]
+
+Equivalently,
+\[
+    \boxed{
+    \mu_N
+    =
+    \frac{
+        \sigma^2\mu_0
+        +
+        N\sigma_0^2\bar{x}
+    }{
+        \sigma^2+N\sigma_0^2
+    }
+    }.
+\]
+
+Thus the posterior mean is a precision-weighted combination of the prior mean
+\(\mu_0\) and the sample mean \(\bar{x}\).
+
+\section{Bayesian Linear Regression}
+
+\notecomment{``We want a model such as \(y=a+bx\).''}
+
+A linear model can be written as
+\[
+    f(\mathbf{x})=\mathbf{x}^{T}\mathbf{w}.
+\]
+
+For each observation,
+\[
+    y_i
+    =
+    f(\mathbf{x}_i)+\varepsilon_i
+    =
+    \mathbf{x}_i^{T}\mathbf{w}+\varepsilon_i,
+\]
+where
+\[
+    \varepsilon_i
+    \sim
+    \mathcal{N}(0,\sigma_n^2).
+\]
+
+Assuming the observation noises are independent,
+\[
+    p(\mathbf{y}\mid X,\mathbf{w})
+    =
+    \prod_{i=1}^{N}
+    p(y_i\mid\mathbf{x}_i,\mathbf{w}).
+\]
+
+Using the convention that the rows of \(X\) are
+\(\mathbf{x}_i^T\), we have
+\[
+    \mathbf{y}=X\mathbf{w}+\boldsymbol{\varepsilon},
+    \qquad
+    \boldsymbol{\varepsilon}
+    \sim
+    \mathcal{N}(\mathbf{0},\sigma_n^2 I).
+\]
+
+Therefore,
+\[
+    p(\mathbf{y}\mid X,\mathbf{w})
+    =
+    \frac{1}{(2\pi\sigma_n^2)^{N/2}}
+    \exp\left[
+        -\frac{1}{2\sigma_n^2}
+        (\mathbf{y}-X\mathbf{w})^T
+        (\mathbf{y}-X\mathbf{w})
+    \right].
+\]
+
+The design matrix has the form
+\[
+    X
+    =
+    \begin{pmatrix}
+        x_{11} & x_{12} & \cdots & x_{1D}\\
+        x_{21} & x_{22} & \cdots & x_{2D}\\
+        \vdots & \vdots & \ddots & \vdots\\
+        x_{N1} & x_{N2} & \cdots & x_{ND}
+    \end{pmatrix},
+\]
+and
+\[
+    \mathbf{w}
+    =
+    \begin{pmatrix}
+        w_1\\
+        \vdots\\
+        w_D
+    \end{pmatrix}.
+\]
+
+\unclear{A handwritten comment says approximately: ``Learning in ML is just adjusting a [model] to the given data.'' The adjective before ``model'' is not fully legible.}
+
+\subsection{Posterior over the weights}
+
+By Bayes' rule,
+\[
+    p(\mathbf{w}\mid\mathbf{y},X)
+    =
+    \frac{
+        p(\mathbf{y}\mid X,\mathbf{w})p(\mathbf{w})
+    }{
+        p(\mathbf{y}\mid X)
+    }
+    \propto
+    p(\mathbf{y}\mid X,\mathbf{w})p(\mathbf{w}).
+\]
+
+Assume a zero-mean Gaussian prior
+\[
+    p(\mathbf{w})
+    =
+    \mathcal{N}(\mathbf{w}\mid\mathbf{0},\Sigma_p).
+\]
+
+Its density is
+\[
+    p(\mathbf{w})
+    =
+    \frac{1}{(2\pi)^{D/2}|\Sigma_p|^{1/2}}
+    \exp\left[
+        -\frac12
+        \mathbf{w}^T\Sigma_p^{-1}\mathbf{w}
+    \right].
+\]
+
+Hence,
+\begin{align*}
+    p(\mathbf{w}\mid\mathbf{y},X)
+    &\propto
+    \exp\left[
+        -\frac{1}{2\sigma_n^2}
+        (\mathbf{y}-X\mathbf{w})^T
+        (\mathbf{y}-X\mathbf{w})
+        -
+        \frac12
+        \mathbf{w}^T\Sigma_p^{-1}\mathbf{w}
+    \right].
+\end{align*}
+
+Expand the quadratic term:
+\begin{align*}
+    (\mathbf{y}-X\mathbf{w})^T
+    (\mathbf{y}-X\mathbf{w})
+    &=
+    \mathbf{y}^T\mathbf{y}
+    -
+    \mathbf{y}^T X\mathbf{w}
+    -
+    \mathbf{w}^T X^T\mathbf{y}
+    +
+    \mathbf{w}^T X^T X\mathbf{w}
+    \\
+    &=
+    \mathbf{y}^T\mathbf{y}
+    -
+    2\mathbf{w}^T X^T\mathbf{y}
+    +
+    \mathbf{w}^T X^T X\mathbf{w},
+\end{align*}
+because the two cross terms are equal scalars.
+
+Dropping terms independent of \(\mathbf{w}\),
+\[
+    p(\mathbf{w}\mid\mathbf{y},X)
+    \propto
+    \exp\left[
+        -\frac12
+        \left(
+            \mathbf{w}^T
+            \left[
+                \Sigma_p^{-1}
+                +
+                \frac{1}{\sigma_n^2}X^T X
+            \right]
+            \mathbf{w}
+            -
+            \frac{2}{\sigma_n^2}
+            \mathbf{w}^T X^T\mathbf{y}
+        \right)
+    \right].
+\]
+
+Define the posterior precision matrix
+\[
+    \Lambda_N
+    =
+    \Sigma_p^{-1}
+    +
+    \frac{1}{\sigma_n^2}X^T X.
+\]
+
+Then the posterior covariance is
+\[
+    \Sigma_N
+    =
+    \Lambda_N^{-1}
+    =
+    \left(
+        \Sigma_p^{-1}
+        +
+        \frac{1}{\sigma_n^2}X^T X
+    \right)^{-1},
+\]
+and the posterior mean is
+\[
+    \mathbf{w}_N
+    =
+    \frac{1}{\sigma_n^2}
+    \Sigma_N X^T\mathbf{y}.
+\]
+
+Therefore,
+\[
+    \boxed{
+    p(\mathbf{w}\mid\mathbf{y},X)
+    =
+    \mathcal{N}
+    \left(
+        \mathbf{w}\mid
+        \mathbf{w}_N,
+        \Sigma_N
+    \right)
+    }.
+\]
+
+Equivalently, its exponent can be written in completed-square form:
+\[
+    p(\mathbf{w}\mid\mathbf{y},X)
+    \propto
+    \exp\left[
+        -\frac12
+        (\mathbf{w}-\mathbf{w}_N)^T
+        \Lambda_N
+        (\mathbf{w}-\mathbf{w}_N)
+    \right].
+\]
+
+\unclear{The final parenthetical handwritten comment is partly illegible. It appears to say that the lecturer started demonstrating without taking pills.}
+
+\section{Corrections Integrated into the Transcription}
+
+The formulas above incorporate the main corrections needed to make the
+handwritten derivations mathematically consistent:
+
+\begin{itemize}[leftmargin=*]
+    \item The Gaussian variance is written consistently as \(\sigma^2\), and
+    the prior variance as \(\sigma_0^2\).
+    \item The posterior normalization is explicitly the evidence
+    \(p(\mathbf{x})\) or \(p(\mathbf{y}\mid X)\).
+    \item The Gaussian posterior for \(\mu\) uses the correct precision
+    relations
+    \[
+        \sigma_N^{-2}
+        =
+        \sigma_0^{-2}
+        +
+        N\sigma^{-2}.
+    \]
+    \item In linear regression, \(X\) is defined explicitly so there is no
+    ambiguity between \(X\mathbf{w}\) and \(X^T\mathbf{w}\).
+    \item The posterior precision for the regression weights is
+    \[
+        \Lambda_N
+        =
+        \Sigma_p^{-1}
+        +
+        \sigma_n^{-2}X^T X,
+    \]
+    which gives a dimensionally consistent Gaussian posterior.
+\end{itemize}
+
+\end{document}
