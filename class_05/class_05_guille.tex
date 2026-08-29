@@ -1,0 +1,459 @@
+\chapter{Bayesian Conjugacy and Linear Regression}
+\label{chap:bayesian-regression}
+
+\begin{center}
+  \textit{28 August 2026}
+\end{center}
+
+\section{Gaussian Model with Unknown Mean}
+
+\subsection{Likelihood}
+
+Let $x_1,\ldots,x_N$ be $N$ i.i.d.\ measurements of a quantity whose sampling
+distribution is Gaussian with known variance $\sigma^2$ and unknown mean
+$\mu$, as in \cref{def:one-dimensional-gaussian}. Write
+$\mathbf{x}=(x_1,\ldots,x_N)$ and assume conditional independence given
+$\mu$:
+
+\begin{equation}
+  p(\mathbf{x}\mid\mu)
+  =p(x_1,\ldots,x_N\mid\mu)
+  =\prod_{i=1}^{N}p(x_i\mid\mu).
+  \label{eq:likelihood-gaussian-mean}
+\end{equation}
+
+With
+\begin{equation}
+  \mathcal{N}(x\mid\mu,\sigma^2)
+  =\frac{1}{\sqrt{2\pi\sigma^2}}
+   \exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right],
+  \label{eq:gaussian-1d-recap}
+\end{equation}
+the joint likelihood is
+
+\begin{equation}
+  p(\mathbf{x}\mid\mu)
+  =\frac{1}{(2\pi\sigma^2)^{N/2}}
+   \exp\!\left[-\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i-\mu)^2\right].
+  \label{eq:gaussian-likelihood-known-variance}
+\end{equation}
+This is the likelihood in Murphy~\cite[Sec.~2]{murphy2007gaussian},
+pp.~1--6, and PRML~\cite[Sec.~2.3.2]{bishop2006prml}.
+
+The maximum-likelihood estimate obtained by differentiating the log-likelihood
+is $\hat\mu=\bar x:=\frac1N\sum_{i=1}^{N}x_i$, and for a Gaussian the
+expectation coincides with the mean parameter:
+
+\begin{equation}
+  \mathbb{E}[\,\mathbf{x}\,]=\int \mathbf{x}\,p(\mathbf{x})\,\mathrm{d}\mathbf{x}
+  =\mu.
+  \label{eq:gaussian-expectation-mean}
+\end{equation}
+
+\subsection{Prior}
+
+The Bayesian treatment places a Gaussian prior on $\mu$:
+
+\begin{equation}
+  p(\mu)=\frac{1}{\sqrt{2\pi\sigma_0^2}}
+  \exp\!\left[-\frac{(\mu-\mu_0)^2}{2\sigma_0^2}\right]
+  =\mathcal{N}(\mu\mid\mu_0,\sigma_0^2).
+  \label{eq:gaussian-prior-mean}
+\end{equation}
+
+The hyperparameters $\mu_0$ and $\sigma_0^2$ are the prior mean and variance.
+This conjugate prior is discussed in Murphy~\cite[Sec.~2]{murphy2007gaussian},
+Eq.~(4)--(6).
+
+\subsection{Posterior by Bayes' Theorem}
+
+\begin{theorem}[Posterior for Gaussian mean, known variance]
+\label{thm:posterior-gaussian-mean}
+Under likelihood~\cref{eq:gaussian-likelihood-known-variance} and
+prior~\cref{eq:gaussian-prior-mean}, the posterior is Gaussian,
+\begin{equation}
+  p(\mu\mid\mathbf{x})=\mathcal{N}(\mu\mid\mu_N,\sigma_N^2),
+  \label{eq:posterior-gaussian-mean}
+\end{equation}
+with
+
+\begin{equation}
+  \frac{1}{\sigma_N^2}=\frac{N}{\sigma^2}+\frac{1}{\sigma_0^2},
+  \qquad
+  \mu_N=\sigma_N^2\!\left(\frac{\mu_0}{\sigma_0^2}
+        +\frac{\sum_{i=1}^{N}x_i}{\sigma^2}\right)
+      =\frac{\sigma^2\mu_0+\sigma_0^2\,N\bar x}{N\sigma_0^2+\sigma^2}.
+  \label{eq:posterior-hyperparameters}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Bayes' theorem gives
+\begin{equation}
+  p(\mu\mid\mathbf{x})
+  =\frac{p(\mathbf{x}\mid\mu)\,p(\mu)}
+         {\int_{-\infty}^{\infty}p(\mathbf{x}\mid\mu)\,p(\mu)\,\mathrm{d}\mu}
+  \propto p(\mathbf{x}\mid\mu)\,p(\mu).
+  \label{eq:bayes-mean-posterior}
+\end{equation}
+The unnormalized product is
+
+\begin{align}
+  p(\mathbf{x}\mid\mu)\,p(\mu)
+  &=\frac{1}{(2\pi\sigma^2)^{N/2}}\,
+    \frac{1}{(2\pi\sigma_0^2)^{1/2}}\,
+    \exp\!\left[
+      -\frac12\sum_{i=1}^{N}\frac{(x_i-\mu)^2}{\sigma^2}
+      -\frac12\frac{(\mu-\mu_0)^2}{\sigma_0^2}
+    \right].
+  \label{eq:unnormalized-posterior-mean}
+\end{align}
+Only the exponent depends on $\mu$. Expand it:
+
+\begin{align}
+  -\frac12\sum_{i=1}^{N}\frac{(x_i-\mu)^2}{\sigma^2}
+  -\frac12\frac{(\mu-\mu_0)^2}{\sigma_0^2}
+  &=-\frac12\sum_{i=1}^{N}\frac{x_i^2}{\sigma^2}
+   +\sum_{i=1}^{N}\frac{x_i\mu}{\sigma^2}
+   -\frac12\,N\frac{\mu^2}{\sigma^2}
+   -\frac12\frac{\mu^2}{\sigma_0^2}
+   +\frac{\mu\mu_0}{\sigma_0^2}
+   -\frac12\frac{\mu_0^2}{\sigma_0^2}.
+  \label{eq:exponent-expanded}
+\end{align}
+Collect powers of $\mu$
+
+\begin{equation}
+  \mu^2\!\left(-\frac12\frac{N}{\sigma^2}-\frac12\frac1{\sigma_0^2}\right)
+  +\mu\!\left(\sum_{i=1}^{N}\frac{x_i}{\sigma^2}
+              +\frac{\mu_0}{\sigma_0^2}\right)
+  -\frac12\frac{\mu_0^2}{\sigma_0^2}
+  -\frac12\sum_{i=1}^{N}\frac{x_i^2}{\sigma^2}.
+  \label{eq:exponent-collected}
+\end{equation}
+We wish to match this, up to $\mu$-independent constants, to a Gaussian
+exponent:
+
+\begin{equation}
+  -\frac12\frac{(\mu-\mu_N)^2}{\sigma_N^2}
+  =-\frac{\mu^2}{2\sigma_N^2}
+   +\frac{\mu\mu_N}{\sigma_N^2}
+   -\frac{\mu_N^2}{2\sigma_N^2}.
+  \label{eq:target-complete-square}
+\end{equation}
+
+Matching coefficients of $\mu^2$ and $\mu$ gives
+
+\begin{equation}
+  \frac1{\sigma_N^2}=\frac{N}{\sigma^2}+\frac1{\sigma_0^2},
+  \label{eq:posterior-precision}
+\end{equation}
+\begin{equation}
+  \frac{\mu_N}{\sigma_N^2}
+  =\frac{\mu_0}{\sigma_0^2}+\sum_{i=1}^{N}\frac{x_i}{\sigma^2}
+  =\frac{\mu_0}{\sigma_0^2}+\frac{N\bar x}{\sigma^2},
+  \label{eq:posterior-mean-precision}
+\end{equation}
+which is exactly~\cref{eq:posterior-hyperparameters}.
+Solving,
+
+\begin{equation}
+  \sigma_N^2=\frac{\sigma^2\sigma_0^2}{N\sigma_0^2+\sigma^2},
+  \qquad
+  \mu_N=\frac{\mu_0\sigma^2+\sigma_0^2\,N\bar x}{N\sigma_0^2+\sigma^2}.
+  \label{eq:posterior-params-closed}
+\end{equation}
+Hence $p(\mu\mid\mathbf{x})$ is proportional to a Gaussian kernel and,
+after normalization, equals $\mathcal{N}(\mu\mid\mu_N,\sigma_N^2)$.
+The denominator in~\cref{eq:bayes-mean-posterior} is the Gaussian integral
+that supplies the same normalization constant. See Murphy~\cite[Eq.~(8)--(11)]{murphy2007gaussian}.
+\end{proof}
+
+\begin{remark}
+\label{rem:weighted-average}
+$\mu_N$ is a precision-weighted average of the prior mean $\mu_0$ and the
+sample mean $\bar x$. If $\sigma_0^2\to\infty$ (diffuse prior),
+$\sigma_N^2\to\sigma^2/N$ and $\mu_N\to\bar x$; if $N\to\infty$,
+$\sigma_N^2\to0$ and $\mu_N\to\bar x$, recovering the frequentist estimate.
+The posterior precision $1/\sigma_N^2$ is the sum of the prior precision
+$1/\sigma_0^2$ and the data precision $N/\sigma^2$.
+\end{remark}
+
+The technique is called completing the square: rewriting a quadratic
+polynomial $a\mu^2+b\mu+c$ as $a(\mu-\mu_N)^2$ plus a constant.
+
+\section{From Mean Estimation to Linear Regression}
+
+Let $f(\mathbf{x})=\mathbf{x}^{\mathsf{T}}\mathbf{w}$ where
+$\mathbf{w}\in\mathbb{R}^p$ collects the weights. The observation model with
+additive Gaussian noise is
+% Source: notes/2026-08-28 — board annotated arrow to \mathbf{w} as "weights" and \varepsilon_i as "Noise"; board wrote \sigma_m^2 and \sigma_n^2 interchangeably — standardized to \sigma_n^2 per Murphy Sec.~7 and PRML Sec.~3.3.
+
+\begin{equation}
+  y_i = f(\mathbf{x}_i)+\varepsilon_i,
+  \qquad
+  \varepsilon_i\sim\mathcal{N}(0,\sigma_n^2),
+  \label{eq:linear-model-noise}
+\end{equation}
+where $\sigma_n^2$ denotes the observation noise variance.
+
+The conditional distribution of a single observation is
+$\mathcal{N}(y_i\mid\mathbf{x}_i^{\mathsf{T}}\mathbf{w},\sigma_n^2)$, so for
+$n$ independent observations
+
+\begin{equation}
+  p(\mathbf{y}\mid\mathbf{X},\mathbf{w})
+  =\prod_{i=1}^{n}p(y_i\mid\mathbf{x}_i,\mathbf{w})
+  =\prod_{i=1}^{n}\frac1{\sqrt{2\pi}\,\sigma_n}
+   \exp\!\left[-\frac12\frac{(y_i-\mathbf{x}_i^{\mathsf{T}}\mathbf{w})^2}
+                            {\sigma_n^2}\right].
+  \label{eq:likelihood-linear-regression}
+\end{equation}
+
+\subsection{Design Matrix}
+
+Collect the feature vectors row-wise into a design matrix $\mathbf{X}$ and the
+responses into $\mathbf{y}$. With two features plus a bias term $c$, an
+illustrative example for $n=3$ is
+
+\begin{equation}
+  \underbrace{
+  \begin{pmatrix}
+    x_{11}&x_{12}&1\\
+    x_{21}&x_{22}&1\\
+    x_{31}&x_{32}&1
+  \end{pmatrix}}_{\displaystyle \mathbf{X}}
+  \underbrace{
+  \begin{pmatrix}a\\ b\\ c\end{pmatrix}}_{\displaystyle \mathbf{w}}
+  =
+  \begin{pmatrix}
+    a\,x_{11}+b\,x_{12}+c\\
+    a\,x_{21}+b\,x_{22}+c\\
+    a\,x_{31}+b\,x_{32}+c
+  \end{pmatrix}
+  \approx
+  \underbrace{
+  \begin{pmatrix}y_1\\ y_2\\ y_3\end{pmatrix}}_{\displaystyle \mathbf{y}}.
+  \label{eq:design-matrix-example}
+\end{equation}
+In compact notation $f(\mathbf{X})=\mathbf{X}\mathbf{w}$, where
+$\mathbf{X}\in\mathbb{R}^{n\times p}$, $\mathbf{w}\in\mathbb{R}^{p}$,
+$\mathbf{y}\in\mathbb{R}^{n}$, and $\|\mathbf{y}-\mathbf{X}\mathbf{w}\|^2
+=(\mathbf{y}-\mathbf{X}\mathbf{w})^{\mathsf{T}}(\mathbf{y}-\mathbf{X}\mathbf{w})$.
+
+\section{Bayesian Linear Regression}
+
+The Bayesian treatment places a Gaussian prior on the weights. We assume a
+zero-mean Gaussian prior
+
+\begin{equation}
+  p(\mathbf{w})=\mathcal{N}(\mathbf{w}\mid\mathbf{0},\boldsymbol{\Sigma}_p)
+  =\frac{1}{(2\pi)^{p/2}|\boldsymbol{\Sigma}_p|^{1/2}}
+   \exp\!\left[-\frac12\,\mathbf{w}^{\mathsf{T}}
+                \boldsymbol{\Sigma}_p^{-1}\mathbf{w}\right].
+  \label{eq:prior-weights}
+\end{equation}
+% Source: notes/2026-08-28 — board header "we Assume that all it's a Gaussian" refers to this Gaussian prior; board fragmented the likelihood normalizing constant 1/(2\pi\sigma_n^2)^{n/2} into the prior line — corrected to separated likelihood \cref{eq:likelihood-linear-regression} and prior \cref{eq:prior-weights} per Murphy Sec.~7 and PRML Sec.~3.3.
+An isotropic prior
+$\boldsymbol{\Sigma}_p=\alpha^{-1}\mathbf{I}$ is a common special case;
+see PRML~\cite[Sec.~3.3]{bishop2006prml} and Murphy~\cite[Sec.~7--8]{murphy2007gaussian}.
+
+By Bayes,
+
+\begin{equation}
+  p(\mathbf{w}\mid\mathbf{y},\mathbf{X})
+  =\frac{p(\mathbf{y}\mid\mathbf{X},\mathbf{w})\,p(\mathbf{w})}
+         {p(\mathbf{y},\mathbf{X})}
+  \propto p(\mathbf{y}\mid\mathbf{X},\mathbf{w})\,p(\mathbf{w}).
+  \label{eq:bayes-weights}
+\end{equation}
+
+Using~\cref{eq:likelihood-linear-regression} and~\cref{eq:prior-weights},
+
+\begin{equation}
+  p(\mathbf{w}\mid\mathbf{y},\mathbf{X})
+  \propto
+  \exp\!\left[
+    -\frac1{2\sigma_n^2}\,
+     (\mathbf{y}-\mathbf{X}\mathbf{w})^{\mathsf{T}}
+     (\mathbf{y}-\mathbf{X}\mathbf{w})
+    -\frac12\,\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}_p^{-1}
+                    \mathbf{w}
+  \right].
+  \label{eq:posterior-weights-exponent-pre-expansion}
+\end{equation}
+% Source: notes/2026-08-28 — board wrote \mathbf{X}^{\mathsf{T}}\mathbf{w} and \mathbf{w}^{\mathsf{T}}\mathbf{X}\mathbf{X}^{\mathsf{T}}\mathbf{w} — corrected to \mathbf{X}\mathbf{w} and \mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{X}\mathbf{w} for \mathbf{X}\in\mathbb{R}^{n\times p} per PRML Sec.~3.3.
+Expanding the quadratic form (cf.~\cref{eq:expanded-gaussian-quadratic-form}):
+
+\begin{equation}
+  (\mathbf{y}-\mathbf{X}\mathbf{w})^{\mathsf{T}}
+  (\mathbf{y}-\mathbf{X}\mathbf{w})
+  =\mathbf{y}^{\mathsf{T}}\mathbf{y}
+   -\mathbf{y}^{\mathsf{T}}\mathbf{X}\mathbf{w}
+   -\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}
+   +\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{X}\mathbf{w}.
+  \label{eq:quadratic-expansion-regression}
+\end{equation}
+Since $\mathbf{y}^{\mathsf{T}}\mathbf{X}\mathbf{w}$ is a scalar,
+$\mathbf{y}^{\mathsf{T}}\mathbf{X}\mathbf{w}
+ =\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}$.
+
+The unnormalized log-posterior (up to constants independent of
+$\mathbf{w}$) is then
+
+\begin{equation}
+  p(\mathbf{w}\mid\mathbf{y},\mathbf{X})
+  \propto\exp\!\left[
+    -\frac1{2\sigma_n^2}
+     \bigl(\mathbf{y}^{\mathsf{T}}\mathbf{y}
+           -\mathbf{y}^{\mathsf{T}}\mathbf{X}\mathbf{w}
+           -\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}
+           +\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{X}\mathbf{w}
+     \bigr)
+    -\frac12\,\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}_p^{-1}\mathbf{w}
+  \right].
+  \label{eq:posterior-expansion-labelled-1}
+\end{equation}
+
+\subsection{Completing the Square in the Multivariate Case}
+
+We wish to rewrite the exponent as a single Gaussian kernel by completing
+the square:
+
+\begin{equation}
+  p(\mathbf{w}\mid\mathbf{y},\mathbf{X})
+  \propto\exp\!\left[
+    -\frac12\,(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf{T}}
+               \mathbf{A}^{-1}
+               (\mathbf{w}-\bar{\mathbf{w}})
+  \right],
+  \label{eq:posterior-gaussian-form-weights}
+\end{equation}
+where $\mathbf{A}$ is the posterior covariance and $\bar{\mathbf{w}}$ the
+posterior mean.
+
+\begin{theorem}[Posterior for Bayesian linear regression]
+\label{thm:bayesian-linear-regression-posterior}
+Under likelihood~\cref{eq:likelihood-linear-regression} and
+prior~\cref{eq:prior-weights}, the posterior is
+
+\begin{equation}
+  p(\mathbf{w}\mid\mathbf{y},\mathbf{X})
+  =\mathcal{N}(\mathbf{w}\mid\bar{\mathbf{w}},\mathbf{A}),
+  \label{eq:posterior-weights-gaussian}
+\end{equation}
+with
+
+\begin{equation}
+  \mathbf{A}^{-1}
+  =\boldsymbol{\Sigma}_p^{-1}
+   +\frac1{\sigma_n^2}\,\mathbf{X}^{\mathsf{T}}\mathbf{X},
+  \qquad
+  \bar{\mathbf{w}}
+  =\frac1{\sigma_n^2}\,\mathbf{A}\,\mathbf{X}^{\mathsf{T}}\mathbf{y}.
+  \label{eq:posterior-weights-params}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Collect the $\mathbf{w}$-dependent terms in the exponent of
+\cref{eq:posterior-expansion-labelled-1}. Up to additive constants
+independent of $\mathbf{w}$ ($\mathbf{y}^{\mathsf{T}}\mathbf{y}$),
+
+\begin{align}
+  &-\frac1{2\sigma_n^2}
+    \bigl(-\mathbf{y}^{\mathsf{T}}\mathbf{X}\mathbf{w}
+          -\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}
+          +\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{X}\mathbf{w}
+    \bigr)
+   -\frac12\,\mathbf{w}^{\mathsf{T}}\boldsymbol{\Sigma}_p^{-1}\mathbf{w}  \nonumber\\
+  &\qquad
+   =-\frac12\,\mathbf{w}^{\mathsf{T}}
+      \!\left(\frac1{\sigma_n^2}\mathbf{X}^{\mathsf{T}}\mathbf{X}
+              +\boldsymbol{\Sigma}_p^{-1}\right)\!\mathbf{w}
+    +\frac1{\sigma_n^2}\,\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}.
+  \label{eq:collected-weights-exponent}
+\end{align}
+Write $\mathbf{A}^{-1}$ for the bracketed precision sum, as in
+\cref{eq:posterior-weights-params}. Then
+
+\begin{equation}
+  -\frac12\,\mathbf{w}^{\mathsf{T}}\mathbf{A}^{-1}\mathbf{w}
+  +\frac1{\sigma_n^2}\,\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}
+  =-\frac12\,(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf{T}}
+             \mathbf{A}^{-1}(\mathbf{w}-\bar{\mathbf{w}})
+   +\frac12\,\bar{\mathbf{w}}^{\mathsf{T}}\mathbf{A}^{-1}\bar{\mathbf{w}},
+  \label{eq:complete-square-weights}
+\end{equation}
+where $\bar{\mathbf{w}}=\frac1{\sigma_n^2}\mathbf{A}\mathbf{X}^{\mathsf{T}}\mathbf{y}$
+is chosen so that
+$\mathbf{A}^{-1}\bar{\mathbf{w}}=\frac1{\sigma_n^2}\mathbf{X}^{\mathsf{T}}\mathbf{y}$,
+cancelling the linear term. The final constant
+$\frac12\bar{\mathbf{w}}^{\mathsf{T}}\mathbf{A}^{-1}\bar{\mathbf{w}}$ does not
+depend on $\mathbf{w}$ and is absorbed into the normalization.
+Thus the exponent is a Gaussian kernel with covariance $\mathbf{A}$ and mean
+$\bar{\mathbf{w}}$, establishing~\cref{eq:posterior-weights-gaussian}.
+The normalization is the multivariate Gaussian integral from
+\cref{def:multivariate-gaussian}.
+\end{proof}
+
+For an isotropic prior $\boldsymbol{\Sigma}_p=\alpha^{-1}\mathbf{I}$,
+$\mathbf{A}^{-1}=\alpha\mathbf{I}+\sigma_n^{-2}\mathbf{X}^{\mathsf{T}}\mathbf{X}$
+and the posterior mean coincides with ridge-regularized least squares,
+interpolating between $0$ (strong prior, $\alpha\to\infty$) and the
+ordinary least-squares estimate
+$(\mathbf{X}^{\mathsf{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathsf{T}}\mathbf{y}$
+(weak prior, $\alpha\to0$). This is PRML~\cite[Sec.~3.3, Eqs.~(3.49)--(3.54)]{bishop2006prml}
+and Murphy~\cite[Sec.~7, Eq.~(68)]{murphy2007gaussian}.
+
+\section{Exercises}
+
+\begin{enumerate}
+  \item Derive the posterior hyperparameters~\cref{eq:posterior-hyperparameters}
+  from the completing-the-square argument.
+  \begin{proof}[Solution]
+  Expanding the likelihood-prior exponent gives
+  \cref{eq:exponent-expanded}--\cref{eq:exponent-collected}. Matching to
+  \cref{eq:target-complete-square} yields the linear system
+  $1/\sigma_N^2=N/\sigma^2+1/\sigma_0^2$ and
+  $\mu_N/\sigma_N^2=\mu_0/\sigma_0^2+\sum_i x_i/\sigma^2$. Solving gives
+  \cref{eq:posterior-params-closed}, i.e.\ a precision-weighted average of
+  prior mean and data. The remaining constants supply the Gaussian
+  normalization $1/\sqrt{2\pi\sigma_N^2}$.
+  \end{proof}
+
+  \item Show the passage from~\cref{eq:posterior-expansion-labelled-1} to
+  \cref{eq:posterior-gaussian-form-weights} by completing the square.
+  \begin{proof}[Solution]
+  Up to the $\mathbf{w}$-independent term
+  $-\mathbf{y}^{\mathsf{T}}\mathbf{y}/(2\sigma_n^2)$, the exponent in
+  \cref{eq:posterior-expansion-labelled-1} is
+  $-\frac12\mathbf{w}^{\mathsf{T}}\mathbf{A}^{-1}\mathbf{w}
+   +\sigma_n^{-2}\mathbf{w}^{\mathsf{T}}\mathbf{X}^{\mathsf{T}}\mathbf{y}$ with
+  $\mathbf{A}^{-1}$ as in~\cref{eq:posterior-weights-params}. With
+  $\bar{\mathbf{w}}=\sigma_n^{-2}\mathbf{A}\mathbf{X}^{\mathsf{T}}\mathbf{y}$,
+  expand
+  $-\frac12(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf{T}}\mathbf{A}^{-1}
+          (\mathbf{w}-\bar{\mathbf{w}})
+   =-\frac12\mathbf{w}^{\mathsf{T}}\mathbf{A}^{-1}\mathbf{w}
+    +\mathbf{w}^{\mathsf{T}}\mathbf{A}^{-1}\bar{\mathbf{w}}
+    -\frac12\bar{\mathbf{w}}^{\mathsf{T}}\mathbf{A}^{-1}\bar{\mathbf{w}}$.
+  Since $\mathbf{A}^{-1}\bar{\mathbf{w}}=\sigma_n^{-2}\mathbf{X}^{\mathsf{T}}\mathbf{y}$,
+  the linear terms agree and the last term is a constant absorbed into the
+  proportionality. Hence the form is \cref{eq:posterior-gaussian-form-weights},
+  i.e.\ a Gaussian with covariance $\mathbf{A}$ and mean $\bar{\mathbf{w}}$.
+  \end{proof}
+
+  \item Explain the roles of $\boldsymbol{\Sigma}_p$ and $\sigma_n^2$.
+  \begin{proof}[Solution]
+  $\sigma_n^2$ is the observation noise variance: small $\sigma_n^2$ trusts
+  the data more and makes $\mathbf{A}^{-1}$ dominated by
+  $\sigma_n^{-2}\mathbf{X}^{\mathsf{T}}\mathbf{X}$, pulling
+  $\bar{\mathbf{w}}$ toward the least-squares solution.
+  $\boldsymbol{\Sigma}_p$ is the prior covariance: small prior variance
+  (large $\boldsymbol{\Sigma}_p^{-1}$) shrinks $\bar{\mathbf{w}}$ toward
+  $\mathbf{0}$. Their ratio controls regularization, exactly as the
+  precision sum $\boldsymbol{\Sigma}_p^{-1}+\sigma_n^{-2}\mathbf{X}^{\mathsf{T}}\mathbf{X}$
+  in~\cref{eq:posterior-weights-params}.
+  \end{proof}
+\end{enumerate}
