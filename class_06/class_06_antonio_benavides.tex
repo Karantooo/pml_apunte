@@ -1,0 +1,495 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{cancel}
+
+\begin{document}
+
+\section*{Binomial Distribution}
+
+The probability mass function of the binomial distribution is
+
+\[
+B(k\mid N) = \binom{N}{k}p^k(1-p)^{N-k}.
+\]
+
+The first moment, or expectation, is defined as
+
+\[
+\sum_k kB(k\mid N)
+=
+\sum_k k\binom{N}{k}p^k(1-p)^{N-k}.
+\]
+
+We begin with the normalization condition
+
+\[
+\sum_k \binom{N}{k}p^k(1-p)^{N-k} = 1.
+\]
+
+Differentiating both sides with respect to $p$ gives
+
+\[
+\frac{d}{dp}
+\sum_k
+\binom{N}{k}p^k(1-p)^{N-k}
+=
+\frac{d}{dp}1
+=
+0.
+\]
+
+Therefore,
+
+\[
+\sum_k
+\frac{d}{dp}
+\left[
+\binom{N}{k}p^k(1-p)^{N-k}
+\right]
+=
+0.
+\]
+
+Applying the product rule,
+
+\[
+\sum_k
+\binom{N}{k}
+\left[
+kp^{k-1}(1-p)^{N-k}
+-
+(N-k)p^k(1-p)^{N-k-1}
+\right]
+=
+0.
+\]
+
+Since $-(N-k)=k-N$, we can write
+
+\[
+\sum_k
+\binom{N}{k}
+\left[
+kp^{k-1}(1-p)^{N-k}
++
+(k-N)p^k(1-p)^{N-k-1}
+\right]
+=
+0.
+\]
+
+Factoring out the common terms,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k(1-p)+(k-N)p
+\right]
+=
+0.
+\]
+
+Expanding the expression inside the brackets,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k-\cancel{kp}+\cancel{kp}-Np
+\right]
+=
+0.
+\]
+
+Thus,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+(k-Np)
+=
+0.
+\]
+
+Multiplying by $p(1-p)$,
+
+\[
+\sum_k
+k\binom{N}{k}p^k(1-p)^{N-k}
+=
+Np
+\underbrace{
+\sum_k
+\binom{N}{k}p^k(1-p)^{N-k}
+}_{=1}.
+\]
+
+Therefore,
+
+\[
+\sum_k
+k\binom{N}{k}p^k(1-p)^{N-k}
+=
+Np
+=
+E[k].
+\]
+
+Hence, the first moment of the binomial distribution is
+
+\[
+\boxed{E[k]=Np}.
+\]
+
+\subsection*{Second Moment}
+
+Starting from
+
+\[
+\sum_k
+k\binom{N}{k}p^k(1-p)^{N-k}
+=
+Np,
+\]
+
+differentiate both sides with respect to $p$:
+
+\[
+\frac{d}{dp}
+\sum_k
+k\binom{N}{k}p^k(1-p)^{N-k}
+=
+\frac{d}{dp}Np.
+\]
+
+Thus,
+
+\[
+\sum_k
+\left[
+k^2\binom{N}{k}p^{k-1}(1-p)^{N-k}
+-
+k(N-k)\binom{N}{k}
+p^k(1-p)^{N-k-1}
+\right]
+=
+N.
+\]
+
+Factoring,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2(1-p)-k(N-k)p
+\right]
+=
+N.
+\]
+
+Expanding,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2-\cancel{k^2p}
++\cancel{k^2p}
+-kNp
+\right]
+=
+N.
+\]
+
+Therefore,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2-kNp
+\right]
+=
+N.
+\]
+
+Multiplying by $p(1-p)$,
+
+\[
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+\left[
+k^2-kNp
+\right]
+=
+Np(1-p).
+\]
+
+Therefore,
+
+\[
+\sum_k
+k^2\binom{N}{k}p^k(1-p)^{N-k}
+=
+N^2p^2+Np(1-p).
+\]
+
+Hence, the second moment is
+
+\[
+\boxed{
+E[k^2]
+=
+N^2p^2+Np(1-p)
+}.
+\]
+
+The variance is given by
+
+\[
+\operatorname{Var}(k)
+=
+E[k^2]-(E[k])^2.
+\]
+
+Therefore,
+
+\[
+\begin{aligned}
+\operatorname{Var}(k)
+&=
+N^2p^2+Np(1-p)-(Np)^2\\
+&=
+Np(1-p).
+\end{aligned}
+\]
+
+Thus,
+
+\[
+\boxed{\operatorname{Var}(k)=Np(1-p)}.
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Exercises}
+
+\subsection*{1. First and Second Moments of the Poisson Distribution}
+
+Find the first and second moments of the Poisson distribution.
+
+The probability mass function is
+
+\[
+P(k\mid\lambda)
+=
+\frac{\lambda^k e^{-\lambda}}{k!}.
+\]
+
+Recall the exponential series
+
+\[
+\sum_{k=0}^{\infty}\frac{1}{k!}=e,
+\]
+
+and, more generally,
+
+\[
+\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}
+=
+e^\lambda.
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Cumulative Probabilities}
+
+For a discrete random variable,
+
+\[
+P(k<L)
+=
+\sum_{k<L}P(k).
+\]
+
+For a continuous random variable,
+
+\[
+P(x\leq l)
+=
+\int_{-\infty}^{l}p(x)\,dx.
+\]
+
+For the complementary probability,
+
+\[
+P(k>L)
+=
+1-P(k\leq L).
+\]
+
+Similarly, for a continuous random variable,
+
+\[
+P(x\geq l)
+=
+1-P(x\leq l).
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Expectation of the Gaussian Distribution}
+
+The probability density function of the Gaussian distribution is
+
+\[
+p(x)
+=
+\frac{1}{\sqrt{2\pi}\sigma}
+\exp\left(
+-\frac{(x-\mu)^2}{2\sigma^2}
+\right).
+\]
+
+The expectation is
+
+\[
+E[x]
+=
+\int_{-\infty}^{\infty}
+x
+\frac{1}{\sqrt{2\pi}\sigma}
+\exp\left(
+-\frac{(x-\mu)^2}{2\sigma^2}
+\right)
+dx.
+\]
+
+Using the substitution
+
+\[
+z=x-\mu,
+\qquad
+dz=dx,
+\qquad
+x=z+\mu,
+\]
+
+we obtain
+
+\[
+E[x]
+=
+\int_{-\infty}^{\infty}
+(z+\mu)
+\frac{1}{\sqrt{2\pi}\sigma}
+\exp\left(
+-\frac{z^2}{2\sigma^2}
+\right)
+dz.
+\]
+
+Separating the integral,
+
+\[
+\begin{aligned}
+E[x]
+&=
+\underbrace{
+\int_{-\infty}^{\infty}
+z
+\frac{1}{\sqrt{2\pi}\sigma}
+\exp\left(
+-\frac{z^2}{2\sigma^2}
+\right)
+dz
+}_{\text{The integrand is symmetric about the origin, so the integral is zero}}
+\\
+&\quad+
+\mu
+\int_{-\infty}^{\infty}
+\frac{1}{\sqrt{2\pi}\sigma}
+\exp\left(
+-\frac{z^2}{2\sigma^2}
+\right)
+dz.
+\end{aligned}
+\]
+
+The first integral is zero because its integrand is an odd function. The second integral is equal to $1$ because the Gaussian distribution is normalized.
+
+Therefore,
+
+\[
+E[x]
+=
+0+\mu(1).
+\]
+
+Hence,
+
+\[
+\boxed{E[x]=\mu}.
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Exercises}
+
+\begin{enumerate}
+    \item Calculate the first and second moments of the Poisson distribution.
+    
+    \item Prove that the Gamma distribution is normalized.
+    
+    \item Calculate the variance of the Gaussian distribution.
+    
+    \textit{Hint: Use integration by parts.}
+    
+    \item Prove that
+    \[
+    E[w]=\alpha\theta
+    \]
+    for the Gamma distribution.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Useful Formulas}
+
+Recall that the Gamma distribution is
+
+\[
+\operatorname{Gamma}(w\mid\alpha,\theta)
+=
+\frac{1}{\Gamma(\alpha)}
+\frac{1}{\theta^\alpha}
+w^{\alpha-1}
+\exp\left(
+-\frac{w}{\theta}
+\right).
+\]
+
+Also,
+
+\[
+\Gamma\left(\frac{3}{2}\right)
+=
+\frac{\sqrt{\pi}}{2}.
+\]
+
+\end{document}
+
