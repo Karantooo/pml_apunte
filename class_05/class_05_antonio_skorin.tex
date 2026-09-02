@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 5}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Bayesian inference over the Gaussian}
+
+The goal is to estimate the parameters of a Gaussian --- here the mean \(\mu\),
+with the variance \(\sigma^2\) assumed known --- in a Bayesian way. Suppose we
+have data \(\mathbf{x} = \{x_1, \dots, x_N\}\) drawn independently and we are
+interested in the distribution \(p(\mathbf{x} \mid \mu) = p(x_1, \dots, x_N \mid
+\mu)\). By independence this factorizes,
+\[
+    p(\mathbf{x} \mid \mu)
+    =
+    \prod_{i=1}^{N} p(x_i \mid \mu),
+\]
+and supposing each \(x_i \sim \mathcal{N}(x \mid \mu, \sigma^2)\), the likelihood
+is
+\[
+    p(\mathbf{x} \mid \mu)
+    =
+    \frac{1}{(2\pi\sigma^2)^{N/2}}
+    \exp\!\left[
+        -\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i - \mu)^2
+    \right].
+\]
+% Correction: the notes write the normalizing factor as (2 pi sigma)^{N/2};
+% for a Gaussian with variance sigma^2 it is (2 pi sigma^2)^{N/2}, as here.
+
+We place a Gaussian prior over the unknown mean (its conjugate prior),
+\[
+    p(\mu)
+    =
+    \frac{1}{(2\pi\sigma_0^2)^{1/2}}
+    \exp\!\left[
+        -\frac12\frac{(\mu - \mu_0)^2}{\sigma_0^2}
+    \right],
+\]
+where \(\mu_0\) and \(\sigma_0^2\) are hyperparameters.
+
+By Bayes' theorem,
+\[
+    p(\mu \mid \mathbf{x})
+    =
+    \frac{p(\mathbf{x} \mid \mu)\, p(\mu)}{p(\mathbf{x})},
+    \qquad
+    p(\mathbf{x}) = \int p(\mathbf{x}\mid\mu)\, p(\mu)\, d\mu .
+\]
+Because both factors are Gaussian, the posterior is Gaussian and we need not
+track the normalizing constant; it suffices to work with
+\[
+    p(\mu \mid \mathbf{x})
+    \propto
+    p(\mathbf{x} \mid \mu)\, p(\mu)
+    \propto
+    \exp\!\left[
+        -\frac{1}{2}\sum_{i=1}^{N}\frac{(x_i - \mu)^2}{\sigma^2}
+        -\frac{1}{2}\frac{(\mu - \mu_0)^2}{\sigma_0^2}
+    \right].
+\]
+This must be the exponent of a Gaussian in \(\mu\). Expanding the squares and
+keeping every term,
+\[
+    -\frac12\sum_{i=1}^{N}\frac{x_i^2}{\sigma^2}
+    + \sum_{i=1}^{N}\frac{x_i \mu}{\sigma^2}
+    - \frac12\frac{N\mu^2}{\sigma^2}
+    - \frac12\frac{\mu^2}{\sigma_0^2}
+    + \frac{\mu\mu_0}{\sigma_0^2}
+    - \frac12\frac{\mu_0^2}{\sigma_0^2},
+\]
+which, grouping the powers of \(\mu\), reads
+\[
+    \mu^2\!\left(-\frac12\frac{N}{\sigma^2} - \frac{1}{2\sigma_0^2}\right)
+    + \mu\!\left(\sum_{i=1}^{N}\frac{x_i}{\sigma^2} + \frac{\mu_0}{\sigma_0^2}\right)
+    - \frac12\frac{\mu_0^2}{\sigma_0^2}
+    - \frac12\sum_{i=1}^{N}\frac{x_i^2}{\sigma^2}.
+\]
+Matching this against the exponent of \(\mathcal{N}(\mu \mid \mu_N, \sigma_N^2)\),
+namely \(-\tfrac{1}{2\sigma_N^2}\mu^2 + \tfrac{\mu_N}{\sigma_N^2}\mu -
+\tfrac{\mu_N^2}{2\sigma_N^2}\), the coefficients of \(\mu^2\) and \(\mu\) give
+\[
+    \frac{1}{\sigma_N^2}
+    =
+    \frac{N}{\sigma^2} + \frac{1}{\sigma_0^2},
+    \qquad
+    \frac{\mu_N}{\sigma_N^2}
+    =
+    \frac{\mu_0}{\sigma_0^2} + \sum_{i=1}^{N}\frac{x_i}{\sigma^2}
+    =
+    \frac{\mu_0}{\sigma_0^2} + \frac{N\bar{x}}{\sigma^2},
+\]
+where \(\bar{x} = \tfrac1N\sum_i x_i\). Solving,
+\[
+    \sigma_N^2
+    =
+    \frac{\sigma^2\sigma_0^2}{N\sigma_0^2 + \sigma^2},
+    \qquad
+    \mu_N
+    =
+    \frac{\mu_0\,\sigma^2 + \sigma_0^2\,N\bar{x}}{N\sigma_0^2 + \sigma^2}.
+\]
+% Correction: the notes drop some squares when solving for sigma_N (writing
+% sigma sigma_0^2 / (N sigma_0 + sigma^2)); the dimensionally correct result is
+% sigma_N^2 = sigma^2 sigma_0^2 / (N sigma_0^2 + sigma^2), as above.
+The posterior mean is a precision-weighted average of the prior mean \(\mu_0\)
+and the sample mean \(\bar{x}\): the posterior precision \(1/\sigma_N^2\) is the
+sum of the prior precision \(1/\sigma_0^2\) and the data precision \(N/\sigma^2\).
+As \(N \to \infty\), \(\mu_N \to \bar{x}\) and \(\sigma_N^2 \to 0\).
+
+\section{Bayesian linear regression}
+
+We now turn to a linear model. Let \(f(\vec x) = \vec x^{\mathsf T}\vec w\), and
+model each observation as
+\[
+    y_i = f(\vec x_i) + \varepsilon_i = \vec x_i^{\mathsf T}\vec w + \varepsilon_i,
+    \qquad
+    \varepsilon_i \sim \mathcal{N}(0, \sigma_n^2),
+\]
+with independent noise. The likelihood over the \(N\) observations is
+\[
+    p(\mathbf{y} \mid X, \vec w)
+    =
+    \prod_{i=1}^{N} p(y_i \mid \vec x_i, \vec w)
+    =
+    \prod_{i=1}^{N}\frac{1}{\sqrt{2\pi}\,\sigma_n}
+    \exp\!\left[
+        -\frac12\frac{(y_i - \vec x_i^{\mathsf T}\vec w)^2}{\sigma_n^2}
+    \right].
+\]
+% Correction: the notes denote the noise standard deviation by sigma_0, which
+% clashes with the prior variance sigma_0^2 of the previous section; it is
+% renamed sigma_n (observation-noise variance sigma_n^2) throughout here.
+Collecting the feature vectors as the rows of the design matrix \(X\) (so that
+the stacked predictions are \(X\vec w\)), a small affine example with a bias
+column reads
+\[
+    \underbrace{
+    \begin{pmatrix}
+        x_{11} & x_{12} & 1\\
+        x_{21} & x_{22} & 1\\
+        x_{31} & x_{32} & 1
+    \end{pmatrix}}_{X}
+    \underbrace{\begin{pmatrix} a \\ b \\ c \end{pmatrix}}_{\vec w}
+    =
+    \begin{pmatrix}
+        a x_{11} + b x_{12} + c\\
+        a x_{21} + b x_{22} + c\\
+        a x_{31} + b x_{32} + c
+    \end{pmatrix}
+    \approx
+    \underbrace{\begin{pmatrix} y_1 \\ y_2 \\ y_3 \end{pmatrix}}_{\mathbf{y}},
+\]
+so that \(\mathbf{y} = X\vec w + \boldsymbol\varepsilon\) with
+\(\boldsymbol\varepsilon \sim \mathcal{N}(\mathbf{0}, \sigma_n^2 I)\) and
+\[
+    p(\mathbf{y}\mid X, \vec w)
+    =
+    \frac{1}{(2\pi\sigma_n^2)^{N/2}}
+    \exp\!\left[
+        -\frac{1}{2\sigma_n^2}(\mathbf{y} - X\vec w)^{\mathsf T}(\mathbf{y} - X\vec w)
+    \right].
+\]
+
+What we really want to infer, however, are the weights. By Bayes' theorem,
+\[
+    p(\vec w \mid X, \mathbf{y})
+    =
+    \frac{p(\mathbf{y} \mid X, \vec w)\, p(\vec w)}{p(\mathbf{y}\mid X)}
+    \propto
+    p(\mathbf{y} \mid X, \vec w)\, p(\vec w).
+\]
+We choose a zero-mean Gaussian prior \(p(\vec w) = \mathcal{N}(\vec w \mid
+\mathbf{0}, \Sigma_p)\), so that
+\[
+    p(\vec w \mid X, \mathbf{y})
+    \propto
+    \exp\!\left[
+        -\frac{1}{2\sigma_n^2}(\mathbf{y} - X\vec w)^{\mathsf T}(\mathbf{y} - X\vec w)
+        -\frac12 \vec w^{\mathsf T}\Sigma_p^{-1}\vec w
+    \right].
+\]
+Expanding the first term,
+\[
+    (\mathbf{y} - X\vec w)^{\mathsf T}(\mathbf{y} - X\vec w)
+    =
+    \mathbf{y}^{\mathsf T}\mathbf{y}
+    - \mathbf{y}^{\mathsf T}X\vec w
+    - \vec w^{\mathsf T}X^{\mathsf T}\mathbf{y}
+    + \vec w^{\mathsf T}X^{\mathsf T}X\vec w
+    =
+    \mathbf{y}^{\mathsf T}\mathbf{y}
+    - 2\vec w^{\mathsf T}X^{\mathsf T}\mathbf{y}
+    + \vec w^{\mathsf T}X^{\mathsf T}X\vec w,
+\]
+since the two cross terms are equal scalars.
+% Correction: the notes mix X and X^T in this expansion (e.g. "w^T X y",
+% "w^T X X^T w"). With X holding the data points as rows, the predictions are
+% X w and the correct quadratic term is w^T X^T X w, as written here.
+
+Keeping only the \(\vec w\)-dependent terms, the exponent is
+\[
+    -\frac12 \vec w^{\mathsf T}
+    \underbrace{\left(\Sigma_p^{-1} + \frac{1}{\sigma_n^2}X^{\mathsf T}X\right)}_{A^{-1}}
+    \vec w
+    + \frac{1}{\sigma_n^2}\vec w^{\mathsf T}X^{\mathsf T}\mathbf{y}.
+\]
+% Reconstruction: the handwritten derivation stops here, at the point of
+% defining A^{-1} (the notes' last line reads A^{-1} = -2 X X^T/sigma_n^2 +
+% Sigma_p^{-1}, a grouping slip). The completing-the-square step below finishes
+% it in the standard way.
+Completing the square, define the posterior covariance and mean
+\[
+    A
+    =
+    \left(\Sigma_p^{-1} + \frac{1}{\sigma_n^2}X^{\mathsf T}X\right)^{-1},
+    \qquad
+    \bar{\vec w}
+    =
+    \frac{1}{\sigma_n^2}\, A\, X^{\mathsf T}\mathbf{y},
+\]
+chosen so that \(A^{-1}\bar{\vec w} = \tfrac{1}{\sigma_n^2}X^{\mathsf T}\mathbf{y}\)
+cancels the linear term. Then
+\[
+    -\frac12 \vec w^{\mathsf T}A^{-1}\vec w
+    + \frac{1}{\sigma_n^2}\vec w^{\mathsf T}X^{\mathsf T}\mathbf{y}
+    =
+    -\frac12 (\vec w - \bar{\vec w})^{\mathsf T} A^{-1}(\vec w - \bar{\vec w})
+    + \text{const},
+\]
+and the posterior over the weights is Gaussian,
+\[
+    p(\vec w \mid X, \mathbf{y})
+    =
+    \mathcal{N}\!\left(\vec w \mid \bar{\vec w},\, A\right),
+    \qquad
+    A^{-1} = \Sigma_p^{-1} + \frac{1}{\sigma_n^2}X^{\mathsf T}X,
+    \quad
+    \bar{\vec w} = \frac{1}{\sigma_n^2}A\,X^{\mathsf T}\mathbf{y}.
+\]
+The prior covariance \(\Sigma_p\) and the noise variance \(\sigma_n^2\) together
+control the amount of regularization: for an isotropic prior
+\(\Sigma_p = \alpha^{-1}I\) the posterior mean coincides with ridge-regularized
+least squares, interpolating between \(\mathbf{0}\) (strong prior) and the
+ordinary least-squares estimate \((X^{\mathsf T}X)^{-1}X^{\mathsf T}\mathbf{y}\)
+(weak prior).
+
+\end{document}

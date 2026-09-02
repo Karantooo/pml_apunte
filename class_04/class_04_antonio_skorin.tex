@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 4}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{The multinomial coefficient}
+
+Suppose we have a set of \(N\) elements of \(m\) different types, and we wish to
+count the number of ways of choosing \(k_1, k_2, \dots, k_m\) elements of each
+type, where the counts are nonnegative integers with
+\[
+    \sum_{i=1}^{m} k_i = N.
+\]
+Choosing the elements type by type --- first \(k_1\) from the \(N\) available,
+then \(k_2\) from the \(N-k_1\) that remain, and so on --- gives
+\[
+    \binom{N}{k_1}
+    \binom{N-k_1}{k_2}
+    \binom{N-k_1-k_2}{k_3}
+    \cdots
+    \binom{N-\sum_{i=1}^{m-1}k_i}{k_m}
+    =
+    \frac{N!}{k_1!\,k_2!\cdots k_m!}
+    =
+    \binom{N}{k_1, k_2, \dots, k_m},
+\]
+where the intermediate factorials cancel telescopically and the last factor is
+\(0! = 1\). This quantity is the \emph{multinomial coefficient}. For \(m = 2\)
+it reduces to the ordinary binomial coefficient \(\binom{N}{k}\).
+
+\section{The multinomial theorem}
+
+The multinomial coefficient is the combinatorial factor in the expansion of a
+power of a sum: for a nonnegative integer \(N\) and reals \(x_1, \dots, x_m\),
+\[
+    \left(\sum_{i=1}^{m} x_i\right)^{N}
+    =
+    \sum_{\substack{k_1,\dots,k_m \geq 0\\ k_1+\cdots+k_m = N}}
+    \binom{N}{k_1, k_2, \dots, k_m}
+    x_1^{k_1} x_2^{k_2}\cdots x_m^{k_m}.
+\]
+Each monomial \(\prod_i x_i^{k_i}\) arises by selecting \(x_i\) from \(k_i\) of
+the \(N\) factors, and the number of such selections is exactly the multinomial
+coefficient.
+
+\section{The multinomial distribution}
+
+Given \(N\) observations, each falling into one of \(m\) categories with
+probability \(\theta_l\), the probability of observing the counts
+\(\mathbf{k} = (k_1, \dots, k_m)\) with \(\sum_l k_l = N\) is given by the pmf
+\[
+    M(\mathbf{k} \mid N, \boldsymbol{\theta})
+    =
+    \binom{N}{k_1, \dots, k_m}
+    \prod_{l=1}^{m} \theta_l^{k_l},
+    \qquad
+    \sum_{l=1}^{m} \theta_l = 1.
+\]
+The product \(\prod_l \theta_l^{k_l}\) is the probability of one particular
+ordered sequence producing those counts, and the multinomial coefficient counts
+the sequences that produce them.
+
+It is normalized: summing over all admissible count vectors and applying the
+multinomial theorem with \(x_l = \theta_l\),
+\[
+    \sum_{\substack{k_1,\dots,k_m \geq 0\\ k_1+\cdots+k_m = N}}
+    M(\mathbf{k} \mid N, \boldsymbol{\theta})
+    =
+    \sum_{\substack{k_1,\dots,k_m \geq 0\\ k_1+\cdots+k_m = N}}
+    \binom{N}{k_1, \dots, k_m}\prod_{l=1}^{m}\theta_l^{k_l}
+    =
+    \left(\sum_{l=1}^{m}\theta_l\right)^{N}
+    =
+    1.
+\]
+% Completed: the handwritten notes leave the normalization sum unfinished (it
+% ends at "= "). The evaluation via the multinomial theorem is filled in here.
+
+\section{Conjugate priors}
+
+Recall Bayes' theorem,
+\[
+    p(A \mid B)
+    =
+    \frac{p(B \mid A)\, p(A)}{p(B)}.
+\]
+Our choice of the prior distribution \(p(A)\) is to some extent subjective, and
+a natural way to make the computation tractable is to choose the prior so that
+the posterior belongs to the same family of distributions as the prior. Such a
+prior is said to be \emph{conjugate} to the likelihood. Conjugacy means that
+Bayesian updating only changes the parameters of the prior, not its functional
+form, which is what makes the posterior available in closed form.
+% Completed: page 3 of the notes states only Bayes' theorem and that the prior
+% "can be subjective", under the heading "Conjugate Priors". The definition of
+% conjugacy (the evident intent of the heading) is spelled out here. The Gamma
+% distribution below is the running example of such a prior.
+
+\section{The Gamma distribution}
+
+The Gamma distribution describes random variables that take only positive
+values; a typical application is the waiting time before a specific event
+occurs. Let \(W\) be the waiting time and \(w\) a value of it, and let the events
+occur at rate \(\lambda\). For an integer shape parameter \(\alpha\), the event
+\(\{W > w\}\) means that at most \(\alpha-1\) events have occurred by time \(w\);
+since the number of events by time \(w\) is Poisson with mean \(\lambda w\), the
+cumulative distribution function is
+\[
+    F(w)
+    =
+    P(W \leq w)
+    =
+    1 - P(W > w)
+    =
+    1 - \sum_{k=0}^{\alpha-1} \frac{(\lambda w)^k e^{-\lambda w}}{k!}.
+\]
+Splitting off the \(k=0\) term (which equals \(e^{-\lambda w}\)),
+\[
+    F(w)
+    =
+    1 - e^{-\lambda w}
+    - \sum_{k=1}^{\alpha-1}\frac{(\lambda w)^k e^{-\lambda w}}{k!}.
+\]
+
+We obtain the density by differentiating. Writing
+\(F(w) = 1 - e^{-\lambda w}\sum_{k=0}^{\alpha-1}(\lambda w)^k/k!\) and using the
+product rule,
+\[
+    f(w)
+    =
+    F'(w)
+    =
+    \lambda e^{-\lambda w}\sum_{k=0}^{\alpha-1}\frac{(\lambda w)^k}{k!}
+    - \lambda e^{-\lambda w}\sum_{k=1}^{\alpha-1}\frac{(\lambda w)^{k-1}}{(k-1)!}.
+\]
+% Correction: the notes write the first term of this derivative as "1 + ...";
+% the derivative of the constant 1 in F(w) is 0, not 1. The 1 is dropped here.
+The two sums telescope: reindexing the second one as \(j = k-1\) leaves only the
+top term of the first,
+\[
+    f(w)
+    =
+    \lambda e^{-\lambda w}
+    \left[
+        \sum_{k=0}^{\alpha-1}\frac{(\lambda w)^k}{k!}
+        - \sum_{j=0}^{\alpha-2}\frac{(\lambda w)^{j}}{j!}
+    \right]
+    =
+    \lambda e^{-\lambda w}\,\frac{(\lambda w)^{\alpha-1}}{(\alpha-1)!}.
+\]
+Since \(\Gamma(\alpha) = (\alpha-1)!\) for integer \(\alpha\), this is
+\[
+    f(w)
+    =
+    \frac{(\lambda w)^{\alpha-1}\lambda e^{-\lambda w}}{\Gamma(\alpha)}.
+\]
+
+Finally, setting \(\lambda = 1/\theta\) (the scale parameterization),
+\[
+    f(w)
+    =
+    \frac{\bigl(\tfrac{w}{\theta}\bigr)^{\alpha-1}\tfrac{1}{\theta}\,e^{-w/\theta}}
+         {\Gamma(\alpha)}
+    =
+    \frac{1}{\Gamma(\alpha)}\,
+    \frac{1}{\theta^{\alpha}}\,
+    w^{\alpha-1} e^{-w/\theta},
+    \qquad w \geq 0,
+\]
+which is the final form of the Gamma distribution. The integer-shape case
+derived here is also called the Erlang distribution.
+
+\section{The multivariate Gaussian}
+
+We close with the multivariate normal density in \(D\) dimensions, which will
+be the object of the following class:
+\[
+    \mathcal{N}(\vec x \mid \vec\mu, \Sigma)
+    =
+    \frac{1}{(2\pi)^{D/2}}\,
+    \frac{1}{|\Sigma|^{1/2}}\,
+    \exp\!\left[
+        -\tfrac12 (\vec x - \vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x - \vec\mu)
+    \right].
+\]
+
+% Added: Antonio's pages for this class end at the bare definition above. The
+% short eigenbasis treatment below was covered in class (it appears in the
+% other students' Class 4 notes) and is included here for completeness; delete
+% if you want the file to stop at the definition.
+Because \(\Sigma\) is symmetric positive definite, it has an orthonormal
+eigenbasis,
+\[
+    \Sigma \vec u_i = \lambda_i \vec u_i,
+    \qquad
+    \vec u_i^{\mathsf T}\vec u_j = \delta_{ij},
+    \qquad
+    \lambda_i > 0,
+\]
+so that (as in exercises~2.19 of the problem set)
+\[
+    \Sigma = \sum_{i=1}^{D}\lambda_i \vec u_i \vec u_i^{\mathsf T},
+    \qquad
+    \Sigma^{-1} = \sum_{i=1}^{D}\frac{1}{\lambda_i}\vec u_i \vec u_i^{\mathsf T}.
+\]
+Defining the coordinates \(y_i = \vec u_i^{\mathsf T}(\vec x - \vec\mu)\) along
+the eigenvectors, the exponent becomes a sum of squares,
+\[
+    (\vec x - \vec\mu)^{\mathsf T}\Sigma^{-1}(\vec x - \vec\mu)
+    =
+    \sum_{i=1}^{D}\frac{y_i^2}{\lambda_i}.
+\]
+This is the squared Mahalanobis distance from \(\vec x\) to \(\vec\mu\); its
+constant-value surfaces are ellipsoids centred at \(\vec\mu\), with principal
+axes \(\vec u_i\) and semi-axis lengths proportional to \(\sqrt{\lambda_i}\).
+
+\end{document}
