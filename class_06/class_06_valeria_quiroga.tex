@@ -1,0 +1,553 @@
+\documentclass{article}
+
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+
+\geometry{margin=1in}
+
+\title{Probabilistic Machine Learning - Class 06: Moments}
+\author{Valeria Quiroga}
+\date{31/08/2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Moments}
+
+The $r$-th moment of a random variable is given by
+
+\begin{equation}
+M_r = \sum_x x^r P(x)
+\end{equation}
+
+with
+
+\begin{equation}
+\sum_x P(x) = 1.
+\end{equation}
+
+For $r \geq 0$,
+
+\begin{equation}
+\sum_x x^r P(x) = \mathbb{E}[x^r].
+\end{equation}
+
+For a continuous random variable,
+
+\begin{equation}
+M_r = \int_0 x^r p(x)\,dx.
+\end{equation}
+
+Also,
+
+\begin{equation}
+\int_0 p(x)\,dx = 1
+\end{equation}
+
+and, for the first moment,
+
+\begin{equation}
+\int_0 x p(x)\,dx = \mathbb{E}[x].
+\end{equation}
+
+For the second moment,
+
+\begin{equation}
+\mathbb{E}[x^2]
+=
+\int x^2 p(x)\,dx
+\end{equation}
+
+and, in the discrete case,
+
+\begin{equation}
+\sum_x x^2 p(x) = \mathbb{E}[x^2].
+\end{equation}
+
+
+\section{Binomial Distribution}
+
+The binomial distribution is
+
+\begin{equation}
+B(k\mid N)
+=
+\binom{N}{k}p^k(1-p)^{N-k}.
+\end{equation}
+
+Since the probability distribution is normalized,
+
+\begin{equation}
+\sum_k B(k\mid N)
+=
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+1.
+\end{equation}
+
+We differentiate both sides with respect to $p$:
+
+\begin{equation}
+\frac{d}{dp}
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+\frac{d}{dp}1.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+\sum_k
+\frac{d}{dp}
+\left[
+\binom{N}{k}
+p^k(1-p)^{N-k}
+\right]
+=
+0.
+\end{equation}
+
+Taking the derivative,
+
+\begin{equation}
+\sum_k
+\binom{N}{k}
+\left[
+kp^{k-1}(1-p)^{N-k}
+-
+(N-k)p^k(1-p)^{N-k-1}
+\right]
+=
+0.
+\end{equation}
+
+Rearranging,
+
+\begin{equation}
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k(1-p) + (k-N)p
+\right]
+=
+0.
+\end{equation}
+
+Equivalently,
+
+\begin{equation}
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k-kp+kp-Np
+\right]
+=
+0.
+\end{equation}
+
+Thus,
+
+\begin{equation}
+\sum_k
+k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+=
+Np
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}.
+\end{equation}
+
+Multiplying by $p(1-p)$,
+
+\begin{equation}
+\sum_k
+k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+Np
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+\boxed{
+\sum_k
+k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+Np
+=
+\mathbb{E}[k]
+}
+\end{equation}
+
+which gives the first-order moment of the binomial distribution.
+
+\subsection{Second-order moment}
+
+For the second-order moment, differentiate the expression for the first-order moment:
+
+\begin{equation}
+\frac{d}{dp}
+\sum_k
+k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+\frac{d}{dp}Np.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+\sum_k
+\left[
+k^2
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k}
+-
+\binom{N}{k}
+k(N-k)
+p^k(1-p)^{N-k-1}
+\right]
+=
+N.
+\end{equation}
+
+Factoring,
+
+\begin{equation}
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2(1-p)-k(N-k)p
+\right]
+=
+N.
+\end{equation}
+
+Expanding the expression inside the brackets,
+
+\begin{equation}
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2-k^2p+k^2p-kNp
+\right]
+=
+N.
+\end{equation}
+
+Thus,
+
+\begin{equation}
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+k^2
+-
+Np
+\sum_k
+k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+=
+N.
+\end{equation}
+
+Using the first-order moment result,
+
+\begin{equation}
+\sum_k
+k^2
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+p(1-p)
+-
+Np(1-p)
+\sum_k
+k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+=
+Np(1-p).
+\end{equation}
+
+Hence,
+
+\begin{equation}
+\sum_k
+k^2
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+Np^2 + Np(1-p)
+=
+\mathbb{E}[k^2].
+\end{equation}
+
+\subsection{Variance}
+
+The general expression for the variance is
+
+\begin{equation}
+\operatorname{Var}(k)
+=
+\sigma^2
+=
+\mathbb{E}[k^2]
+-
+\mathbb{E}[k]^2.
+\end{equation}
+
+Therefore,
+
+\begin{align}
+\operatorname{Var}(k)
+&=
+Np^2+Np(1-p)-(Np)^2
+\\
+&=
+Np(1-p).
+\end{align}
+
+
+\section{Exercise: Poisson Distribution}
+
+Calculate the expected value of the Poisson distribution.
+
+The Poisson probability mass function is
+
+\begin{equation}
+P(k\mid\lambda)
+=
+\frac{\lambda^k e^{-\lambda}}{k!}.
+\end{equation}
+
+We use the identities
+
+\begin{equation}
+\sum_k \frac{1}{k!}=e
+\end{equation}
+
+and
+
+\begin{equation}
+\sum_k \frac{\lambda^k}{k!}=e^\lambda.
+\end{equation}
+It should be
+
+\begin{equation}
+\mathbb{E}[x]=\lambda.
+\end{equation}
+
+
+\section{Cumulative Distributions}
+
+How to calculate the probability that a random value is more or less than a certain value.
+
+For a discrete random variable,
+
+\begin{equation}
+P(k<L)
+=
+\sum_{k\leq L}p(k).
+\end{equation}
+
+For a continuous random variable,
+
+\begin{equation}
+P(x\leq L)
+=
+\int_{-\infty}^{L}p(x)\,dx.
+\end{equation}
+
+These are cumulative distributions.
+
+For values greater than $L$,
+
+\begin{equation}
+P(k>L)
+=
+1-P(k\leq L)
+\end{equation}
+
+and
+
+\begin{equation}
+P(x>L)
+=
+1-P(x\leq L).
+\end{equation}
+
+
+\section{Gaussian Distribution: Expected Value}
+
+For a Gaussian random variable,
+
+\begin{equation}
+\mathbb{E}[x]
+=
+\int
+x
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{(x-\mu)^2}{2\sigma^2}}
+\,dx.
+\end{equation}
+
+Use the substitution
+
+\begin{equation}
+z=x-\mu,
+\qquad
+dz=dx,
+\qquad
+x=z+\mu.
+\end{equation}
+
+Then,
+
+\begin{equation}
+\mathbb{E}[x]
+=
+\int_{-\infty}^{\infty}
+(z+\mu)
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{z^2}{2\sigma^2}
+\right)
+\,dz.
+\end{equation}
+
+Separating the terms,
+
+\begin{align}
+\mathbb{E}[x]
+&=
+\int_{-\infty}^{\infty}
+z
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
+\\
+&\quad+
+\int_{-\infty}^{\infty}
+\mu
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz.
+\end{align}
+
+Splitting the first integral around the origin,
+
+\begin{align}
+\mathbb{E}[x]
+&=
+\int_{-\infty}^{0}
+z
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
+\\
+&\quad+
+\int_{0}^{\infty}
+z
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
+\\
+&\quad+
+\mu
+\int_{-\infty}^{\infty}
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz.
+\end{align}
+
+$z$ is symmetric with respect to the origin, so these integrals sum to $0$.
+
+The Gaussian density is normalized, so
+
+\begin{equation}
+\int_{-\infty}^{\infty}
+\frac{1}{\sqrt{2\pi\sigma^2}}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
+=
+1.
+\end{equation}
+
+Therefore,
+
+\begin{equation}
+\boxed{
+\mathbb{E}[x]=\mu
+}
+\end{equation}
+
+
+\section{Homework}
+
+\subsection*{Exercise 1}
+
+Prove that the variance of the Gaussian distribution is
+
+\begin{equation}
+\sigma^2.
+\end{equation}
+
+\textbf{Tip:}
+
+\begin{equation}
+\Gamma\left(\frac{3}{2}\right)
+=
+\frac{\sqrt{\pi}}{2}.
+\end{equation}
+
+
+\subsection*{Exercise 2}
+
+Prove that the Gamma distribution is normalized.
+
+The Gamma distribution is
+
+\begin{equation}
+\operatorname{Gam}(w\mid\alpha,\theta)
+=
+\frac{1}{\Gamma(\alpha)}
+\frac{1}{\theta^\alpha}
+w^{\alpha-1}
+e^{-w/\theta}.
+\end{equation}
+
+Its expected value is
+
+\begin{equation}
+\mathbb{E}[x]=\alpha\theta.
+\end{equation}
+
+\textit{Solve the integral by parts.}
+
+
+\subsection*{Exercise 3}
+
+Prove that the Gamma distribution is a prior for the Poisson distribution.
+
+\end{document}
