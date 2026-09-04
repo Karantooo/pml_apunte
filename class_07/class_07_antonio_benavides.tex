@@ -1,0 +1,694 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{cancel}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+
+\section{Bayesian Linear Regression}
+
+Consider the linear model
+
+$$
+y = f(x) = W^T x.
+$$
+
+In a probabilistic setting, we assume that the observations are affected by Gaussian noise:
+
+$$
+y \mid x,W \sim \mathcal{N}(W^T x,\sigma^2).
+$$
+
+Let $X$ denote the training inputs and $y$ the corresponding observations.
+Our goal is to infer the posterior distribution over the model parameters:
+
+$$
+p(W\mid X,y).
+$$
+
+Assuming a Gaussian prior over $W$ and a Gaussian likelihood, the posterior distribution is also Gaussian:
+
+$$
+p(W\mid X,y)
+=
+\mathcal{N}(W\mid \bar{W},A).
+$$
+
+Here, $\bar{W}$ is the posterior mean and $A$ is the posterior covariance matrix.
+
+\subsection{Posterior Predictive Distribution}
+
+Now consider a new input $x_*$. We want to determine the predictive distribution of the corresponding function value
+
+$$
+f_* = f(x_*) = W^T x_*.
+$$
+
+The posterior predictive distribution is obtained by marginalizing over the uncertainty in $W$:
+
+$$
+p(f_*\mid x_*,X,y)
+=
+\int
+p(f_*\mid x_*,W)
+p(W\mid X,y)
+\,dW.
+$$
+
+Since both distributions are Gaussian, this integral can be solved analytically.
+
+The likelihood for $f_*$ given $W$ is
+
+$$
+p(f_*\mid x_*,W)
+=
+\mathcal{N}
+\left(
+f_*
+\mid
+W^T x_*,
+\sigma^2
+\right).
+$$
+
+The posterior over the weights is
+
+$$
+p(W\mid X,y)
+=
+\mathcal{N}
+\left(
+W
+\mid
+\bar{W},
+A
+\right).
+$$
+
+Therefore,
+
+$$
+p(f_*\mid x_*,X,y)
+=
+\int
+\mathcal{N}
+\left(
+f_*
+\mid
+W^T x_*,
+\sigma^2
+\right)
+\mathcal{N}
+\left(
+W
+\mid
+\bar{W},
+A
+\right)
+\,dW.
+$$
+
+Equivalently, ignoring normalization constants, the integrand can be written as
+
+$$
+\begin{aligned}
+p(f_*\mid x_*,X,y)
+\propto
+\int
+\exp\left[
+-\frac{1}{2\sigma^2}
+\left(
+f_* - W^T x_*
+\right)^2
+\right]
+\\
+\times
+\exp\left[
+-\frac{1}{2}
+(W-\bar{W})^T
+A^{-1}
+(W-\bar{W})
+\right]
+\,dW.
+\end{aligned}
+$$
+
+The result of this Gaussian integral is another Gaussian distribution:
+
+$$
+\boxed{
+p(f_*\mid x_*,X,y)
+=
+\mathcal{N}
+\left(
+f_*
+\mid
+x_*^T\bar{W},
+\,
+x_*^T A x_*+\sigma^2
+\right)
+}
+$$
+
+Thus, the predictive mean is
+
+$$
+\mathbb{E}[f_*\mid x_*,X,y]
+=
+x_*^T\bar{W},
+$$
+
+and the predictive variance is
+
+$$
+\operatorname{Var}(f_*\mid x_*,X,y)
+=
+x_*^T A x_*+\sigma^2.
+$$
+
+The first term represents the uncertainty in the model parameters, while the second term represents the observation noise.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Bayesian Networks}
+
+A Bayesian Network (BN) is a probabilistic model represented by a directed acyclic graph (DAG).
+
+Each node represents a random variable, and each directed edge represents a probabilistic dependency between variables.
+
+For example:
+
+\begin{center}
+\begin{tikzpicture}[
+every node/.style={circle, draw, minimum size=8mm},
+>=Stealth
+]
+\node (1) at (0, 2) {$a$};
+\node (2) at (-2, 0) {$b$};
+\node (3) at (2, 0) {$c$};
+
+```
+\draw[->] (1) -- (2);
+\draw[->] (1) -- (3);
+\draw[->] (2) -- (3);
+```
+
+\end{tikzpicture}
+\end{center}
+
+The joint distribution can be factorized using the chain rule:
+
+$$
+p(a,b,c)
+=
+p(a)
+p(b\mid a)
+p(c\mid b,a).
+$$
+
+More generally, for random variables
+
+$$
+X_1,X_2,\ldots,X_k,
+$$
+
+the chain rule gives
+
+$$
+\begin{aligned}
+p(x_1,x_2,\ldots,x_k)
+&=
+p(x_k\mid x_1,\ldots,x_{k-1})
+\cdots
+p(x_2\mid x_1)
+p(x_1).
+\end{aligned}
+$$
+
+A Bayesian Network exploits the conditional-independence relationships represented by the graph. Therefore, the joint distribution can be factorized as
+
+$$
+\boxed{
+p(X_1,\ldots,X_k)
+=
+\prod_{i=1}^{k}
+p(x_i\mid \operatorname{pa}_i)
+}
+$$
+
+where $\operatorname{pa}_i$ denotes the set of parents of node $X_i$.
+
+For example, if a node has parents $X_2$ and $X_3$, then its corresponding factor is
+
+$$
+p(x_i\mid x_2,x_3).
+$$
+
+\subsection{Example of a Bayesian Network}
+
+Consider the following Bayesian Network:
+
+\begin{center}
+\begin{tikzpicture}[
+every node/.style={circle, draw, minimum size=8mm},
+>=Stealth
+]
+\node (1) at (0, 5) {$x_1$};
+\node (2) at (-2, 4) {$x_2$};
+\node (3) at (2, 4) {$x_3$};
+\node (4) at (2, 2) {$x_4$};
+\node (5) at (-2, 2) {$x_5$};
+\node (6) at (2, 0) {$x_6$};
+\node (7) at (-2, 0) {$x_7$};
+
+```
+\draw[->] (1) -- (4);
+\draw[->] (1) -- (5);
+\draw[->] (2) -- (4);
+\draw[->] (3) -- (4);
+\draw[->] (3) -- (5);
+\draw[->] (4) -- (6);
+\draw[->] (4) -- (7);
+\draw[->] (5) -- (7);
+```
+
+\end{tikzpicture}
+\end{center}
+
+The joint distribution factorizes according to the parents of each node:
+
+$$
+\begin{aligned}
+p(x_1,x_2,\ldots,x_7)
+&=
+p(x_1)
+p(x_2)
+p(x_3)
+p(x_4\mid x_1,x_2,x_3)
+\\
+&\quad\times
+p(x_5\mid x_1,x_3)
+p(x_6\mid x_4)
+p(x_7\mid x_4,x_5).
+\end{aligned}
+$$
+
+\subsection{Ancestral Sampling}
+
+Ancestral sampling is a simple procedure for generating samples from a Bayesian Network.
+
+The basic idea is to sample the variables in an order consistent with the graph, starting from the root nodes and moving toward their descendants.
+
+For example:
+
+\begin{enumerate}
+\item Sample the root variables.
+\item Use their sampled values to sample their children.
+\item Continue until all variables have been sampled.
+\end{enumerate}
+
+This procedure can be used to generate synthetic data from a probabilistic model.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{A Bayesian Network for Linear Regression}
+
+Consider the following graphical model:
+
+\begin{center}
+\begin{tikzpicture}[
+every node/.style={circle, draw, minimum size=8mm},
+>=Stealth
+]
+\node (1) at (0, 9) {$W$};
+\node (2) at (-2, 9) {$\alpha$};
+
+```
+\node (3) at (-2, 7) {$y_1$};
+\node (4) at (0, 7) {$y_2$};
+\node (5) at (2, 7) {$y_n$};
+
+\node (6) at (-2, 5) {$x_1$};
+\node (7) at (0, 5) {$x_2$};
+\node (8) at (2, 5) {$x_n$};
+
+\node (9) at (0, 2) {$\sigma$};
+
+\node (10) at (4, 2) {$\hat{y}$};
+\node (11) at (4, 4) {$\hat{x}$};
+
+\draw[->] (2) -- (1);
+
+\draw[->] (1) -- (3);
+\draw[->] (1) -- (4);
+\draw[->] (1) -- (5);
+
+\draw[->] (6) -- (3);
+\draw[->] (7) -- (4);
+\draw[->] (8) -- (5);
+
+\draw[->] (9) -- (3);
+\draw[->] (9) -- (4);
+\draw[->] (9) -- (5);
+
+\draw[->] (11) -- (10);
+\draw[->] (1) -- (10);
+\draw[->] (9) -- (10);
+```
+
+\end{tikzpicture}
+\end{center}
+
+This graphical model represents a Bayesian linear regression model.
+
+The parameter $W$ depends on the hyperparameter $\alpha$:
+
+$$
+p(W\mid\alpha).
+$$
+
+Each observed output $y_i$ depends on the corresponding input $x_i$, the weights $W$, and the noise parameter $\sigma$:
+
+$$
+p(y_i\mid x_i,W,\sigma).
+$$
+
+Therefore, the joint distribution can be factorized as
+
+$$
+p(\alpha,W,\sigma,X,y)
+=
+p(\alpha)
+p(W\mid\alpha)
+p(\sigma)
+\prod_{i=1}^{n}
+p(y_i\mid x_i,W,\sigma)
+p(x_i).
+$$
+
+The model can then be used to infer the posterior distribution
+
+$$
+p(W\mid X,y),
+$$
+
+and subsequently make predictions for a new input $\hat{x}$:
+
+$$
+p(\hat{y}\mid\hat{x},X,y).
+$$
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Independence}
+
+Two random variables $X$ and $Y$ are independent if
+
+$$
+p(x,y)=p(x)p(y).
+$$
+
+We denote independence by
+
+$$
+X\perp\!\!\!\perp Y.
+$$
+
+If $X$ and $Y$ are conditionally independent given $Z$, we write
+
+$$
+X\perp\!\!\!\perp Y\mid Z.
+$$
+
+The definition of conditional independence is
+
+$$
+\boxed{
+p(x,y\mid z)
+=
+p(x\mid z)p(y\mid z)
+}
+$$
+
+for all values for which the conditional distributions are defined.
+
+\section{Conditional Independence}
+
+Consider the following Bayesian Network:
+
+\begin{center}
+\begin{tikzpicture}[
+every node/.style={circle, draw, minimum size=8mm},
+>=Stealth
+]
+\node (1) at (0, 2) {$c$};
+\node (2) at (-2, 0) {$a$};
+\node (3) at (2, 0) {$b$};
+
+```
+\draw[->] (1) -- (2);
+\draw[->] (1) -- (3);
+```
+
+\end{tikzpicture}
+\end{center}
+
+The graph represents
+
+$$
+c\rightarrow a,
+\qquad
+c\rightarrow b.
+$$
+
+The joint distribution factorizes as
+
+$$
+p(a,b,c)
+=
+p(c)p(a\mid c)p(b\mid c).
+$$
+
+Therefore,
+
+$$
+\begin{aligned}
+p(a,b\mid c)
+&=
+\frac{p(a,b,c)}{p(c)}
+\\
+&=
+\frac{
+p(c)p(a\mid c)p(b\mid c)
+}{
+p(c)
+}
+\\
+&=
+p(a\mid c)p(b\mid c).
+\end{aligned}
+$$
+
+Hence,
+
+$$
+\boxed{
+a\perp\!\!\!\perp b\mid c
+}
+$$
+
+This means that $a$ and $b$ are conditionally independent given $c$.
+
+However, $a$ and $b$ are generally not independent without conditioning on $c$.
+
+Indeed,
+
+$$
+\begin{aligned}
+p(a,b)
+&=
+\sum_c p(a,b,c)
+\\
+&=
+\sum_c
+p(c)p(a\mid c)p(b\mid c),
+\end{aligned}
+$$
+
+which is generally different from
+
+$$
+p(a)p(b).
+$$
+
+Therefore,
+
+$$
+\boxed{
+a\not\perp\!\!\!\perp b
+}
+$$
+
+in general, even though
+
+$$
+\boxed{
+a\perp\!\!\!\perp b\mid c.
+}
+$$
+
+This is an important property of Bayesian Networks: two variables can become independent after conditioning on a common parent.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Conditional Independence in a Chain}
+
+Now consider the following Bayesian Network:
+
+\begin{center}
+\begin{tikzpicture}[
+every node/.style={circle, draw, minimum size=8mm},
+>=Stealth
+]
+\node (1) at (-2, 0) {$a$};
+\node (2) at (0, 0) {$b$};
+\node (3) at (2, 0) {$c$};
+
+```
+\draw[->] (1) -- (2);
+\draw[->] (2) -- (3);
+```
+
+\end{tikzpicture}
+\end{center}
+
+The graph represents the chain
+
+$$
+a\rightarrow b\rightarrow c.
+$$
+
+The joint distribution factorizes as
+
+$$
+\boxed{
+p(a,b,c)
+=
+p(a)p(b\mid a)p(c\mid b)
+}
+$$
+
+Notice that $c$ depends directly on $b$, but not directly on $a$.
+
+The marginal distribution of $a$ and $b$ is
+
+$$
+\begin{aligned}
+p(a,b)
+&=
+\sum_c p(a,b,c)
+\\
+&=
+\sum_c
+p(a)p(b\mid a)p(c\mid b)
+\\
+&=
+p(a)p(b\mid a)
+\sum_c p(c\mid b).
+\end{aligned}
+$$
+
+Since
+
+$$
+\sum_c p(c\mid b)=1,
+$$
+
+we obtain
+
+$$
+\boxed{
+p(a,b)=p(a)p(b\mid a).
+}
+$$
+
+This is not generally equal to
+
+$$
+p(a)p(b),
+$$
+
+so $a$ and $b$ are generally dependent.
+
+However, $a$ and $c$ are conditionally independent given $b$.
+
+Starting from the joint distribution,
+
+$$
+p(a,b,c)
+=
+p(a)p(b\mid a)p(c\mid b),
+$$
+
+we have
+
+$$
+p(a,c\mid b)
+=
+\frac{p(a,b,c)}{p(b)}.
+$$
+
+Therefore,
+
+$$
+p(a,c\mid b)
+=
+\frac{
+p(a)p(b\mid a)p(c\mid b)
+}{
+p(b)
+}.
+$$
+
+Using Bayes' rule,
+
+$$
+p(a\mid b)
+=
+\frac{p(a)p(b\mid a)}{p(b)}.
+$$
+
+Hence,
+
+$$
+\begin{aligned}
+p(a,c\mid b)
+&=
+\left[
+\frac{p(a)p(b\mid a)}{p(b)}
+\right]
+p(c\mid b)
+\\
+&=
+p(a\mid b)p(c\mid b).
+\end{aligned}
+$$
+
+Thus,
+
+$$
+\boxed{
+a\perp\!\!\!\perp c\mid b.
+}
+$$
+
+In words, once $b$ is known, $a$ provides no additional information about $c$.
+
+\end{document}
