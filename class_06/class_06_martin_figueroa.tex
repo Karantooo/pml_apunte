@@ -1,0 +1,673 @@
+\documentclass[11pt,a4paper]{article}
+
+% --------------------------------------------------
+% Packages
+% --------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\usepackage{geometry}
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm
+}
+
+\usepackage{parskip}
+\usepackage{microtype}
+
+% --------------------------------------------------
+% Document information
+% --------------------------------------------------
+\title{\textbf{Class 6}}
+\author{}
+\date{}
+
+% ==================================================
+% Document
+% ==================================================
+
+\begin{document}
+
+\maketitle
+
+\section{Moments}
+
+The $r$-th moment of a random variable $X$ is defined as
+
+\[
+M_r = \sum_x x^r P(x)
+\]
+
+for a discrete random variable, and
+
+\[
+M_r = \int_D x^r \rho(x)\,dx
+\]
+
+for a continuous random variable.
+
+For $r=0$,
+
+\[
+\sum_x P(x)=1,
+\qquad
+\int_D \rho(x)\,dx=1.
+\]
+
+The first moment corresponds to the expected value:
+
+\[
+E[X] = \sum_x xP(x).
+\]
+
+The second moment is
+
+\[
+E[X^2] = \sum_x x^2P(x),
+\]
+
+or, in the continuous case,
+
+\[
+E[X^2] = \int_D x^2\rho(x)\,dx.
+\]
+
+
+% ==================================================
+\subsection{Binomial Distribution}
+% ==================================================
+
+For a binomial random variable,
+
+\[
+B(k\mid N)
+=
+\binom{N}{k}p^k(1-p)^{N-k}.
+\]
+
+Therefore,
+
+\[
+\sum_k kB(k\mid N)
+=
+\sum_k
+k\binom{N}{k}p^k(1-p)^{N-k}.
+\]
+
+From the normalization condition,
+
+\[
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=1.
+\]
+
+Differentiating with respect to $p$,
+
+\[
+\frac{d}{dp}
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+\frac{d}{dp}1,
+\]
+
+and hence
+
+\[
+\sum_k
+\frac{d}{dp}
+\left[
+\binom{N}{k}
+p^k(1-p)^{N-k}
+\right]
+=0.
+\]
+
+Thus,
+
+\[
+\sum_k
+\binom{N}{k}
+\left[
+kp^{k-1}(1-p)^{N-k}
+-
+(N-k)p^k(1-p)^{N-k-1}
+\right]
+=0.
+\]
+
+Factoring,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k(1-p)-(N-k)p
+\right]
+=0.
+\]
+
+Since
+
+\[
+k(1-p)-(N-k)p
+=
+k-kp-Np+kp
+=
+k-Np,
+\]
+
+we obtain
+
+\[
+\sum_k
+k\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+=
+Np
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}.
+\]
+
+Multiplying both sides by $p(1-p)$,
+
+\[
+\sum_k
+k\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+Np
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}.
+\]
+
+Since
+
+\[
+\sum_k
+\binom{N}{k}
+p^k(1-p)^{N-k}
+=1,
+\]
+
+we obtain
+
+\[
+\boxed{E[X]=Np}.
+\]
+
+To calculate the second moment, differentiate
+
+\[
+\sum_k
+k\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+Np.
+\]
+
+Then,
+
+\[
+\sum_k
+\left[
+k^2\binom{N}{k}
+p^{k-1}(1-p)^{N-k}
+-
+k(N-k)\binom{N}{k}
+p^k(1-p)^{N-k-1}
+\right]
+=
+N.
+\]
+
+Factoring,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2(1-p)-k(N-k)p
+\right]
+=
+N.
+\]
+
+Inside the brackets,
+
+\[
+k^2(1-p)-k(N-k)p
+=
+k^2-kNp.
+\]
+
+Therefore,
+
+\[
+\sum_k
+\binom{N}{k}
+p^{k-1}(1-p)^{N-k-1}
+\left[
+k^2-kNp
+\right]
+=
+N.
+\]
+
+Multiplying by $p(1-p)$,
+
+\[
+\sum_k
+k^2\binom{N}{k}
+p^k(1-p)^{N-k}
+-
+Np
+\sum_k
+k\binom{N}{k}
+p^k(1-p)^{N-k}
+=
+Np(1-p).
+\]
+
+Using $E[X]=Np$,
+
+\[
+E[X^2]-N^2p^2=Np(1-p),
+\]
+
+so
+
+\[
+\boxed{
+E[X^2]=N^2p^2+Np(1-p)
+}.
+\]
+
+Finally,
+
+\[
+\begin{aligned}
+\operatorname{Var}(X)
+&=E[X^2]-(E[X])^2\\
+&=N^2p^2+Np(1-p)-(Np)^2\\
+&=\boxed{Np(1-p)}.
+\end{aligned}
+\]
+
+
+% ==================================================
+\subsection{Poisson Distribution}
+% ==================================================
+
+Consider the Poisson distribution
+
+\[
+P(k\mid\lambda)
+=
+\frac{\lambda^k}{k!}e^{-\lambda}.
+\]
+
+Recall that
+
+\[
+\sum_{k=0}^{\infty}\frac{1}{k!}=e,
+\]
+
+and more generally,
+
+\[
+\sum_{k=0}^{\infty}\frac{x^k}{k!}=e^x.
+\]
+
+The $r$-th moment is
+
+\[
+M_r
+=
+\sum_k k^rP(k)
+=
+e^{-\lambda}
+\sum_k
+\frac{k^r\lambda^k}{k!}.
+\]
+
+For $r=0$,
+
+\[
+M_0
+=
+E[X^0]
+=
+\sum_kP(k)
+=
+1.
+\]
+
+For the first moment,
+
+\[
+M_1
+=
+e^{-\lambda}
+\sum_k
+\frac{k\lambda^k}{k!}.
+\]
+
+Using
+
+\[
+\frac{k}{k!}
+=
+\frac{1}{(k-1)!},
+\]
+
+we have
+
+\[
+M_1
+=
+\lambda e^{-\lambda}
+\sum_k
+\frac{\lambda^{k-1}}{(k-1)!}.
+\]
+
+Let
+
+\[
+j=k-1.
+\]
+
+Then,
+
+\[
+M_1
+=
+\lambda e^{-\lambda}
+\sum_j
+\frac{\lambda^j}{j!}.
+\]
+
+Since
+
+\[
+\sum_j\frac{\lambda^j}{j!}=e^\lambda,
+\]
+
+we obtain
+
+\[
+\boxed{M_1=\lambda}.
+\]
+
+For the second moment,
+
+\[
+M_2
+=
+e^{-\lambda}
+\sum_k
+\frac{k^2\lambda^k}{k!}.
+\]
+
+Differentiating $M_1$ with respect to $\lambda$,
+
+\[
+\frac{dM_1}{d\lambda}
+=
+-e^{-\lambda}
+\sum_k
+\frac{k\lambda^k}{k!}
++
+e^{-\lambda}
+\sum_k
+\frac{k^2\lambda^{k-1}}{k!}.
+\]
+
+Therefore,
+
+\[
+\frac{dM_1}{d\lambda}
+=
+-M_1+\frac{M_2}{\lambda}.
+\]
+
+Rearranging,
+
+\[
+M_2
+=
+\lambda
+\left(
+M_1+\frac{dM_1}{d\lambda}
+\right).
+\]
+
+Since $M_1=\lambda$,
+
+\[
+M_2
+=
+\lambda(\lambda+1),
+\]
+
+and hence
+
+\[
+\boxed{M_2=\lambda^2+\lambda}.
+\]
+
+More generally,
+
+\[
+M_{r-1}
+=
+e^{-\lambda}
+\sum_k
+\frac{k^{r-1}\lambda^k}{k!}.
+\]
+
+Differentiating,
+
+\[
+\frac{dM_{r-1}}{d\lambda}
+=
+-e^{-\lambda}
+\sum_k
+\frac{k^{r-1}\lambda^k}{k!}
++
+e^{-\lambda}
+\sum_k
+\frac{k^r\lambda^{k-1}}{k!}.
+\]
+
+Thus,
+
+\[
+\frac{dM_{r-1}}{d\lambda}
+=
+-M_{r-1}
++
+\frac{M_r}{\lambda}.
+\]
+
+Therefore,
+
+\[
+\boxed{
+M_r
+=
+\lambda
+\left(
+M_{r-1}
++
+\frac{dM_{r-1}}{d\lambda}
+\right)
+}.
+\]
+
+
+% ==================================================
+\section{Cumulative Probabilities}
+% ==================================================
+
+For a discrete random variable,
+
+\[
+P(k\leq L)
+=
+\sum_{k\leq L}P(k).
+\]
+
+The complementary probability is
+
+\[
+P(k>L)
+=
+1-P(k\leq L).
+\]
+
+For a continuous random variable,
+
+\[
+P(X\leq L)
+=
+\int_{-\infty}^{L}\rho(x)\,dx.
+\]
+
+
+% ==================================================
+\section{Gaussian Distribution}
+% ==================================================
+
+Consider
+
+\[
+X\sim\mathcal{N}(\mu,\sigma^2).
+\]
+
+Its expected value is
+
+\[
+E[X]
+=
+\int_{-\infty}^{\infty}
+x
+\frac{1}{\sqrt{2\pi}\sigma}
+e^{-\frac{(x-\mu)^2}{2\sigma^2}}
+\,dx.
+\]
+
+Using the substitution
+
+\[
+z=x-\mu,
+\qquad
+x=z+\mu,
+\qquad
+dz=dx,
+\]
+
+we obtain
+
+\[
+E[X]
+=
+\int_{-\infty}^{\infty}
+(z+\mu)
+\frac{1}{\sqrt{2\pi}\sigma}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz.
+\]
+
+Separating the terms,
+
+\[
+E[X]
+=
+\int_{-\infty}^{\infty}
+z
+\frac{1}{\sqrt{2\pi}\sigma}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
++
+\mu
+\int_{-\infty}^{\infty}
+\frac{1}{\sqrt{2\pi}\sigma}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz.
+\]
+
+The first integrand is odd, so
+
+\[
+\int_{-\infty}^{\infty}
+z
+\frac{1}{\sqrt{2\pi}\sigma}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
+=0.
+\]
+
+The second integral is the integral of a probability density,
+
+\[
+\int_{-\infty}^{\infty}
+\frac{1}{\sqrt{2\pi}\sigma}
+e^{-\frac{z^2}{2\sigma^2}}
+\,dz
+=1.
+\]
+
+Hence,
+
+\[
+\boxed{E[X]=\mu}.
+\]
+
+Recall also that
+
+\[
+\Gamma\left(\frac{3}{2}\right)
+=
+\frac{\sqrt{\pi}}{2}.
+\]
+
+
+% ==================================================
+\section{Gamma Distribution}
+% ==================================================
+
+The Gamma distribution is
+
+\[
+\operatorname{Gam}(w\mid\alpha,\theta)
+=
+\frac{1}{\Gamma(\alpha)}
+\frac{1}{\theta^\alpha}
+w^{\alpha-1}
+e^{-w/\theta},
+\qquad w>0.
+\]
+
+Its expected value is
+
+\[
+\boxed{E[W]=\alpha\theta}.
+\]
+
+\end{document}
