@@ -1,0 +1,454 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 1000052240.jpg
+% 1000052241.jpg
+% 1000052242.jpg
+% 1000052243.jpg
+% 1000052244.jpg
+% 1000052245.jpg
+% 1000052246.jpg
+% 1000052247.jpg
+% 1000052248.jpg
+% The first source page is headed Class 07. Filename order is canonical.
+% Only the main photographed page is transcribed; adjacent-page fragments
+% and reverse-side show-through are not separate source content.
+% Graphs are editable TikZ drawings; no external image assets are required.
+% Mathematical cross-check: Bishop, PRML, Chapter 8, sections 8.1--8.2.
+% https://www.cs.cornell.edu/courses/cs6780/2010fa/materials/bishop_ch8.pdf
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\geometry{margin=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\definecolor{ink}{RGB}{38,64,126}
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+\newcommand{\indep}{\mathrel{\perp\!\!\!\perp}}
+\newcommand{\given}{\mid}
+\tikzset{
+  rv/.style={circle,draw=ink,line width=.8pt,minimum size=10mm,
+    inner sep=2pt,text=black,font=\normalsize},
+  observed/.style={rv,fill=gray!20},
+  named/.style={ellipse,draw=ink,line width=.8pt,minimum height=11mm,
+    inner xsep=8pt,inner ysep=4pt,align=center},
+  edge/.style={-{Stealth[length=2.7mm,width=1.9mm]},draw=ink,line width=.85pt},
+  added/.style={edge,dashed},
+  parameter/.style={circle,fill=ink,inner sep=1.5pt}
+}
+
+\begin{document}
+\begin{center}
+  {\Large\bfseries Class 07}\par
+  \small Linear regression and probabilistic graphical models
+\end{center}
+
+% Source image: 1000052240.jpg
+\section*{Linear regression: recap}
+\[
+  f(\mathbf{x})=\mathbf{w}^{\mathsf T}\mathbf{x}.
+\]
+This was our linear regression. We were searching for the posterior
+\[
+  p(\mathbf{w}\given\mathbf{X},\mathbf{y}),
+\]
+where \(\mathbf{X}\) collects the input rows \(\mathbf{x}_i^{\mathsf T}\)
+and \(\mathbf{y}\) collects the observed responses.
+% Correction (1000052240.jpg, posterior): p(w|X) omits the responses;
+% p(w|X,y) is the posterior used on the following handwritten page.
+
+Maximizing the likelihood is equivalent to maximizing the posterior
+\emph{when the prior is constant over the parameter region being optimized}.
+With a nonconstant prior, maximum likelihood and maximum a posteriori
+estimation need not coincide.
+% Correction (1000052240.jpg, likelihood sentence): added the flat-prior
+% condition; the handwritten equivalence was unconditional.
+
+For the Gaussian observation model,
+\[
+  \mathbf{y}\given\mathbf{X},\mathbf{w}
+    \sim\mathcal{N}(\mathbf{X}\mathbf{w},\boldsymbol{\Sigma}),
+\]
+where \(\boldsymbol{\Sigma}\) is the observation-noise covariance.
+% Correction (1000052240.jpg, Gaussian line): handwritten y~N(w,Sigma)
+% uses a weight vector as the output mean. The linear-regression mean is Xw.
+
+If the quantity being modelled is bounded, a Gaussian distribution may be
+inappropriate because it has unbounded support. For a continuous quantity
+in \((0,1)\), a beta distribution is one possible model; another finite
+interval can first be rescaled to \((0,1)\).
+% Clarification (1000052240.jpg, bounded-distribution paragraph): boundedness
+% alone does not imply a beta distribution; its support must be specified.
+
+When we have already trained our model and want to use it to make
+predictions, we have the following.
+
+% Source image: 1000052241.jpg
+\subsection*{Prediction at a new input}
+Let \(\mathbf{x}_*\) be a new input, with
+\(f_*=f(\mathbf{x}_*)=\mathbf{w}^{\mathsf T}\mathbf{x}_*\).
+Then
+\begin{equation}
+  p(f_*\given\mathbf{x}_*,\mathbf{X},\mathbf{y})
+  =\int p(f_*\given\mathbf{x}_*,\mathbf{w})\,
+      p(\mathbf{w}\given\mathbf{X},\mathbf{y})\,d\mathbf{w}.
+\end{equation}
+
+\textit{Clarification:} \(f_*\) is the latent function value. The Gaussian
+noise kernel written in the notes instead describes a noisy response
+\(y_* = f_*+\varepsilon_*\), with independent
+\(\varepsilon_*\sim\mathcal{N}(0,\sigma^2)\).
+Writing the Gaussian posterior as
+\(p(\mathbf{w}\given\mathbf{X},\mathbf{y})
+=\mathcal{N}(\overline{\mathbf{w}},\mathbf{A})\),
+where \(\mathbf{A}\) is positive definite, the handwritten integral becomes
+\begin{align}
+ p(y_*\given\mathbf{x}_*,\mathbf{X},\mathbf{y})
+ &=\int p(y_*\given\mathbf{x}_*,\mathbf{w})\,
+       p(\mathbf{w}\given\mathbf{X},\mathbf{y})\,d\mathbf{w}\\
+ &\propto\int
+   \exp\!\left[-\frac{(y_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*)^2}
+                          {2\sigma^2}\right]\notag\\[-2pt]
+ &\hspace{1.5cm}{}\times
+   \exp\!\left[-\frac12(\mathbf{w}-\overline{\mathbf{w}})^{\mathsf T}
+            \mathbf{A}^{-1}(\mathbf{w}-\overline{\mathbf{w}})\right]
+   \,d\mathbf{w}.
+\end{align}
+For the noise-free \(f_*\), the first conditional is instead the point mass
+\(\delta(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*)\).
+% Correction (1000052241.jpg, predictive integral): the original calls the
+% noisy Gaussian quantity f_* although f(x_*)=w^T x_* was defined as latent.
+% Kept the integral structure, using y_* for the noisy response.
+\notecomment{See the blogpost in canvas!!!}
+
+\section*{New topic: probabilistic graphical models}
+Let's say we have a system:
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (a) at (0,1.2) {$a$};
+  \node[rv] (b) at (1.6,0) {$b$};
+  \node[rv] (c) at (3.5,1.2) {$c$};
+  \draw[edge] (a)--(c);
+  \draw[edge] (a)--(b);
+  \draw[edge] (b)--(c);
+\end{tikzpicture}
+\end{center}
+Here \(c\) depends on \(a\) and \(b\), and \(b\) depends on \(a\).
+Node \(a\) is a parent of \(b\) and \(c\); node \(b\) is also a parent
+of \(c\).
+
+% Source image: 1000052242.jpg
+\[
+ p(a,b,c)=p(a)\,p(b\given a)\,p(c\given b,a).
+\]
+For \(K\) variables, the probability chain rule gives
+\begin{align}
+ p(x_1,\ldots,x_K)
+ &=p(x_K\given x_1,\ldots,x_{K-1})\cdots
+   p(x_2\given x_1)\,p(x_1)\\
+ &=\prod_{i=1}^{K}p(x_i\given x_1,\ldots,x_{i-1}).
+\end{align}
+For a distribution that factorizes according to a directed acyclic graph,
+this reduces to
+\begin{equation}
+ p(x_1,\ldots,x_K)=\prod_{i=1}^{K}p(x_i\given\operatorname{pa}_i),
+\end{equation}
+where \(\operatorname{pa}_i\) denotes the parents of node \(x_i\).
+For a root node the factor is \(p(x_i)\).
+% Clarification (1000052242.jpg, product): replacing all predecessors with
+% parents requires the graph's factorization assumptions, not chain rule alone.
+\notecomment{Remember that in this graph dependency doesn't imply causality.}
+Let's go with an example.
+
+% Source image: 1000052243.jpg
+\subsection*{A seven-node example}
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (x1) at (2.2,4.4) {$x_1$};
+  \node[rv] (x2) at (.3,3.4) {$x_2$};
+  \node[rv] (x3) at (4.2,3.4) {$x_3$};
+  \node[rv] (x4) at (1.2,1.8) {$x_4$};
+  \node[rv] (x5) at (5.4,1.8) {$x_5$};
+  \node[rv] (x6) at (-.2,0) {$x_6$};
+  \node[rv] (x7) at (5.4,0) {$x_7$};
+  \draw[edge] (x1)--(x4);
+  \draw[edge] (x2)--(x4);
+  \draw[edge] (x3)--(x4);
+  \draw[edge] (x1) to[out=-60,in=155] (x5);
+  \draw[edge] (x3)--(x5);
+  \draw[edge] (x4)--(x6);
+  \draw[edge] (x4)--(x7);
+  \draw[edge] (x5)--(x7);
+\end{tikzpicture}
+\end{center}
+\begin{align}
+ p(x_1,\ldots,x_7)
+ &=p(x_1)\,p(x_2)\,p(x_3)\,p(x_4\given x_1,x_2,x_3)\notag\\
+ &\quad{}\times p(x_5\given x_3,x_1)\,p(x_6\given x_4)\,
+                     p(x_7\given x_5,x_4).
+\end{align}
+\textbf{Ancestral sampling.}
+\textit{Clarification:} sample roots first and then each node conditional
+on its already sampled parents, in a topological order.
+
+The directed graphs used for this factorization are acyclic. These are
+\textbf{Bayesian networks}.
+\notecomment{not BNN}
+
+% Source image: 1000052244.jpg
+\subsection*{Graphical representation of regression}
+We measure \(y_1,y_2,\ldots,y_n\).
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (y1) at (0,0) {$y_1$};
+  \node[rv] (y2) at (1.6,0) {$y_2$};
+  \node (dots) at (3,0) {$\cdots$};
+  \node[rv] (yn) at (4.4,0) {$y_n$};
+  \draw[ink,line width=.6pt] (-.45,.1)
+    .. controls (.7,-.25) and (1.1,.3) .. (1.8,.1)
+    .. controls (2.6,-.15) and (3.2,.28) .. (4.9,-.1);
+  \draw[ink,line width=.6pt] (-.45,-.15)
+    .. controls (1,-.4) and (2.8,-.05) .. (4.9,-.3);
+\end{tikzpicture}
+\end{center}
+\unclear{1000052244.jpg, small sketch below ``We measure'': the wavy
+strokes across the response nodes may be grouping or crossing-out marks;
+they have been retained as strokes, not interpreted as graph edges.}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (w) at (2.5,3.2) {$\mathbf{w}$};
+  \node[parameter,label=right:{$\alpha$}] (alpha) at (5.3,3.2) {};
+  \node[observed] (y1) at (0,1.4) {$y_1$};
+  \node[observed] (y2) at (2.2,1.4) {$y_2$};
+  \node at (3.5,1.4) {$\cdots$};
+  \node[observed] (yn) at (4.8,1.4) {$y_n$};
+  \node[rv] (x1) at (0,-.5) {$\mathbf{x}_1$};
+  \node[rv] (x2) at (2.2,-.5) {$\mathbf{x}_2$};
+  \node at (3.5,-.5) {$\cdots$};
+  \node[rv] (xn) at (4.8,-.5) {$\mathbf{x}_n$};
+  \node[parameter,label=right:{$\sigma$}] (sigma) at (7,.3) {};
+  \node[rv] (xs) at (9,3.2) {$\mathbf{x}_*$};
+  \node[rv] (ys) at (8.3,1.4) {$y_*$};
+  \draw[edge] (alpha)--(w);
+  \draw[edge] (w)--(y1);
+  \draw[edge] (w)--(y2);
+  \draw[edge] (w)--(yn);
+  \draw[edge] (x1)--(y1);
+  \draw[edge] (x2)--(y2);
+  \draw[edge] (xn)--(yn);
+  \draw[edge] (sigma) .. controls (5.2,.35) and (.9,.35) .. (y1.south east);
+  \draw[edge] (sigma) .. controls (5.7,.7) and (3,.4) .. (y2.south east);
+  \draw[edge] (sigma)--(yn);
+  \draw[edge] (sigma)--(ys);
+  \draw[edge] (xs)--(ys);
+  \draw[added] (w) to[out=60,in=110] (ys);
+\end{tikzpicture}
+\end{center}
+\textit{Clarification:} gray response nodes indicate the measured training
+outputs. The handwritten hatted prediction input/output have been written
+as \(\mathbf{x}_*,y_*\) to match the earlier prediction notation.
+The parameter \(\alpha\) controls the weight prior, while \(\sigma\)
+is the noise standard deviation. Their exact parameterizations are not
+specified on this page.
+\unclear{1000052244.jpg, weight-prior parameter label: the symbol beside
+the arrow into \(\mathbf{w}\) is transcribed provisionally as \(\alpha\).}
+The dashed arrow \(\mathbf{w}\to y_*\) is an added correction: the new
+response depends on the same weights as the training responses.
+% Correction (1000052244.jpg, main graph): no visible w -> predicted-y edge;
+% added and distinguished by dashing. All other visible arrows are preserved.
+% Original layout: w above responses, inputs below; alpha right of w;
+% sigma lower right; new input above the separate prediction node.
+
+% Source image: 1000052245.jpg
+\newpage
+\section*{Conditional independence}
+Ordinary independence is
+\[
+  x\indep y \quad\Longleftrightarrow\quad p(x,y)=p(x)\,p(y).
+\]
+Conditional independence is
+\[
+  a\indep b\given c
+  \quad\Longleftrightarrow\quad
+  p(a,b\given c)=p(a\given c)\,p(b\given c),
+\]
+for conditioning values where the conditional distributions are defined.
+
+\subsection*{A common parent: \(a\leftarrow c\rightarrow b\)}
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (c) at (1.5,1.9) {$c$};
+  \node[rv] (a) at (0,0) {$a$};
+  \node[rv] (b) at (3,0) {$b$};
+  \draw[edge] (c)--(a);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+\notecomment{Busca la definici\'on de latent variable cuando transcribas.}
+% The preceding sentence is a preserved handwritten reminder, not an
+% instruction executed by the transcriber.
+The joint distribution is
+\[
+  p(a,b,c)=p(a\given c)\,p(b\given c)\,p(c).
+\]
+Marginalizing \(c\),
+\begin{equation}
+  p(a,b)=\sum_c p(a\given c)\,p(b\given c)\,p(c),
+\end{equation}
+which does \emph{not in general} equal \(p(a)\,p(b)\).
+\textit{Clarification:} this sum assumes discrete \(c\); for a continuous
+\(c\), use the corresponding integral. The graph does not guarantee
+marginal independence; particular parameter choices can nevertheless
+make \(a\) and \(b\) independent.
+% Correction (1000052245.jpg, marginal): handwritten != is a generic
+% statement, not a universal inequality for every parameterization.
+
+We observe \(c\):
+\begin{center}
+\begin{tikzpicture}
+  \node[observed] (c) at (1.5,1.5) {$c$};
+  \node[rv] (a) at (0,0) {$a$};
+  \node[rv] (b) at (3,0) {$b$};
+  \draw[edge] (c)--(a);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+\unclear{1000052245.jpg, notation beside ``We observe c'': the handwritten
+conditioning symbol is overwritten. The conditional-independence result
+below follows from the legible factorization.}
+\[
+  p(a,b,c)=p(a,b\given c)\,p(c).
+\]
+
+% Source image: 1000052246.jpg
+For \(p(c)>0\),
+\begin{align}
+  p(a,b\given c)
+   &=\frac{p(a,b,c)}{p(c)}\\
+   &=\frac{p(a\given c)\,p(b\given c)\,p(c)}{p(c)}\\
+   &=p(a\given c)\,p(b\given c).
+\end{align}
+Thus \(a\indep b\given c\).
+
+Let's go with an example.
+\notecomment{The derivation is on Bishop chapter 7 o 8? I don't remember.}
+\unclear{1000052246.jpg, chapter reminder: the chapter digits appear to be
+``7 o 8''; this reading is uncertain.}
+Let's say \(c=\text{clouds}\), \(a=\text{wind}\), and
+\(b=\text{rain}\). Then the proposed graph is
+\begin{center}
+\begin{tikzpicture}
+  \node[named] (c) at (2,1.8) {Clouds};
+  \node[named] (a) at (0,0) {Wind};
+  \node[named] (b) at (4,0) {Rain};
+  \draw[edge] (c) to[out=-145,in=75] (a);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+\textit{Clarification:} this illustrative model assumes wind and rain are
+conditionally independent given clouds; the labels alone do not establish
+that assumption for real weather.
+
+% Source image: 1000052247.jpg
+\subsection*{A chain}
+The notes first sketch the chain with the following labels:
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (a) at (0,0) {$a$};
+  \node[rv] (b) at (2,0) {$b$};
+  \node[rv] (c) at (4,0) {$c$};
+  \draw[edge] (a)--(b);
+  \draw[edge] (b)--(c);
+\end{tikzpicture}
+\end{center}
+\begin{align}
+ p(a,b,c)&=p(a)\,p(b\given a)\,p(c\given b),\\
+ p(a,b)&=\sum_c p(a,b,c)
+       =\sum_c p(a)\,p(b\given a)\,p(c\given b).
+\end{align}
+% Correction (1000052247.jpg, upper marginal): the middle factor appears
+% as p(b|c); corrected to p(b|a), consistent with the drawn a -> b -> c.
+\textit{Source clarification:} diagonal strokes cross this preliminary
+sketch and its formulas. Its readable content is retained here; the notes
+then redraw the chain with \(c\) as the middle node.
+
+\begin{center}
+\begin{tikzpicture}
+  \node[rv] (a) at (0,0) {$a$};
+  \node[rv] (c) at (2,0) {$c$};
+  \node[rv] (b) at (4,0) {$b$};
+  \draw[edge] (a)--(c);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+For this relabeled chain,
+\[
+  p(a,b,c)=p(a)\,p(c\given a)\,p(b\given c).
+\]
+% Correction (1000052247.jpg, lower joint): handwritten p(c|b) replaced
+% by p(c|a), matching a -> c -> b and the next handwritten derivation.
+Marginalizing the middle node,
+\begin{align}
+ p(a,b)
+   &=\sum_c p(a,b,c)\\
+   &=\sum_c p(a)\,p(c\given a)\,p(b\given c)\\
+   &=p(a)\sum_c p(c\given a)\,p(b\given c),
+\end{align}
+which does not in general equal \(p(a)\,p(b)\).
+% Correction (1000052247.jpg, lower marginal): a handwritten conditioning
+% bar in p(a|b) was changed to a comma; the RHS is a joint marginal.
+
+For \(p(c)>0\),
+\begin{align}
+ p(a,b\given c)
+   &=\frac{p(a,b,c)}{p(c)}\\
+   &=\underbrace{\frac{p(a)\,p(c\given a)}{p(c)}}_{p(a\given c)}
+        \,p(b\given c)
+% Source image: 1000052248.jpg
+   \\
+   &=p(a\given c)\,p(b\given c).
+\end{align}
+\notecomment{Bayes theorem}
+Thus again \(a\indep b\given c\).
+
+\subsection*{Burglary, alarm, and a dog}
+\begin{center}
+\begin{tikzpicture}
+  \node[named] (burglary) at (0,0) {Burglary};
+  \node[named] (alarm) at (3.5,0) {Alarm};
+  \node[named] (dog) at (7.2,0) {[unclear name]\\(dog)};
+  \draw[edge] (burglary)--(alarm);
+  \draw[edge] (alarm)--(dog);
+\end{tikzpicture}
+\end{center}
+\unclear{1000052248.jpg, rightmost graph node: the dog's proper name
+cannot be read confidently; ``(dog)'' is legible.}
+If a burglary happens, the alarm is more likely to sound and the dog may
+bark.
+% Correction (1000052248.jpg, first sentence): the notes say the alarm
+% is more likely to ``bark''; changed the alarm's action to ``sound''.
+\notecomment{If the alarm goes off the dog might still bark.}
+\textit{Clarification:} ``goes off'' is ambiguous here (sounds versus
+stops sounding); the handwritten comment is preserved without choosing
+between those readings. In this chain, conditioning on the alarm state
+makes the burglary and the dog's response independent under the model.
+
+\end{document}
