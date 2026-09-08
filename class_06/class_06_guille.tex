@@ -1,0 +1,473 @@
+\chapter{Moments of Distributions and Covariance}
+\label{chap:moments-covariance}
+
+\begin{center}
+  \textit{31 August 2026}
+\end{center}
+
+This practice session develops the moment machinery used throughout the
+course: raw moments of a distribution, the variance read off from the first
+two moments, cumulative and tail probabilities, and a differentiation trick
+that extracts moments from normalization identities without evaluating any
+new sums. The trick is applied to the binomial distribution of
+\cref{def:binomial-distribution} and to the Poisson distribution of
+\cref{def:poisson-distribution}, and the change-of-variables computation of
+the Gaussian mean is carried out for the density of
+\cref{def:one-dimensional-gaussian}.
+
+\section{Moments of a Distribution}
+
+\begin{definition}[Raw moment]\label{def:raw-moment}
+Let $X$ be a random variable with probability mass function $P(x)$ on a
+discrete support, or density $p(x)$ on a domain $D\subseteq\mathbb{R}$. For
+$r=0,1,2,\ldots$, the \emph{raw moment of order $r$} is
+\begin{equation}
+  M_r=\sum_x x^r P(x)
+  \qquad\text{(discrete)},
+  \qquad
+  M_r=\int_D x^r\,p(x)\,\mathrm{d}x
+  \qquad\text{(continuous)}.
+  \label{eq:raw-moment}
+\end{equation}
+\end{definition}
+
+Raw moments are weighted averages of powers of the random variable, that is,
+expectations $\mathbb{E}[X^r]$ in the sense of
+PRML~\cite[Sec.~1.2.2, Eqs.~(1.33)--(1.34)]{bishop2006prml}. The conditional
+version $\mathbb{E}[K^r\mid N,p]$ appearing in
+\cref{def:raw-conditional-moment} is the specialization of
+\cref{eq:raw-moment} to the binomial distribution.
+
+The first three moments have direct probabilistic meaning.
+
+\begin{itemize}
+  \item \textbf{Order $r=0$.} Since $x^0=1$, the zeroth moment is the total
+  probability,
+  \begin{equation}
+    M_0=\sum_x P(x)=1
+    \qquad\text{or}\qquad
+    M_0=\int_D p(x)\,\mathrm{d}x=1,
+    \label{eq:zeroth-moment-normalization}
+  \end{equation}
+  which is precisely the normalization of the distribution.
+  \item \textbf{Order $r=1$.} The first moment is the mean,
+  \begin{equation}
+    M_1=\sum_x x\,P(x)=\mathbb{E}[X]
+    \qquad\text{or}\qquad
+    M_1=\int_D x\,p(x)\,\mathrm{d}x=\mathbb{E}[X].
+    \label{eq:first-moment-mean}
+  \end{equation}
+  \item \textbf{Order $r=2$.} The second raw moment is
+  \begin{equation}
+    M_2=\sum_x x^2 P(x)=\mathbb{E}[X^2]
+    \qquad\text{or}\qquad
+    M_2=\int_D x^2\,p(x)\,\mathrm{d}x=\mathbb{E}[X^2].
+    \label{eq:second-raw-moment}
+  \end{equation}
+\end{itemize}
+
+\begin{remark}[Variance from the first two moments]
+\label{rem:variance-from-moments}
+The variance is the centered second moment,
+\begin{equation}
+  \operatorname{Var}(X)
+  =\mathbb{E}\!\left[\bigl(X-\mathbb{E}[X]\bigr)^2\right]
+  =\mathbb{E}[X^2]-\mathbb{E}[X]^2
+  =M_2-M_1^2,
+  \label{eq:variance-from-moments}
+\end{equation}
+where the second equality follows by expanding the square; see
+PRML~\cite[Sec.~1.2.2, Eqs.~(1.38)--(1.40)]{bishop2006prml}. Thus the mean
+and the spread of a distribution are determined by $M_1$ and $M_2$. For two
+random variables $X$ and $Y$, the covariance generalizes the variance as
+$\operatorname{Cov}(X,Y)=\mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y]$
+\cite[Sec.~1.2.2, Eq.~(1.41)]{bishop2006prml}; for random vectors the
+covariance matrix is collected in \cref{def:covariance-matrix}.
+\end{remark}
+
+\section{Cumulative and Tail Probabilities}
+
+\begin{definition}[Cumulative distribution function]
+\label{def:cumulative-distribution}
+For a random variable $X$ with PMF $P(x)$ or density $p(x)$, the cumulative
+probability up to a threshold and its complementary tail are, in the
+discrete and continuous cases,
+\begin{align}
+  P(K\le L)&=\sum_{k\le L}P(k),
+  &P(X\le \ell)&=\int_{-\infty}^{\ell}p(x)\,\mathrm{d}x,
+  \label{eq:cumulative-probability}\\
+  P(K> L)&=1-P(K\le L),
+  &P(X> \ell)&=1-P(X\le \ell).
+  \label{eq:tail-probability}
+\end{align}
+\end{definition}
+
+The continuous quantity $P(X\le\ell)$ is the usual cumulative distribution
+function, and~\cref{eq:tail-probability} holds because the events
+$\{X\le\ell\}$ and $\{X>\ell\}$ partition the sample space. Tail
+probabilities of this form are used, for example, when reporting confidence
+or exceedance levels.
+
+\section{Moments of the Binomial Distribution}
+
+Let $K\sim\operatorname{Bin}(k\mid N,p)$ as in
+\cref{def:binomial-distribution},
+\begin{equation}
+  \operatorname{Bin}(k\mid N,p)=\binom{N}{k}p^k(1-p)^{N-k},
+  \qquad k=0,1,\ldots,N,
+  \label{eq:binomial-pmf-practice}
+\end{equation}
+whose normalization identity, \cref{eq:binomial-normalization}, reads
+\begin{equation}
+  \sum_{k=0}^{N}\binom{N}{k}p^k(1-p)^{N-k}=1
+  \qquad\text{for all }p\in[0,1].
+  \label{eq:binomial-normalization-practice}
+\end{equation}
+The left-hand side is a polynomial in $p$, so it may be differentiated term
+by term. Differentiating a normalization identity with respect to a
+parameter brings down powers of the value $k$ at the cost of shifting
+exponents; multiplying by a suitable power of $p$ and $1-p$ then restores
+the original exponents and produces moments. This is the differentiation
+trick of the present session.
+
+% Source: notes/2026-08-31/IMG_0748.jpg, IMG_0749.jpg — the board's factored
+% bracket reads "(k+N)p"; corrected to (k-N)p, consistent with the board's own
+% expansion k-kp+kp-Np.
+
+\begin{theorem}[First moment of the binomial distribution]
+\label{thm:binomial-first-moment}
+For $K\sim\operatorname{Bin}(k\mid N,p)$ with $N\ge 1$,
+\begin{equation}
+  \mathbb{E}[K]=\sum_{k=0}^{N}k\operatorname{Bin}(k\mid N,p)=Np.
+  \label{eq:binomial-first-moment}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Differentiate~\cref{eq:binomial-normalization-practice} with respect to $p$
+on $(0,1)$:
+\begin{equation}
+  \frac{\mathrm{d}}{\mathrm{d}p}
+  \sum_{k=0}^{N}\binom{N}{k}p^k(1-p)^{N-k}
+  =\frac{\mathrm{d}}{\mathrm{d}p}\,1=0.
+  \label{eq:binomial-normalization-differentiated}
+\end{equation}
+Applying the product rule inside the finite sum gives
+\begin{equation}
+  \sum_{k=0}^{N}\binom{N}{k}
+  \left[k\,p^{k-1}(1-p)^{N-k}-(N-k)\,p^k(1-p)^{N-k-1}\right]=0.
+  \label{eq:binomial-product-rule}
+\end{equation}
+Factor $p^{k-1}(1-p)^{N-k-1}$ from both terms. The bracket becomes
+\begin{equation}
+  k(1-p)-(N-k)p=k-kp-Np+kp=k-Np,
+  \label{eq:binomial-bracket-simplification}
+\end{equation}
+so~\cref{eq:binomial-product-rule} is
+\begin{equation}
+  \sum_{k=0}^{N}k\binom{N}{k}p^{k-1}(1-p)^{N-k-1}
+  -Np\sum_{k=0}^{N}\binom{N}{k}p^{k-1}(1-p)^{N-k-1}=0.
+  \label{eq:binomial-split-sums}
+\end{equation}
+Multiplying by $p(1-p)>0$ restores the original exponents:
+\begin{equation}
+  \underbrace{\sum_{k=0}^{N}k\binom{N}{k}p^{k}(1-p)^{N-k}}_{\text{moment }M_1}
+  \;-\;
+  Np\underbrace{\sum_{k=0}^{N}\binom{N}{k}p^{k}(1-p)^{N-k}}_{\text{moment }M_0}
+  =0.
+  \label{eq:binomial-restored-exponents}
+\end{equation}
+The zeroth moment is $M_0=1$ by~\cref{eq:zeroth-moment-normalization},
+hence $\mathbb{E}[K]=M_1=Np$.
+\end{proof}
+
+% Source: notes/2026-08-31/IMG_0750.jpg — the board's final line is crossed
+% out and muddles N^2 p^2 with N(1+p(1-p)); the corrected result M_2 =
+% N^2 p^2 + Np(1-p) is what the board itself states at the top of IMG_0751.jpg.
+
+\begin{theorem}[Second raw moment of the binomial distribution]
+\label{thm:binomial-second-moment}
+For $K\sim\operatorname{Bin}(k\mid N,p)$ with $N\ge 1$,
+\begin{equation}
+  \mathbb{E}[K^2]=\sum_{k=0}^{N}k^2\operatorname{Bin}(k\mid N,p)
+  =N^2p^2+Np(1-p).
+  \label{eq:binomial-second-moment}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:binomial-first-moment}, the identity
+\begin{equation}
+  \sum_{k=0}^{N}k\binom{N}{k}p^k(1-p)^{N-k}=Np
+  \label{eq:binomial-first-moment-identity}
+\end{equation}
+holds on $(0,1)$, and both sides are polynomials in $p$. Differentiating
+with respect to $p$ gives
+\begin{equation}
+  \sum_{k=0}^{N}\binom{N}{k}
+  \left[k^2p^{k-1}(1-p)^{N-k}-k(N-k)\,p^k(1-p)^{N-k-1}\right]=N.
+  \label{eq:binomial-second-differentiated}
+\end{equation}
+Factoring $p^{k-1}(1-p)^{N-k-1}$, the bracket simplifies as
+\begin{equation}
+  k^2(1-p)-k(N-k)p
+  =k^2-k^2p-kNp+k^2p
+  =k^2-kNp,
+  \label{eq:binomial-second-bracket}
+\end{equation}
+so~\cref{eq:binomial-second-differentiated} becomes
+\begin{equation}
+  \sum_{k=0}^{N}k^2\binom{N}{k}p^{k-1}(1-p)^{N-k-1}
+  -Np\sum_{k=0}^{N}k\binom{N}{k}p^{k-1}(1-p)^{N-k-1}
+  =N.
+\end{equation}
+Multiplying by $p(1-p)$ restores the exponents:
+\begin{equation}
+  \underbrace{\sum_{k=0}^{N}k^2\binom{N}{k}p^k(1-p)^{N-k}}_{M_2}
+  \;-\;
+  Np\underbrace{\sum_{k=0}^{N}k\binom{N}{k}p^k(1-p)^{N-k}}_{M_1}
+  =Np(1-p).
+  \label{eq:binomial-second-restored}
+\end{equation}
+Using $M_1=Np$ from \cref{thm:binomial-first-moment} and solving for $M_2$
+yields
+\begin{equation}
+  \mathbb{E}[K^2]=M_2=Np(1-p)+Np\cdot Np=N^2p^2+Np(1-p).
+  \label{eq:binomial-second-solved}
+\end{equation}
+\end{proof}
+
+\begin{corollary}[Variance of the binomial distribution]
+\label{cor:binomial-variance}
+For $K\sim\operatorname{Bin}(k\mid N,p)$,
+\begin{equation}
+  \operatorname{Var}(K)
+  =\mathbb{E}[K^2]-\mathbb{E}[K]^2
+  =N^2p^2+Np(1-p)-(Np)^2
+  =Np(1-p).
+  \label{eq:binomial-variance}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Substitute \cref{thm:binomial-first-moment,thm:binomial-second-moment} into
+the identity~\cref{eq:variance-from-moments}; the $N^2p^2$ terms cancel.
+\end{proof}
+
+\begin{remark}
+\label{rem:binomial-mean-variance-agreement}
+The results \cref{eq:binomial-first-moment,eq:binomial-variance} agree with
+the mean $N\mu$ and variance $N\mu(1-\mu)$ obtained in
+PRML~\cite[Sec.~2.1, p.~71]{bishop2006prml} by writing the binomial count as
+a sum of $N$ independent Bernoulli variables and using the additivity of
+means and variances. The differentiation trick recovers the same quantities
+from the normalization identity alone, without decomposing $K$.
+\end{remark}
+
+\section{The Poisson Distribution by the Same Trick}
+
+The Poisson distribution of \cref{def:poisson-distribution},
+\begin{equation}
+  \operatorname{Poisson}(k\mid\lambda)=\frac{e^{-\lambda}\lambda^k}{k!},
+  \qquad k=0,1,2,\ldots,
+  \label{eq:poisson-pmf-practice}
+\end{equation}
+is normalized by the exponential-series identity
+$\sum_{k=0}^{\infty}\lambda^k/k!=e^{\lambda}$
+(\cref{eq:exponential-series}), of which $\sum_{k=0}^{\infty}1/k!=e$ is the
+case $\lambda=1$. The differentiation trick transfers verbatim, with $p$
+replaced by $\lambda$.
+
+\begin{theorem}[Poisson moments by differentiation]
+\label{thm:poisson-moments-differentiation}
+For $K$ with PMF~\cref{eq:poisson-pmf-practice},
+\begin{equation}
+  \mathbb{E}[K]=\lambda,
+  \qquad
+  \mathbb{E}[K^2]=\lambda^2+\lambda,
+  \qquad
+  \operatorname{Var}(K)=\lambda.
+  \label{eq:poisson-moments-differentiation}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Differentiate the normalization
+$\sum_{k=0}^{\infty}e^{-\lambda}\lambda^k/k!=1$ with respect to $\lambda$:
+\begin{equation}
+  \sum_{k=0}^{\infty}
+  \left[-\frac{e^{-\lambda}\lambda^k}{k!}
+        +\frac{e^{-\lambda}\,k\,\lambda^{k-1}}{k!}\right]=0,
+\end{equation}
+that is, $-1+\sum_{k=0}^{\infty}e^{-\lambda}k\,\lambda^{k-1}/k!=0$.
+Multiplying by $\lambda$ restores the exponents and gives
+$\mathbb{E}[K]=\lambda$. Differentiating the identity
+$\mathbb{E}[K]=\lambda$ once more,
+\begin{equation}
+  \sum_{k=0}^{\infty}k\,\frac{e^{-\lambda}\left(k\lambda^{k-1}-\lambda^k\right)}{k!}
+  =1,
+\end{equation}
+the left-hand side is $\mathbb{E}[K^2]-\mathbb{E}[K]$, so
+$\mathbb{E}[K^2]=\lambda+\lambda^2$, and
+$\operatorname{Var}(K)=\lambda^2+\lambda-\lambda^2=\lambda$ by
+\cref{eq:variance-from-moments}.
+\end{proof}
+
+\begin{remark}
+\label{rem:poisson-moments-agreement}
+These are the same values derived in
+\cref{eq:poisson-moments,eq:poisson-mean-variance} by direct summation; the derivative identity
+involved here is the zero-sum identity of
+\cref{eq:poisson-normalization-derivative}. The Poisson model and its role
+in counting experiments are discussed in
+D'Agostini~\cite[Sec.~5.4, Eq.~(43), p.~14]{dagostini2003bayesian}. Note
+that both $\mathbb{E}[K]$ and $\operatorname{Var}(K)$ equal the rate
+$\lambda$, a coincidence characteristic of the Poisson distribution.
+\end{remark}
+
+\section{The Expectation of the Gaussian Distribution}
+
+\begin{theorem}[Mean of the one-dimensional Gaussian]
+\label{thm:gaussian-expectation}
+Let $X$ have density $\mathcal{N}(x\mid\mu,\sigma^2)$ as in
+\cref{def:one-dimensional-gaussian}. Then
+\begin{equation}
+  \mathbb{E}[X]
+  =\int_{-\infty}^{\infty}x\,
+  \frac{1}{\sqrt{2\pi}\,\sigma}
+  \exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right]\mathrm{d}x
+  =\mu.
+  \label{eq:gaussian-expectation}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Change variables to center the density,
+\begin{equation}
+  z=x-\mu,
+  \qquad
+  x=z+\mu,
+  \qquad
+  \mathrm{d}z=\mathrm{d}x,
+  \label{eq:gaussian-centering-substitution}
+\end{equation}
+so that the density in $z$ is the standard-shape Gaussian
+$\frac{1}{\sqrt{2\pi}\,\sigma}e^{-z^2/(2\sigma^2)}$. Then
+\begin{equation}
+  \mathbb{E}[X]
+  =\int_{-\infty}^{\infty}(z+\mu)\,
+  \frac{1}{\sqrt{2\pi}\,\sigma}
+  e^{-\frac{z^2}{2\sigma^2}}\,\mathrm{d}z
+  =\int_{-\infty}^{\infty}z\,
+  \frac{1}{\sqrt{2\pi}\,\sigma}
+  e^{-\frac{z^2}{2\sigma^2}}\,\mathrm{d}z
+  +\mu\int_{-\infty}^{\infty}
+  \frac{1}{\sqrt{2\pi}\,\sigma}
+  e^{-\frac{z^2}{2\sigma^2}}\,\mathrm{d}z.
+  \label{eq:gaussian-expectation-split}
+\end{equation}
+The first integrand, $z\,e^{-z^2/(2\sigma^2)}$, is an odd function
+integrated over a symmetric domain: splitting the integral at $0$ and
+substituting $z\mapsto-z$ in the part over $(-\infty,0)$ shows the two
+halves cancel, so the first integral vanishes. The second integral is the
+normalization of the Gaussian, equal to $1$ by
+\cref{prop:one-dimensional-gaussian-normalization}. Hence
+$\mathbb{E}[X]=\mu$.
+\end{proof}
+
+This justifies reading $\mu$ as the mean parameter of
+\cref{def:one-dimensional-gaussian}, in agreement with
+PRML~\cite[Sec.~2.3, p.~80]{bishop2006prml}.
+
+\section{Exercises from the Class}
+
+\begin{enumerate}
+  \item \textbf{Moments of the Gaussian distribution.} Compute the moments
+  $M_0$, $M_1$, $M_2$ of $X\sim\mathcal{N}(x\mid\mu,\sigma^2)$ and its
+  variance.
+  \begin{proof}[Solution]
+  $M_0=1$ by \cref{prop:one-dimensional-gaussian-normalization} and
+  $M_1=\mu$ by \cref{thm:gaussian-expectation}. For the second moment, use
+  the substitution~\cref{eq:gaussian-centering-substitution} and expand
+  $(z+\mu)^2$:
+  \begin{equation}
+    \mathbb{E}[X^2]
+    =\int_{-\infty}^{\infty}z^2f(z)\,\mathrm{d}z
+    +2\mu\underbrace{\int_{-\infty}^{\infty}z\,f(z)\,\mathrm{d}z}_{=0}
+    +\mu^2\underbrace{\int_{-\infty}^{\infty}f(z)\,\mathrm{d}z}_{=1},
+    \qquad
+    f(z)=\frac{1}{\sqrt{2\pi}\,\sigma}e^{-\frac{z^2}{2\sigma^2}},
+    \label{eq:gaussian-second-moment-split}
+  \end{equation}
+  where the odd integrand vanishes as in the proof of
+  \cref{thm:gaussian-expectation}. The remaining integral $I_2$ is computed
+  by parts with $u=z$ and $\mathrm{d}v=z\,f(z)\,\mathrm{d}z$, so that
+  $v=-\sigma^2 f(z)$ because
+  $f'(z)=-(z/\sigma^2)f(z)$:
+  \begin{equation}
+    I_2=\int_{-\infty}^{\infty}z\cdot z f(z)\,\mathrm{d}z
+    =\Bigl[-\sigma^2 z f(z)\Bigr]_{-\infty}^{\infty}
+    +\sigma^2\int_{-\infty}^{\infty}f(z)\,\mathrm{d}z
+    =0+\sigma^2=\sigma^2,
+    \label{eq:gaussian-second-central-integral}
+  \end{equation}
+  since $zf(z)\to0$ as $z\to\pm\infty$. Collecting terms,
+  \begin{equation}
+    \mathbb{E}[X^2]=\mu^2+\sigma^2,
+    \qquad
+    \operatorname{Var}(X)=\mathbb{E}[X^2]-\mathbb{E}[X]^2=\sigma^2.
+    \label{eq:gaussian-second-moment-result}
+  \end{equation}
+  This is the univariate case of the general Gaussian identity
+  $\mathbb{E}[\mathbf{x}\mathbf{x}^{\mathsf{T}}]
+  =\boldsymbol{\mu}\boldsymbol{\mu}^{\mathsf{T}}+\boldsymbol{\Sigma}$
+  \cite[Sec.~2.3, Eq.~(2.62), p.~84]{bishop2006prml}.
+  \end{proof}
+
+  \item \textbf{Normalization and mean of the Gamma distribution.} Show
+  that
+  \begin{equation}
+    \operatorname{Gamma}(w\mid\alpha,\theta)
+    =\frac{1}{\Gamma(\alpha)\,\theta^{\alpha}}\,
+    w^{\alpha-1}e^{-w/\theta},
+    \qquad w\ge 0,
+    \label{eq:gamma-density-practice}
+  \end{equation}
+  is normalized, and demonstrate that $\mathbb{E}[W]=\alpha\,\theta$.
+  \begin{proof}[Solution]
+  % Source: notes/2026-08-31/IMG_0753.jpg — the board writes "E[w] = 2·θ";
+  % the leading symbol is the shape parameter α, and E[W] = αθ is the correct
+  % result per PRML Eq.~(2.147).
+  Substitute $t=w/\theta$, so $w=\theta t$ and
+  $\mathrm{d}w=\theta\,\mathrm{d}t$:
+  \begin{equation}
+    \int_0^{\infty}w^{\alpha-1}e^{-w/\theta}\,\mathrm{d}w
+    =\theta^{\alpha}\int_0^{\infty}t^{\alpha-1}e^{-t}\,\mathrm{d}t
+    =\theta^{\alpha}\,\Gamma(\alpha),
+    \label{eq:gamma-normalization-integral}
+  \end{equation}
+  by the definition of the Gamma function in
+  \cref{def:gamma-function}. Dividing by $\Gamma(\alpha)\theta^{\alpha}$
+  makes the integral equal to one, confirming the density
+  \cref{eq:gamma-density-practice}, which is exactly the scale
+  parametrization of \cref{def:gamma-distribution}; PRML uses the rate
+  $b=1/\theta$ in the same distribution
+  \cite[Sec.~2.3.6, Eq.~(2.146), p.~100]{bishop2006prml}. For the mean,
+  the same substitution gives
+  \begin{equation}
+    \mathbb{E}[W]
+    =\frac{1}{\Gamma(\alpha)\theta^{\alpha}}
+     \int_0^{\infty}w^{\alpha}e^{-w/\theta}\,\mathrm{d}w
+    =\frac{\theta^{\alpha+1}\Gamma(\alpha+1)}
+           {\Gamma(\alpha)\theta^{\alpha}}
+    =\theta\,\frac{\Gamma(\alpha+1)}{\Gamma(\alpha)}
+    =\alpha\,\theta,
+    \label{eq:gamma-mean}
+  \end{equation}
+  using the Gamma recursion $\Gamma(\alpha+1)=\alpha\,\Gamma(\alpha)$
+  \cite[Ex.~1.17, p.~62]{bishop2006prml}. This matches the mean
+  $\mathbb{E}[\lambda]=a/b$ of the rate-parametrized Gamma in
+  \cite[Sec.~2.3.6, Eq.~(2.147), p.~100]{bishop2006prml}, since
+  $a/b=\alpha/(1/\theta)=\alpha\theta$.
+  \end{proof}
+\end{enumerate}
