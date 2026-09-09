@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+% Conditional-independence symbol.
+\newcommand{\indep}{\perp\!\!\!\perp}
+
+\tikzset{
+  bnnode/.style={circle, draw, minimum size=8mm, inner sep=1pt},
+  >=Stealth,
+}
+
+\title{Probabilistic Machine Learning --- Class 7}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Predictive posterior for linear regression}
+
+Recall from the previous class that, with a Gaussian likelihood and a Gaussian
+prior, the posterior over the weights of the linear model \(f(\vec x) =
+\vec x^{\mathsf T}\vec w\) is Gaussian,
+\[
+    p(\vec w \mid X, \mathbf{y}) = \mathcal{N}(\vec w \mid \bar{\vec w}, A).
+\]
+Suppose now we measure a new input \(\vec x_*\) and seek to predict
+\(f_* = f(\vec x_*) = \vec w^{\mathsf T}\vec x_*\). The predictive posterior is
+obtained by marginalizing over the uncertainty in \(\vec w\),
+\[
+    p(f_* \mid \vec x_*, X, \mathbf{y})
+    =
+    \int p(f_* \mid \vec x_*, \vec w)\, p(\vec w \mid X, \mathbf{y})\, d\vec w
+    \;\propto\;
+    \int
+    \exp\!\left[-\frac{1}{2\sigma_n^2}(f_* - \vec w^{\mathsf T}\vec x_*)^2\right]
+    \exp\!\left[-\tfrac12 (\vec w - \bar{\vec w})^{\mathsf T} A^{-1}(\vec w - \bar{\vec w})\right]
+    d\vec w.
+\]
+Both factors are Gaussian, so the integral is a Gaussian integral and can be
+done in closed form. The cleanest way to see the answer is to note that, under
+the posterior, \(f_* = \vec x_*^{\mathsf T}\vec w\) is an affine function of the
+Gaussian vector \(\vec w \sim \mathcal{N}(\bar{\vec w}, A)\), plus independent
+observation noise of variance \(\sigma_n^2\). An affine map of a Gaussian is
+Gaussian, with
+\[
+    \mathbb{E}[f_*] = \vec x_*^{\mathsf T}\bar{\vec w},
+    \qquad
+    \operatorname{Var}(f_*) = \vec x_*^{\mathsf T} A\, \vec x_* + \sigma_n^2,
+\]
+so that
+\[
+    \boxed{\;
+    p(f_* \mid \vec x_*, X, \mathbf{y})
+    =
+    \mathcal{N}\!\left(f_* \,\middle|\, \vec x_*^{\mathsf T}\bar{\vec w},\;
+    \vec x_*^{\mathsf T} A\, \vec x_* + \sigma_n^2\right)
+    \;}
+\]
+% Reconstruction: the handwritten notes stop at the integral of the two
+% exponentials above; the Gaussian result is completed here. The predictive
+% variance splits into parameter uncertainty (x_*^T A x_*) and observation
+% noise (sigma_n^2).
+The first term of the variance is the uncertainty coming from the posterior
+over the weights, and the second is the irreducible observation noise.
+
+\section{Graphical models (Bayesian networks)}
+
+Let \(a, b, c\) be random variables. By the product rule their joint always
+factorizes, for instance as
+\[
+    p(a, b, c) = p(c \mid a, b)\, p(b \mid a)\, p(a),
+\]
+and this can be drawn as a directed graph in which an arrow \(x \to y\) means
+``\(y\) depends on \(x\)'' (i.e.\ \(x\) is a parent of \(y\)):
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (a) at (0,0) {$a$};
+  \node[bnnode] (b) at (2,-1.2) {$b$};
+  \node[bnnode] (c) at (4,0) {$c$};
+  \draw[->] (a) -- (b);
+  \draw[->] (a) -- (c);
+  \draw[->] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+
+More generally, for \(X_1, \dots, X_K\) the chain rule gives
+\[
+    p(x_1, \dots, x_K)
+    =
+    p(x_K \mid x_1, \dots, x_{K-1})\cdots p(x_2 \mid x_1)\, p(x_1)
+    =
+    \prod_{i=1}^{K} p\bigl(x_i \mid \mathrm{pa}_i\bigr),
+\]
+where \(\mathrm{pa}_i\) denotes the parents of \(X_i\) in the graph.
+
+% Correction: the handwritten note reads "since the product rule is symmetric,
+% correlation implies causation", but the point (as its own remark "our
+% representation is arbitrary" makes clear) is the opposite: because the joint
+% can be factorized in any order, the arrows are a modelling choice and do NOT
+% by themselves encode causation. Corrected accordingly below.
+Because the product rule is symmetric, the same joint distribution can be
+factorized in many different orders, each giving a different graph. The
+direction of the arrows is therefore a modelling choice: a Bayesian network
+encodes a set of (conditional) dependencies, but correlation alone does not
+imply causation.
+
+\subsection*{Example}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (x1) at (0,3) {$x_1$};
+  \node[bnnode] (x2) at (-3,1.8) {$x_2$};
+  \node[bnnode] (x3) at (2,1.8) {$x_3$};
+  \node[bnnode] (x4) at (-1.2,0.6) {$x_4$};
+  \node[bnnode] (x5) at (1.2,0.6) {$x_5$};
+  \node[bnnode] (x6) at (-1.2,-0.9) {$x_6$};
+  \node[bnnode] (x7) at (1.2,-0.9) {$x_7$};
+  \draw[->] (x1) -- (x4);
+  \draw[->] (x1) -- (x5);
+  \draw[->] (x2) -- (x4);
+  \draw[->] (x3) -- (x4);
+  \draw[->] (x3) -- (x5);
+  \draw[->] (x4) -- (x6);
+  \draw[->] (x4) -- (x7);
+  \draw[->] (x5) -- (x7);
+\end{tikzpicture}
+\end{center}
+
+Reading off the parents of each node, the joint factorizes as
+\[
+    p(x_1, \dots, x_7)
+    =
+    p(x_1)\, p(x_2)\, p(x_3)\,
+    p(x_4 \mid x_1, x_2, x_3)\,
+    p(x_5 \mid x_1, x_3)\,
+    p(x_6 \mid x_4)\,
+    p(x_7 \mid x_4, x_5).
+\]
+
+\subsection*{Ancestral sampling}
+
+A Bayesian network can be sampled by \emph{ancestral sampling}: sample the root
+(parent-less) variables first, then move on to their children, conditioning on
+the already-sampled parent values, and continue until every variable has a
+value. Since a Bayesian network is a directed acyclic graph, such an ordering
+always exists, so the procedure is feasible; it produces synthetic data drawn
+from the model.
+
+\subsection*{A Bayesian network for regression}
+
+Linear (and polynomial) regression can itself be drawn as a Bayesian network.
+The weights \(\vec w\) depend on a hyperparameter \(\alpha\); each observation
+\(y_i\) depends on its input \(x_i\), the weights \(\vec w\), and the noise
+level \(\sigma\); and a prediction \(\hat y\) at a new input \(\hat x\) depends
+on \(\vec w\), \(\sigma\), and \(\hat x\):
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (al) at (-2,3) {$\alpha$};
+  \node[bnnode] (w)  at (0,3) {$\vec w$};
+  \node[bnnode] (y1) at (-3,1.5) {$y_1$};
+  \node[bnnode] (y2) at (-1.5,1.5) {$y_2$};
+  \node       (yd) at (0,1.5) {$\cdots$};
+  \node[bnnode] (yn) at (1.5,1.5) {$y_n$};
+  \node[bnnode] (x1) at (-3,0) {$x_1$};
+  \node[bnnode] (x2) at (-1.5,0) {$x_2$};
+  \node[bnnode] (xn) at (1.5,0) {$x_n$};
+  \node[bnnode] (sig) at (3.2,1.5) {$\sigma$};
+  \node[bnnode] (yh) at (4.6,3) {$\hat y$};
+  \node[bnnode] (xh) at (4.6,1.5) {$\hat x$};
+  \draw[->] (al) -- (w);
+  \draw[->] (w) -- (y1);
+  \draw[->] (w) -- (y2);
+  \draw[->] (w) -- (yn);
+  \draw[->] (x1) -- (y1);
+  \draw[->] (x2) -- (y2);
+  \draw[->] (xn) -- (yn);
+  \draw[->] (sig) -- (y1);
+  \draw[->] (sig) -- (y2);
+  \draw[->] (sig) -- (yn);
+  \draw[->] (w) -- (yh);
+  \draw[->] (xh) -- (yh);
+  \draw[->] (sig) -- (yh);
+\end{tikzpicture}
+\end{center}
+
+The joint factorizes as
+\[
+    p(\alpha, \vec w, \sigma, X, \mathbf{y})
+    =
+    p(\alpha)\, p(\vec w \mid \alpha)\, p(\sigma)
+    \prod_{i=1}^{n} p(y_i \mid x_i, \vec w, \sigma)\, p(x_i),
+\]
+from which one infers the posterior \(p(\vec w \mid X, \mathbf{y})\) and then
+predicts \(p(\hat y \mid \hat x, X, \mathbf{y})\).
+% Note: deterministic quantities (the fixed inputs) are drawn as bare points
+% rather than circled nodes in the handwritten diagram; here every variable is
+% circled for uniformity.
+
+\section{Conditional independence}
+
+Two random variables \(a\) and \(b\) are \emph{conditionally independent} given
+a third variable \(c\) if
+\[
+    p(a, b \mid c) = p(a \mid c)\, p(b \mid c),
+\]
+for all values where the conditionals are defined. We denote this
+\[
+    a \indep b \mid c.
+\]
+We now examine two elementary graph structures.
+
+\subsection*{Case 1: the fork (common source)}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (c) at (0,1.2) {$c$};
+  \node[bnnode] (a) at (-1.5,0) {$a$};
+  \node[bnnode] (b) at (1.5,0) {$b$};
+  \draw[->] (c) -- (a);
+  \draw[->] (c) -- (b);
+\end{tikzpicture}
+\end{center}
+
+Here \(c\) is a common parent of \(a\) and \(b\), so
+\[
+    p(a, b, c) = p(c)\, p(a \mid c)\, p(b \mid c).
+\]
+Marginalizing over \(c\),
+\[
+    p(a, b) = \sum_c p(c)\, p(a \mid c)\, p(b \mid c) \neq p(a)\, p(b)
+    \quad\text{in general,}
+\]
+so \(a\) and \(b\) are \emph{not} marginally independent. But if we observe
+\(c\), then
+\[
+    p(a, b \mid c) = \frac{p(a, b, c)}{p(c)} = \frac{p(c)\, p(a \mid c)\, p(b \mid c)}{p(c)}
+    = p(a \mid c)\, p(b \mid c),
+\]
+so indeed \(a \indep b \mid c\).
+
+\comment{Example: a meteorological model with binary variables
+Clouds \(\to\) Wind, Clouds \(\to\) Rain. Given a cloudy day, the occurrence of
+wind and of rain are not correlated with each other, even though marginally
+(not knowing whether it is cloudy) there would appear to be such a
+conditioning.}
+
+\subsection*{Case 2: the chain}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (a) at (0,0) {$a$};
+  \node[bnnode] (c) at (2,0) {$c$};
+  \node[bnnode] (b) at (4,0) {$b$};
+  \draw[->] (a) -- (c);
+  \draw[->] (c) -- (b);
+\end{tikzpicture}
+\end{center}
+
+Here \(a \to c \to b\), so
+\[
+    p(a, b, c) = p(a)\, p(c \mid a)\, p(b \mid c).
+\]
+Marginalizing over \(c\),
+\[
+    p(a, b) = \sum_c p(a)\, p(c \mid a)\, p(b \mid c) = p(a)\sum_c p(c \mid a)\, p(b \mid c),
+\]
+which is not \(p(a)\,p(b)\) in general, so \(a\) and \(b\) are dependent.
+Observing \(c\), however,
+\[
+    p(a, b \mid c) = \frac{p(a, b, c)}{p(c)} = \frac{p(a)\, p(c \mid a)\, p(b \mid c)}{p(c)}
+    = p(a \mid c)\, p(b \mid c),
+\]
+using Bayes' rule \(p(a \mid c) = p(a)\,p(c \mid a)/p(c)\). Hence
+\[
+    \boxed{\; a \indep b \mid c \;}
+\]
+
+\comment{Example: Burglary \(\to\) Alarm \(\to\) Watson. If a burglary happens
+the alarm is more likely to go off, and then Watson is more likely to look; but
+once the alarm has gone off, Watson looks regardless of whether there was a
+burglary. In general, a variable that is a cut vertex of the chain produces a
+conditional independence between the two sides once it is observed.}
+
+\end{document}

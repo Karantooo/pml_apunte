@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 6 (Practice: Moments)}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Moments}
+
+For a random variable \(X\), the \(r\)-th moment is defined as
+\[
+    M_r = \sum_x x^r\, p(x)
+\]
+in the discrete case, and
+\[
+    M_r = \int x^r\, p(x)\, dx
+\]
+in the continuous case. Since \(\sum_x p(x) = 1\) (respectively
+\(\int p(x)\,dx = 1\)), the zeroth moment is \(M_0 = 1\) for every
+distribution. The moments are just expectations of powers,
+\(M_r = \mathbb{E}[x^r]\); in particular \(r = 1\) gives the expected value
+\(\mathbb{E}[x]\) and \(r = 2\) gives \(\mathbb{E}[x^2]\).
+
+Below we compute the first two moments --- and hence the variance
+\(\operatorname{Var}(X) = \mathbb{E}[x^2] - \mathbb{E}[x]^2\) --- for the
+binomial, Poisson, and Gaussian distributions, using in each case the trick of
+differentiating a normalization identity with respect to a parameter.
+
+\section{Moments of the binomial distribution}
+
+Recall \(\operatorname{Bin}(k \mid N) = \binom{N}{k}p^k(1-p)^{N-k}\).
+
+\subsection*{First moment (\(r = 1\))}
+
+We want \(\mathbb{E}[k] = \sum_{k} k\binom{N}{k}p^k(1-p)^{N-k}\). Start from the
+normalization, which holds for every \(p\),
+\[
+    \sum_{k} \binom{N}{k}p^k(1-p)^{N-k} = 1,
+\]
+and differentiate both sides with respect to \(p\):
+\[
+    \sum_{k} \binom{N}{k}\Bigl[k\,p^{k-1}(1-p)^{N-k} - (N-k)\,p^k(1-p)^{N-k-1}\Bigr] = 0.
+\]
+Splitting the two terms and using \(\sum_k k\binom{N}{k}p^k(1-p)^{N-k} =
+\mathbb{E}[k]\),
+\[
+    \frac{1}{p}\,\mathbb{E}[k]
+    =
+    \frac{1}{1-p}\Bigl(N\underbrace{\textstyle\sum_k \binom{N}{k}p^k(1-p)^{N-k}}_{=\,1}
+    - \underbrace{\textstyle\sum_k k\binom{N}{k}p^k(1-p)^{N-k}}_{=\,\mathbb{E}[k]}\Bigr)
+    =
+    \frac{N - \mathbb{E}[k]}{1-p}.
+\]
+Hence
+\[
+    \frac{1}{p}\,\mathbb{E}[k] + \frac{1}{1-p}\,\mathbb{E}[k]
+    =
+    \frac{N}{1-p}
+    \quad\Longrightarrow\quad
+    \mathbb{E}[k]\left(\frac{1-p}{p} + 1\right) = N
+    \quad\Longrightarrow\quad
+    \mathbb{E}[k]\,\frac{1}{p} = N,
+\]
+so that
+\[
+    \boxed{\;\mathbb{E}[k] = Np\;}
+\]
+
+\subsection*{Second moment (\(r = 2\))}
+
+Now differentiate the first-moment identity
+\(\sum_k k\binom{N}{k}p^k(1-p)^{N-k} = Np\) with respect to \(p\); the
+right-hand side gives \(N\):
+\[
+    \sum_{k} k\binom{N}{k}\Bigl[k\,p^{k-1}(1-p)^{N-k} - (N-k)\,p^k(1-p)^{N-k-1}\Bigr] = N.
+\]
+As before this separates into
+\[
+    \frac{1}{p}\,\mathbb{E}[k^2]
+    - \frac{1}{1-p}\Bigl(N\,\mathbb{E}[k] - \mathbb{E}[k^2]\Bigr)
+    = N,
+\]
+and substituting \(\mathbb{E}[k] = Np\),
+\[
+    \frac{1}{p}\,\mathbb{E}[k^2] + \frac{1}{1-p}\,\mathbb{E}[k^2]
+    =
+    N + \frac{N^2 p}{1-p}.
+\]
+Multiplying through by \((1-p)\) and using \(\tfrac{1-p}{p} + 1 = \tfrac1p\),
+\[
+    \frac{1}{p}\,\mathbb{E}[k^2] = (1-p)N + pN^2
+    \quad\Longrightarrow\quad
+    \mathbb{E}[k^2] = p^2 N^2 + p(1-p)N.
+\]
+
+\subsection*{Variance}
+
+With \(\operatorname{Var}(k) = \mathbb{E}[k^2] - \mathbb{E}[k]^2\),
+\[
+    \operatorname{Var}(k) = p^2 N^2 + p(1-p)N - (Np)^2 = Np(1-p).
+\]
+
+\section{Moments of the Poisson distribution}
+
+Recall \(P(k \mid \lambda) = \dfrac{\lambda^k e^{-\lambda}}{k!}\).
+
+\subsection*{First moment}
+
+Differentiate the normalization \(\sum_{k=0}^{\infty}\frac{\lambda^k e^{-\lambda}}{k!} = 1\)
+with respect to \(\lambda\):
+\[
+    \sum_{k=0}^{\infty}\frac{1}{k!}\Bigl[k\,\lambda^{k-1}e^{-\lambda} - \lambda^k e^{-\lambda}\Bigr] = 0.
+\]
+The second term sums to \(1\), so
+\[
+    \frac{1}{\lambda}\sum_{k=0}^{\infty} k\,\frac{\lambda^k e^{-\lambda}}{k!}
+    =
+    \sum_{k=0}^{\infty}\frac{\lambda^k e^{-\lambda}}{k!} = 1
+    \quad\Longrightarrow\quad
+    \frac{1}{\lambda}\,\mathbb{E}[k] = 1
+    \quad\Longrightarrow\quad
+    \boxed{\;\mathbb{E}[k] = \lambda\;}
+\]
+
+\subsection*{Second moment and variance}
+
+Differentiate the first-moment identity
+\(\sum_k k\frac{\lambda^k e^{-\lambda}}{k!} = \lambda\) with respect to
+\(\lambda\); the right-hand side gives \(1\):
+\[
+    \sum_{k=0}^{\infty}\frac{k}{k!}\Bigl[k\,\lambda^{k-1}e^{-\lambda} - \lambda^k e^{-\lambda}\Bigr] = 1,
+\]
+that is
+\[
+    \frac{1}{\lambda}\,\mathbb{E}[k^2] - \mathbb{E}[k] = 1
+    \quad\Longrightarrow\quad
+    \frac{1}{\lambda}\,\mathbb{E}[k^2] = 1 + \lambda
+    \quad\Longrightarrow\quad
+    \mathbb{E}[k^2] = \lambda^2 + \lambda.
+\]
+Therefore
+\[
+    \operatorname{Var}(k) = \mathbb{E}[k^2] - \mathbb{E}[k]^2 = \lambda^2 + \lambda - \lambda^2 = \lambda.
+\]
+Both the mean and the variance of a Poisson variable equal \(\lambda\).
+
+\section{Mean of the Gaussian}
+
+For \(x \sim \mathcal{N}(\mu, \sigma^2)\),
+\[
+    \mathbb{E}[x]
+    =
+    \int_{-\infty}^{\infty} x\,\frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)dx.
+\]
+Substitute \(z = x - \mu\) (\(dz = dx\), \(x = z + \mu\)):
+\[
+    \mathbb{E}[x]
+    =
+    \int_{-\infty}^{\infty} (z + \mu)\,\frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp\!\left(-\frac{z^2}{2\sigma^2}\right)dz
+    =
+    \underbrace{\int_{-\infty}^{\infty} z\,\frac{1}{\sqrt{2\pi\sigma^2}}e^{-z^2/2\sigma^2}\,dz}_{(\ast)}
+    + \mu\underbrace{\int_{-\infty}^{\infty}\frac{1}{\sqrt{2\pi\sigma^2}}e^{-z^2/2\sigma^2}\,dz}_{=\,1}.
+\]
+The integrand of \((\ast)\) is an odd function of \(z\) integrated over a
+symmetric interval, so \((\ast) = 0\). The remaining integral is the
+normalization of the Gaussian, equal to \(1\). Hence
+\[
+    \boxed{\;\mathbb{E}[x] = \mu\;}
+\]
+% Note: the corresponding variance calculation, E[x^2] - mu^2 = sigma^2, was
+% left as homework in this practice class and is not in the handwritten pages;
+% it can be done with the substitution z = x - mu and an integration by parts
+% (or the hint Gamma(3/2) = sqrt(pi)/2).
+
+\end{document}
