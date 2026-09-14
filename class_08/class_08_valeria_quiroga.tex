@@ -1,0 +1,352 @@
+\documentclass{article}
+
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{bm}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Probabilistic Machine Learning -- Class 07}
+\author{Valeria Quiroga}
+\date{September 7, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section*{Predictive Distribution}
+
+Let
+\[
+X_*,
+\qquad
+f(x_*) = f_*,
+\qquad
+f(x) = \mathbf{w}^T\mathbf{x}.
+\]
+
+We have
+
+\[
+p(f_* \mid X_*,X,y)
+=
+\int
+p(f_* \mid x_*,\mathbf{w})
+p(\mathbf{w}\mid X,y)
+\,d\mathbf{w}
+\propto
+\]
+
+\textit{Proportional, so we omit the normalization factors.}
+
+Let's assume $f_*$ is 1-dimensional.
+
+\[
+\propto
+\int
+\exp\left\{
+-\frac{1}{2\sigma_n^2}
+\left(
+f_*-\mathbf{w}^T\mathbf{x}_*
+\right)^2
+\right\}
+\]
+
+We assume $f_*$ is normally distributed, and that $f_*$
+is the expected value.
+
+The posterior is equal to
+
+\[
+\exp\left\{
+-\frac{1}{2}
+(\mathbf{w}-\overline{\mathbf{w}})^T
+A^{-1}
+(\mathbf{w}-\overline{\mathbf{w}})
+\right\}
+\,d\mathbf{w}
+\]
+
+Therefore,
+
+\[
+\begin{aligned}
+\int
+\exp\left\{
+-\frac{1}{2\sigma_n^2}
+\left[
+f_*^2
+-2f_*\mathbf{w}^T\mathbf{x}_*
++
+\left(\mathbf{w}^T\mathbf{x}_*\right)^2
+\right]
+\right\}
+d\,\mathbf{w}.\\
+\times
+\exp\left\{
+-\frac{1}{2}
+\left[
+\mathbf{w}^T A^{-1}\mathbf{w}
+\underbrace
+{-\mathbf{w}^T A^{-1}\overline{\mathbf{w}}
+-\mathbf{w} A^{-1}\overline{\mathbf{w}}
+}_{\text{numbers}}
++
+\overline{\mathbf{w}}^T A^{-1}\overline{\mathbf{w}}
+\right]
+\right\}
+\,d\mathbf{w}.
+\end{aligned}
+\]
+
+We use
+
+\[
+\left(
+\mathbf{w}^T A^{-1}\overline{\mathbf{w}}
+\right)
+=
+\overline{\mathbf{w}}^T
+(A^{-1})^T
+(\mathbf{w}^T)^T
+=
+\overline{\mathbf{w}}^T A^{-1}\mathbf{w}.
+\]
+
+Thus,
+
+\[
+\begin{aligned}
+\propto
+\int
+\exp\left\{
+-\frac{1}{2\sigma_n^2}
+\left[
+f_*^2
+-2f_*\mathbf{w}^T\mathbf{x}_*
++
+\left(\mathbf{w}^T\mathbf{x}_*\right)^2
+\right]
+\right\}
+\\
+\times
+\exp\left\{
+-\frac{1}{2}
+\left[
+\mathbf{w}^T A^{-1}\mathbf{w}
+-2\overline{\mathbf{w}}^T A^{-1}\mathbf{w}
+\right]
+\right\}
+\,d\mathbf{w}.
+\end{aligned}
+\]
+
+Knowing that 
+\(
+  \mathbf{w}^T\mathbf{x}_*\right)^2
+\)
+is equivalent to
+
+\[
+  \left(\mathbf{w}^T\mathbf{x}_*\right)\left(\mathbf{w}^T\mathbf{x}_*\right)^T
+  = \mathbf{w}^T\mathbf{x}_*\mathbf{x}_*^T\mathbf{w}
+\]
+Combining the exponentials,
+
+\[
+\begin{aligned}
+\int
+\exp\left\{
+-\frac{1}{2}
+\left[
+\frac{f_*^2}{\sigma_n^2}
+-
+\frac{2f_*\mathbf{w}^T\mathbf{x}_*}{\sigma_n^2}
++
+\frac{
+\mathbf{w}^T\mathbf{x}_*
+\mathbf{x}_*^T\mathbf{w}
+}{\sigma_n^2}
++
+\mathbf{w}^T A^{-1}\mathbf{w}
+-
+2\overline{\mathbf{w}}^T A^{-1}\mathbf{w}
+\right]
+\right\}
+\,d\mathbf{w}.
+\end{aligned}
+\]
+
+The quadratic terms can be grouped as
+
+\[
+\begin{aligned}
+\int
+\exp\left\{
+-\frac{1}{2}
+\left[
+\mathbf{w}^T
+\left(
+\frac{1}{\sigma_n^2}
+\mathbf{x}_*\mathbf{x}_*^T
++
+A^{-1}
+\right)
+\mathbf{w}
+-
+2\mathbf{w}^T
+\left(
+\frac{f_*\mathbf{x}_*}{\sigma_n^2}
++
+A^{-1}\overline{\mathbf{w}}
+\right)
+\right]
+\right\}
+\,d\mathbf{w}
+\\
+\cdot
+\exp\left\{
+-\frac{1}{2\sigma_n^2}f_*^2
+\right\}
+\,d\mathbf{w}.
+\end{aligned}
+\]
+
+Define
+
+\[
+L^{-1}
+=
+\frac{1}{\sigma_n^2}
+\mathbf{x}_*\mathbf{x}_*^T
++
+A^{-1}.
+\]
+
+Also,
+
+\[
+\mathbf{w}^T L^{-1}\mathbf{m}
+=
+\mathbf{w}^T
+\left(
+\frac{x_* f_*}{\sigma_m^2}
+-
+A^{-1}\overline{\mathbf{w}}
+\right).
+\]
+
+\section*{Covariance}
+
+\textit{Discrete stadistic quantifes de degree of interdependence.}
+
+\subsection*{Sample Covariance}
+
+The covariance between $X$ and $Y$ is defined as
+
+\[
+\operatorname{Cov}(X,Y)
+=
+\mathbb{E}
+\left[
+(X-\mathbb{E}[X])
+(Y-\mathbb{E}[Y])
+\right].
+\]
+
+Expanding the expression gives
+
+\[
+\operatorname{Cov}(X,Y)
+=
+\mathbb{E}[XY]
+-
+\mathbb{E}[X]\mathbb{E}[Y].
+\]
+
+\textbf{Exercise:} Prove this.
+
+\[
+\begin{aligned}
+\operatorname{Cov}(X,Y)
+&=
+\mathbb{E}
+\left[
+(X-\mathbb{E}[X])
+(Y-\mathbb{E}[Y])
+\right]
+=\mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]\\
+&=\mathbb{E}
+\left[
+  XY - X\mathbb{E}[Y]-Y\mathbb{X} + \mathbb{E}[X]\mathbb{E}[Y]
+\right]
+\\
+&=
+\mathbb{E}[XY]-\mathbb{E}[X\mathbb{E}[Y]]-\mathbb{E}[\mathbb{E}[X]Y] 
++ \mathbb{E}[\mathbb{E}[X]\mathbb{E}[Y]]
+\end{aligned}
+\]
+
+Ya que
+\(\mathbb{E}[X\mathbb{E}[Y]] = \mathbb{E}[X]\mathbb{E}[Y]\)
+y
+\(\mathbb{E}[\mathbb{E}[X]Y] = \mathbb{E}[X]\mathbb{E}[Y]\),
+
+\[
+  \operatorname{Cov}(X,Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]
+\]
+
+
+\section{Maximum Likelihood Estimation}
+Given that the itegral is a constant, so it doesn't affect the maximum, and 
+asuming a uniform distribution of the prior we have:
+\[
+\begin{aligned}
+p(\mu \mid x)
+&=
+\frac{p(x \mid \mu)p(\mu)}
+{\int p(x \mid \mu)p(\mu)\,d\mu}
+\\
+&\propto p(x \mid \mu)p(\mu)
+\\
+&\propto p(x \mid \mu)
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+p(x \mid \mu)
+&=
+\frac{1}{(2\pi)^{N/2}\sigma^N}
+\exp\left\{
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+\right\}.
+\end{aligned}
+\]
+
+Working with exponentials is usually not the best computational choice, 
+so we apply $log()$, in any base, to make the calculation more convenient.
+
+\[
+\begin{aligned}
+\log{L}
+&=
+\ln\left[
+\frac{1}{(2\pi)^{N/2}\sigma^N}
+\exp\left\{
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+\right\}
+\right].
+\\
+&=
+-\frac{N}{2}\ln(2\pi)
+-
+N\ln(\sigma^2)
+-
+\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2.
+\end{aligned}
+\]
+
+The logarithm preserves the maximum and minimum.
+\end{document} 
