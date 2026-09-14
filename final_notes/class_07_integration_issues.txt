@@ -1,0 +1,28 @@
+Class 07 integration issues
+===========================
+
+Source files read:
+- class-07_carlos_alvarez.tex
+- class_07_antonio_benavides.tex
+- class_07_antonio_skorin.tex
+- class_07_martin_figueroa.tex
+
+Issues and ambiguities preserved in the integrated notes:
+
+1. class_07_martin_figueroa.tex contains only a title and an empty Introduction section, so it contributes no mathematical content beyond confirming the class number.
+
+2. Some source notes call the noisy predictive quantity f_*. The integrated notes distinguish the latent function value f_* from the noisy response y_* and preserve the Gaussian predictive integral using y_*.
+
+3. One source states that maximizing likelihood is equivalent to maximizing the posterior without conditions. The integrated notes add the flat-prior condition and record the issue because the unconditional statement is not generally true.
+
+4. One source contains TikZ drawings with literal Markdown code fences inside the tikzpicture environments. The integrated notes redraw the graphs as valid TikZ rather than preserving the broken markup.
+
+5. One source includes uncertainty about the weight-prior parameter label in the regression graphical model. The integrated notes use alpha, matching the other sources, and flag the uncertainty.
+
+6. A note-taker reminder says to look up the definition of latent variable when transcribing. It is preserved as a recorded comment, not treated as an instruction to add unrelated material.
+
+7. The preliminary chain sketch in one source appears to have crossing marks and a conditioning-direction slip. The integrated notes preserve the readable preliminary chain and use the later relabeled chain for the conditional-independence derivation.
+
+8. In the burglary/alarm/dog example, the dog's proper name is not legible in one source. The integrated notes use "dog response" rather than guessing the name.
+
+No LaTeX compilation was run, following the repository workflow that delegates compilation to GitHub Actions.

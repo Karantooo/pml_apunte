@@ -1,0 +1,27 @@
+Class 05 integration issues
+===========================
+
+Source files read:
+- class_05_antonio_benavides.tex
+- class_05_antonio_skorin.tex
+- class_05_carlos_alvarez.tex
+- class_05_guille.tex
+- class_05_valeria_quiroga.tex
+
+Issues and ambiguities preserved in the integrated notes:
+
+1. One source writes the Gaussian likelihood normalizing factor with notation that drops or obscures the square in sigma. The integrated notes use (2 pi sigma^2)^(-1/2) per observation because sigma^2 is the stated variance.
+
+2. One source writes the Gaussian prior exponent with sigma^2 rather than sigma_0^2 in the denominator. The surrounding derivation and other sources indicate sigma_0^2 is intended for the prior variance.
+
+3. The notes use sigma_N^2, sigma_n^2, and nearby variants for the linear-regression noise variance. The integrated notes use sigma_n^2 for observation noise and reserve sigma_N^2 for the scalar posterior variance.
+
+4. Several source formulas use X^T w or w^T X X^T w in the linear-regression likelihood expansion. The integrated notes define X row-wise with X in R^{N x D}, so the dimensionally consistent expressions are Xw and w^T X^T X w.
+
+5. One note records that the evidence or normalization integral is "not always integrable." The integrated notes preserve the comment near the posterior denominator.
+
+6. A handwritten comment about "Learning in ML is just adjusting a [model] to the given data" has an unclear adjective before "model." The integrated notes preserve the mathematical meaning without guessing the missing adjective.
+
+7. A final parenthetical handwritten comment in one source appears to say that the lecturer started demonstrating "without taking pills." This appears non-mathematical and uncertain, so it was not used in the integrated notes.
+
+No LaTeX compilation was run, following the repository workflow that delegates compilation to GitHub Actions.

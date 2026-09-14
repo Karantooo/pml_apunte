@@ -1,0 +1,23 @@
+Class 06 integration issues
+===========================
+
+Source files read:
+- class_06_antonio_benavides.tex
+- class_06_antonio_skorin.tex
+- class_06_guille.tex
+- class_06_martin_figueroa.tex
+- class_06_valeria_quiroga.tex
+
+Issues and ambiguities preserved in the integrated notes:
+
+1. Some notes write the binomial PMF as B(k | N), omitting p from the displayed conditioning. The integrated notes use B(k | N,p) when defining the distribution, while preserving that p is understood in the source notation.
+
+2. One source writes the continuous raw moment with a lower limit 0. The integrated notes state the general domain D and note that 0 applies only when the distribution has positive support.
+
+3. One source writes the binomial second moment as Np^2 + Np(1-p). This conflicts with the first-moment identity and variance calculation. The integrated notes use the correct E[K^2] = N^2 p^2 + Np(1-p).
+
+4. One source mixes strict and non-strict inequalities in cumulative probability notation, writing P(k < L) but summing over k <= L. The integrated notes use consistent non-strict notation.
+
+5. The Gaussian variance, Gamma normalization, Gamma mean, and Gamma-as-Poisson-prior material appear partly as exercises/homework rather than fully worked lecture derivations. The integrated notes preserve the exercise status and mark added derivations as study support where they go beyond the source notes.
+
+No LaTeX compilation was run, following the repository workflow that delegates compilation to GitHub Actions.

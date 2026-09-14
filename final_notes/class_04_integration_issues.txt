@@ -1,0 +1,31 @@
+Class 04 integration issues
+===========================
+
+Source files read:
+- class_04_antonio_benavides.tex
+- class_04_antonio_skorin.tex
+- class_04_carlos_alvarez.tex
+- class_04_guille.tex
+- class_04_valeria_quiroga.tex
+
+Issues and ambiguities preserved in the integrated notes:
+
+1. One version records the multinomial theorem with a right-hand side resembling sum_i x_i^n. This conflicts with the other versions and with the standard multinomial theorem, so the integrated notes use (sum_i x_i)^N and mark the discrepancy.
+
+2. One source writes the multinomial PMF with unclear notation resembling M(x_ik | theta) = M(x_1,...,x_k) prod_i theta_i^{x_ik}. The integrated notes preserve this as an unclear source formula and use the standard multinomial PMF.
+
+3. A parenthetical note after the uniform-prior discussion seems to question whether the lecturer said "non-informative" or something similar. The integrated notes avoid treating uniform priors as uniquely non-informative.
+
+4. One Bayesian expression mixes x, k, w, and theta in a way that cannot be reconstructed confidently from the available notes.
+
+5. One note states that alpha is a real number immediately after a derivation that uses a finite Poisson sum and factorials. The integrated notes interpret the derivation as the integer-shape Erlang case, then the Gamma function extension as the real-shape Gamma density.
+
+6. One handwritten comment was recorded approximately as "I miss a number a lot and I cannot write it down in time." No mathematical content was reconstructed from it.
+
+7. One source uses mu_i for covariance eigenvectors even though mu is also the Gaussian mean. The integrated notes use u_i for eigenvectors and mark the notation change.
+
+8. The final mention of "Conditional Gaussian Distribution" and "partition covariance matrix" is incomplete. The integrated notes record it as an incomplete pointer and do not invent the missing formulas.
+
+9. The regenerated notes incorporate the additional Antonio Skorin file, including the "conjugate priors" heading and its intended definition. This was integrated as source-derived material rather than as a separate note-taker section.
+
+No LaTeX compilation was run, following the repository workflow that delegates compilation to GitHub Actions.

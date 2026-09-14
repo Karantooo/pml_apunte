@@ -1,0 +1,741 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+
+\geometry{margin=2.35cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em,leftmargin=2em}
+\setlist[enumerate]{topsep=0.25em,itemsep=0.25em,leftmargin=2em}
+
+\definecolor{StudyBlue}{RGB}{0,70,165}
+\definecolor{StudyGreen}{RGB}{0,95,55}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=StudyBlue,citecolor=black}
+
+\newcommand{\supp}[1]{{\color{StudyBlue}#1}}
+\newcommand{\exampletext}[1]{{\color{StudyGreen}#1}}
+\newcommand{\sourceissue}[1]{\par\smallskip\noindent\textbf{Source issue / ambiguity.} #1\par\smallskip}
+\newcommand{\classcomment}[1]{\par\smallskip\noindent\textit{Recorded class comment: ``#1''}\par\smallskip}
+
+\newenvironment{supplementary}
+{\begin{tcolorbox}[colback=white,colframe=StudyBlue,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyBlue}\textbf{Supplementary explanation.} }
+{\end{tcolorbox}}
+
+\newenvironment{suppexample}
+{\begin{tcolorbox}[colback=white,colframe=StudyGreen,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyGreen}\textbf{Supplementary example.} }
+{\end{tcolorbox}}
+
+\title{Probabilistic Machine Learning --- Class 04\\Integrated Study Notes}
+\author{}
+\date{24 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.8pt,arc=1mm]
+\textbf{Legend and provenance}
+\begin{itemize}
+    \item \textbf{Black:} material derived from the original class notes, including translated material, merged duplicated passages, original examples, comments, derivations, and source-side caveats.
+    \item \supp{\textbf{Blue:} supplementary conceptual explanations added afterward for study purposes.}
+    \item \exampletext{\textbf{Dark green:} supplementary examples added afterward for study purposes.}
+\end{itemize}
+\textbf{The blue and dark-green material was not present in the original notes and should not be attributed to the lecturer or to the original note-takers.}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+\section{Context of the Class}
+
+The available notes for this class cover multinomial coefficients and the
+multinomial distribution, Bayes' theorem and the use of a uniform prior when
+prior information is absent, the Gamma distribution as a waiting-time
+distribution, and the multivariate Gaussian distribution through the
+eigendecomposition of the covariance matrix.
+
+One version includes the date 24 August 2026. Another version notes that
+Bayesian linear regression appears in the syllabus for this date, but it does
+not appear in the available photographed pages.
+
+\section{Idempotency}
+
+One set of notes records the term \emph{idempotency}. Idempotency means that
+executing an operation several times leaves the system in the same state as
+executing it once.
+
+\begin{supplementary}
+In mathematical and computational contexts, idempotency is often expressed as
+an operation satisfying $f(f(x))=f(x)$. The class notes only record the concept
+briefly, so this formula should be read as study support rather than as a
+recorded derivation from the lecture.
+\end{supplementary}
+
+\begin{suppexample}
+Supplementary example. Rounding a real number down to the nearest integer is
+idempotent:
+\[
+\lfloor \lfloor x\rfloor \rfloor=\lfloor x\rfloor.
+\]
+Once the number has already been rounded down, applying the same operation
+again does not change it.
+\end{suppexample}
+
+\section{Multinomial Coefficients}
+
+Suppose that $N$ objects are divided into $m$ categories, with $k_i$ objects
+assigned to category $i$. The counts satisfy
+\begin{equation}
+    k_i\in\mathbb{N}_0,
+    \qquad
+    k_i\geq 0,
+    \qquad
+    \sum_{i=1}^{m}k_i=N.
+    \label{eq:count-constraint}
+\end{equation}
+
+The number of ways to choose the groups can be obtained sequentially. First
+choose $k_1$ objects from the $N$ available objects, then choose $k_2$ objects
+from the remaining $N-k_1$ objects, then choose $k_3$ objects from the
+remaining $N-k_1-k_2$ objects, and so on:
+\begin{align}
+    &\binom{N}{k_1}
+    \binom{N-k_1}{k_2}
+    \binom{N-k_1-k_2}{k_3}
+    \cdots
+    \binom{N-\sum_{i=1}^{m-1}k_i}{k_m}.
+    \label{eq:sequential-multinomial}
+\end{align}
+Writing each binomial coefficient in factorial form gives
+\begin{equation}
+    \prod_{j=1}^{m}
+    \binom{N-\sum_{i=1}^{j-1}k_i}{k_j}
+    =
+    \prod_{j=1}^{m}
+    \frac{\left(N-\sum_{i=1}^{j-1}k_i\right)!}
+    {k_j!\left(N-\sum_{i=1}^{j}k_i\right)!}.
+\end{equation}
+All intermediate factorials cancel, and since
+$N-\sum_{i=1}^{m}k_i=0$, the final factorial is $0!=1$. Therefore,
+\begin{equation}
+    \binom{N}{k_1}
+    \binom{N-k_1}{k_2}
+    \cdots
+    \binom{N-\sum_{i=1}^{m-1}k_i}{k_m}
+    =
+    \frac{N!}{k_1!k_2!\cdots k_m!}.
+\end{equation}
+
+\subsection{Definition}
+
+The \emph{multinomial coefficient} is
+\begin{equation}
+    \boxed{
+    \binom{N}{k_1,k_2,\ldots,k_m}
+    =
+    \frac{N!}{k_1!k_2!\cdots k_m!}
+    =
+    \frac{N!}{\prod_{i=1}^{m}k_i!}
+    }.
+    \label{eq:multinomial-coefficient}
+\end{equation}
+For $m=2$, this reduces to the ordinary binomial coefficient:
+\begin{equation}
+    \binom{N}{k,N-k}=\binom{N}{k}.
+\end{equation}
+
+\section{Multinomial Theorem}
+
+The multinomial theorem generalizes the binomial theorem. For a nonnegative
+integer $N$,
+\begin{equation}
+    \boxed{
+    (x_1+\cdots+x_m)^N
+    =
+    \sum_{\substack{k_1,\ldots,k_m\geq 0\\
+    k_1+\cdots+k_m=N}}
+    \binom{N}{k_1,\ldots,k_m}
+    \prod_{i=1}^{m}x_i^{k_i}
+    }.
+    \label{eq:multinomial-theorem}
+\end{equation}
+Equivalently,
+\begin{equation}
+    \left(\sum_{i=1}^{m}x_i\right)^N
+    =
+    \sum_{\substack{k_1,\ldots,k_m\geq0\\
+    \sum_{i=1}^{m}k_i=N}}
+    \binom{N}{k_1,k_2,\ldots,k_m}
+    x_1^{k_1}x_2^{k_2}\cdots x_m^{k_m}.
+\end{equation}
+
+The theorem can be understood from the expansion of $N$ factors of
+$(x_1+\cdots+x_m)$. A term in which $x_i$ is selected $k_i$ times contributes
+the monomial $\prod_i x_i^{k_i}$, and the number of ways to choose the positions
+of those selections is the multinomial coefficient.
+
+\sourceissue{One note version records the right-hand side as
+$\sum_{i=1}^{m}x_i^n$. This is not the multinomial theorem as stated in the
+other versions and is likely a transcription error. The integrated notes use
+$(\sum_{i=1}^{m}x_i)^N$ and preserve this discrepancy here.}
+
+\begin{suppexample}
+Supplementary example. For $N=2$ and $m=3$,
+\[
+(x_1+x_2+x_3)^2
+=x_1^2+x_2^2+x_3^2+2x_1x_2+2x_1x_3+2x_2x_3.
+\]
+The coefficient $2$ in $2x_1x_2$ is
+\[
+\binom{2}{1,1,0}=\frac{2!}{1!1!0!}=2.
+\]
+\end{suppexample}
+
+\section{Multinomial Distribution}
+
+The multinomial distribution is a generalization of the binomial distribution.
+One recorded example is the roll of a die.
+
+Let
+\[
+    \mathbf{K}=(K_1,\ldots,K_m)
+    \sim
+    \operatorname{Multinomial}(N;\theta_1,\ldots,\theta_m),
+\]
+where $K_i$ counts how many observations fall in category $i$. The parameters
+satisfy
+\begin{equation}
+    \theta_i\geq0,
+    \qquad
+    \sum_{i=1}^{m}\theta_i=1.
+    \label{eq:theta-constraint}
+\end{equation}
+For a count vector $\mathbf{k}=(k_1,\ldots,k_m)$ with
+$k_i\in\mathbb{N}_0$ and $\sum_i k_i=N$, the probability mass function is
+\begin{equation}
+    \boxed{
+    P(K_1=k_1,\ldots,K_m=k_m\mid\boldsymbol{\theta})
+    =
+    \binom{N}{k_1,\ldots,k_m}
+    \prod_{i=1}^{m}\theta_i^{k_i}
+    }.
+    \label{eq:multinomial-pmf}
+\end{equation}
+Equivalently,
+\begin{equation}
+    p(\mathbf{k}\mid\boldsymbol{\theta})
+    =
+    \binom{N}{k_1,\ldots,k_m}
+    \prod_{i=1}^{m}\theta_i^{k_i}.
+\end{equation}
+
+\classcomment{I think he called it multinomial distribution.}
+
+The PMF is normalized by applying the multinomial theorem with
+$x_i=\theta_i$:
+\begin{align}
+    \sum_{\substack{k_1,\ldots,k_m\geq0\\
+    \sum_i k_i=N}}
+    \binom{N}{k_1,\ldots,k_m}
+    \prod_{i=1}^{m}\theta_i^{k_i}
+    &=
+    \left(\sum_{i=1}^{m}\theta_i\right)^N \\
+    &=1^N=1.
+\end{align}
+
+\begin{suppexample}
+Supplementary example. If a die is rolled $N=3$ times and we only record the
+counts of faces $1,\ldots,6$, then the probability of observing one $1$, two
+$2$s, and zero of every other face is
+\[
+\binom{3}{1,2,0,0,0,0}
+\left(\frac16\right)^1
+\left(\frac16\right)^2
+=3\left(\frac16\right)^3.
+\]
+\end{suppexample}
+
+\sourceissue{One source writes a formula resembling
+$M(x_{ik}\mid\theta)=M(x_1,\ldots,x_k)\prod_i\theta_i^{x_{ik}}$. This appears
+to omit the multinomial coefficient or to use an unclear notation for it. The
+standard integrated expression is given in \eqref{eq:multinomial-pmf}.}
+
+\section{Bayes' Theorem and Priors}
+
+Bayes' theorem is
+\begin{equation}
+    \boxed{
+    P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}
+    }.
+\end{equation}
+In parameter notation,
+\begin{equation}
+    p(\theta\mid x)
+    =
+    \frac{p(x\mid\theta)p(\theta)}{p(x)}.
+    \label{eq:bayes-parameter}
+\end{equation}
+The denominator
+\[
+    p(x)
+\]
+is the evidence or marginal likelihood. It is often denoted by $Z$:
+\begin{equation}
+    Z=p(x).
+\end{equation}
+For a continuous parameter $\theta$,
+\begin{equation}
+    Z
+    =
+    p(x)
+    =
+    \int p(x\mid\theta)p(\theta)\,d\theta.
+\end{equation}
+Thus,
+\begin{equation}
+    p(\theta\mid x)
+    =
+    \frac{p(x\mid\theta)p(\theta)}{Z}.
+\end{equation}
+
+One source records this material under the heading \emph{conjugate priors}.
+The idea is that, when possible, one chooses a prior family such that the
+posterior remains in the same family after observing data. This makes Bayesian
+updating analytically tractable because the update changes parameters rather
+than changing the functional form of the distribution.
+
+If there is no strong prior information, one possible modeling choice is to
+use a uniform prior. For a continuous uniform distribution on $[a,b]$,
+\begin{equation}
+    U(a,b):
+    \qquad
+    f(x)=
+    \begin{cases}
+        \dfrac{1}{b-a}, & a\leq x\leq b,\\[5pt]
+        0, & \text{otherwise}.
+    \end{cases}
+\end{equation}
+
+\classcomment{If we do not have a prior, we assume uniformly.}
+
+\sourceissue{One source includes a parenthetical note after ``uniformly'' that
+seems to question whether the lecturer said ``non-informative'' or something
+similar. The integrated notes preserve the modeling idea but do not treat
+uniform priors as uniquely non-informative.}
+
+\begin{supplementary}
+A uniform prior can look ``uninformative'' in one parametrization but not in
+another. For example, a prior that is uniform in $\theta$ is generally not
+uniform in a transformed parameter such as $\log\theta$. This is why the notes
+frame uniformity as a possible modeling choice rather than an automatic rule.
+\end{supplementary}
+
+\section{Gamma Distribution from Waiting Times}
+
+The Gamma distribution appears in the notes as a distribution used to describe
+random variables, especially positive quantities such as waiting times.
+
+Let
+\begin{itemize}
+    \item $W$ be a random variable representing waiting time;
+    \item $w$ be a realized value of the waiting time;
+    \item $\lambda>0$ be a rate, describing the frequency of a certain event.
+\end{itemize}
+One source records the interpretation that $\lambda w$ represents the expected
+number of events in an interval of length $w$.
+
+\classcomment{An example was mentioned about something random and how it is
+measured, such as how much it rained.}
+
+\subsection{Waiting time until the \texorpdfstring{$\alpha$}{alpha}-th event}
+
+For a Poisson process with rate $\lambda$, suppose $W$ is the waiting time
+until the $\alpha$-th event, where $\alpha$ is initially a positive integer.
+The event $W>w$ means that at most $\alpha-1$ events have occurred by time
+$w$. Since the number of events by time $w$ has a Poisson distribution with
+parameter $\lambda w$,
+\begin{equation}
+    P(W>w)
+    =
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k e^{-\lambda w}}{k!}.
+\end{equation}
+Therefore,
+\begin{equation}
+    F_W(w)
+    =
+    P(W\leq w)
+    =
+    1-P(W>w)
+    =
+    1-
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k e^{-\lambda w}}{k!},
+    \qquad w\geq0.
+    \label{eq:gamma-cdf}
+\end{equation}
+
+\subsection{Differentiating the CDF}
+
+Starting from
+\[
+    F_W(w)
+    =
+    1-
+    e^{-\lambda w}
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k}{k!},
+\]
+differentiate to obtain $f_W(w)=F_W'(w)$. Using the product rule,
+\begin{align}
+    F_W'(w)
+    &=
+    \lambda e^{-\lambda w}
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k}{k!}
+    -
+    e^{-\lambda w}
+    \sum_{k=1}^{\alpha-1}
+    \frac{k\lambda(\lambda w)^{k-1}}{k!} \\
+    &=
+    \lambda e^{-\lambda w}
+    \left[
+    \sum_{k=0}^{\alpha-1}
+    \frac{(\lambda w)^k}{k!}
+    -
+    \sum_{k=1}^{\alpha-1}
+    \frac{(\lambda w)^{k-1}}{(k-1)!}
+    \right].
+\end{align}
+The sums telescope, leaving
+\begin{equation}
+    f_W(w)
+    =
+    \lambda e^{-\lambda w}
+    \frac{(\lambda w)^{\alpha-1}}{(\alpha-1)!}
+    =
+    \frac{\lambda^\alpha w^{\alpha-1}e^{-\lambda w}}{(\alpha-1)!}.
+    \label{eq:gamma-density-integer}
+\end{equation}
+
+\subsection{Gamma function and Gamma density}
+
+The Gamma function generalizes the factorial:
+\begin{equation}
+    \Gamma(\alpha)
+    =
+    \int_0^\infty t^{\alpha-1}e^{-t}\,dt.
+\end{equation}
+For positive integer $\alpha$,
+\begin{equation}
+    \Gamma(\alpha)=(\alpha-1)!.
+\end{equation}
+Thus, for integer $\alpha$ the density in \eqref{eq:gamma-density-integer}
+can be written as
+\begin{equation}
+    f_W(w\mid\alpha,\lambda)
+    =
+    \frac{\lambda^\alpha}{\Gamma(\alpha)}
+    w^{\alpha-1}e^{-\lambda w},
+    \qquad w\geq0.
+    \label{eq:gamma-rate}
+\end{equation}
+This is the Erlang distribution, which is the integer-shape case of the Gamma
+distribution.
+
+The notes then generalize from integer $\alpha$ to real $\alpha>0$. Using the
+scale parameter
+\begin{equation}
+    \boxed{\lambda=\frac{1}{\theta}},
+\end{equation}
+the same density becomes
+\begin{align}
+    f_W(w\mid\alpha,\theta)
+    &=
+    \frac{\left(\frac{w}{\theta}\right)^{\alpha-1}}{\Gamma(\alpha)}
+    \cdot
+    \frac{1}{\theta}
+    e^{-w/\theta} \\
+    &=
+    \frac{1}{\Gamma(\alpha)\theta^\alpha}
+    w^{\alpha-1}e^{-w/\theta},
+    \qquad w\geq0.
+    \label{eq:gamma-scale}
+\end{align}
+
+The Gamma distribution describes waiting times. In the waiting-time example,
+Bayes' theorem can be written as
+\begin{equation}
+    p(\theta\mid w)
+    =
+    \frac{p(w\mid\theta)p(\theta)}{p(w)}.
+\end{equation}
+One version also records a formula of the form
+\begin{equation}
+    P(x\mid k)
+    =
+    \frac{P(k\mid x)P(x)}{Z}
+    =
+    \frac{P(k\mid w,\theta)P(w\mid\theta)}{Z}.
+\end{equation}
+
+\sourceissue{The last displayed Bayesian expression mixes the variables
+$x,k,w,\theta$ in a way that is not fully clear from the notes. It is preserved
+as an ambiguous recorded formula rather than used as a definitive model.}
+
+\begin{supplementary}
+The rate-scale relationship is useful for checking units. If $w$ is measured
+in time, then $\lambda$ has units of inverse time and $\theta=1/\lambda$ has
+units of time. This is why the exponential factors $e^{-\lambda w}$ and
+$e^{-w/\theta}$ are dimensionless.
+\end{supplementary}
+
+\begin{suppexample}
+Supplementary example. If $\alpha=2$ and $\lambda=3$, then
+\[
+f(w\mid 2,3)=\frac{3^2}{\Gamma(2)}we^{-3w}=9we^{-3w},
+\qquad w\geq0,
+\]
+because $\Gamma(2)=1!=1$. In scale form, $\theta=1/3$, and
+\[
+\frac{1}{\Gamma(2)\theta^2}we^{-w/\theta}=9we^{-3w}.
+\]
+\end{suppexample}
+
+\sourceissue{One note states ``$\alpha$ is a real number'' immediately after a
+derivation that uses a finite Poisson sum up to $\alpha-1$ and factorials.
+The integrated notes interpret this as: the derivation first establishes the
+integer-shape Erlang case, and the Gamma function then extends the density to
+real $\alpha>0$.}
+
+\sourceissue{One source contains a handwritten comment recorded approximately
+as ``I miss a number a lot and I cannot write it down in time.'' No additional
+mathematical content could be reconstructed from that comment.}
+
+\section{Multivariate Gaussian Distribution}
+
+The $N$-dimensional, or $d$-dimensional, Gaussian distribution is
+\begin{equation}
+    \boxed{
+    \mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\Sigma})
+    =
+    \frac{1}{(2\pi)^{d/2}|\boldsymbol{\Sigma}|^{1/2}}
+    \exp\left[
+    -\frac{1}{2}
+    (\mathbf{x}-\boldsymbol{\mu})^{T}
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu})
+    \right]
+    }.
+    \label{eq:multivariate-gaussian}
+\end{equation}
+Here $\mathbf{x}$ and $\boldsymbol{\mu}$ are vectors, and
+$\boldsymbol{\Sigma}$ is the covariance matrix. For a nonsingular multivariate
+Gaussian, $\boldsymbol{\Sigma}$ is symmetric positive definite.
+
+For a random variable $X$,
+\begin{equation}
+    \operatorname{Var}(X)
+    =
+    E[X^2]-E[X]^2.
+\end{equation}
+Covariance generalizes variance. One note records it as a measure of how
+independent two variables are from each other.
+
+\begin{supplementary}
+More precisely, covariance measures linear co-variation. If
+$\operatorname{Cov}(X,Y)=0$, the variables are uncorrelated, but they are not
+necessarily independent unless extra assumptions are made, such as joint
+Gaussianity.
+\end{supplementary}
+
+\section{Eigenvalue Decomposition of the Covariance Matrix}
+
+Let $\mathbf{u}_i$ be an eigenvector of $\boldsymbol{\Sigma}$ with eigenvalue
+$\lambda_i$:
+\begin{equation}
+    \boldsymbol{\Sigma}\mathbf{u}_i
+    =
+    \lambda_i\mathbf{u}_i,
+    \qquad
+    \lambda_i\in\mathbb{R}.
+\end{equation}
+Because $\boldsymbol{\Sigma}$ is symmetric, the eigenvectors can be chosen
+orthonormal:
+\begin{equation}
+    \mathbf{u}_i^T\mathbf{u}_j=\delta_{ij}.
+\end{equation}
+For a positive-definite covariance matrix,
+\begin{equation}
+    \lambda_i>0.
+\end{equation}
+
+\sourceissue{One source uses $\mu_i$ for eigenvectors and writes
+$\Sigma\mu_i=\lambda_i\mu_i$. Since $\mu$ is also used for the Gaussian mean,
+the integrated notes use $\mathbf{u}_i$ for eigenvectors to avoid ambiguity.}
+
+The eigendecomposition of $\boldsymbol{\Sigma}$ is
+\begin{equation}
+    \boldsymbol{\Sigma}
+    =
+    \sum_{i=1}^{d}
+    \lambda_i\mathbf{u}_i\mathbf{u}_i^T.
+    \label{eq:sigma-eigendecomposition}
+\end{equation}
+Assuming $\lambda_i\neq0$, the inverse is
+\begin{equation}
+    \boldsymbol{\Sigma}^{-1}
+    =
+    \sum_{i=1}^{d}
+    \frac{1}{\lambda_i}
+    \mathbf{u}_i\mathbf{u}_i^T.
+    \label{eq:sigma-inverse-eigendecomposition}
+\end{equation}
+The determinant is the product of the eigenvalues:
+\begin{equation}
+    |\boldsymbol{\Sigma}|
+    =
+    \prod_{i=1}^{d}\lambda_i.
+\end{equation}
+
+\begin{supplementary}
+The eigendecomposition rotates the coordinate system into the principal
+directions of the covariance matrix. In those directions, the covariance
+matrix acts like a diagonal matrix whose entries are the eigenvalues.
+\end{supplementary}
+
+\section{Quadratic Form in the Gaussian Exponent}
+
+Define the projection of $\mathbf{x}-\boldsymbol{\mu}$ onto the eigenvector
+$\mathbf{u}_i$ as
+\begin{equation}
+    y_i
+    =
+    \mathbf{u}_i^T(\mathbf{x}-\boldsymbol{\mu})
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^T\mathbf{u}_i.
+    \label{eq:eigen-coordinate}
+\end{equation}
+Using \eqref{eq:sigma-inverse-eigendecomposition}, the quadratic term in the
+multivariate Gaussian can be rewritten as
+\begin{align}
+    &(\mathbf{x}-\boldsymbol{\mu})^T
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu}) \nonumber\\
+    &\quad =
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \left(
+    \sum_{i=1}^{d}
+    \frac{1}{\lambda_i}
+    \mathbf{u}_i\mathbf{u}_i^T
+    \right)
+    (\mathbf{x}-\boldsymbol{\mu}) \\
+    &\quad =
+    \sum_{i=1}^{d}
+    \frac{1}{\lambda_i}
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \mathbf{u}_i\mathbf{u}_i^T
+    (\mathbf{x}-\boldsymbol{\mu}) \\
+    &\quad =
+    \sum_{i=1}^{d}
+    \frac{1}{\lambda_i}
+    \left[
+    \mathbf{u}_i^T(\mathbf{x}-\boldsymbol{\mu})
+    \right]^2 \\
+    &\quad =
+    \sum_{i=1}^{d}
+    \frac{y_i^2}{\lambda_i}.
+    \label{eq:quadratic-eigenbasis}
+\end{align}
+Thus, the Gaussian exponent can be expressed as
+\begin{equation}
+    -\frac{1}{2}
+    \sum_{i=1}^{d}
+    \frac{y_i^2}{\lambda_i}.
+\end{equation}
+
+This quadratic form is the squared Mahalanobis distance:
+\begin{equation}
+    d_M^2(\mathbf{x},\boldsymbol{\mu})
+    =
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu}),
+\end{equation}
+and therefore
+\begin{equation}
+    d_M(\mathbf{x},\boldsymbol{\mu})
+    =
+    \sqrt{
+    (\mathbf{x}-\boldsymbol{\mu})^T
+    \boldsymbol{\Sigma}^{-1}
+    (\mathbf{x}-\boldsymbol{\mu})
+    }.
+\end{equation}
+
+Constant-density contours satisfy
+\begin{equation}
+    \sum_{i=1}^{d}\frac{y_i^2}{\lambda_i}=c.
+\end{equation}
+They are ellipsoids centered at $\boldsymbol{\mu}$, with principal directions
+$\mathbf{u}_i$ and semi-axis lengths proportional to $\sqrt{\lambda_i}$.
+Larger eigenvalues correspond to directions of greater variance, while the
+precision matrix $\boldsymbol{\Sigma}^{-1}$ weights those directions less in
+the exponent.
+
+\begin{suppexample}
+Supplementary example. If
+\[
+\boldsymbol{\Sigma}=
+\begin{pmatrix}
+4&0\\
+0&1
+\end{pmatrix},
+\]
+then the eigenvectors are the coordinate axes and the eigenvalues are $4$ and
+$1$. The quadratic form is
+\[
+(\mathbf{x}-\boldsymbol{\mu})^T
+\boldsymbol{\Sigma}^{-1}
+(\mathbf{x}-\boldsymbol{\mu})
+=
+\frac{(x_1-\mu_1)^2}{4}
++(x_2-\mu_2)^2.
+\]
+The contours are ellipses wider in the first coordinate direction.
+\end{suppexample}
+
+\section{Conditional Gaussian Distribution}
+
+One source begins a final topic:
+
+\begin{quote}
+If we have a set of random variables which follow multivariate Gaussian
+distribution, \ldots{} Conditional Gaussian Distribution, partition covariance
+matrix.
+\end{quote}
+
+\sourceissue{The available notes do not include the formulas for the
+conditional Gaussian distribution or the partitioned covariance matrix. This
+topic is therefore recorded as an incomplete pointer rather than reconstructed
+from outside material.}
+
+\begin{supplementary}
+The mention suggests that the next step would likely involve splitting a
+joint Gaussian vector into blocks and studying the conditional distribution of
+one block given another. The actual conditional mean and covariance formulas
+are not included here because they were not present in the available class
+notes.
+\end{supplementary}
+
+\end{document}

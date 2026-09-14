@@ -1,0 +1,765 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+
+\geometry{margin=2.35cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em,leftmargin=2em}
+\setlist[enumerate]{topsep=0.25em,itemsep=0.25em,leftmargin=2em}
+
+\definecolor{StudyBlue}{RGB}{0,70,165}
+\definecolor{StudyGreen}{RGB}{0,95,55}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=StudyBlue,citecolor=black}
+
+\newcommand{\supp}[1]{{\color{StudyBlue}#1}}
+\newcommand{\exampletext}[1]{{\color{StudyGreen}#1}}
+\newcommand{\sourceissue}[1]{\par\smallskip\noindent\textbf{Source issue / ambiguity.} #1\par\smallskip}
+\newcommand{\classcomment}[1]{\par\smallskip\noindent\textit{Recorded class comment: ``#1''}\par\smallskip}
+
+\newenvironment{supplementary}
+{\begin{tcolorbox}[colback=white,colframe=StudyBlue,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyBlue}\textbf{Supplementary explanation.} }
+{\end{tcolorbox}}
+
+\newenvironment{suppexample}
+{\begin{tcolorbox}[colback=white,colframe=StudyGreen,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyGreen}\textbf{Supplementary example.} }
+{\end{tcolorbox}}
+
+\title{Probabilistic Machine Learning --- Class 05\\Integrated Study Notes}
+\author{}
+\date{28 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.8pt,arc=1mm]
+\textbf{Legend and provenance}
+\begin{itemize}
+    \item \textbf{Black:} material derived from the original class notes, including translated material, merged duplicated passages, original examples, comments, derivations, and source-side caveats.
+    \item \supp{\textbf{Blue:} supplementary conceptual explanations added afterward for study purposes.}
+    \item \exampletext{\textbf{Dark green:} supplementary examples added afterward for study purposes.}
+\end{itemize}
+\textbf{The blue and dark-green material was not present in the original notes and should not be attributed to the lecturer or to the original note-takers.}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+\section{Context of the Class}
+
+The available notes for this class develop two connected Bayesian inference
+examples. First, they estimate the unknown mean of a one-dimensional Gaussian
+distribution when the variance is known and the prior over the mean is also
+Gaussian. Second, they extend the same conjugate-prior logic to Bayesian
+linear regression, where the unknown parameters are the weights of a linear
+model.
+
+The notes also record general modeling comments: the central value of a
+Gaussian coincides with its expected value, model fitting means adjusting a
+mathematical model to data, and probabilistic machine learning can be organized
+as
+\[
+    \text{Data}
+    \longrightarrow
+    \text{Likelihood}
+    \longrightarrow
+    \text{Prior}
+    \longrightarrow
+    \text{Bayes' theorem}
+    \longrightarrow
+    \text{Posterior}.
+\]
+
+\section{Bayesian Estimation of the Mean of a Gaussian}
+
+Suppose we have observations
+\[
+    \mathbf{x}=(x_1,x_2,\ldots,x_N),
+\]
+assumed independent and identically distributed according to a Gaussian
+distribution with unknown mean $\mu$ and known variance $\sigma^2$:
+\[
+    x_i\mid\mu\sim\mathcal{N}(\mu,\sigma^2).
+\]
+The objective is to infer the central value $\mu$ from the observed data.
+
+There are different possible ways to estimate a central value, including the
+expected value of a distribution and the median of a distribution. For a
+Gaussian distribution, the expected value coincides with the mean:
+\[
+    \mathbb{E}[X]=\int x\,p(x)\,dx=\mu.
+\]
+
+\subsection{Likelihood}
+
+By conditional independence given $\mu$,
+\[
+    p(\mathbf{x}\mid\mu)
+    =
+    p(x_1,x_2,\ldots,x_N\mid\mu)
+    =
+    \prod_{i=1}^{N}p(x_i\mid\mu).
+\]
+For each observation,
+\[
+    p(x_i\mid\mu)
+    =
+    \frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp\left(
+    -\frac{(x_i-\mu)^2}{2\sigma^2}
+    \right).
+\]
+Therefore,
+\begin{equation}
+    p(\mathbf{x}\mid\mu)
+    =
+    \frac{1}{(2\pi\sigma^2)^{N/2}}
+    \exp\left(
+    -\frac{1}{2\sigma^2}
+    \sum_{i=1}^{N}(x_i-\mu)^2
+    \right).
+    \label{eq:gaussian-mean-likelihood}
+\end{equation}
+
+\sourceissue{One source writes the Gaussian normalizing factor in a way that
+drops a square from $\sigma^2$. The integrated notes use the variance
+notation consistently: a Gaussian with variance $\sigma^2$ has normalizing
+factor $(2\pi\sigma^2)^{-1/2}$ for each observation.}
+
+\subsection{Gaussian prior}
+
+In the Bayesian approach, prior information about the possible value of $\mu$
+is encoded in a prior distribution. The class uses a Gaussian prior:
+\[
+    \mu\sim\mathcal{N}(\mu_0,\sigma_0^2),
+\]
+so
+\begin{equation}
+    p(\mu)
+    =
+    \frac{1}{\sqrt{2\pi\sigma_0^2}}
+    \exp\left[
+    -\frac{(\mu-\mu_0)^2}{2\sigma_0^2}
+    \right].
+    \label{eq:gaussian-mean-prior}
+\end{equation}
+Here $\mu_0$ is the prior estimate of the mean, and $\sigma_0^2$ is the
+uncertainty associated with this prior estimate. These are hyperparameters of
+the prior.
+
+\sourceissue{One source writes the prior exponent with $\sigma^2$ in the
+denominator instead of $\sigma_0^2$. The surrounding derivation and all other
+versions indicate that the prior variance should be $\sigma_0^2$.}
+
+\begin{supplementary}
+The Gaussian prior is conjugate to the Gaussian likelihood for the unknown
+mean when the observation variance is known. Conjugacy means that the
+posterior distribution belongs to the same family as the prior; here,
+Gaussian likelihood times Gaussian prior gives a Gaussian posterior in $\mu$.
+\end{supplementary}
+
+\subsection{Posterior by Bayes' theorem}
+
+Bayes' theorem gives
+\begin{equation}
+    p(\mu\mid\mathbf{x})
+    =
+    \frac{
+        p(\mathbf{x}\mid\mu)p(\mu)
+    }{
+        \displaystyle
+        \int_{-\infty}^{\infty}
+        p(\mathbf{x}\mid\mu)p(\mu)\,d\mu
+    }.
+    \label{eq:posterior-mean-bayes}
+\end{equation}
+The denominator is the evidence or normalization factor:
+\[
+    p(\mathbf{x})
+    =
+    \int_{-\infty}^{\infty}
+    p(\mathbf{x}\mid\mu)p(\mu)\,d\mu.
+\]
+
+\classcomment{This is not always integrable.}
+
+Since the denominator does not depend on $\mu$, we may identify the posterior
+kernel by writing
+\[
+    p(\mu\mid\mathbf{x})
+    \propto
+    p(\mathbf{x}\mid\mu)p(\mu).
+\]
+Substituting the likelihood and prior and ignoring multiplicative constants
+that do not affect the dependence on $\mu$,
+\begin{equation}
+    p(\mu\mid\mathbf{x})
+    \propto
+    \exp\left[
+    -\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i-\mu)^2
+    -
+    \frac{1}{2\sigma_0^2}(\mu-\mu_0)^2
+    \right].
+    \label{eq:posterior-mean-kernel}
+\end{equation}
+If the posterior is Gaussian, its exponent must be expressible in the form
+\[
+    -\frac{1}{2\sigma_N^2}(\mu-\mu_N)^2.
+\]
+
+\section{Completing the Square for the Posterior Mean}
+
+Expand the squared terms:
+\[
+    (x_i-\mu)^2=x_i^2-2x_i\mu+\mu^2,
+    \qquad
+    (\mu-\mu_0)^2=\mu^2-2\mu\mu_0+\mu_0^2.
+\]
+The exponent in \eqref{eq:posterior-mean-kernel} becomes
+\begin{align}
+    &-\frac{1}{2\sigma^2}
+    \sum_{i=1}^{N}
+    (x_i^2-2x_i\mu+\mu^2)
+    -
+    \frac{1}{2\sigma_0^2}
+    (\mu^2-2\mu\mu_0+\mu_0^2)
+    \nonumber\\
+    &=
+    -\frac{1}{2\sigma^2}\sum_{i=1}^{N}x_i^2
+    +
+    \frac{\mu}{\sigma^2}\sum_{i=1}^{N}x_i
+    -
+    \frac{N\mu^2}{2\sigma^2}
+    -
+    \frac{\mu^2}{2\sigma_0^2}
+    +
+    \frac{\mu\mu_0}{\sigma_0^2}
+    -
+    \frac{\mu_0^2}{2\sigma_0^2}.
+    \label{eq:posterior-mean-expanded}
+\end{align}
+Terms independent of $\mu$ are absorbed into the normalization constant. The
+$\mu$-dependent part is
+\begin{equation}
+    -\frac{1}{2}
+    \left(
+    \frac{N}{\sigma^2}
+    +
+    \frac{1}{\sigma_0^2}
+    \right)\mu^2
+    +
+    \left(
+    \frac{1}{\sigma^2}\sum_{i=1}^{N}x_i
+    +
+    \frac{\mu_0}{\sigma_0^2}
+    \right)\mu.
+    \label{eq:posterior-mean-collected}
+\end{equation}
+Now compare this with
+\begin{equation}
+    -\frac{1}{2\sigma_N^2}(\mu-\mu_N)^2
+    =
+    -\frac{\mu^2}{2\sigma_N^2}
+    +
+    \frac{\mu\mu_N}{\sigma_N^2}
+    -
+    \frac{\mu_N^2}{2\sigma_N^2}.
+    \label{eq:posterior-mean-target}
+\end{equation}
+Matching the coefficient of $\mu^2$ gives the posterior precision:
+\begin{equation}
+    \boxed{
+    \frac{1}{\sigma_N^2}
+    =
+    \frac{N}{\sigma^2}
+    +
+    \frac{1}{\sigma_0^2}
+    }.
+    \label{eq:posterior-mean-precision}
+\end{equation}
+Thus,
+\begin{equation}
+    \boxed{
+    \sigma_N^2
+    =
+    \left(
+    \frac{N}{\sigma^2}
+    +
+    \frac{1}{\sigma_0^2}
+    \right)^{-1}
+    =
+    \frac{\sigma^2\sigma_0^2}{\sigma^2+N\sigma_0^2}
+    }.
+    \label{eq:posterior-mean-variance}
+\end{equation}
+Matching the coefficient of $\mu$ gives
+\begin{equation}
+    \frac{\mu_N}{\sigma_N^2}
+    =
+    \frac{\mu_0}{\sigma_0^2}
+    +
+    \frac{1}{\sigma^2}\sum_{i=1}^{N}x_i.
+    \label{eq:posterior-mean-linear-match}
+\end{equation}
+With the sample mean
+\[
+    \bar{x}
+    =
+    \frac{1}{N}\sum_{i=1}^{N}x_i,
+\]
+this becomes
+\[
+    \frac{\mu_N}{\sigma_N^2}
+    =
+    \frac{\mu_0}{\sigma_0^2}
+    +
+    \frac{N\bar{x}}{\sigma^2}.
+\]
+Therefore,
+\begin{equation}
+    \boxed{
+    \mu_N
+    =
+    \sigma_N^2
+    \left(
+    \frac{\mu_0}{\sigma_0^2}
+    +
+    \frac{N\bar{x}}{\sigma^2}
+    \right)
+    =
+    \frac{\mu_0\sigma^2+N\bar{x}\sigma_0^2}
+    {\sigma^2+N\sigma_0^2}
+    }.
+    \label{eq:posterior-mean}
+\end{equation}
+The posterior distribution is
+\begin{equation}
+    \boxed{
+    p(\mu\mid\mathbf{x})
+    =
+    \mathcal{N}(\mu\mid\mu_N,\sigma_N^2)
+    }.
+    \label{eq:posterior-mean-distribution}
+\end{equation}
+
+The posterior mean is a weighted average between the prior estimate $\mu_0$
+and the data estimate $\bar{x}$. The weights are controlled by precision:
+the posterior precision is the sum of the prior precision $1/\sigma_0^2$ and
+the data precision $N/\sigma^2$.
+
+\begin{supplementary}
+The formula behaves sensibly in limiting cases. If the prior variance
+$\sigma_0^2$ is very large, the prior is weak and $\mu_N$ moves toward
+$\bar{x}$. If the observation variance $\sigma^2$ is large, each data point is
+noisy and the prior receives relatively more weight.
+\end{supplementary}
+
+\begin{suppexample}
+Supplementary example. If $\mu_0=0$, $\sigma_0^2=4$, $\bar{x}=3$,
+$\sigma^2=1$, and $N=2$, then
+\[
+\mu_N=\frac{0\cdot 1+2\cdot 3\cdot 4}{1+2\cdot 4}
+=\frac{24}{9}=\frac{8}{3}.
+\]
+The posterior mean is closer to the sample mean than to the prior mean because
+the data precision $N/\sigma^2=2$ is larger than the prior precision
+$1/\sigma_0^2=1/4$.
+\end{suppexample}
+
+\section{From Gaussian Mean Estimation to Linear Regression}
+
+The same inference framework is then extended to linear regression. In the
+simplest one-dimensional form, a line is written as
+\[
+    y=a+bx+\varepsilon,
+\]
+where $\varepsilon$ is noise. The expected value of $y$ given $x$ is
+\[
+    \mu_y=\mathbb{E}[y\mid x]=a+bx.
+\]
+
+More generally, use a feature vector $\mathbf{x}$ and a weight vector
+$\mathbf{w}$:
+\[
+    f(\mathbf{x})=\mathbf{x}^T\mathbf{w}.
+\]
+For each observation,
+\begin{equation}
+    y_i
+    =
+    f(\mathbf{x}_i)+\varepsilon_i
+    =
+    \mathbf{x}_i^T\mathbf{w}+\varepsilon_i,
+    \qquad
+    \varepsilon_i\sim\mathcal{N}(0,\sigma_n^2).
+    \label{eq:linear-model}
+\end{equation}
+Here $\sigma_n^2$ denotes the observation-noise variance.
+
+\sourceissue{Some source notes use $\sigma_N^2$, $\sigma_n^2$, or nearby
+symbols for the linear-regression noise variance. The integrated notes use
+$\sigma_n^2$ for observation noise in regression, reserving $\sigma_N^2$ for
+the posterior variance of the scalar Gaussian-mean problem.}
+
+\classcomment{We want a model such as $y=a+bx$.}
+
+\classcomment{Learning in machine learning is just adjusting a model to the
+given data.}
+
+Model fitting, or model adjustment, is the process of determining parameters
+of a mathematical model from observed data. In a probabilistic formulation,
+this can be posed as maximizing a likelihood or, in the Bayesian setting,
+computing a posterior distribution over parameters.
+
+\section{Likelihood for Linear Regression}
+
+Suppose we have $N$ observations
+\[
+    \{(\mathbf{x}_i,y_i)\}_{i=1}^{N}.
+\]
+Assuming independent observation noises,
+\[
+    p(\mathbf{y}\mid X,\mathbf{w})
+    =
+    \prod_{i=1}^{N}
+    p(y_i\mid\mathbf{x}_i,\mathbf{w}).
+\]
+Each conditional observation distribution is Gaussian:
+\[
+    p(y_i\mid\mathbf{x}_i,\mathbf{w})
+    =
+    \frac{1}{\sqrt{2\pi}\sigma_n}
+    \exp\left[
+    -\frac{(y_i-\mathbf{x}_i^T\mathbf{w})^2}{2\sigma_n^2}
+    \right].
+\]
+Thus,
+\begin{equation}
+    p(\mathbf{y}\mid X,\mathbf{w})
+    =
+    \prod_{i=1}^{N}
+    \frac{1}{\sqrt{2\pi}\sigma_n}
+    \exp\left[
+    -\frac{(y_i-\mathbf{x}_i^T\mathbf{w})^2}{2\sigma_n^2}
+    \right].
+    \label{eq:linear-regression-product-likelihood}
+\end{equation}
+
+\subsection{Design matrix representation}
+
+Collect the feature vectors row-wise into the design matrix $X$ and the
+responses into $\mathbf{y}$. With two input coordinates and a bias column,
+one source records the example
+\[
+    \underbrace{
+    \begin{pmatrix}
+    x_{11} & x_{12} & 1\\
+    x_{21} & x_{22} & 1\\
+    x_{31} & x_{32} & 1
+    \end{pmatrix}}_{X}
+    \underbrace{
+    \begin{pmatrix}
+    a\\ b\\ c
+    \end{pmatrix}}_{\mathbf{w}}
+    =
+    \begin{pmatrix}
+    ax_{11}+bx_{12}+c\\
+    ax_{21}+bx_{22}+c\\
+    ax_{31}+bx_{32}+c
+    \end{pmatrix}
+    \approx
+    \underbrace{
+    \begin{pmatrix}
+    y_1\\ y_2\\ y_3
+    \end{pmatrix}}_{\mathbf{y}}.
+\]
+In compact form,
+\[
+    \mathbf{y}=X\mathbf{w}+\boldsymbol{\varepsilon},
+    \qquad
+    \boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2I).
+\]
+Therefore,
+\begin{equation}
+    \boxed{
+    p(\mathbf{y}\mid X,\mathbf{w})
+    =
+    \frac{1}{(2\pi\sigma_n^2)^{N/2}}
+    \exp\left[
+    -\frac{1}{2\sigma_n^2}
+    (\mathbf{y}-X\mathbf{w})^T(\mathbf{y}-X\mathbf{w})
+    \right]
+    }.
+    \label{eq:linear-regression-matrix-likelihood}
+\end{equation}
+Here $X\in\mathbb{R}^{N\times D}$, $\mathbf{w}\in\mathbb{R}^{D}$, and
+$\mathbf{y}\in\mathbb{R}^{N}$.
+
+\sourceissue{Several source expressions write $X^T\mathbf{w}$ in places where
+the row-wise design-matrix convention requires $X\mathbf{w}$. The integrated
+notes define the convention explicitly and use dimensionally consistent
+matrix products.}
+
+\begin{supplementary}
+The bias term in linear regression can be handled by adding a column of ones
+to the design matrix. Then the intercept becomes just another component of
+the weight vector, which is why the example above uses
+$\mathbf{w}=(a,b,c)^T$.
+\end{supplementary}
+
+\section{Bayesian Inference of the Weights}
+
+The quantity to infer is now the weight vector $\mathbf{w}$. By Bayes' theorem,
+\[
+    p(\mathbf{w}\mid\mathbf{y},X)
+    =
+    \frac{
+    p(\mathbf{y}\mid X,\mathbf{w})p(\mathbf{w})
+    }{
+    p(\mathbf{y}\mid X)
+    }
+    \propto
+    p(\mathbf{y}\mid X,\mathbf{w})p(\mathbf{w}).
+\]
+The prior over the weights is chosen to be a zero-mean Gaussian:
+\begin{equation}
+    p(\mathbf{w})
+    =
+    \mathcal{N}(\mathbf{w}\mid\mathbf{0},\Sigma_p)
+    =
+    \frac{1}{(2\pi)^{D/2}|\Sigma_p|^{1/2}}
+    \exp\left[
+    -\frac{1}{2}\mathbf{w}^T\Sigma_p^{-1}\mathbf{w}
+    \right].
+    \label{eq:weight-prior}
+\end{equation}
+One source describes this as assuming the central value is $0$ and the
+variance is $\Sigma_p$; prior knowledge says that the correlated value, or
+weight vector, is centered at $0$, and the data update that knowledge.
+
+Combining likelihood and prior,
+\begin{align}
+    p(\mathbf{w}\mid\mathbf{y},X)
+    &\propto
+    \exp\left[
+    -\frac{1}{2\sigma_n^2}
+    (\mathbf{y}-X\mathbf{w})^T
+    (\mathbf{y}-X\mathbf{w})
+    -
+    \frac{1}{2}\mathbf{w}^T\Sigma_p^{-1}\mathbf{w}
+    \right].
+    \label{eq:weight-posterior-kernel}
+\end{align}
+
+\subsection{Expanding the quadratic term}
+
+The matrix quadratic term expands as
+\begin{align}
+    (\mathbf{y}-X\mathbf{w})^T(\mathbf{y}-X\mathbf{w})
+    &=
+    \mathbf{y}^T\mathbf{y}
+    -
+    \mathbf{y}^TX\mathbf{w}
+    -
+    \mathbf{w}^TX^T\mathbf{y}
+    +
+    \mathbf{w}^TX^TX\mathbf{w}.
+    \label{eq:regression-quadratic-expanded}
+\end{align}
+Since $\mathbf{y}^TX\mathbf{w}$ is a scalar,
+\[
+    \mathbf{y}^TX\mathbf{w}
+    =
+    \mathbf{w}^TX^T\mathbf{y}.
+\]
+Therefore,
+\begin{equation}
+    \boxed{
+    (\mathbf{y}-X\mathbf{w})^T(\mathbf{y}-X\mathbf{w})
+    =
+    \mathbf{y}^T\mathbf{y}
+    -
+    2\mathbf{w}^TX^T\mathbf{y}
+    +
+    \mathbf{w}^TX^TX\mathbf{w}
+    }.
+    \label{eq:regression-quadratic-simplified}
+\end{equation}
+
+\sourceissue{Some source notes expand the quadratic term with expressions
+such as $\mathbf{w}^TXX^T\mathbf{w}$. Under the convention
+$X\in\mathbb{R}^{N\times D}$, the correct quadratic term is
+$\mathbf{w}^TX^TX\mathbf{w}$.}
+
+Dropped terms independent of $\mathbf{w}$ are absorbed into the normalization.
+The $\mathbf{w}$-dependent exponent is
+\begin{equation}
+    -\frac{1}{2}
+    \mathbf{w}^T
+    \left(
+    \frac{X^TX}{\sigma_n^2}
+    +
+    \Sigma_p^{-1}
+    \right)
+    \mathbf{w}
+    +
+    \mathbf{w}^T
+    \frac{X^T\mathbf{y}}{\sigma_n^2}.
+    \label{eq:weight-posterior-collected}
+\end{equation}
+
+\subsection{Completing the square}
+
+To identify the posterior as a Gaussian, write
+\[
+    p(\mathbf{w}\mid\mathbf{y},X)
+    \propto
+    \exp\left[
+    -\frac{1}{2}
+    (\mathbf{w}-\mathbf{w}_N)^T
+    \Lambda_N
+    (\mathbf{w}-\mathbf{w}_N)
+    \right],
+\]
+where $\Lambda_N$ is the posterior precision matrix. Comparing with
+\eqref{eq:weight-posterior-collected}, define
+\begin{equation}
+    \boxed{
+    \Lambda_N
+    =
+    \Sigma_p^{-1}
+    +
+    \frac{1}{\sigma_n^2}X^TX
+    }.
+    \label{eq:weight-posterior-precision}
+\end{equation}
+The posterior covariance is the inverse precision:
+\begin{equation}
+    \boxed{
+    \Sigma_N
+    =
+    \Lambda_N^{-1}
+    =
+    \left(
+    \Sigma_p^{-1}
+    +
+    \frac{1}{\sigma_n^2}X^TX
+    \right)^{-1}
+    }.
+    \label{eq:weight-posterior-covariance}
+\end{equation}
+The posterior mean is chosen so that the linear term matches:
+\[
+    \Lambda_N\mathbf{w}_N
+    =
+    \frac{1}{\sigma_n^2}X^T\mathbf{y}.
+\]
+Thus,
+\begin{equation}
+    \boxed{
+    \mathbf{w}_N
+    =
+    \frac{1}{\sigma_n^2}\Sigma_NX^T\mathbf{y}
+    }.
+    \label{eq:weight-posterior-mean}
+\end{equation}
+The posterior distribution of the weights is therefore
+\begin{equation}
+    \boxed{
+    p(\mathbf{w}\mid\mathbf{y},X)
+    =
+    \mathcal{N}(\mathbf{w}\mid\mathbf{w}_N,\Sigma_N)
+    }.
+    \label{eq:weight-posterior}
+\end{equation}
+
+\begin{supplementary}
+This result is the multivariate analogue of the scalar Gaussian-mean update.
+In the scalar case, precisions add:
+$\sigma_N^{-2}=\sigma_0^{-2}+N\sigma^{-2}$. In linear regression, matrices
+play the same role:
+$\Sigma_N^{-1}=\Sigma_p^{-1}+\sigma_n^{-2}X^TX$.
+\end{supplementary}
+
+\begin{suppexample}
+Supplementary example. If the prior covariance is isotropic,
+$\Sigma_p=\alpha^{-1}I$, then
+\[
+\Sigma_N^{-1}=\alpha I+\frac{1}{\sigma_n^2}X^TX.
+\]
+Large $\alpha$ means small prior variance, so the prior strongly shrinks
+weights toward zero. Large $\sigma_n^2$ means noisy observations, so the data
+term receives less weight.
+\end{suppexample}
+
+\section{Study Summary}
+
+For the Gaussian-mean problem,
+\[
+    x_i\mid\mu\sim\mathcal{N}(\mu,\sigma^2),
+    \qquad
+    \mu\sim\mathcal{N}(\mu_0,\sigma_0^2),
+\]
+and the posterior is
+\[
+    \mu\mid\mathbf{x}
+    \sim
+    \mathcal{N}(\mu_N,\sigma_N^2),
+\]
+with
+\[
+    \sigma_N^2
+    =
+    \left(
+    \frac{N}{\sigma^2}
+    +
+    \frac{1}{\sigma_0^2}
+    \right)^{-1},
+    \qquad
+    \mu_N
+    =
+    \frac{\mu_0\sigma^2+N\bar{x}\sigma_0^2}
+    {\sigma^2+N\sigma_0^2}.
+\]
+
+For Bayesian linear regression,
+\[
+    \mathbf{y}=X\mathbf{w}+\boldsymbol{\varepsilon},
+    \qquad
+    \boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2I),
+    \qquad
+    \mathbf{w}\sim\mathcal{N}(\mathbf{0},\Sigma_p),
+\]
+and the posterior is
+\[
+    \mathbf{w}\mid\mathbf{y},X
+    \sim
+    \mathcal{N}(\mathbf{w}_N,\Sigma_N),
+\]
+with
+\[
+    \Sigma_N
+    =
+    \left(
+    \Sigma_p^{-1}
+    +
+    \frac{1}{\sigma_n^2}X^TX
+    \right)^{-1},
+    \qquad
+    \mathbf{w}_N
+    =
+    \frac{1}{\sigma_n^2}\Sigma_NX^T\mathbf{y}.
+\]
+
+\end{document}

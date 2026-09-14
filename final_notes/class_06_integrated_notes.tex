@@ -1,0 +1,673 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+\usepackage{cancel}
+
+\geometry{margin=2.35cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em,leftmargin=2em}
+\setlist[enumerate]{topsep=0.25em,itemsep=0.25em,leftmargin=2em}
+
+\definecolor{StudyBlue}{RGB}{0,70,165}
+\definecolor{StudyGreen}{RGB}{0,95,55}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=StudyBlue,citecolor=black}
+
+\newcommand{\supp}[1]{{\color{StudyBlue}#1}}
+\newcommand{\exampletext}[1]{{\color{StudyGreen}#1}}
+\newcommand{\sourceissue}[1]{\par\smallskip\noindent\textbf{Source issue / ambiguity.} #1\par\smallskip}
+\newcommand{\classcomment}[1]{\par\smallskip\noindent\textit{Recorded class comment: ``#1''}\par\smallskip}
+
+\newenvironment{supplementary}
+{\begin{tcolorbox}[colback=white,colframe=StudyBlue,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyBlue}\textbf{Supplementary explanation.} }
+{\end{tcolorbox}}
+
+\newenvironment{suppexample}
+{\begin{tcolorbox}[colback=white,colframe=StudyGreen,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyGreen}\textbf{Supplementary example.} }
+{\end{tcolorbox}}
+
+\title{Probabilistic Machine Learning --- Class 06\\Integrated Study Notes}
+\author{}
+\date{31 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.8pt,arc=1mm]
+\textbf{Legend and provenance}
+\begin{itemize}
+    \item \textbf{Black:} material derived from the original class notes, including translated material, merged duplicated passages, original examples, comments, derivations, and source-side caveats.
+    \item \supp{\textbf{Blue:} supplementary conceptual explanations added afterward for study purposes.}
+    \item \exampletext{\textbf{Dark green:} supplementary examples added afterward for study purposes.}
+\end{itemize}
+\textbf{The blue and dark-green material was not present in the original notes and should not be attributed to the lecturer or to the original note-takers.}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+\section{Context of the Class}
+
+This class is a practice session on moments of probability distributions. The
+notes introduce raw moments for discrete and continuous random variables,
+derive the first and second moments of the binomial distribution, derive or
+assign the corresponding moments for the Poisson distribution, review
+cumulative and tail probabilities, compute the expectation of a Gaussian, and
+record homework exercises about the Gaussian variance, Gamma normalization,
+the Gamma mean, and the Gamma distribution as a prior for the Poisson
+distribution.
+
+\section{Moments of a Distribution}
+
+For a discrete random variable with probability mass function $P(x)$, the
+$r$-th raw moment is
+\begin{equation}
+    M_r=\sum_x x^rP(x).
+    \label{eq:raw-moment-discrete}
+\end{equation}
+For a continuous random variable with density $p(x)$ or $\rho(x)$ on a domain
+$D$, the $r$-th raw moment is
+\begin{equation}
+    M_r=\int_D x^r p(x)\,dx.
+    \label{eq:raw-moment-continuous}
+\end{equation}
+The notes sometimes write the lower integration limit as $0$ when the domain
+is positive, but the general expression depends on the support of the
+distribution.
+
+For $r=0$, the moment is the normalization condition:
+\[
+    M_0=\sum_xP(x)=1,
+    \qquad
+    M_0=\int_Dp(x)\,dx=1.
+\]
+For $r=1$, the first moment is the expected value:
+\[
+    M_1=\mathbb{E}[X]
+    =
+    \sum_xxP(x)
+    \quad\text{or}\quad
+    M_1=\int_Dxp(x)\,dx.
+\]
+For $r=2$, the second raw moment is
+\[
+    M_2=\mathbb{E}[X^2]
+    =
+    \sum_xx^2P(x)
+    \quad\text{or}\quad
+    M_2=\int_Dx^2p(x)\,dx.
+\]
+
+The variance is obtained from the first two raw moments:
+\begin{equation}
+    \operatorname{Var}(X)
+    =
+    \mathbb{E}[X^2]-\mathbb{E}[X]^2.
+    \label{eq:variance-from-moments}
+\end{equation}
+
+\begin{supplementary}
+Raw moments measure averages of powers of the random variable. The variance
+uses the second raw moment but subtracts the square of the mean so that it
+measures spread around the center rather than distance from zero.
+\end{supplementary}
+
+\section{Moments of the Binomial Distribution}
+
+For a binomial random variable $K$ with parameters $N$ and $p$,
+\begin{equation}
+    B(k\mid N,p)
+    =
+    \binom{N}{k}p^k(1-p)^{N-k},
+    \qquad
+    k=0,1,\ldots,N.
+    \label{eq:binomial-pmf}
+\end{equation}
+Some notes write $B(k\mid N)$, with $p$ understood as a parameter. The
+normalization condition is
+\begin{equation}
+    \sum_{k=0}^{N}
+    \binom{N}{k}p^k(1-p)^{N-k}=1.
+    \label{eq:binomial-normalization}
+\end{equation}
+
+\subsection{First moment}
+
+The first moment is
+\[
+    \mathbb{E}[K]
+    =
+    \sum_{k=0}^{N}kB(k\mid N,p)
+    =
+    \sum_{k=0}^{N}
+    k\binom{N}{k}p^k(1-p)^{N-k}.
+\]
+Differentiate the normalization identity \eqref{eq:binomial-normalization}
+with respect to $p$:
+\[
+    \frac{d}{dp}
+    \sum_{k=0}^{N}
+    \binom{N}{k}p^k(1-p)^{N-k}
+    =
+    \frac{d}{dp}1=0.
+\]
+Since the sum is finite, differentiate term by term:
+\begin{equation}
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    \left[
+    kp^{k-1}(1-p)^{N-k}
+    -
+    (N-k)p^k(1-p)^{N-k-1}
+    \right]
+    =
+    0.
+    \label{eq:binomial-first-product-rule}
+\end{equation}
+Factoring $p^{k-1}(1-p)^{N-k-1}$ gives
+\[
+    k(1-p)-(N-k)p
+    =
+    k-kp-Np+kp
+    =
+    k-Np.
+\]
+Thus
+\[
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^{k-1}(1-p)^{N-k-1}(k-Np)=0.
+\]
+Multiplying by $p(1-p)$ restores the binomial PMF powers:
+\[
+    \sum_{k=0}^{N}
+    k\binom{N}{k}p^k(1-p)^{N-k}
+    =
+    Np
+    \sum_{k=0}^{N}
+    \binom{N}{k}p^k(1-p)^{N-k}.
+\]
+The sum on the right is $1$, so
+\begin{equation}
+    \boxed{\mathbb{E}[K]=Np.}
+    \label{eq:binomial-mean}
+\end{equation}
+
+\subsection{Second moment}
+
+Start from the first-moment identity
+\[
+    \sum_{k=0}^{N}
+    k\binom{N}{k}p^k(1-p)^{N-k}
+    =
+    Np.
+\]
+Differentiate both sides with respect to $p$:
+\begin{equation}
+    \sum_{k=0}^{N}
+    \left[
+    k^2\binom{N}{k}p^{k-1}(1-p)^{N-k}
+    -
+    k(N-k)\binom{N}{k}p^k(1-p)^{N-k-1}
+    \right]
+    =
+    N.
+    \label{eq:binomial-second-product-rule}
+\end{equation}
+Factoring gives
+\[
+    k^2(1-p)-k(N-k)p
+    =
+    k^2-k^2p-kNp+k^2p
+    =
+    k^2-kNp.
+\]
+Therefore,
+\[
+    \sum_{k=0}^{N}
+    \binom{N}{k}
+    p^{k-1}(1-p)^{N-k-1}
+    (k^2-kNp)
+    =
+    N.
+\]
+Multiplying by $p(1-p)$ gives
+\[
+    \sum_{k=0}^{N}
+    k^2\binom{N}{k}p^k(1-p)^{N-k}
+    -
+    Np
+    \sum_{k=0}^{N}
+    k\binom{N}{k}p^k(1-p)^{N-k}
+    =
+    Np(1-p).
+\]
+Using $\mathbb{E}[K]=Np$,
+\[
+    \mathbb{E}[K^2]-Np(Np)=Np(1-p),
+\]
+so
+\begin{equation}
+    \boxed{
+    \mathbb{E}[K^2]
+    =
+    N^2p^2+Np(1-p).
+    }
+    \label{eq:binomial-second-moment}
+\end{equation}
+
+\sourceissue{One source writes the second-moment result as
+$Np^2+Np(1-p)$ before computing the variance. This is missing a factor of
+$N$ in the first term. The integrated derivation uses
+$N^2p^2+Np(1-p)$, which is consistent with $\mathbb{E}[K]=Np$.}
+
+\subsection{Variance}
+
+Using \eqref{eq:variance-from-moments},
+\begin{align}
+    \operatorname{Var}(K)
+    &=
+    \mathbb{E}[K^2]-\mathbb{E}[K]^2 \\
+    &=
+    N^2p^2+Np(1-p)-(Np)^2 \\
+    &=
+    \boxed{Np(1-p).}
+    \label{eq:binomial-variance}
+\end{align}
+
+\begin{suppexample}
+Supplementary example. If $N=10$ and $p=0.3$, then
+\[
+\mathbb{E}[K]=10(0.3)=3,
+\qquad
+\operatorname{Var}(K)=10(0.3)(0.7)=2.1.
+\]
+The expected number of successes is $3$, and the variance is smaller than
+the mean because the binomial count has a fixed maximum of $10$.
+\end{suppexample}
+
+\section{Moments of the Poisson Distribution}
+
+The Poisson probability mass function is
+\begin{equation}
+    P(k\mid\lambda)
+    =
+    \frac{\lambda^ke^{-\lambda}}{k!},
+    \qquad
+    k=0,1,2,\ldots.
+    \label{eq:poisson-pmf}
+\end{equation}
+The notes recall the exponential series
+\[
+    \sum_{k=0}^{\infty}\frac{1}{k!}=e,
+    \qquad
+    \sum_{k=0}^{\infty}\frac{\lambda^k}{k!}=e^\lambda.
+\]
+This implies normalization:
+\[
+    \sum_{k=0}^{\infty}P(k\mid\lambda)
+    =
+    e^{-\lambda}\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}
+    =
+    e^{-\lambda}e^\lambda=1.
+\]
+
+\subsection{First moment}
+
+The first moment is
+\[
+    M_1
+    =
+    e^{-\lambda}
+    \sum_{k=0}^{\infty}\frac{k\lambda^k}{k!}.
+\]
+Since $k/k!=1/(k-1)!$ for $k\geq1$,
+\[
+    M_1
+    =
+    \lambda e^{-\lambda}
+    \sum_{k=1}^{\infty}
+    \frac{\lambda^{k-1}}{(k-1)!}.
+\]
+Letting $j=k-1$,
+\[
+    M_1
+    =
+    \lambda e^{-\lambda}
+    \sum_{j=0}^{\infty}
+    \frac{\lambda^j}{j!}
+    =
+    \lambda e^{-\lambda}e^\lambda
+    =
+    \boxed{\lambda.}
+\]
+Thus
+\begin{equation}
+    \mathbb{E}[K]=\lambda.
+    \label{eq:poisson-mean}
+\end{equation}
+
+\subsection{Second moment and recurrence}
+
+One version derives a recurrence for moments. For
+\[
+    M_r
+    =
+    e^{-\lambda}
+    \sum_{k=0}^{\infty}\frac{k^r\lambda^k}{k!},
+\]
+differentiate $M_{r-1}$ with respect to $\lambda$:
+\begin{align}
+    \frac{dM_{r-1}}{d\lambda}
+    &=
+    -e^{-\lambda}
+    \sum_{k=0}^{\infty}\frac{k^{r-1}\lambda^k}{k!}
+    +
+    e^{-\lambda}
+    \sum_{k=0}^{\infty}\frac{k^r\lambda^{k-1}}{k!} \\
+    &=
+    -M_{r-1}+\frac{M_r}{\lambda}.
+\end{align}
+Therefore,
+\begin{equation}
+    \boxed{
+    M_r
+    =
+    \lambda
+    \left(
+    M_{r-1}
+    +
+    \frac{dM_{r-1}}{d\lambda}
+    \right).
+    }
+    \label{eq:poisson-moment-recurrence}
+\end{equation}
+For $r=2$, since $M_1=\lambda$,
+\[
+    M_2
+    =
+    \lambda\left(\lambda+\frac{d}{d\lambda}\lambda\right)
+    =
+    \lambda(\lambda+1)
+    =
+    \lambda^2+\lambda.
+\]
+Thus
+\begin{equation}
+    \boxed{\mathbb{E}[K^2]=\lambda^2+\lambda.}
+    \label{eq:poisson-second-moment}
+\end{equation}
+The variance is
+\[
+    \operatorname{Var}(K)
+    =
+    \mathbb{E}[K^2]-\mathbb{E}[K]^2
+    =
+    \lambda^2+\lambda-\lambda^2
+    =
+    \boxed{\lambda.}
+\]
+Both the mean and the variance of a Poisson random variable are equal to
+$\lambda$.
+
+\begin{supplementary}
+The equality of mean and variance is a distinctive diagnostic property of
+the Poisson model. If count data have variance much larger than the mean, the
+Poisson model may be too restrictive and another count model may be needed.
+\end{supplementary}
+
+\section{Cumulative and Tail Probabilities}
+
+The notes review how to calculate the probability that a random value is less
+than, greater than, or equal to a threshold. For a discrete random variable,
+\[
+    P(K\leq L)
+    =
+    \sum_{k\leq L}P(k),
+\]
+and the complementary probability is
+\[
+    P(K>L)=1-P(K\leq L).
+\]
+For a continuous random variable,
+\[
+    P(X\leq L)
+    =
+    \int_{-\infty}^{L}p(x)\,dx,
+\]
+and
+\[
+    P(X>L)=1-P(X\leq L).
+\]
+One source writes $P(k<L)$ and then sums over $k\leq L$; the integrated notes
+use the non-strict threshold consistently when writing the summation.
+
+\section{Expectation of the Gaussian Distribution}
+
+Let
+\[
+    X\sim\mathcal{N}(\mu,\sigma^2),
+\]
+with density
+\[
+    p(x)
+    =
+    \frac{1}{\sqrt{2\pi}\sigma}
+    \exp\left(
+    -\frac{(x-\mu)^2}{2\sigma^2}
+    \right)
+    =
+    \frac{1}{\sqrt{2\pi\sigma^2}}
+    \exp\left(
+    -\frac{(x-\mu)^2}{2\sigma^2}
+    \right).
+\]
+Its expectation is
+\[
+    \mathbb{E}[X]
+    =
+    \int_{-\infty}^{\infty}
+    x
+    \frac{1}{\sqrt{2\pi}\sigma}
+    \exp\left(
+    -\frac{(x-\mu)^2}{2\sigma^2}
+    \right)
+    dx.
+\]
+Use the substitution
+\[
+    z=x-\mu,
+    \qquad
+    dz=dx,
+    \qquad
+    x=z+\mu.
+\]
+Then
+\[
+    \mathbb{E}[X]
+    =
+    \int_{-\infty}^{\infty}
+    (z+\mu)
+    \frac{1}{\sqrt{2\pi}\sigma}
+    e^{-z^2/(2\sigma^2)}
+    dz.
+\]
+Separating the integral,
+\begin{align}
+    \mathbb{E}[X]
+    &=
+    \int_{-\infty}^{\infty}
+    z
+    \frac{1}{\sqrt{2\pi}\sigma}
+    e^{-z^2/(2\sigma^2)}
+    dz \\
+    &\quad+
+    \mu
+    \int_{-\infty}^{\infty}
+    \frac{1}{\sqrt{2\pi}\sigma}
+    e^{-z^2/(2\sigma^2)}
+    dz.
+\end{align}
+The first integrand is odd and the domain is symmetric around zero, so the
+first integral is zero. The second integral is the normalization integral of
+the Gaussian density, equal to $1$. Hence
+\begin{equation}
+    \boxed{\mathbb{E}[X]=\mu.}
+    \label{eq:gaussian-mean}
+\end{equation}
+
+\begin{suppexample}
+Supplementary example. If $X\sim\mathcal{N}(5,4)$, then $\mu=5$ and
+$\sigma=2$. The formula above gives $\mathbb{E}[X]=5$; the variance exercise
+below gives $\operatorname{Var}(X)=4$.
+\end{suppexample}
+
+\section{Exercises and Homework Recorded in the Notes}
+
+\subsection{Gaussian variance}
+
+One homework exercise asks to prove that the variance of the Gaussian
+distribution is $\sigma^2$, with the hint to use integration by parts and
+\[
+    \Gamma\left(\frac32\right)=\frac{\sqrt{\pi}}{2}.
+\]
+For $X\sim\mathcal{N}(\mu,\sigma^2)$, use $z=x-\mu$:
+\[
+    \mathbb{E}[X^2]
+    =
+    \int_{-\infty}^{\infty}(z+\mu)^2
+    \frac{1}{\sqrt{2\pi}\sigma}e^{-z^2/(2\sigma^2)}\,dz.
+\]
+Expanding,
+\[
+    \mathbb{E}[X^2]
+    =
+    \int z^2\phi_\sigma(z)\,dz
+    +
+    2\mu\int z\phi_\sigma(z)\,dz
+    +
+    \mu^2\int\phi_\sigma(z)\,dz,
+\]
+where
+\[
+    \phi_\sigma(z)=
+    \frac{1}{\sqrt{2\pi}\sigma}e^{-z^2/(2\sigma^2)}.
+\]
+The middle integral is zero by odd symmetry and the last integral is $1$.
+The remaining integral is $\sigma^2$, so
+\[
+    \mathbb{E}[X^2]=\mu^2+\sigma^2.
+\]
+Therefore,
+\begin{equation}
+    \operatorname{Var}(X)
+    =
+    \mathbb{E}[X^2]-\mathbb{E}[X]^2
+    =
+    \mu^2+\sigma^2-\mu^2
+    =
+    \boxed{\sigma^2.}
+    \label{eq:gaussian-variance}
+\end{equation}
+
+\begin{supplementary}
+The integral $\int z^2\phi_\sigma(z)\,dz=\sigma^2$ can be obtained by
+integration by parts or by reducing it to the Gamma integral. The class notes
+only record the hint, so the detailed evaluation is included here as study
+support.
+\end{supplementary}
+
+\subsection{Gamma normalization and mean}
+
+Recall the Gamma density in the scale parametrization:
+\[
+    \operatorname{Gamma}(w\mid\alpha,\theta)
+    =
+    \frac{1}{\Gamma(\alpha)}
+    \frac{1}{\theta^\alpha}
+    w^{\alpha-1}
+    e^{-w/\theta},
+    \qquad w>0.
+\]
+One exercise asks to prove that this density is normalized. Substitute
+$t=w/\theta$, so $w=\theta t$ and $dw=\theta\,dt$:
+\begin{align}
+    \int_0^\infty
+    \frac{1}{\Gamma(\alpha)\theta^\alpha}
+    w^{\alpha-1}e^{-w/\theta}\,dw
+    &=
+    \frac{1}{\Gamma(\alpha)\theta^\alpha}
+    \int_0^\infty
+    (\theta t)^{\alpha-1}e^{-t}\theta\,dt \\
+    &=
+    \frac{1}{\Gamma(\alpha)}
+    \int_0^\infty t^{\alpha-1}e^{-t}\,dt
+    =
+    1.
+\end{align}
+
+The notes also record the Gamma expected value
+\[
+    \boxed{\mathbb{E}[W]=\alpha\theta.}
+\]
+Indeed,
+\begin{align}
+    \mathbb{E}[W]
+    &=
+    \frac{1}{\Gamma(\alpha)\theta^\alpha}
+    \int_0^\infty
+    w^\alpha e^{-w/\theta}\,dw \\
+    &=
+    \frac{1}{\Gamma(\alpha)\theta^\alpha}
+    \theta^{\alpha+1}
+    \int_0^\infty t^\alpha e^{-t}\,dt \\
+    &=
+    \theta\frac{\Gamma(\alpha+1)}{\Gamma(\alpha)}
+    =
+    \alpha\theta.
+\end{align}
+
+\subsection{Gamma distribution as a prior for the Poisson distribution}
+
+One homework item asks to prove that the Gamma distribution is a prior for the
+Poisson distribution. In Bayesian language, the Gamma distribution is
+conjugate to the Poisson likelihood for the rate parameter $\lambda$.
+
+\begin{supplementary}
+For observations $k_1,\ldots,k_N$ from a Poisson distribution with rate
+$\lambda$,
+\[
+p(\mathbf{k}\mid\lambda)
+\propto
+\lambda^{\sum_i k_i}e^{-N\lambda}.
+\]
+If the prior is $\lambda\sim\operatorname{Gamma}(\alpha,\beta)$ in rate form,
+\[
+p(\lambda)\propto \lambda^{\alpha-1}e^{-\beta\lambda},
+\]
+then the posterior kernel is
+\[
+p(\lambda\mid\mathbf{k})
+\propto
+\lambda^{\alpha+\sum_i k_i-1}e^{-(\beta+N)\lambda},
+\]
+which is again Gamma. This is the conjugacy property requested by the
+homework.
+\end{supplementary}
+
+\sourceissue{The Gamma-prior-for-Poisson item appears as homework only. The
+integrated notes include the conjugacy demonstration in blue because the
+source notes list the task but do not contain the full derivation.}
+
+\end{document}

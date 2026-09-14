@@ -1,0 +1,627 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+
+\geometry{margin=2.35cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em,leftmargin=2em}
+\setlist[enumerate]{topsep=0.25em,itemsep=0.25em,leftmargin=2em}
+
+\definecolor{StudyBlue}{RGB}{0,70,165}
+\definecolor{StudyGreen}{RGB}{0,95,55}
+\definecolor{GraphInk}{RGB}{38,64,126}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=StudyBlue,citecolor=black}
+
+\newcommand{\supp}[1]{{\color{StudyBlue}#1}}
+\newcommand{\exampletext}[1]{{\color{StudyGreen}#1}}
+\newcommand{\sourceissue}[1]{\par\smallskip\noindent\textbf{Source issue / ambiguity.} #1\par\smallskip}
+\newcommand{\classcomment}[1]{\par\smallskip\noindent\textit{Recorded class comment: ``#1''}\par\smallskip}
+\newcommand{\indep}{\mathrel{\perp\!\!\!\perp}}
+
+\newenvironment{supplementary}
+{\begin{tcolorbox}[colback=white,colframe=StudyBlue,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyBlue}\textbf{Supplementary explanation.} }
+{\end{tcolorbox}}
+
+\newenvironment{suppexample}
+{\begin{tcolorbox}[colback=white,colframe=StudyGreen,boxrule=0.6pt,arc=1mm,left=1.2mm,right=1.2mm,top=1mm,bottom=1mm]\color{StudyGreen}\textbf{Supplementary example.} }
+{\end{tcolorbox}}
+
+\tikzset{
+  bnnode/.style={circle,draw=GraphInk,line width=0.8pt,minimum size=9mm,inner sep=1pt,text=black},
+  observed/.style={bnnode,fill=gray!20},
+  named/.style={ellipse,draw=GraphInk,line width=0.8pt,minimum height=9mm,inner xsep=6pt,inner ysep=3pt,align=center,text=black},
+  edge/.style={-{Stealth[length=2.7mm,width=1.9mm]},draw=GraphInk,line width=0.85pt},
+  parameter/.style={circle,fill=GraphInk,inner sep=1.6pt}
+}
+
+\title{Probabilistic Machine Learning --- Class 07\\Integrated Study Notes}
+\author{}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{tcolorbox}[colback=white,colframe=black,boxrule=0.8pt,arc=1mm]
+\textbf{Legend and provenance}
+\begin{itemize}
+    \item \textbf{Black:} material derived from the original class notes, including translated material, merged duplicated passages, original examples, comments, derivations, and source-side caveats.
+    \item \supp{\textbf{Blue:} supplementary conceptual explanations added afterward for study purposes.}
+    \item \exampletext{\textbf{Dark green:} supplementary examples added afterward for study purposes.}
+\end{itemize}
+\textbf{The blue and dark-green material was not present in the original notes and should not be attributed to the lecturer or to the original note-takers.}
+\end{tcolorbox}
+
+\tableofcontents
+\newpage
+
+\section{Context of the Class}
+
+The class begins by continuing Bayesian linear regression from the previous
+session. The main regression topic is the posterior predictive distribution:
+given a posterior over weights and a new input, integrate over the uncertainty
+in the weights to obtain a predictive distribution.
+
+The class then introduces probabilistic graphical models, especially Bayesian
+networks: directed acyclic graphs whose nodes represent random variables and
+whose arrows represent modeled probabilistic dependencies. The notes cover
+factorization of a joint distribution according to parents, ancestral
+sampling, a graphical model for linear regression, ordinary independence,
+conditional independence, and two elementary graph patterns: a common parent
+and a chain.
+
+One source file for this class contains only a title and an empty
+introduction; it contributes no mathematical content beyond confirming the
+class number.
+
+\section{Bayesian Linear Regression Recap}
+
+The linear regression model from the previous class is
+\[
+    f(\mathbf{x})=\mathbf{w}^T\mathbf{x}.
+\]
+In a probabilistic setting, observations are affected by Gaussian noise:
+\[
+    y\mid \mathbf{x},\mathbf{w}
+    \sim
+    \mathcal{N}(\mathbf{w}^T\mathbf{x},\sigma^2).
+\]
+Let $X$ be the training inputs and $\mathbf{y}$ the corresponding observed
+outputs. The posterior over the model parameters is
+\[
+    p(\mathbf{w}\mid X,\mathbf{y}).
+\]
+With a Gaussian prior over $\mathbf{w}$ and a Gaussian likelihood, the
+posterior distribution is also Gaussian:
+\begin{equation}
+    p(\mathbf{w}\mid X,\mathbf{y})
+    =
+    \mathcal{N}(\mathbf{w}\mid\overline{\mathbf{w}},A),
+    \label{eq:weight-posterior-recap}
+\end{equation}
+where $\overline{\mathbf{w}}$ is the posterior mean and $A$ is the posterior
+covariance matrix.
+
+Maximizing the likelihood is equivalent to maximizing the posterior only when
+the prior is constant over the parameter region being optimized. With a
+nonconstant prior, maximum likelihood and maximum a posteriori estimation are
+not generally the same.
+
+\sourceissue{One source states the maximum-likelihood/posterior equivalence
+without the flat-prior condition. The integrated notes include the condition
+because the equivalence is otherwise false.}
+
+If the quantity being modeled is bounded, a Gaussian observation model may be
+inappropriate because the Gaussian has unbounded support. For a continuous
+quantity in $(0,1)$, a beta distribution is one possible model; another finite
+interval can be rescaled to $(0,1)$ before using a beta model.
+
+\section{Posterior Predictive Distribution}
+
+After training the model, suppose a new input $\mathbf{x}_*$ is measured. The
+corresponding latent function value is
+\[
+    f_* = f(\mathbf{x}_*)=\mathbf{w}^T\mathbf{x}_*.
+\]
+The posterior predictive distribution is obtained by marginalizing over the
+uncertainty in $\mathbf{w}$:
+\begin{equation}
+    p(f_*\mid\mathbf{x}_*,X,\mathbf{y})
+    =
+    \int
+    p(f_*\mid\mathbf{x}_*,\mathbf{w})
+    p(\mathbf{w}\mid X,\mathbf{y})
+    \,d\mathbf{w}.
+    \label{eq:posterior-predictive-latent}
+\end{equation}
+
+Several notes write the predictive factor as Gaussian with variance
+$\sigma^2$:
+\[
+    p(f_*\mid\mathbf{x}_*,\mathbf{w})
+    =
+    \mathcal{N}(f_*\mid\mathbf{w}^T\mathbf{x}_*,\sigma^2).
+\]
+This corresponds to predicting a noisy response. If the target is the
+noise-free latent value $f_*=\mathbf{w}^T\mathbf{x}_*$, then the conditional
+distribution given $\mathbf{w}$ is deterministic. To preserve the source
+calculation while keeping notation clear, write $y_*$ for the noisy response:
+\begin{equation}
+    p(y_*\mid\mathbf{x}_*,X,\mathbf{y})
+    =
+    \int
+    p(y_*\mid\mathbf{x}_*,\mathbf{w})
+    p(\mathbf{w}\mid X,\mathbf{y})
+    \,d\mathbf{w}.
+    \label{eq:posterior-predictive-noisy}
+\end{equation}
+Using \eqref{eq:weight-posterior-recap},
+\begin{align}
+    p(y_*\mid\mathbf{x}_*,X,\mathbf{y})
+    &\propto
+    \int
+    \exp\left[
+    -\frac{1}{2\sigma^2}
+    (y_*-\mathbf{w}^T\mathbf{x}_*)^2
+    \right] \nonumber\\
+    &\quad\times
+    \exp\left[
+    -\frac{1}{2}
+    (\mathbf{w}-\overline{\mathbf{w}})^T
+    A^{-1}
+    (\mathbf{w}-\overline{\mathbf{w}})
+    \right]\,d\mathbf{w}.
+    \label{eq:posterior-predictive-integral}
+\end{align}
+Because both factors are Gaussian, the integral has a closed-form Gaussian
+result:
+\begin{equation}
+    \boxed{
+    p(y_*\mid\mathbf{x}_*,X,\mathbf{y})
+    =
+    \mathcal{N}
+    \left(
+    y_*
+    \mid
+    \mathbf{x}_*^T\overline{\mathbf{w}},
+    \mathbf{x}_*^TA\mathbf{x}_*+\sigma^2
+    \right).
+    }
+    \label{eq:posterior-predictive-result}
+\end{equation}
+Thus the predictive mean is
+\[
+    \mathbb{E}[y_*\mid\mathbf{x}_*,X,\mathbf{y}]
+    =
+    \mathbf{x}_*^T\overline{\mathbf{w}},
+\]
+and the predictive variance is
+\[
+    \operatorname{Var}(y_*\mid\mathbf{x}_*,X,\mathbf{y})
+    =
+    \mathbf{x}_*^TA\mathbf{x}_*+\sigma^2.
+\]
+The first term represents uncertainty in the model parameters, while the
+second term represents observation noise.
+
+\sourceissue{Some sources call the noisy predicted quantity $f_*$. The
+integrated notes distinguish the latent function value $f_*$ from the noisy
+response $y_*$, while preserving the Gaussian integral from the source notes.}
+
+\begin{supplementary}
+An affine transformation of a Gaussian random vector is Gaussian. Since
+$\mathbf{w}\mid X,\mathbf{y}\sim\mathcal{N}(\overline{\mathbf{w}},A)$,
+the scalar $\mathbf{x}_*^T\mathbf{w}$ has mean
+$\mathbf{x}_*^T\overline{\mathbf{w}}$ and variance
+$\mathbf{x}_*^TA\mathbf{x}_*$. Adding independent Gaussian noise adds
+$\sigma^2$ to the variance.
+\end{supplementary}
+
+\classcomment{See the blogpost in Canvas.}
+
+\section{Probabilistic Graphical Models}
+
+A Bayesian network is a probabilistic model represented by a directed acyclic
+graph. Each node represents a random variable, and each directed edge
+represents a probabilistic dependency used by the model.
+
+For three variables $a,b,c$, the notes first draw a graph in which $a$ is a
+parent of $b$ and $c$, and $b$ is also a parent of $c$:
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (a) at (0,1.4) {$a$};
+  \node[bnnode] (b) at (1.8,0) {$b$};
+  \node[bnnode] (c) at (3.6,1.4) {$c$};
+  \draw[edge] (a)--(b);
+  \draw[edge] (a)--(c);
+  \draw[edge] (b)--(c);
+\end{tikzpicture}
+\end{center}
+The joint distribution factorizes as
+\begin{equation}
+    p(a,b,c)
+    =
+    p(a)\,p(b\mid a)\,p(c\mid b,a).
+    \label{eq:abc-factorization}
+\end{equation}
+
+\subsection{Chain rule and graph factorization}
+
+For $K$ variables, the probability chain rule gives
+\begin{align}
+    p(x_1,\ldots,x_K)
+    &=
+    p(x_K\mid x_1,\ldots,x_{K-1})
+    \cdots
+    p(x_2\mid x_1)p(x_1) \\
+    &=
+    \prod_{i=1}^{K}
+    p(x_i\mid x_1,\ldots,x_{i-1}).
+    \label{eq:chain-rule}
+\end{align}
+For a distribution that factorizes according to a directed acyclic graph, this
+reduces to
+\begin{equation}
+    \boxed{
+    p(x_1,\ldots,x_K)
+    =
+    \prod_{i=1}^{K}
+    p(x_i\mid\operatorname{pa}_i),
+    }
+    \label{eq:bn-factorization}
+\end{equation}
+where $\operatorname{pa}_i$ is the set of parents of node $x_i$. For a root
+node, the factor is simply $p(x_i)$.
+
+The direction of an arrow records a modeling dependency in the Bayesian
+network. It does not, by itself, prove causality.
+
+\classcomment{Remember that in this graph dependency does not imply causality.}
+
+\begin{supplementary}
+The chain rule is always true for any ordering of random variables. A Bayesian
+network becomes useful when the graph states that each variable only needs its
+parents, not all previous variables in an arbitrary ordering. This is how the
+graph encodes conditional-independence assumptions.
+\end{supplementary}
+
+\section{A Seven-Node Bayesian Network}
+
+The notes include the following directed acyclic graph:
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (x1) at (2.2,4.4) {$x_1$};
+  \node[bnnode] (x2) at (0.2,3.3) {$x_2$};
+  \node[bnnode] (x3) at (4.2,3.3) {$x_3$};
+  \node[bnnode] (x4) at (1.3,1.8) {$x_4$};
+  \node[bnnode] (x5) at (5.2,1.8) {$x_5$};
+  \node[bnnode] (x6) at (0.2,0) {$x_6$};
+  \node[bnnode] (x7) at (5.2,0) {$x_7$};
+  \draw[edge] (x1)--(x4);
+  \draw[edge] (x2)--(x4);
+  \draw[edge] (x3)--(x4);
+  \draw[edge] (x1) to[out=-45,in=145] (x5);
+  \draw[edge] (x3)--(x5);
+  \draw[edge] (x4)--(x6);
+  \draw[edge] (x4)--(x7);
+  \draw[edge] (x5)--(x7);
+\end{tikzpicture}
+\end{center}
+Reading off the parents, the joint factorizes as
+\begin{align}
+    p(x_1,\ldots,x_7)
+    &=
+    p(x_1)\,p(x_2)\,p(x_3)\,
+    p(x_4\mid x_1,x_2,x_3) \nonumber\\
+    &\quad\times
+    p(x_5\mid x_1,x_3)\,
+    p(x_6\mid x_4)\,
+    p(x_7\mid x_4,x_5).
+    \label{eq:seven-node-factorization}
+\end{align}
+
+\subsection{Ancestral sampling}
+
+Ancestral sampling generates samples from a Bayesian network by sampling
+variables in an order consistent with the graph:
+\begin{enumerate}
+    \item Sample the root variables first.
+    \item Sample each child conditional on the already sampled values of its parents.
+    \item Continue until all variables have been sampled.
+\end{enumerate}
+Because a Bayesian network is directed and acyclic, it has at least one
+topological order in which this sampling procedure can be carried out.
+
+\begin{suppexample}
+Supplementary example. For the seven-node graph above, one valid ancestral
+sampling order is
+\[
+x_1,\ x_2,\ x_3,\ x_4,\ x_5,\ x_6,\ x_7.
+\]
+Another valid order is
+\[
+x_2,\ x_3,\ x_1,\ x_5,\ x_4,\ x_6,\ x_7,
+\]
+because every node is still sampled after its parents.
+\end{suppexample}
+
+\section{A Bayesian Network for Linear Regression}
+
+The notes also represent Bayesian linear regression as a graphical model. The
+weights $\mathbf{w}$ depend on a hyperparameter $\alpha$. Each observed output
+$y_i$ depends on the corresponding input $\mathbf{x}_i$, the weights
+$\mathbf{w}$, and the noise parameter $\sigma$. A future prediction $y_*$ at a
+new input $\mathbf{x}_*$ depends on the same weights, the same noise parameter,
+and the new input.
+
+\begin{center}
+\begin{tikzpicture}
+  \node[parameter,label=above:{$\alpha$}] (alpha) at (5.3,3.2) {};
+  \node[bnnode] (w) at (2.5,3.2) {$\mathbf{w}$};
+  \node[observed] (y1) at (0,1.4) {$y_1$};
+  \node[observed] (y2) at (2.2,1.4) {$y_2$};
+  \node at (3.5,1.4) {$\cdots$};
+  \node[observed] (yn) at (4.8,1.4) {$y_n$};
+  \node[bnnode] (x1) at (0,-0.5) {$\mathbf{x}_1$};
+  \node[bnnode] (x2) at (2.2,-0.5) {$\mathbf{x}_2$};
+  \node at (3.5,-0.5) {$\cdots$};
+  \node[bnnode] (xn) at (4.8,-0.5) {$\mathbf{x}_n$};
+  \node[parameter,label=right:{$\sigma$}] (sigma) at (6.9,0.3) {};
+  \node[bnnode] (xs) at (8.6,3.2) {$\mathbf{x}_*$};
+  \node[bnnode] (ys) at (8.1,1.4) {$y_*$};
+  \draw[edge] (alpha)--(w);
+  \draw[edge] (w)--(y1);
+  \draw[edge] (w)--(y2);
+  \draw[edge] (w)--(yn);
+  \draw[edge] (x1)--(y1);
+  \draw[edge] (x2)--(y2);
+  \draw[edge] (xn)--(yn);
+  \draw[edge] (sigma) .. controls (5.3,0.4) and (0.9,0.4) .. (y1.south east);
+  \draw[edge] (sigma) .. controls (5.8,0.8) and (3.0,0.4) .. (y2.south east);
+  \draw[edge] (sigma)--(yn);
+  \draw[edge] (sigma)--(ys);
+  \draw[edge] (xs)--(ys);
+  \draw[edge] (w) to[out=55,in=120] (ys);
+\end{tikzpicture}
+\end{center}
+
+One corresponding factorization is
+\begin{equation}
+    p(\alpha,\mathbf{w},\sigma,X,\mathbf{y})
+    =
+    p(\alpha)\,p(\mathbf{w}\mid\alpha)\,p(\sigma)
+    \prod_{i=1}^{n}
+    p(y_i\mid\mathbf{x}_i,\mathbf{w},\sigma)p(\mathbf{x}_i).
+    \label{eq:regression-bn-factorization}
+\end{equation}
+The model is then used to infer $p(\mathbf{w}\mid X,\mathbf{y})$ and make
+predictions of the form
+\[
+    p(y_*\mid\mathbf{x}_*,X,\mathbf{y}).
+\]
+
+\sourceissue{One source notes uncertainty about the parameter label beside
+the arrow into $\mathbf{w}$. The integrated notes transcribe it as $\alpha$,
+matching the other source that uses $\alpha$ for the weight-prior parameter.}
+
+\section{Independence and Conditional Independence}
+
+Two random variables $X$ and $Y$ are independent if
+\[
+    p(x,y)=p(x)p(y).
+\]
+This is denoted
+\[
+    X\indep Y.
+\]
+Conditional independence is written
+\[
+    X\indep Y\mid Z,
+\]
+and means
+\begin{equation}
+    \boxed{
+    p(x,y\mid z)=p(x\mid z)p(y\mid z)
+    }
+    \label{eq:conditional-independence}
+\end{equation}
+for conditioning values where the conditional distributions are defined.
+
+\section{Conditional Independence: Common Parent}
+
+Consider the graph
+\[
+    c\to a,
+    \qquad
+    c\to b.
+\]
+Graphically:
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (c) at (1.6,1.6) {$c$};
+  \node[bnnode] (a) at (0,0) {$a$};
+  \node[bnnode] (b) at (3.2,0) {$b$};
+  \draw[edge] (c)--(a);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+The joint distribution factorizes as
+\[
+    p(a,b,c)=p(c)p(a\mid c)p(b\mid c).
+\]
+Marginalizing $c$ gives
+\[
+    p(a,b)
+    =
+    \sum_c p(c)p(a\mid c)p(b\mid c),
+\]
+for discrete $c$. For continuous $c$, the sum is replaced by an integral.
+This is not generally equal to $p(a)p(b)$, so $a$ and $b$ are not generally
+marginally independent.
+
+If $c$ is observed and $p(c)>0$, then
+\begin{align}
+    p(a,b\mid c)
+    &=
+    \frac{p(a,b,c)}{p(c)} \\
+    &=
+    \frac{p(c)p(a\mid c)p(b\mid c)}{p(c)} \\
+    &=
+    p(a\mid c)p(b\mid c).
+\end{align}
+Therefore,
+\begin{equation}
+    \boxed{a\indep b\mid c.}
+    \label{eq:common-parent-ci}
+\end{equation}
+
+\classcomment{Look up the definition of latent variable when transcribing.}
+
+\sourceissue{The preceding latent-variable sentence is preserved as a
+recorded note-taker reminder, not as an instruction to alter the class
+content.}
+
+\subsection{Weather example}
+
+The notes give an example with
+\[
+    c=\text{clouds},
+    \qquad
+    a=\text{wind},
+    \qquad
+    b=\text{rain}.
+\]
+The proposed graph is
+\begin{center}
+\begin{tikzpicture}
+  \node[named] (c) at (2,1.6) {Clouds};
+  \node[named] (a) at (0,0) {Wind};
+  \node[named] (b) at (4,0) {Rain};
+  \draw[edge] (c)--(a);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+In this illustrative model, wind and rain are conditionally independent given
+clouds, though they may be dependent before observing whether it is cloudy.
+
+\begin{supplementary}
+The graph encodes a modeling assumption. Real weather may involve additional
+variables and feedback not represented by this three-node graph.
+\end{supplementary}
+
+\section{Conditional Independence: Chain}
+
+The notes also study a chain. One preliminary sketch uses the labels
+\[
+    a\to b\to c,
+\]
+with factorization
+\[
+    p(a,b,c)=p(a)p(b\mid a)p(c\mid b).
+\]
+The notes then relabel the middle node as $c$ and study
+\[
+    a\to c\to b.
+\]
+Graphically:
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (a) at (0,0) {$a$};
+  \node[bnnode] (c) at (2,0) {$c$};
+  \node[bnnode] (b) at (4,0) {$b$};
+  \draw[edge] (a)--(c);
+  \draw[edge] (c)--(b);
+\end{tikzpicture}
+\end{center}
+For this relabeled chain,
+\[
+    p(a,b,c)=p(a)p(c\mid a)p(b\mid c).
+\]
+Marginalizing the middle node,
+\begin{align}
+    p(a,b)
+    &=
+    \sum_c p(a,b,c) \\
+    &=
+    \sum_c p(a)p(c\mid a)p(b\mid c) \\
+    &=
+    p(a)\sum_c p(c\mid a)p(b\mid c).
+\end{align}
+This is not generally equal to $p(a)p(b)$, so $a$ and $b$ are generally
+dependent.
+
+If $c$ is observed and $p(c)>0$, then
+\begin{align}
+    p(a,b\mid c)
+    &=
+    \frac{p(a,b,c)}{p(c)} \\
+    &=
+    \frac{p(a)p(c\mid a)p(b\mid c)}{p(c)} \\
+    &=
+    p(a\mid c)p(b\mid c),
+\end{align}
+where the final step uses Bayes' theorem:
+\[
+    p(a\mid c)=\frac{p(a)p(c\mid a)}{p(c)}.
+\]
+Thus,
+\begin{equation}
+    \boxed{a\indep b\mid c.}
+    \label{eq:chain-ci}
+\end{equation}
+
+\classcomment{Bayes theorem.}
+
+\sourceissue{One source's preliminary chain formula appears to mix the
+conditioning direction in the middle factor. The integrated notes preserve
+the readable preliminary chain and then use the relabeled chain that matches
+the later derivation.}
+
+\subsection{Burglary, alarm, and dog example}
+
+The notes include a chain example:
+\[
+    \text{Burglary}\to\text{Alarm}\to\text{Dog response}.
+\]
+If a burglary happens, the alarm is more likely to sound, and the dog may
+bark or otherwise respond.
+
+\begin{center}
+\begin{tikzpicture}
+  \node[named] (burglary) at (0,0) {Burglary};
+  \node[named] (alarm) at (3.6,0) {Alarm};
+  \node[named] (dog) at (7.2,0) {Dog\\response};
+  \draw[edge] (burglary)--(alarm);
+  \draw[edge] (alarm)--(dog);
+\end{tikzpicture}
+\end{center}
+Under this chain model, once the alarm state is known, the burglary variable
+and the dog's response are conditionally independent.
+
+\classcomment{If the alarm goes off, the dog might still bark.}
+
+\sourceissue{The rightmost node in one source is a dog's proper name that
+cannot be read confidently. The integrated notes use ``dog response'' rather
+than guessing the name.}
+
+\begin{suppexample}
+Supplementary example. In the chain $a\to c\to b$, observing $c$ blocks the
+path between $a$ and $b$. If $c$ is the alarm state, then knowing whether the
+alarm sounded summarizes the information from burglary that the dog-response
+node receives through this simple graph.
+\end{suppexample}
+
+\end{document}
