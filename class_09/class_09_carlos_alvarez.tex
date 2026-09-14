@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20260914_201940.jpg
+% 20260914_201945.jpg
+% 20260914_201949.jpg
+% 20260914_201953.jpg
+% 20260914_201956.jpg
+% 20260914_202002.jpg
+% 20260914_202005.jpg
+% 20260914_202011.jpg
+% 20260914_202015.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry,xcolor,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric}
+\geometry{margin=2.4cm}
+\newcommand{\original}[1]{\par\smallskip\noindent\textbf{Original notes.} #1\par\smallskip}
+\newcommand{\added}[1]{\par\smallskip\noindent\color{blue!65!black}\textbf{Study guide addition.} #1\par\smallskip\color{black}}
+\newcommand{\unclear}[1]{\par\smallskip\noindent\small\textcolor{gray}{\textit{Unclear handwriting: #1}}\normalsize\par\smallskip}
+\tikzset{var/.style={circle,draw,minimum size=6mm,inner sep=1pt}, every path/.style={line width=.6pt}}
+
+\begin{document}
+\title{Class 09: Probabilistic Graphical Models\\\large Corrected study notes}
+\author{}
+\date{}
+\maketitle
+
+\noindent\textbf{How to read these notes.} Material introduced by the photographs is marked \textbf{Original notes}. Explanations, standard notation, and corrections added to make the material study-ready are in \textcolor{blue!65!black}{blue} and marked \textbf{Study guide addition}. Uncertain readings remain explicitly marked.
+
+% Source image: 20260914_201940.jpg
+\section{Conditioning can create dependence}
+\original{Source: Chapter 08 of Bishop.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  \node[var] (a) {$a$}; \node[var,right=31mm of a] (b) {$b$};
+  \node[var,below=15mm of $(a)!0.5!(b)$] (c) {$c$};
+  \draw[->] (a)--(c); \draw[->] (b)--(c);
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+p(a,b,c)&=p(c\mid a,b)p(a)p(b),\\
+p(a,b)&=\sum_c p(c\mid a,b)p(a)p(b)=p(a)p(b),\\
+p(a,b\mid c)&=\frac{p(a)p(b)p(c\mid a,b)}{p(c)}\ne p(a\mid c)p(b\mid c).
+\end{align*}
+\added{The equality in the second line uses $\sum_c p(c\mid a,b)=1$. Thus $a$ and $b$ are marginally independent, but become dependent after conditioning on the common effect $c$. This is the \emph{collider} or \emph{explaining-away} pattern.}
+
+% Source image: 20260914_201945.jpg
+\section{D-separation}
+\original{The variables in the earthquake--burglary--alarm example are binary. $C$ d-separates $A$ and $B$ if it blocks every undirected path between $A$ and $B$.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+ \node[draw,ellipse] (eq) {Earthquake};
+ \node[draw,ellipse,below=10mm of eq] (bu) {Burglary};
+ \node[draw,ellipse,right=36mm of $(eq)!0.5!(bu)$] (al) {Alarm};
+ \draw[->] (eq)--(al); \draw[->] (bu)--(al);
+\end{tikzpicture}
+\end{center}
+\added{For a path, an observed non-collider blocks it; an unobserved non-collider leaves it open; and an unobserved collider blocks it. Conditioning on a collider (or one of its descendants) opens the path. Hence earthquake and burglary are independent in this graph before observing Alarm, but generally dependent given Alarm.}
+
+% Source image: 20260914_201949.jpg
+\section{Example directed graph}
+\original{The photographed graph contains nodes transcribed as ``Fuel delivery'', ``Elec.'', Fever, Malaria, High temperature, and Jaundice / yellow eyes and skin.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+  \node[draw,ellipse] (fuel) {Fuel delivery};
+  \node[draw,ellipse,right=22mm of fuel] (elec) {Elec.};
+  \node[draw,ellipse,below left=12mm and 16mm of elec] (unknown) {\textit{[unclear]}};
+  \node[draw,ellipse,below=14mm of elec] (fever) {Fever};
+  \node[draw,ellipse,above right=8mm and 32mm of fever] (mal) {Malaria};
+  \node[draw,ellipse,below=14mm of fever] (temp) {High temperature};
+  \node[draw,ellipse,below right=11mm and 22mm of mal,align=center] (jaundice) {Jaundice\\yellow eyes\\and skin};
+  \draw[->] (fuel)--(elec); \draw[->] (elec)--(unknown); \draw[->] (elec)--(fever);
+  \draw[->] (mal)--(fever); \draw[->] (mal)--(jaundice); \draw[->] (fever)--(temp);
+\end{tikzpicture}
+\end{center}
+\unclear{20260914\_201949.jpg, lower-left node: it may read ``Aches'', but this is not sufficiently legible to state as fact.}
+\added{A directed edge is read as a direct probabilistic influence in the model. For example, the graph says that Fever has two direct parents: Elec. and Malaria. It does \emph{not} by itself establish real-world causality without additional modelling assumptions.}
+
+% Source image: 20260914_201953.jpg
+\section{Markov random fields: local conditional distributions}
+\original{Consider $p(x_1,\ldots,x_D)$ and the conditional $p(x_i\mid\mathbf{x}_{\neg i})$. The handwritten derivation cancels factors that do not involve $x_i$.}
+\added{Let $\mathcal C$ be the set of cliques and let $\mathbf{x}_c$ denote the variables in clique $c$. For a discrete model,
+\begin{align*}
+p(x_i\mid\mathbf{x}_{\neg i})
+&=\frac{p(\mathbf{x})}{\sum_{x_i}p(\mathbf{x})}
+=\frac{\prod_{c\ni i}\psi_c(\mathbf{x}_c)}
+       {\sum_{x_i}\prod_{c\ni i}\psi_c(\mathbf{x}_c)}.
+\end{align*}
+Only clique potentials containing $x_i$ matter. For a continuous variable, replace $\sum_{x_i}$ with $\int dx_i$.}
+\original{The graph below was drawn with labelled cliques $A$ and $B$.}
+\begin{center}
+\begin{tikzpicture}
+ \node[var] (a1) at (0,0) {}; \node[var] (a2) at (0,1.15) {};
+ \node[var] (m1) at (2,0) {}; \node[var] (m2) at (2,1.15) {};
+ \node[var] (b1) at (4,0) {}; \node[var] (b2) at (4,1.15) {}; \node[var] (r) at (5.5,.58) {};
+ \draw (a2)--(a1)--(m1)--(m2) (a1)--(m2) (m1)--(b2)--(b1)--(r) (b2)--(r);
+ \node[draw,rounded corners,fit=(a1)(a2),inner sep=4pt,label=left:$A$] {};
+ \node[draw,rounded corners,fit=(m1)(m2),inner sep=4pt] {};
+ \node[draw,rounded corners,fit=(b1)(b2),inner sep=4pt,label=above:$B$] {};
+\end{tikzpicture}
+\end{center}
+
+% Source image: 20260914_201956.jpg
+\section{Cliques, potentials, and the partition function}
+\original{A clique is a set of fully connected nodes in a graph. The notes highlight a maximum clique.}
+\begin{center}
+\begin{tikzpicture}
+ \node[var] (x1) at (0,1.2) {$x_1$}; \node[var] (x2) at (2,1.2) {$x_2$};
+ \node[var] (x3) at (0,0) {$x_3$}; \node[var] (x4) at (2,0) {$x_4$};
+ \draw (x1)--(x2)--(x4)--(x3)--(x1) (x2)--(x3);
+ \draw[dashed,rounded corners] (-.4,-.35) rectangle (2.4,1.55);
+ \node[right=4mm of x2] {maximum clique};
+\end{tikzpicture}
+\end{center}
+\original{$p(\mathbf{x})\propto\prod_c\psi_c(\mathbf{x}_c)$, where $\psi_c$ is called a potential and is normally not normalized.}
+\added{The normalized probability model is
+\[
+p(\mathbf{x})=\frac{1}{Z}\prod_{c\in\mathcal C}\psi_c(\mathbf{x}_c),
+\qquad Z=\sum_{\mathbf{x}}\prod_{c\in\mathcal C}\psi_c(\mathbf{x}_c).
+\]
+Each potential must be nonnegative, and $Z$ must be finite and positive. $Z$ is the \emph{partition function}; it is the quantity that makes the distribution sum to one.}
+
+% Source image: 20260914_202002.jpg
+\section{Why local conditionals are tractable}
+\original{The notes derive $p(x_i\mid\mathbf{x}_{\neg i})\propto\prod_{c\ni i}\psi_c(\mathbf{x}_c)$.}
+\added{All factors with $c\not\ni i$ cancel between numerator and denominator because they do not depend on $x_i$. This is the key computational benefit of the factorization: updating one variable needs only its neighbouring cliques, not the full partition function $Z$.}
+
+% Source image: 20260914_202005.jpg
+\section{Variational inference and variational free energy}
+\original{``VI and VF are intertwined.'' ``Distribution that can be factorized.'' The notes define $\psi_c(\mathbf{x}_c)=\exp\{-E(\mathbf{x}_c)\}$ and work with binary variables $x_i,y_i\in\{-1,1\}$.}
+\added{Variational inference chooses a tractable approximation $q(\mathbf{x})$ to an intractable target $p(\mathbf{x}\mid\mathbf{y})$, often using a factorized family such as $q(\mathbf{x})=\prod_i q_i(x_i)$. A common objective is the variational free energy
+\[
+\mathcal F[q]=\mathbb E_q[-\log p(\mathbf{x},\mathbf{y})]-\mathcal H[q],
+\]
+where $\mathcal H[q]$ is the entropy of $q$. Minimizing $\mathcal F[q]$ is equivalent to minimizing $\mathrm{KL}(q\Vert p(\mathbf{x}\mid\mathbf{y}))$.}
+
+% Source image: 20260914_202011.jpg
+\section{Energy-based binary model}
+\original{The source writes an energy of the form
+\[
+E(\mathbf{x},\mathbf{y})=-h\sum_i x_i-\sum_{i,j}x_i x_j-\eta\sum_i x_i y_i,
+\qquad
+p(\mathbf{x}\mid\mathbf{y})=\frac1Z\prod_c\psi_c(\mathbf{x}_c\mid\mathbf{y}).
+\]
+It also lists singleton, pair, and larger cliques.}
+\unclear{20260914\_202011.jpg: the pairwise-sum bounds and the exact coefficients are difficult to read. The formula above is a cautious transcription, not a newly asserted model.}
+\added{In an energy model, lower energy means higher probability because $p(\mathbf{x}\mid\mathbf{y})\propto\exp[-E(\mathbf{x},\mathbf{y})]$. The first term is a unary bias, the second couples pairs of variables, and the last couples hidden variables to observations. A graph with $n$ vertices has at most $2^n-1$ nonempty vertex subsets, but only fully connected subsets are cliques.}
+
+% Source image: 20260914_202015.jpg
+\section{Dependency maps and independency maps}
+\original{The handwritten page contains the headings ``Dependency Map'' and ``Independency Map'' only.}
+\added{Let $I(G)$ be the conditional independences implied by graph $G$, and let $I(p)$ be those that hold in distribution $p$.
+\begin{itemize}
+\item $G$ is an \emph{I-map} of $p$ if $I(G)\subseteq I(p)$: every independence read from the graph is true in the distribution.
+\item $G$ is a \emph{D-map} of $p$ if $I(p)\subseteq I(G)$: the graph captures every independence of the distribution.
+\item $G$ is a \emph{perfect map} if $I(G)=I(p)$.
+\end{itemize}
+These definitions make the graph a compact language for the independence structure of a probability distribution.}
+
+\section*{Quick revision checklist}
+\added{Before an exam, make sure you can: (i) identify collider, chain, and fork patterns; (ii) decide whether conditioning opens or blocks a path; (iii) write the normalized clique factorization and its partition function; (iv) derive the local conditional by cancelling irrelevant factors; and (v) explain why variational inference uses a tractable $q(\mathbf{x})$.}
+
+\end{document}
