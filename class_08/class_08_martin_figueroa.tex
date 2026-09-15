@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+
+% -------------------------------------------------
+% Packages
+% -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+% -------------------------------------------------
+% Commands
+% -------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\N}{\mathcal{N}}
+
+% -------------------------------------------------
+% Document
+% -------------------------------------------------
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{Class 8}}\\[0.5em]
+\end{center}
+
+% =================================================
+\section{Sample Covariance}
+% =================================================
+
+The covariance between two random variables $X$ and $Y$ is
+
+\[
+\Cov(X,Y)
+=
+\E\left[
+(X-\E[X])(Y-\E[Y])
+\right].
+\]
+
+Expanding the product,
+
+\begin{align*}
+\Cov(X,Y)
+&=
+\E\left[
+XY-X\E[Y]-Y\E[X]+\E[X]\E[Y]
+\right].
+\end{align*}
+
+Since $\E[X]$ and $\E[Y]$ are constants,
+
+\[
+\E[X\E[Y]]
+=
+\E[Y]\E[X],
+\]
+
+\[
+\E[\E[X]Y]
+=
+\E[X]\E[Y],
+\]
+
+and
+
+\[
+\E[\E[X]\E[Y]]
+=
+\E[X]\E[Y].
+\]
+
+Therefore,
+
+\begin{align*}
+\Cov(X,Y)
+&=
+\E[XY]
+-\E[X]\E[Y]
+-\E[X]\E[Y]
++\E[X]\E[Y]
+\\
+&=
+\E[XY]-\E[X]\E[Y].
+\end{align*}
+
+Hence,
+
+\[
+\boxed{
+\Cov(X,Y)
+=
+\E[XY]-\E[X]\E[Y]
+}
+\]
+
+% =================================================
+\section{Bayesian Linear Regression: Prediction}
+% =================================================
+
+Consider a linear model
+
+\[
+f(\mathbf{x})=\mathbf{w}^{T}\mathbf{x}.
+\]
+
+For a new input $\mathbf{x}_*$,
+
+\[
+f(\mathbf{x}_*)=f_*.
+\]
+
+The predictive distribution is obtained by integrating over the
+posterior distribution of the weights:
+
+\[
+p(f_*\mid \mathbf{x}_*,X,\mathbf{y})
+=
+\int
+p(f_*\mid \mathbf{x}_*,\mathbf{w})
+p(\mathbf{w}\mid X,\mathbf{y})
+\,d\mathbf{w}.
+\]
+
+Assuming Gaussian observation noise,
+
+\[
+p(f_*\mid \mathbf{x}_*,\mathbf{w})
+\propto
+\exp\left[
+-\frac{1}{2\sigma_n^2}
+\left(
+f_*-\mathbf{w}^{T}\mathbf{x}_*
+\right)^2
+\right].
+\]
+
+Assume also that the posterior over the weights is Gaussian:
+
+\[
+p(\mathbf{w}\mid X,\mathbf{y})
+\propto
+\exp\left[
+-\frac{1}{2}
+(\mathbf{w}-\bar{\mathbf{w}})^T
+A^{-1}
+(\mathbf{w}-\bar{\mathbf{w}})
+\right].
+\]
+
+Thus,
+
+\begin{align*}
+p(f_*\mid \mathbf{x}_*,X,\mathbf{y})
+\propto
+\int &
+\exp\left[
+-\frac{1}{2\sigma_n^2}
+\left(
+f_*-\mathbf{w}^{T}\mathbf{x}_*
+\right)^2
+\right]
+\\
+&\times
+\exp\left[
+-\frac{1}{2}
+(\mathbf{w}-\bar{\mathbf{w}})^T
+A^{-1}
+(\mathbf{w}-\bar{\mathbf{w}})
+\right]
+\,d\mathbf{w}.
+\end{align*}
+
+% =================================================
+\subsection{Expansion of the Exponents}
+% =================================================
+
+First,
+
+\[
+\left(
+f_*-\mathbf{w}^{T}\mathbf{x}_*
+\right)^2
+=
+f_*^2
+-
+2f_*\mathbf{w}^{T}\mathbf{x}_*
++
+\mathbf{w}^{T}\mathbf{x}_*
+\mathbf{x}_*^{T}\mathbf{w}.
+\]
+
+For the posterior term,
+
+\begin{align*}
+(\mathbf{w}-\bar{\mathbf{w}})^T
+A^{-1}
+(\mathbf{w}-\bar{\mathbf{w}})
+&=
+\mathbf{w}^{T}A^{-1}\mathbf{w}
+-\mathbf{w}^{T}A^{-1}\bar{\mathbf{w}}
+\\
+&\quad
+-\bar{\mathbf{w}}^{T}A^{-1}\mathbf{w}
++\bar{\mathbf{w}}^{T}A^{-1}\bar{\mathbf{w}}.
+\end{align*}
+
+Since the middle terms are scalars,
+
+\[
+\left(
+\mathbf{w}^{T}A^{-1}\bar{\mathbf{w}}
+\right)^T
+=
+\bar{\mathbf{w}}^{T}
+(A^{-1})^T
+\mathbf{w}.
+\]
+
+For symmetric $A$,
+
+\[
+(A^{-1})^T=A^{-1},
+\]
+
+so
+
+\[
+\mathbf{w}^{T}A^{-1}\bar{\mathbf{w}}
+=
+\bar{\mathbf{w}}^{T}A^{-1}\mathbf{w}.
+\]
+
+Therefore,
+
+\[
+(\mathbf{w}-\bar{\mathbf{w}})^T
+A^{-1}
+(\mathbf{w}-\bar{\mathbf{w}})
+=
+\mathbf{w}^{T}A^{-1}\mathbf{w}
+-
+2\mathbf{w}^{T}A^{-1}\bar{\mathbf{w}}
++
+\bar{\mathbf{w}}^{T}A^{-1}\bar{\mathbf{w}}.
+\]
+
+Ignoring terms that do not depend on $\mathbf{w}$, the integral can be
+written as
+
+\begin{align*}
+p(f_*\mid \mathbf{x}_*,X,\mathbf{y})
+\propto
+\int
+\exp\Bigg[
+-\frac{1}{2}
+\Bigg(
+&
+\mathbf{w}^{T}
+\left(
+\frac{1}{\sigma_n^2}
+\mathbf{x}_*\mathbf{x}_*^T
++
+A^{-1}
+\right)
+\mathbf{w}
+\\
+&-
+2\mathbf{w}^{T}
+\left(
+\frac{\mathbf{x}_*f_*}{\sigma_n^2}
++
+A^{-1}\bar{\mathbf{w}}
+\right)
+\Bigg)
+\Bigg]
+\,d\mathbf{w}.
+\end{align*}
+
+Define
+
+\[
+\boxed{
+L^{-1}
+=
+\frac{1}{\sigma_n^2}
+\mathbf{x}_*\mathbf{x}_*^T
++
+A^{-1}
+}
+\]
+
+and
+
+\[
+\boxed{
+L^{-1}\mathbf{n}
+=
+\frac{\mathbf{x}_*f_*}{\sigma_n^2}
++
+A^{-1}\bar{\mathbf{w}}
+}.
+\]
+
+These expressions allow the exponent to be written in Gaussian form
+with respect to $\mathbf{w}$.
+
+% =================================================
+\section{Bayesian Estimation of a Gaussian Mean}
+% =================================================
+
+Consider observations
+
+\[
+X=\{x_1,\ldots,x_N\}
+\]
+
+drawn from a Gaussian distribution with unknown mean $\mu$ and
+variance $\sigma^2$.
+
+Using Bayes' theorem,
+
+\[
+p(\mu\mid X)
+=
+\frac{p(X\mid\mu)p(\mu)}
+{\int p(X\mid\mu)p(\mu)\,d\mu}.
+\]
+
+Therefore,
+
+\[
+p(\mu\mid X)
+\propto
+p(X\mid\mu)p(\mu).
+\]
+
+If we focus on the likelihood term,
+
+\[
+p(X\mid\mu)
+=
+\prod_{i=1}^{N}
+p(x_i\mid\mu).
+\]
+
+Assuming independent Gaussian observations,
+
+\[
+p(X\mid\mu)
+=
+\frac{1}
+{(2\pi)^{N/2}\sigma^N}
+\exp\left[
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}
+(x_i-\mu)^2
+\right].
+\]
+
+% =================================================
+\subsection{Log-Likelihood}
+% =================================================
+
+Taking the logarithm,
+
+\begin{align*}
+\log \mathcal{L}(\mu)
+&=
+\log
+\left[
+\frac{1}
+{(2\pi)^{N/2}\sigma^N}
+\exp\left(
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}
+(x_i-\mu)^2
+\right)
+\right]
+\\[0.5em]
+&=
+-\frac{N}{2}\log(2\pi)
+-\frac{N}{2}\log(\sigma^2)
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}
+(x_i-\mu)^2.
+\end{align*}
+
+Thus,
+
+\[
+\boxed{
+\log \mathcal{L}(\mu)
+=
+-\frac{N}{2}\log(2\pi)
+-\frac{N}{2}\log(\sigma^2)
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{N}(x_i-\mu)^2
+}
+\]
+
+\end{document}

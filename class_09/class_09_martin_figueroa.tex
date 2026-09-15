@@ -1,0 +1,478 @@
+\documentclass[11pt,a4paper]{article}
+
+% -------------------------------------------------
+% Packages
+% -------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+
+\usetikzlibrary{arrows.meta,positioning}
+
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+% -------------------------------------------------
+% Commands
+% -------------------------------------------------
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+
+% -------------------------------------------------
+% Document
+% -------------------------------------------------
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{Class 9}}\\[0.5em]
+\end{center}
+
+% =================================================
+\section{Graphical Models}
+% =================================================
+
+Consider a graphical model in which variables are represented by nodes
+and dependencies are represented by edges.
+
+As an example, consider the following relationships:
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1.5cm and 1.8cm,
+    every node/.style={draw, ellipse, align=center},
+    >={Stealth}
+]
+
+\node (travel) {Travel Subway};
+\node (flu) [below=of travel] {Flu};
+\node (aches) [below left=of flu] {Aches};
+\node (fever) [below right=of flu] {Fever};
+
+\node (trip) [right=4cm of travel] {Exotic trip};
+\node (malaria) [below left=of trip] {Malaria};
+\node (jaundice) [below right=of trip] {Jaundice};
+
+\node (temp) [below=2cm of fever] {High temperature};
+
+\draw[->] (travel) -- (flu);
+\draw[->] (flu) -- (aches);
+\draw[->] (flu) -- (fever);
+
+\draw[->] (trip) -- (malaria);
+\draw[->] (trip) -- (jaundice);
+\draw[->] (malaria) -- (fever);
+
+\draw[->] (fever) -- (temp);
+
+\end{tikzpicture}
+\end{center}
+
+For a collection of variables
+
+\[
+X_1,\ldots,X_D,
+\]
+
+the conditional probability of one variable given all the others can
+be written as
+
+\[
+p(x_i\mid \mathbf{x}_{\setminus i})
+=
+\frac{
+p(x_1,\ldots,x_D)
+}{
+\displaystyle
+\int p(x_1,\ldots,x_D)\,dx_i
+}.
+\]
+
+If the joint distribution factorizes according to a graphical model,
+
+\[
+p(x_1,\ldots,x_D)
+=
+\prod_k p(x_k\mid \operatorname{pa}_k),
+\]
+
+where $\operatorname{pa}_k$ denotes the parents of node $k$, then
+
+\[
+p(x_i\mid \mathbf{x}_{\setminus i})
+=
+\frac{
+\displaystyle
+\prod_k p(x_k\mid \operatorname{pa}_k)
+}{
+\displaystyle
+\int
+\prod_k p(x_k\mid \operatorname{pa}_k)
+\,dx_i
+}.
+\]
+
+% =================================================
+\section{Undirected Graphs}
+% =================================================
+
+In an undirected graphical model, edges do not have an associated
+direction.
+
+A central concept in these models is the \textbf{clique}.
+
+\subsection{Cliques}
+
+A clique is a set of nodes in which every pair of nodes is connected.
+
+\[
+\boxed{
+\text{Clique} =
+\text{set of fully connected nodes in a graph}
+}
+\]
+
+A probability distribution associated with an undirected graph can be
+factorized in terms of its cliques:
+
+\[
+\boxed{
+p(\mathbf{x})
+=
+\frac{1}{Z}
+\prod_C \phi_C(\mathbf{x}_C)
+}
+\]
+
+where
+
+\begin{itemize}
+    \item $C$ indexes the cliques,
+    \item $\mathbf{x}_C$ contains the variables belonging to clique $C$,
+    \item $\phi_C(\mathbf{x}_C)$ is the potential function associated
+    with clique $C$,
+    \item $Z$ is the normalization constant.
+\end{itemize}
+
+The normalization constant is
+
+\[
+\boxed{
+Z
+=
+\sum_{\mathbf{x}}
+\prod_C \phi_C(\mathbf{x}_C)
+}
+\]
+
+for discrete variables, with
+
+\[
+p(\mathbf{x})>0.
+\]
+
+% =================================================
+\section{Conditional Distribution in an Undirected Model}
+% =================================================
+
+Consider the conditional probability of $x_i$ given all other
+variables:
+
+\[
+p(x_i\mid \mathbf{x}_{\setminus i})
+=
+\frac{p(\mathbf{x})}
+{p(\mathbf{x}_{\setminus i})}.
+\]
+
+Using the clique factorization,
+
+\[
+p(\mathbf{x})
+=
+\frac{1}{Z}
+\prod_C \phi_C(\mathbf{x}_C).
+\]
+
+Therefore,
+
+\[
+p(x_i\mid \mathbf{x}_{\setminus i})
+=
+\frac{
+\displaystyle
+\frac{1}{Z}\prod_C \phi_C(\mathbf{x}_C)
+}{
+\displaystyle
+\frac{1}{Z}
+\sum_{x_i}
+\prod_C \phi_C(\mathbf{x}_C)
+}.
+\]
+
+The normalization constants cancel:
+
+\[
+p(x_i\mid \mathbf{x}_{\setminus i})
+=
+\frac{
+\displaystyle
+\prod_C \phi_C(\mathbf{x}_C)
+}{
+\displaystyle
+\sum_{x_i}
+\prod_C \phi_C(\mathbf{x}_C)
+}.
+\]
+
+Thus, only the factors that depend on $x_i$ are relevant when
+computing its conditional distribution.
+
+% =================================================
+\section{Conditional Independence}
+% =================================================
+
+Consider the directed structure
+
+\[
+a \longrightarrow c \longleftarrow b.
+\]
+
+The joint distribution factorizes as
+
+\[
+p(a,b,c)
+=
+p(c\mid a,b)p(a)p(b).
+\]
+
+Marginalizing over $c$,
+
+\begin{align*}
+p(a,b)
+&=
+\sum_c p(a,b,c)
+\\
+&=
+\sum_c p(c\mid a,b)p(a)p(b)
+\\
+&=
+p(a)p(b)
+\sum_c p(c\mid a,b).
+\end{align*}
+
+Since
+
+\[
+\sum_c p(c\mid a,b)=1,
+\]
+
+we obtain
+
+\[
+\boxed{
+p(a,b)=p(a)p(b)
+}
+\]
+
+and therefore
+
+\[
+\boxed{
+a\indep b
+}.
+\]
+
+However, conditioning on $c$ gives
+
+\[
+p(a,b\mid c)
+=
+\frac{p(a,b,c)}{p(c)}
+\]
+
+and therefore
+
+\[
+p(a,b\mid c)
+=
+\frac{
+p(a)p(b)p(c\mid a,b)
+}{
+p(c)
+}.
+\]
+
+In general,
+
+\[
+\boxed{
+p(a,b\mid c)
+\neq
+p(a\mid c)p(b\mid c)
+}
+\]
+
+so conditioning on the common effect $c$ can make $a$ and $b$
+dependent.
+
+% =================================================
+\subsection{Example: Alarm}
+% =================================================
+
+Consider the graphical model
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=2cm,
+    every node/.style={draw, ellipse},
+    >={Stealth}
+]
+
+\node (earthquake) {Earthquake};
+\node (burglary) [below=of earthquake] {Burglary};
+\node (alarm) [right=3cm of earthquake, yshift=-1cm] {Alarm};
+
+\draw[->] (earthquake) -- (alarm);
+\draw[->] (burglary) -- (alarm);
+
+\end{tikzpicture}
+\end{center}
+
+Both an earthquake and a burglary may cause an alarm.
+
+Before observing the alarm, earthquake and burglary may be independent.
+After conditioning on the alarm, information about one cause can
+change the probability assigned to the other cause.
+
+% =================================================
+\section{Potential Functions and Energy}
+% =================================================
+
+Undirected graphical models can be represented using potential
+functions.
+
+A common representation is
+
+\[
+\boxed{
+\phi_C(\mathbf{x}_C)
+=
+\exp\left[-E_C(\mathbf{x}_C)\right]
+}
+\]
+
+where $E_C(\mathbf{x}_C)$ is an energy function associated with clique
+$C$.
+
+Therefore,
+
+\[
+p(\mathbf{x})
+=
+\frac{1}{Z}
+\prod_C
+\exp[-E_C(\mathbf{x}_C)].
+\]
+
+Using the exponential product rule,
+
+\[
+p(\mathbf{x})
+=
+\frac{1}{Z}
+\exp\left[
+-\sum_C E_C(\mathbf{x}_C)
+\right].
+\]
+
+Thus, configurations with lower energy receive higher probability.
+
+% =================================================
+\section{Image Denoising}
+% =================================================
+
+Consider a binary image denoising problem.
+
+Let
+
+\[
+y_i\in\{-1,1\},
+\qquad
+i\in\{0,\ldots,D\},
+\]
+
+represent the observed noisy pixels, and let
+
+\[
+x_i\in\{-1,1\}
+\]
+
+represent the unknown clean pixels.
+
+The graphical model connects neighboring pixels so that nearby pixels
+influence each other.
+
+Let
+
+\[
+\{x_i,y_i\}
+\]
+
+represent the relationship between a clean pixel and its observed
+noisy value, while
+
+\[
+\{x_i,x_j\}
+\]
+
+represents interactions between neighboring clean pixels.
+
+An energy function for the image is
+
+\[
+\boxed{
+E(\mathbf{x},\mathbf{y})
+=
+h\sum_i x_i
+-
+\beta
+\sum_{\{i,j\}}
+x_i x_j
+-
+\eta
+\sum_i x_i y_i
+}
+\]
+
+where the sums represent unary and pairwise interactions between
+pixels.
+
+The corresponding probability distribution can be expressed through
+
+\[
+p(\mathbf{x},\mathbf{y})
+\propto
+\exp\left[
+-E(\mathbf{x},\mathbf{y})
+\right].
+\]
+
+This formulation favors image configurations according to the energy
+assigned to the observed pixels and to neighboring pixel
+relationships.
+
+\end{document}
