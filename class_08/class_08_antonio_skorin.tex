@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+\title{Probabilistic Machine Learning --- Class 8 (Practice)}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Predictive distribution for linear regression}
+
+We continue the linear model \(f(\vec x) = \vec w^{\mathsf T}\vec x\). Given a new
+input \(\vec x_*\) we want to predict \(f_* = f(\vec x_*)\), and the predictive
+posterior is obtained by marginalizing the weight posterior,
+\[
+    p(f_* \mid \vec x_*, X, \mathbf{y})
+    =
+    \int p(f_* \mid \vec x_*, \vec w)\, p(\vec w \mid X, \mathbf{y})\, d\vec w
+    \;\propto\;
+    \int
+    \exp\!\left[-\frac{1}{2\sigma_n^2}(f_* - \vec w^{\mathsf T}\vec x_*)^2\right]
+    \exp\!\left[-\tfrac12(\vec w - \bar{\vec w})^{\mathsf T} A^{-1}(\vec w - \bar{\vec w})\right]
+    d\vec w.
+\]
+We now carry out this Gaussian integral by completing the square in \(\vec w\).
+
+Expand the likelihood exponent, using \((\vec w^{\mathsf T}\vec x_*)^2 =
+\vec w^{\mathsf T}\vec x_*\vec x_*^{\mathsf T}\vec w\),
+\[
+    (f_* - \vec w^{\mathsf T}\vec x_*)^2
+    =
+    f_*^2 - 2 f_*\, \vec w^{\mathsf T}\vec x_* + \vec w^{\mathsf T}\vec x_*\vec x_*^{\mathsf T}\vec w,
+\]
+and the posterior exponent, using that \(A^{-1}\) is symmetric so that
+\(\bar{\vec w}^{\mathsf T} A^{-1}\vec w = \vec w^{\mathsf T} A^{-1}\bar{\vec w}\),
+\[
+    (\vec w - \bar{\vec w})^{\mathsf T} A^{-1}(\vec w - \bar{\vec w})
+    =
+    \vec w^{\mathsf T} A^{-1}\vec w - 2\vec w^{\mathsf T} A^{-1}\bar{\vec w} + \bar{\vec w}^{\mathsf T} A^{-1}\bar{\vec w}.
+\]
+The last term does not involve \(\vec w\) and is absorbed into the constant.
+Collecting the \(\vec w\)-dependent terms, the exponent is
+\[
+    -\frac12\left[
+        \vec w^{\mathsf T}\!\left(\frac{1}{\sigma_n^2}\vec x_*\vec x_*^{\mathsf T} + A^{-1}\right)\!\vec w
+        - 2\,\vec w^{\mathsf T}\!\left(\frac{f_*}{\sigma_n^2}\vec x_* + A^{-1}\bar{\vec w}\right)
+    \right]
+    - \frac{f_*^2}{2\sigma_n^2}.
+\]
+Define
+\[
+    L^{-1} = \frac{1}{\sigma_n^2}\vec x_*\vec x_*^{\mathsf T} + A^{-1},
+    \qquad
+    L^{-1}\vec m = \frac{f_*}{\sigma_n^2}\vec x_* + A^{-1}\bar{\vec w}.
+\]
+% Correction: the handwritten line records L^{-1} m = x_* f_*/sigma_n^2 - A^{-1} w_bar
+% with a minus sign; the cross term -2 w^T A^{-1} w_bar contributes a PLUS, so the
+% correct linear coefficient is L^{-1} m = x_* f_*/sigma_n^2 + A^{-1} w_bar, as above.
+Completing the square,
+\(\vec w^{\mathsf T} L^{-1}\vec w - 2\vec w^{\mathsf T} L^{-1}\vec m
+= (\vec w - \vec m)^{\mathsf T} L^{-1}(\vec w - \vec m) - \vec m^{\mathsf T} L^{-1}\vec m\),
+so
+\[
+    p(f_* \mid \vec x_*, X, \mathbf{y})
+    \;\propto\;
+    \exp\!\left[-\frac{f_*^2}{2\sigma_n^2} + \tfrac12\,\vec m^{\mathsf T} L^{-1}\vec m\right]
+    \int \exp\!\left[-\tfrac12(\vec w - \vec m)^{\mathsf T} L^{-1}(\vec w - \vec m)\right] d\vec w.
+\]
+The remaining integral is a Gaussian integral equal to \((2\pi)^{d/2}|L|^{1/2}\),
+which does not depend on \(f_*\). Hence the predictive distribution is a Gaussian
+in \(f_*\).
+
+Collecting the terms in \(f_*\) (equivalently, noting that \(f_* =
+\vec w^{\mathsf T}\vec x_*\) is an affine function of the Gaussian
+\(\vec w \sim \mathcal{N}(\bar{\vec w}, A)\) plus noise of variance
+\(\sigma_n^2\)) gives
+\[
+    \boxed{\;
+    p(f_* \mid \vec x_*, X, \mathbf{y})
+    =
+    \mathcal{N}\!\left(f_* \,\middle|\, \vec x_*^{\mathsf T}\bar{\vec w},\;
+    \vec x_*^{\mathsf T} A\,\vec x_* + \sigma_n^2\right)
+    \;}
+\]
+% Completion: the notes stop once the integral is identified as Gaussian; the
+% explicit mean and variance (also boxed in the Class 7 file) are filled in here.
+The predictive mean is \(\vec x_*^{\mathsf T}\bar{\vec w}\), and the predictive
+variance splits into parameter uncertainty \(\vec x_*^{\mathsf T} A\,\vec x_*\)
+and observation noise \(\sigma_n^2\).
+
+\section{Covariance}
+
+The covariance of two random variables measures their degree of linear
+interdependence,
+\[
+    \operatorname{Cov}(X, Y) = \mathbb{E}\bigl[(X - \mathbb{E}[X])(Y - \mathbb{E}[Y])\bigr].
+\]
+Expanding the product and using linearity of expectation (with \(\mathbb{E}[X]\)
+and \(\mathbb{E}[Y]\) constants),
+\[
+    \operatorname{Cov}(X, Y)
+    =
+    \mathbb{E}\bigl[XY - X\mathbb{E}[Y] - Y\mathbb{E}[X] + \mathbb{E}[X]\mathbb{E}[Y]\bigr]
+    =
+    \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] - \mathbb{E}[Y]\mathbb{E}[X] + \mathbb{E}[X]\mathbb{E}[Y],
+\]
+so that
+\[
+    \boxed{\;\operatorname{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]\;}
+\]
+The covariance is symmetric, \(\operatorname{Cov}(X, Y) = \operatorname{Cov}(Y, X)\).
+
+\section{Maximum likelihood estimate of the Gaussian}
+
+Let \(x_1, \dots, x_N\) be i.i.d.\ Gaussian observations with mean \(\mu\) and
+variance \(\sigma^2\). With a uniform prior the posterior over \(\mu\) is
+proportional to the likelihood, so maximizing the posterior reduces to maximum
+likelihood. The log-likelihood is
+\[
+    \ell
+    =
+    -\frac{N}{2}\ln(2\pi) - \frac{N}{2}\ln\sigma^2
+    - \frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i - \mu)^2.
+\]
+
+\subsection*{Mean}
+
+Only the last term depends on \(\mu\); differentiating,
+\[
+    \frac{\partial \ell}{\partial \mu}
+    =
+    \frac{1}{2\sigma^2}\sum_{i=1}^{N} 2(x_i - \mu)
+    =
+    \frac{1}{\sigma^2}\sum_{i=1}^{N}(x_i - \mu).
+\]
+The log-likelihood is concave in \(\mu\), so its critical point is the maximum.
+Setting the derivative to zero,
+\[
+    \sum_{i=1}^{N}(x_i - \mu) = 0
+    \quad\Longrightarrow\quad
+    N\bar{x} = N\mu_{\mathrm{ML}}
+    \quad\Longrightarrow\quad
+    \boxed{\;\mu_{\mathrm{ML}} = \frac{1}{N}\sum_{i=1}^{N}x_i\;}
+\]
+the sample mean.
+
+\subsection*{Variance}
+
+In the same way we estimate \(\sigma_{\mathrm{ML}}\) using \(\mu_{\mathrm{ML}}\).
+Differentiating with respect to \(\sigma\),
+\[
+    \frac{\partial \ell}{\partial \sigma}
+    =
+    -\frac{N}{2}\cdot\frac{1}{\sigma^2}\cdot 2\sigma
+    + \frac{1}{\sigma^3}\sum_{i=1}^{N}(x_i - \mu)^2
+    =
+    -\frac{N}{\sigma} + \frac{1}{\sigma^3}\sum_{i=1}^{N}(x_i - \mu)^2.
+\]
+Setting this to zero at \(\mu = \mu_{\mathrm{ML}}\),
+\[
+    \frac{1}{\sigma_{\mathrm{ML}}^3}\sum_{i=1}^{N}(x_i - \mu_{\mathrm{ML}})^2
+    = \frac{N}{\sigma_{\mathrm{ML}}}
+    \quad\Longrightarrow\quad
+    \boxed{\;\sigma_{\mathrm{ML}}^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu_{\mathrm{ML}})^2\;}
+\]
+% Correction: the handwritten last line reads (1/N) sum (x_i - mu_ML)^2 = sigma_ML
+% (and the derivative's first term as -N/(2 sigma_ML)); solving -N/sigma +
+% sigma^{-3} sum (x_i-mu)^2 = 0 gives sigma_ML^2 (not sigma_ML) on the left-hand
+% side. Corrected to sigma_ML^2 here.
+
+\end{document}

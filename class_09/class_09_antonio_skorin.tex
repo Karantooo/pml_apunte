@@ -1,0 +1,257 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\geometry{margin=2.5cm}
+
+% Marginal notes carried over from the handwritten notes.
+\newcommand{\comment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+
+% Conditional-(in)dependence symbols.
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\notindep}{\not\!\perp\!\!\!\perp}
+
+\tikzset{
+  bnnode/.style={circle, draw, minimum size=8mm, inner sep=1pt},
+  bnell/.style={draw, ellipse, inner sep=2pt, align=center},
+  >=Stealth,
+}
+
+\title{Probabilistic Machine Learning --- Class 9}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Conditional independence: the collider}
+
+We continue the study of conditional independence in Bayesian networks, having
+already seen the fork and the chain. The third elementary structure is the
+\emph{collider} (or \emph{v-structure}), in which a node has two parents:
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (a) at (0,1.2) {$a$};
+  \node[bnnode] (b) at (3,1.2) {$b$};
+  \node[bnnode] (c) at (1.5,0) {$c$};
+  \draw[->] (a) -- (c);
+  \draw[->] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+
+Here \(c\) is a common effect of \(a\) and \(b\), so
+\[
+    p(a, b, c) = p(c \mid a, b)\, p(a)\, p(b).
+\]
+Marginalizing over \(c\) and using \(\sum_c p(c \mid a, b) = 1\),
+\[
+    p(a, b) = \sum_c p(c \mid a, b)\, p(a)\, p(b) = p(a)\, p(b),
+\]
+so \(a\) and \(b\) are \emph{marginally independent}, \(a \indep b\). But if we
+observe \(c\),
+\[
+    p(a, b \mid c) = \frac{p(a)\, p(b)\, p(c \mid a, b)}{p(c)} \neq p(a \mid c)\, p(b \mid c)
+    \quad\text{in general,}
+\]
+so conditioning on the common effect makes the parents dependent:
+\[
+    \boxed{\; a \notindep b \mid c \;}
+\]
+This is the opposite behaviour of the fork and the chain (where conditioning on
+the middle node \emph{creates} independence). It is known as
+\emph{explaining away}.
+
+\subsection*{Examples of explaining away}
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnell] (eq) at (0,1.2) {Earthquake};
+  \node[bnell] (bu) at (0,0) {Burglary};
+  \node[bnell] (al) at (3,0.6) {Alarm};
+  \draw[->] (eq) -- (al);
+  \draw[->] (bu) -- (al);
+\end{tikzpicture}
+\end{center}
+
+Earthquake and Burglary may be taken to be (marginally) independent. But given
+that the alarm has gone off, learning that an earthquake occurred gives
+information about whether there was a burglary --- the earthquake ``explains
+away'' the alarm, lowering the probability of a burglary. The same pattern
+appears with Cold \(\to\) Fever \(\leftarrow\) Flu: if we have a fever, then
+learning that we have a cold makes the flu less likely (a relief), even though
+cold and flu are marginally independent.
+
+\section{Directed separation (d-separation)}
+
+Given random variables \(A, B, C\), we say that \(C\) \emph{d-separates} \(A\)
+and \(B\) if it blocks every undirected path between (a node of) \(A\) and (a
+node of) \(B\).
+
+% Added: the handwritten page left the "Blocking" definition blank; the standard
+% rules are filled in here.
+A path is \emph{blocked} by the observed set \(C\) if it contains at least one
+of the following:
+\begin{itemize}[nosep]
+  \item a chain \(\cdots \to m \to \cdots\) or a fork \(\cdots \leftarrow m \to \cdots\)
+        with the middle node \(m \in C\) (observed); or
+  \item a collider \(\cdots \to m \leftarrow \cdots\) with \(m\) \emph{and all of
+        its descendants} not in \(C\) (unobserved).
+\end{itemize}
+If every path between \(A\) and \(B\) is blocked, then \(A \indep B \mid C\).
+Conditioning on a non-collider blocks a path, whereas conditioning on a collider
+(or one of its descendants) \emph{opens} it --- exactly the explaining-away
+effect above.
+
+\subsection*{Example}
+
+\begin{center}
+\begin{tikzpicture}[node distance=14mm and 16mm]
+  \node[bnell] (travel) {Travel subway};
+  \node[bnell,right=34mm of travel] (exotic) {Exotic trip};
+  \node[bnell,below=of travel] (flu) {Flu};
+  \node[bnell,right=of flu] (malaria) {Malaria};
+  \node[bnell,below left=10mm and 0mm of flu] (aches) {Aches};
+  \node[bnell,below=of flu] (fever) {Fever};
+  \node[bnell,below=of malaria] (jaund) {Jaundice};
+  \node[bnell,below=of fever] (temp) {High temp.};
+  \draw[->] (travel) -- (flu);
+  \draw[->] (exotic) -- (malaria);
+  \draw[->] (flu) -- (aches);
+  \draw[->] (flu) -- (fever);
+  \draw[->] (malaria) -- (fever);
+  \draw[->] (malaria) -- (jaund);
+  \draw[->] (fever) -- (temp);
+\end{tikzpicture}
+\end{center}
+
+Number the nodes Travel subway (1), Exotic trip (2), Aches (3), Flu (4), Malaria
+(5), Fever (6), Jaundice (7), High temperature (8). Suppose we observe Flu.
+Are Travel subway and High temperature conditionally independent given Flu? Yes:
+the only path between them is the chain \(1 \to 4 \to 6 \to 8\), and observing
+the chain node Flu (4) blocks it, so \(1 \indep 8 \mid 4\).
+% Reconstruction: the handwritten query names are partly illegible (they read
+% roughly as "high temperature and fever", but those are adjacent via 6 -> 8 and
+% cannot be d-separated). The stated blocking path 1 -> 4 -> 6 -> 8 identifies the
+% two endpoints as Travel subway (1) and High temperature (8), used here.
+
+\section{Markov random fields}
+
+We now turn to undirected graphical models.
+
+\subsection*{Cliques}
+
+A \emph{clique} is a set of fully connected nodes in a graph --- essentially a
+complete subgraph. A \emph{maximal clique} is a clique to which no further node
+can be added without breaking completeness.
+
+\begin{center}
+\begin{tikzpicture}
+  \node[bnnode] (x1) at (0,1.3) {$x_1$};
+  \node[bnnode] (x2) at (2,1.3) {$x_2$};
+  \node[bnnode] (x3) at (0,0) {$x_3$};
+  \node[bnnode] (x4) at (2,0) {$x_4$};
+  \draw (x1) -- (x2);
+  \draw (x1) -- (x3);
+  \draw (x2) -- (x3);
+  \draw (x2) -- (x4);
+\end{tikzpicture}
+\end{center}
+
+Here \(\{x_1, x_2\}\) is a clique (a \(K_2\)), while \(\{x_1, x_2, x_3\}\) is a
+maximal clique (a \(K_3\)): all three are mutually connected, and adding \(x_4\)
+would break completeness since \(x_1\) and \(x_4\) are not joined.
+
+\subsection*{Factorization}
+
+Given a Markov random field, the joint distribution factorizes over the cliques
+\(c\) as a normalized product of \emph{potentials} \(\psi_c\),
+\[
+    p(\vec x) = \frac{1}{Z}\prod_c \psi_c(\vec x_c),
+    \qquad
+    Z = \sum_{\vec x}\prod_c \psi_c(\vec x_c),
+\]
+where \(Z\) is the \emph{partition function} (the normalizer that makes the
+distribution sum to one; replace the sum by an integral for continuous
+variables). The potentials \(\psi_c\) are normally chosen to be non-negative,
+and \(Z\) must be finite and positive.
+
+\subsection*{Equivalence of independence and factorization}
+
+\noindent\textbf{Theorem (Hammersley--Clifford).} Let \(\mathcal{U}_I\) be the
+set of all distributions that are consistent with the conditional-independence
+statements read off an undirected graph, and let \(\mathcal{U}_F\) be the set of
+all distributions that factorize according to that graph (as a product of clique
+potentials). Then, for strictly positive distributions,
+\[
+    \mathcal{U}_I = \mathcal{U}_F.
+\]
+That is, satisfying the graph's conditional independences is equivalent to
+admitting the clique factorization.
+
+\section{Application: image denoising}
+
+Let \(y_i \in \{-1, +1\}\) be the observed value of the \(i\)-th pixel of a
+noisy image (\(i \in \{1, \dots, D\}\)), and let \(x_i \in \{-1, +1\}\) be the
+corresponding pixel of the underlying noise-free image. We assume that
+neighbouring pixels of the clean image are correlated, and that each observed
+pixel is correlated with its clean counterpart. This gives cliques of two types:
+pairs \(\{x_i, x_j\}\) of neighbouring clean pixels, and observation pairs
+\(\{x_i, y_i\}\).
+% Correction: the notes first call the observed pixels g_i and then switch to
+% y_i in the energy; the single symbol y_i is used throughout here.
+
+Writing each potential as \(\psi_c = \exp[-E(\vec x_c)]\), the model is an
+energy-based (Ising-type) model with
+\[
+    E(\vec x, \vec y)
+    =
+    h\sum_i x_i
+    - \beta\sum_{i,j} x_i x_j
+    - \gamma\sum_i x_i y_i,
+    \qquad
+    p(\vec x \mid \vec y) = \frac{1}{Z}\prod_c \psi_c(\vec x_c \mid \vec y).
+\]
+% Correction: the notes write the pairwise term without a coefficient; Bishop's
+% form (Eq. 8.42) carries a coupling constant, E = h sum x_i - beta sum_{i,j} x_i x_j
+% - eta sum_i x_i y_i. The beta is restored here (the notes' gamma is kept for the
+% observation coupling).
+Lower energy corresponds to higher probability, since \(p(\vec x \mid \vec y)
+\propto \exp[-E(\vec x, \vec y)]\): the pairwise term rewards agreement between
+neighbouring clean pixels (smoothness), and the last term rewards agreement
+between each clean pixel and its noisy observation (fidelity).
+
+\section{Dependency and independency maps}
+
+Let \(I(G)\) denote the set of conditional-independence statements implied by a
+graph \(G\) (through d-separation), and \(I(p)\) those that actually hold in a
+distribution \(p\).
+\begin{itemize}[nosep]
+  \item \(G\) is an \emph{independency map} (I-map) of \(p\) if every conditional
+        independence read from the graph holds in the distribution,
+        \(I(G) \subseteq I(p)\).
+  \item \(G\) is a \emph{dependency map} (D-map) of \(p\) if the graph captures
+        every conditional independence of the distribution,
+        \(I(p) \subseteq I(G)\).
+  \item When both hold for a pair \((G, p)\), so that \(I(G) = I(p)\), we say
+        \(G\) is a \emph{perfect map} of \(p\).
+\end{itemize}
+A perfect map is a graph that expresses exactly the independence structure of
+the distribution --- no more and no less.
+
+\end{document}
