@@ -1,0 +1,96 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\blue}[1]{\textcolor{blue!70!black}{#1}}
+\newcommand{\green}[1]{\textcolor{green!45!black}{#1}}
+\newtcolorbox{legendbox}{colback=gray!7,colframe=gray!55,title=Reading legend}
+\newtcolorbox{studybox}{colback=blue!4,colframe=blue!55!black,title=Study support,coltitle=black}
+\newtcolorbox{examplebox}{colback=green!4,colframe=green!45!black,title=Supplementary example,coltitle=black}
+\title{Probabilistic Machine Learning\\Class 08: Integrated Study Notes}
+\author{}
+\date{September 7, 2026}
+\begin{document}
+\maketitle
+\begin{legendbox}
+Black text is material derived from the original class notes. \blue{Blue text} is supplementary conceptual explanation added afterward for study, and \green{dark-green text} is a supplementary example added afterward for study. Blue and dark-green content was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Posterior predictive distribution in Bayesian linear regression}
+Consider the linear model $f(\mathbf{x})=\mathbf{w}^{\mathsf T}\mathbf{x}$. For a new input $\mathbf{x}_*$ and a scalar prediction $f_*$, marginalize the posterior of the weights:
+\begin{equation}
+p(f_*\mid\mathbf{x}_*,X,\mathbf{y})=\int p(f_*\mid\mathbf{x}_*,\mathbf{w})p(\mathbf{w}\mid X,\mathbf{y})\,d\mathbf{w}.
+\end{equation}
+With Gaussian measurement noise $\sigma_n^2$ and a Gaussian weight posterior,
+\begin{align}
+p(f_*\mid\mathbf{x}_*,\mathbf{w})&\propto\exp\left[-\frac{(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*)^2}{2\sigma_n^2}\right],\\
+p(\mathbf{w}\mid X,\mathbf{y})&\propto\exp\left[-\frac12(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf T}A^{-1}(\mathbf{w}-\bar{\mathbf{w}})\right].
+\end{align}
+The relevant quadratic expansions are
+\begin{align}
+(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*)^2&=f_*^2-2f_*\mathbf{w}^{\mathsf T}\mathbf{x}_*+\mathbf{w}^{\mathsf T}\mathbf{x}_*\mathbf{x}_*^{\mathsf T}\mathbf{w},\\
+(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf T}A^{-1}(\mathbf{w}-\bar{\mathbf{w}})&=\mathbf{w}^{\mathsf T}A^{-1}\mathbf{w}-2\mathbf{w}^{\mathsf T}A^{-1}\bar{\mathbf{w}}+\bar{\mathbf{w}}^{\mathsf T}A^{-1}\bar{\mathbf{w}}.
+\end{align}
+Here $A^{-1}$ is symmetric, so the two cross terms are equal. Terms independent of $\mathbf{w}$ are absorbed into the normalization. Define
+\begin{equation}
+L^{-1}=A^{-1}+\sigma_n^{-2}\mathbf{x}_*\mathbf{x}_*^{\mathsf T},\qquad
+L^{-1}\mathbf{m}=\sigma_n^{-2}f_*\mathbf{x}_*+A^{-1}\bar{\mathbf{w}}.
+\end{equation}
+Then the $\mathbf{w}$-dependent exponent is completed as
+\begin{equation}
+\mathbf{w}^{\mathsf T}L^{-1}\mathbf{w}-2\mathbf{w}^{\mathsf T}L^{-1}\mathbf{m}
+=(\mathbf{w}-\mathbf{m})^{\mathsf T}L^{-1}(\mathbf{w}-\mathbf{m})-\mathbf{m}^{\mathsf T}L^{-1}\mathbf{m}.
+\end{equation}
+The remaining integral is Gaussian. Thus the predictive distribution is Gaussian:
+\begin{equation}
+\boxed{p(f_*\mid\mathbf{x}_*,X,\mathbf{y})=\N\left(f_*\mid\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}},\;\mathbf{x}_*^{\mathsf T}A\mathbf{x}_*+\sigma_n^2\right).}
+\end{equation}
+Its variance is the sum of parameter uncertainty and observation noise.
+\begin{studybox}\blue{If $f_*$ denotes a noiseless latent function value rather than a new noisy observation, omit the observation-noise term: its predictive variance is $\mathbf{x}_*^{\mathsf T}A\mathbf{x}_*$.}\end{studybox}
+
+\section{Covariance}
+For random variables $X,Y$ with finite second moments,
+\begin{equation}
+\Cov(X,Y)=\E[(X-\E[X])(Y-\E[Y])].
+\end{equation}
+Expanding and using linearity of expectation gives
+\begin{align}
+\Cov(X,Y)&=\E[XY-X\E[Y]-Y\E[X]+\E[X]\E[Y]]\\
+&=\E[XY]-\E[X]\E[Y].
+\end{align}
+Hence $\Cov(X,Y)=\Cov(Y,X)$, and $\Cov(X,X)=\operatorname{Var}(X)$.
+\begin{examplebox}\green{For $X\in\{-1,1\}$ with equal probabilities, $\E[X]=0$ and $\operatorname{Var}(X)=\E[X^2]=1$. If $Y=2X$, then $\Cov(X,Y)=\E[2X^2]-0=2$.}\end{examplebox}
+
+\section{Maximum likelihood estimation for a Gaussian}
+Let $x_1,\ldots,x_N$ be independent observations from $\N(\mu,\sigma^2)$. With a uniform prior on $\mu$, Bayes' rule gives $p(\mu\mid\mathbf{x})\propto p(\mathbf{x}\mid\mu)$, so maximizing the posterior is equivalent to maximizing the likelihood:
+\begin{equation}
+p(\mathbf{x}\mid\mu)=\frac{1}{(2\pi\sigma^2)^{N/2}}\exp\left[-\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i-\mu)^2\right].
+\end{equation}
+The log-likelihood is
+\begin{equation}
+\ell(\mu)=-\frac{N}{2}\log(2\pi)-\frac{N}{2}\log(\sigma^2)-\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i-\mu)^2.
+\end{equation}
+For known $\sigma^2$,
+\begin{equation}
+\frac{\partial\ell}{\partial\mu}=\frac{1}{\sigma^2}\sum_{i=1}^{N}(x_i-\mu)=0
+\quad\Longrightarrow\quad
+\boxed{\hat\mu_{\mathrm{ML}}=\frac1N\sum_{i=1}^{N}x_i.}
+\end{equation}
+The second derivative is $-N/\sigma^2<0$, confirming a maximum. Estimating the variance as well gives
+\begin{equation}
+\boxed{\widehat{\sigma^2}_{\mathrm{ML}}=\frac1N\sum_{i=1}^{N}(x_i-\hat\mu_{\mathrm{ML}})^2.}
+\end{equation}
+\begin{studybox}\blue{The maximum-likelihood variance uses $N$ in the denominator and is biased low. The usual unbiased sample-variance estimator instead divides by $N-1$.}\end{studybox}
+\end{document}

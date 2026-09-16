@@ -1,0 +1,6 @@
+Class 09 integration issues
+
+- One source describes the directed medical/travel example with conflicting or partly illegible labels (including ``Fuel delivery''/``Elec.'' versus Travel subway/Exotic trip). The integrated notes retain only the conditional-independence conclusion that is clear from the path stated in the notes.
+- The lower-left node in one transcription may read ``Aches''; this is not relied upon in the integrated narrative.
+- The image-denoising energy is transcribed with differing signs, names (gamma/eta), and pairwise coefficients across sources. The integrated notes use h, beta, eta and state the generic energy form; exact board coefficients should be checked against the original image if needed.
+- The complete d-separation rules and the variational-free-energy formula were supplied as blue study support because they were incomplete or only named in portions of the source notes.

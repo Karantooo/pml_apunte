@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[margin=2.5cm]{geometry}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\notindep}{\not\!\perp\!\!\!\perp}
+\newcommand{\blue}[1]{\textcolor{blue!70!black}{#1}}
+\newcommand{\green}[1]{\textcolor{green!45!black}{#1}}
+\newtcolorbox{legendbox}{colback=gray!7,colframe=gray!55,title=Reading legend}
+\newtcolorbox{studybox}{colback=blue!4,colframe=blue!55!black,title=Study support,coltitle=black}
+\newtcolorbox{examplebox}{colback=green!4,colframe=green!45!black,title=Supplementary example,coltitle=black}
+\title{Probabilistic Machine Learning\\Class 09: Integrated Study Notes}
+\author{}
+\date{September 14, 2026}
+\begin{document}
+\maketitle
+\begin{legendbox}
+Black text is material derived from the original class notes. \blue{Blue text} is supplementary conceptual explanation added afterward for study, and \green{dark-green text} is a supplementary example added afterward for study. Blue and dark-green content was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Conditional independence and the collider}
+For the directed structure $a\to c\leftarrow b$,
+\begin{equation}
+p(a,b,c)=p(c\mid a,b)p(a)p(b).
+\end{equation}
+Marginalizing $c$ gives
+\begin{equation}
+p(a,b)=\sum_c p(c\mid a,b)p(a)p(b)=p(a)p(b),
+\end{equation}
+so $a\indep b$. But after observing the common effect $c$,
+\begin{equation}
+p(a,b\mid c)=\frac{p(a)p(b)p(c\mid a,b)}{p(c)}\ne p(a\mid c)p(b\mid c)
+\end{equation}
+in general. Therefore $a\notindep b\mid c$. This is the \emph{collider} (or \emph{explaining-away}) pattern. For example, earthquake and burglary can independently cause an alarm; once an alarm is observed, evidence for one cause changes the probability of the other.
+\begin{studybox}\blue{A chain or fork is blocked by conditioning on its middle non-collider. A collider is instead blocked while it and its descendants are unobserved, and becomes open when the collider or a descendant is observed.}\end{studybox}
+
+\section{D-separation}
+An observed set $C$ d-separates $A$ and $B$ if it blocks every undirected path between them. If every path is blocked, then $A\indep B\mid C$. In the health/travel graph discussed in class, observing Flu blocks the path Travel subway $\to$ Flu $\to$ Fever $\to$ High temperature; therefore Travel subway and High temperature are conditionally independent given Flu.
+\begin{examplebox}\green{In $Rain\to Wet\ grass\leftarrow Sprinkler$, rain and sprinkler are marginally independent in the graph. Given wet grass, observing rain makes sprinkler less likely: another explaining-away example.}\end{examplebox}
+
+\section{Markov random fields}
+An undirected graphical model factorizes over cliques. A \emph{clique} is a fully connected set of nodes; a maximal clique cannot be enlarged while remaining fully connected. Its joint distribution has the form
+\begin{equation}
+p(\mathbf{x})=\frac1Z\prod_{c\in\mathcal C}\psi_c(\mathbf{x}_c),\qquad
+Z=\sum_{\mathbf{x}}\prod_{c\in\mathcal C}\psi_c(\mathbf{x}_c),
+\end{equation}
+for discrete variables (replace the sum by an integral for continuous variables). The $\psi_c$ are nonnegative potentials, normally not normalized; $Z$ is the partition function.
+
+\subsection{Local conditional distributions}
+For a variable $x_i$,
+\begin{equation}
+p(x_i\mid\mathbf{x}_{\setminus i})=
+\frac{\prod_{c\ni i}\psi_c(\mathbf{x}_c)}{\sum_{x_i}\prod_{c\ni i}\psi_c(\mathbf{x}_c)}.
+\end{equation}
+All factors not containing $x_i$ cancel. Thus the conditional of a node depends only on the clique potentials involving that node.
+\begin{studybox}\blue{For strictly positive distributions, the Hammersley--Clifford theorem connects an undirected graph's conditional-independence statements with factorization over its cliques.}\end{studybox}
+
+\section{Potentials, energy, and image denoising}
+Potentials can be written as $\psi_c(\mathbf{x}_c)=\exp[-E_c(\mathbf{x}_c)]$, so lower energy corresponds to higher probability. In the binary image-denoising model, observed noisy pixels $y_i\in\{-1,+1\}$ and unknown clean pixels $x_i\in\{-1,+1\}$ are linked by observation pairs $\{x_i,y_i\}$ and neighbouring clean-pixel pairs $\{x_i,x_j\}$. A class form of the energy is
+\begin{equation}
+E(\mathbf{x},\mathbf{y})=h\sum_i x_i-\beta\sum_{\{i,j\}}x_ix_j-\eta\sum_i x_iy_i,
+\qquad p(\mathbf{x}\mid\mathbf{y})\propto\exp[-E(\mathbf{x},\mathbf{y})].
+\end{equation}
+The pairwise term rewards neighbouring clean pixels that agree, while the observation term rewards agreement with the noisy image.
+
+\section{Variational inference}
+The notes connect variational inference and variational free energy. A tractable approximation, often $q(\mathbf{x})=\prod_iq_i(x_i)$, is used when the target posterior is difficult to compute.
+\begin{studybox}\blue{One standard objective is $\mathcal F[q]=\mathbb E_q[-\log p(\mathbf{x},\mathbf{y})]-\mathcal H[q]$. Minimizing it is equivalent to minimizing $\mathrm{KL}(q\Vert p(\mathbf{x}\mid\mathbf{y}))$.}\end{studybox}
+
+\section{Independency and dependency maps}
+Let $I(G)$ be the conditional independences implied by a graph and $I(p)$ the independences that hold in a distribution.
+\begin{itemize}[nosep]
+\item $G$ is an \emph{I-map} of $p$ if $I(G)\subseteq I(p)$.
+\item $G$ is a \emph{D-map} of $p$ if $I(p)\subseteq I(G)$.
+\item $G$ is a \emph{perfect map} when $I(G)=I(p)$.
+\end{itemize}
+\end{document}

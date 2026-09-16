@@ -1,0 +1,7 @@
+Class 08 integration issues
+
+- The folder contains class_07_guille.tex, although its title/date/topic match the Class 08 material. It was reviewed and treated as a Class 08 source because it is located in class_08.
+- Several notes use f_* for a noisy new observation while others phrase it as the expected/noiseless function value. The integrated notes distinguish these readings: add sigma_n^2 for a noisy observation and omit it for a latent function value.
+- One handwritten/transcribed source gave a minus sign in the completed-square linear coefficient. The consistent expansion yields +A^{-1}\bar{w}; the integrated notes use the plus sign.
+- ``Sample covariance'' was used for an expectation-based population covariance. The integrated notes use covariance and preserve the expectation definition.
+- A source's last variance-MLE line identified sigma_ML rather than sigma_ML^2. The integrated notes record the standard result for sigma_ML^2.
