@@ -1,0 +1,379 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+
+\geometry{margin=1in}
+
+\begin{document}
+
+\section{Support Vector Machines and Gaussian Processes}
+
+\subsection{Feature Maps}
+
+A feature map transforms an input vector from the original input space into a higher-dimensional feature space:
+
+$$
+\phi: \mathbb{R}^D \rightarrow \mathbb{R}^N
+$$
+
+$$
+x \mapsto \phi(x)
+$$
+
+For example, a polynomial feature map can be defined as
+
+$$
+\phi(x) =
+\begin{pmatrix}
+1 \\
+x \\
+x^2 \\
+x^3
+\end{pmatrix}.
+$$
+
+For a set of training inputs
+
+$$
+X = \{x_1,\ldots,x_n\},
+$$
+
+the feature matrix is
+
+$$
+\Phi =
+\begin{pmatrix}
+\phi(x_1)^T \\
+\phi(x_2)^T \\
+\vdots \\
+\phi(x_n)^T
+\end{pmatrix}.
+$$
+
+Thus,
+
+$$
+\Phi \in \mathbb{R}^{n\times N}.
+$$
+
+\subsection{Linear Model in Feature Space}
+
+A linear model in the feature space can be written as
+
+$$
+f(x) = \phi(x)^T w,
+$$
+
+where $w$ is the vector of model parameters.
+
+The original linear model can be expressed as
+
+$$
+y = w^T x.
+$$
+
+After applying the feature map, we instead use
+
+$$
+f(x) = \phi(x)^T w.
+$$
+
+\subsection{Bayesian Linear Regression}
+
+Assume a Gaussian prior over the weights:
+
+$$
+w \sim \mathcal{N}(0,\Sigma_p).
+$$
+
+The observations are modeled as
+
+$$
+y = \Phi w + \epsilon,
+$$
+
+where
+
+$$
+\epsilon \sim \mathcal{N}(0,\sigma_n^2 I).
+$$
+
+Define
+
+$$
+A =
+\frac{1}{\sigma_n^2}\Phi^T\Phi + \Sigma_p^{-1}.
+$$
+
+The posterior predictive distribution for a test point $x_\star$ is
+
+$$
+p(f_\star \mid x_\star,X,y)
+=
+\mathcal{N}
+\left(
+\frac{1}{\sigma_n^2}
+\phi(x_\star)^T
+A^{-1}
+\Phi^T y,
+\;
+\phi(x_\star)^T
+A^{-1}
+\phi(x_\star)
+\right).
+$$
+
+\subsection{From Bayesian Linear Regression to Gaussian Processes}
+
+The covariance matrix of the function values induced by the weight prior is
+
+$$
+K = \Phi \Sigma_p \Phi^T.
+$$
+
+For two input points $x$ and $x'$, the corresponding covariance function is
+
+$$
+k(x,x')
+=
+\phi(x)^T
+\Sigma_p
+\phi(x').
+$$
+
+If $\Sigma_p$ is positive semidefinite, we can write
+
+$$
+\Sigma_p
+=
+\Sigma_p^{1/2}
+\Sigma_p^{1/2}.
+$$
+
+Define the transformed feature map
+
+$$
+\psi(x)
+=
+\Sigma_p^{1/2}\phi(x).
+$$
+
+Then,
+
+$$
+\begin{aligned}
+k(x,x')
+&=
+\phi(x)^T
+\Sigma_p
+\phi(x')
+\\
+&=
+\phi(x)^T
+\Sigma_p^{1/2}
+\Sigma_p^{1/2}
+\phi(x')
+\\
+&=
+\psi(x)^T\psi(x').
+\end{aligned}
+$$
+
+Therefore, the covariance function can be interpreted as an inner product in a transformed feature space.
+
+\section{Gaussian Processes}
+
+A Gaussian process (GP) defines a distribution over functions:
+
+$$
+f(x) \sim GP(m(x),k(x,x')).
+$$
+
+Here,
+
+$$
+m(x) = \mathbb{E}[f(x)]
+$$
+
+is the mean function, and
+
+$$
+k(x,x')
+=
+\mathbb{E}
+\left[
+(f(x)-m(x))
+(f(x')-m(x'))
+\right]
+$$
+
+is the covariance function, also called the kernel.
+
+For simplicity, we assume a zero mean function:
+
+$$
+m(x)=0.
+$$
+
+The covariance function determines how strongly the function values at two different input points are correlated.
+
+In particular, for many commonly used kernels, points that are close to each other have higher covariance, while points that are far apart have lower covariance.
+
+\subsection{Squared Exponential Kernel}
+
+A common covariance function is the squared exponential, or radial basis function (RBF), kernel:
+
+$$
+k(x_p,x_q)
+=
+\sigma_f^2
+\exp
+\left(
+-\frac{\|x_p-x_q\|^2}{2\ell^2}
+\right).
+$$
+
+Here,
+
+\begin{itemize}
+\item $\sigma_f^2$ controls the overall variance of the function.
+\item $\ell$ is the length-scale parameter.
+\end{itemize}
+
+These parameters are called hyperparameters and are typically learned from the training data.
+
+\section{Gaussian Process Regression}
+
+Let
+
+$$
+f =
+\begin{pmatrix}
+f(x_1)\\
+\vdots\\
+f(x_n)
+\end{pmatrix}
+$$
+
+denote the function values at the training inputs, and let
+
+$$
+f_\star = f(x_\star)
+$$
+
+denote the function value at a test input $x_\star$.
+
+Because a Gaussian process defines a joint Gaussian distribution, we have
+
+$$
+\begin{pmatrix}
+f\\
+f_\star
+\end{pmatrix}
+\sim
+\mathcal{N}
+\left(
+0,
+\begin{pmatrix}
+K(X,X) & K(X,x_\star)\\
+K(x_\star,X) & K(x_\star,x_\star)
+\end{pmatrix}
+\right).
+$$
+
+The conditional distribution of the test function value given the training function values is
+
+$$
+p(f_\star\mid x_\star,X,f)
+=
+\mathcal{N}
+\left(
+K(x_\star,X)K(X,X)^{-1}f,
+\;
+K(x_\star,x_\star)
+-
+K(x_\star,X)
+K(X,X)^{-1}
+K(X,x_\star)
+\right).
+$$
+
+\section{Gaussian Process Regression with Observation Noise}
+
+In practice, we do not observe the latent function $f(x)$ directly. Instead, we observe noisy measurements:
+
+$$
+y = f(x) + \epsilon,
+$$
+
+where
+
+$$
+\epsilon \sim \mathcal{N}(0,\sigma_n^2 I).
+$$
+
+Therefore, the covariance matrix of the observations is
+
+$$
+\operatorname{Cov}(y)
+=
+K(X,X)+\sigma_n^2I.
+$$
+
+The predictive distribution for a test point $x_\star$ is then
+
+$$
+p(f_\star\mid x_\star,X,y)
+=
+\mathcal{N}
+\left(
+K(x_\star,X)
+\left[
+K(X,X)+\sigma_n^2I
+\right]^{-1}
+y,
+\right.
+$$
+
+$$
+\left.
+K(x_\star,x_\star)
+-
+K(x_\star,X)
+\left[
+K(X,X)+\sigma_n^2I
+\right]^{-1}
+K(X,x_\star)
+\right).
+$$
+
+Thus, the predictive mean is
+
+$$
+\mu_\star
+=
+K(x_\star,X)
+\left[
+K(X,X)+\sigma_n^2I
+\right]^{-1}
+y,
+$$
+
+and the predictive variance is
+
+$$
+\sigma_\star^2
+=
+K(x_\star,x_\star)
+-
+K(x_\star,X)
+\left[
+K(X,X)+\sigma_n^2I
+\right]^{-1}
+K(X,x_\star).
+$$
+
+\end{document}
