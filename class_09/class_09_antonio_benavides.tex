@@ -1,0 +1,153 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+
+\usepackage{geometry}
+\usepackage{cancel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=1in}
+
+\newcommand{\condind}[3]{#1 \mathrel{\perp\mspace{-10mu}\perp} #2 \mid #3}
+
+\begin{document}
+
+\section{Graph 1}
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={circle, draw, minimum size=8mm},
+    >=Stealth
+]
+\node (A) at (8, 0) {$A$};
+\node (B) at (8, -2) {$B$};
+\node (C) at (6, -2) {$C$};
+\node (D) at (6, -4) {$D$};
+\node (E) at (4, -4) {$E$};
+\node (F) at (6, -6) {$F$};
+\node (G) at (4, 0) {$G$};
+\node (H) at (2, -2) {$H$};
+\node (I) at (2, 0) {$I$};
+\node (J) at (0, 0) {$J$};
+
+\draw[->] (A) -- (B);
+\draw[->] (B) -- (C);
+\draw[->] (B) -- (F);
+\draw[->] (C) -- (D);
+\draw[->] (D) -- (F);
+\draw[->] (E) -- (D);
+\draw[->] (E) -- (F);
+\draw[->] (G) -- (E);
+\draw[->] (G) -- (H);
+\draw[->] (G) -- (I);
+\draw[->] (I) -- (H);
+\draw[->] (I) -- (J);
+
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Conditional Independence Statements}
+
+Determine whether each of the following conditional independence statements
+is true or false according to the graph.
+
+% Add the questions for Graph 1 here.
+
+\newpage
+
+\section{Graph 2}
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={circle, draw, minimum size=8mm},
+    >=Stealth
+]
+\node (A) at (0, 0) {$A$};
+\node (B) at (-2, -2) {$B$};
+\node (C) at (2, -2) {$C$};
+\node (D) at (0, -4) {$D$};
+
+\draw[->] (B) -- (A);
+\draw[->] (B) -- (D);
+\draw[->] (C) -- (A);
+\draw[->] (C) -- (D);
+
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Conditional Independence Statements}
+
+Determine whether each of the following conditional independence statements
+is true or false according to the graph.
+
+% Add the questions for Graph 2 here.
+
+\newpage
+
+\section{Graph 3}
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={circle, draw, minimum size=8mm},
+    >=Stealth
+]
+\node (V) at (0, 0) {$V$};
+\node (T) at (2, -2) {$T$};
+\node (Z) at (2, -4) {$Z$};
+\node (X) at (0, -2) {$X$};
+\node (Y) at (0, -4) {$Y$};
+\node (U) at (-2, 0) {$U$};
+\node (W) at (-2, -2) {$W$};
+
+\draw[->] (V) -- (T);
+\draw[->] (V) -- (X);
+\draw[->] (V) -- (W);
+\draw[->] (T) -- (Z);
+\draw[->] (U) -- (W);
+\draw[->] (W) -- (Y);
+\draw[->] (X) -- (Y);
+
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Conditional Independence Statements}
+
+Determine whether each of the following conditional independence statements
+is true or false according to the graph.
+
+\begin{enumerate}
+    \item $\condind{V}{Z}{\emptyset}$ is \textbf{False}.
+    
+    \item $\condind{V}{Z}{T}$ is \textbf{True}.
+    
+    \item $\condind{U}{V}{\emptyset}$ is \textbf{True}.
+    
+    \item $\condind{U}{V}{W}$ is \textbf{False}.
+    
+    \item $\condind{U}{V}{X}$ is \textbf{True}.
+    
+    \item $\condind{V}{U}{Y}$ is \textbf{False}.
+    
+    \item $\condind{V}{U}{Z}$ is \textbf{True}.
+    
+    \item $\condind{W}{X}{\emptyset}$ is \textbf{False}.
+    
+    \item $\condind{X}{W}{U}$ is \textbf{False}.
+    
+    \item $\condind{Y}{Z}{\emptyset}$ is \textbf{False}.
+    
+    \item $\condind{Y}{Z}{X}$ is \textbf{False}.
+    
+    \item $\condind{Y}{Z}{V}$ is \textbf{True}.
+    
+    \item $\condind{W}{Z}{V}$ is \textbf{True}.
+    
+    \item $\condind{U}{Z}{\emptyset}$ is \textbf{True}.
+    
+    \item $\condind{U}{Z}{Y}$ is \textbf{False}.
+\end{enumerate}
+
+\end{document}
