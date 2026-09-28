@@ -1,0 +1,99 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{\textbf{Probabilistic Machine Learning Notes}}
+\author{Lecture Notes}
+\date{21/09/2026}
+\maketitle
+
+\section{Directed Graphical Models \& Conditional Independence}
+
+We analyze conditional independence properties and d-separation rules in Bayesian Networks (Directed Acyclic Graphs).
+
+\subsection{Path Analysis in a Graph}
+Consider a directed graph with variables where certain nodes are latent or observed.
+\begin{itemize}
+    \item \textbf{Path $A - B - F$:} Not blocked, forms a chain.
+    \item \textbf{Paths from $A$ to $G$:} 
+    \begin{itemize}
+        \item $A \rightarrow B \rightarrow C \rightarrow D \rightarrow F \leftarrow E \leftarrow G$ (with $F$, where $E$ and $D$ point to $F$).
+        \item $F$ is a collider (common child of $D$ and $E$). When $F$ is latent, it blocks the path between $D$ and $E$ (and thus blocks the path from $A$ to $G$).
+    \end{itemize}
+    \item In path $A - B - F - E - G$, $B$ and $E$ are independent marginally, but $B$ is a child of $A$ and $E$ is a child of $G$, so $A$ and $G$ relations depend on conditioning.
+    \item \textbf{$B \perp\!\!\!\perp I \mid F$:} $B$ and $I$ are conditionally independent given $F$.
+    \item When $D$ is a common child of $C$ and $E$, if $F$ (child of $D$) is observed, it unblocks $B - F$ and $G - F$, meaning $G$ and $B$ are \emph{not} conditionally independent.
+\end{itemize}
+
+\subsection{Blocking and Observing Nodes}
+\begin{itemize}
+    \item \textbf{$D \perp\!\!\!\perp J \mid G, H$}: $G$ observed blocks the path; whatever happens afterwards cannot unblock it. To affirm $D$ and $J$ are conditionally independent, we must check all paths.
+    \item \textbf{$I \perp\!\!\!\perp B \mid H$}: 
+    \begin{itemize}
+        \item Blocked because $D$ is a common child of $E$ and $C$, $I$.
+        \item The fact that $H$ is observed unblocks the path through $G$.
+        \item Paths through $F$ are blocked because $F$ is latent and a common child of $D$ and $E$.
+        \item Therefore, $I$ and $B$ are conditionally independent given $H$.
+    \end{itemize}
+    \item \textbf{Is $D \perp\!\!\!\perp J \mid \emptyset$ (Are they independent)?}
+    \begin{itemize}
+        \item There is a chain from $G$ to $I$ and from $G$ to $D$, so the path is open and the variables are \emph{not} independent.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Conditional Independence Query: $I \perp\!\!\!\perp C \mid H, F$?}
+\begin{itemize}
+    \item Path $I - H - G - E - F - D - C$: path is unblocked.
+    \item Path $I - G - E - F - D - C$: path is unblocked.
+    \item If a path is unblocked, it shows the two variables are conditionally dependent.
+\end{itemize}
+
+\subsection{Additional Independence Examples}
+Consider the structure where $A$ splits into $B$ and $C$, both pointing to $D$:
+\begin{enumerate}
+    \item $B \perp\!\!\!\perp C \mid \emptyset$? They are independent.
+    \item $D \perp\!\!\!\perp A \mid \emptyset$? No, both paths from $A$ to $D$ are open.
+\end{enumerate}
+
+\noindent Given a graph with nodes $U, V, W, X, Y, Z, T$ where $U \rightarrow W$, $U \rightarrow V \rightarrow X$, $V \rightarrow T \rightarrow Z$, $W \rightarrow Y$, $X \rightarrow Y$:
+\begin{enumerate}[label=P-\arabic*.]
+    \item $V \perp\!\!\!\perp Z \mid \emptyset$
+    \item $V \perp\!\!\!\perp Z \mid T$
+    \item $U \perp\!\!\!\perp V \mid \emptyset$
+    \item $X \perp\!\!\!\perp W \mid \emptyset$
+    \item $X \perp\!\!\!\perp T \mid V$
+    \item $Y \perp\!\!\!\perp Z \mid T$
+\end{enumerate}
+\begin{enumerate}[label=I-\arabic*., start=7]
+    \item $U \perp\!\!\!\perp V \mid W$
+    \item $U \perp\!\!\!\perp V \mid X$
+    \item $U \perp\!\!\!\perp V \mid Y$
+    \item $U \perp\!\!\!\perp V \mid Z$
+\end{enumerate}
+\begin{enumerate}[label=D-\arabic*., start=4]
+    \item $U \perp\!\!\!\perp V \mid W$ \dots (and so forth for remaining conditional statements).
+\end{enumerate}
+
+\section{Inference in Chains}
+
+Given the chain $X \rightarrow Y \rightarrow Z$, we want to calculate conditional distributions:
+\begin{align*}
+    P(X \mid Z) &= \sum_{Y} \frac{P(Z \mid Y)P(Y \mid X)P(X)}{P(Z)} \\
+    &= \frac{P(Z \mid X)P(X)}{P(Z)}
+\end{align*}
+
+Using the normalization constant $\alpha$:
+\begin{align*}
+    P(X \mid Z) &\propto P(X)\lambda(X) \\
+    \text{where } \lambda(X) &= P(Z \mid X)
+\end{align*}
+
+\noindent \textit{Note:} The sum might be an integral of a probability distribution, and not all of them are tractable.
+
+\end{document}

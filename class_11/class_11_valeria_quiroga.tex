@@ -1,0 +1,120 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{\textbf{Probabilistic Machine Learning \& Gaussian Process Notes}}
+\author{Lecture Notes}
+\date{25/09/2026}
+\maketitle
+
+\section{Gaussian Processes}
+
+\subsection{Projecting Linear Regression into Another Dimension}
+We consider mapping input vectors $\underline{x}$ to a feature space:
+\[
+\phi: \mathbb{R}^D \rightarrow \mathbb{R}^N, \quad \underline{x} \longrightarrow \phi(\underline{x}) \text{ (feature)}
+\]
+The projection into $\phi$-space is useful for non-linear relations. For example:
+\[
+\phi(x) = (1, x, x^2, x^3)
+\]
+Given training inputs $\underline{x}_1, \underline{x}_2, \dots, \underline{x}_n$, we define the design matrix:
+\[
+\Phi(X) = \begin{pmatrix} 
+\phi_1(\underline{x}_1) & \phi_2(\underline{x}_1) & \dots & \phi_n(\underline{x}_1) \\ 
+\vdots & \vdots & & \vdots \\
+\phi_1(\underline{x}_n) & \phi_2(\underline{x}_n) & \dots & \phi_n(\underline{x}_n)
+\end{pmatrix}, \quad f(\underline{x}) = \phi^T(\underline{x})\underline{w}
+\]
+
+The posterior distribution over function values at test locations is given by:
+\[
+P(f_* \mid \underline{x}_* , X, \underline{y}) \sim \mathcal{N}\left( \frac{1}{\sigma_n^2} \Phi(\underline{x}_*)^T A^{-1} \Phi\,\underline{y}, \; \Phi(\underline{x}_*)^T A^{-1} \Phi(\underline{x}_*) \right)
+\]
+where:
+\[
+A = \sigma_n^{-2} \Phi\Phi^T + \Sigma_p^{-1}, \quad K = \Phi^T \Sigma_p \Phi
+\]
+
+\subsection{Kernel Function}
+\[
+K(\underline{x}, \underline{x}') = \phi(\underline{x})^T \Sigma_p \phi(\underline{x}'), \quad \underline{x}, \underline{x}' \in \mathbb{R}_0^+
+\]
+Using matrix square roots:
+\[
+(\Sigma_p^{1/2})^2 = \Sigma_p, \quad \psi(\underline{x}) = \Sigma_p^{1/2} \phi(x)
+\]
+\[
+K(\underline{x}, \underline{x}') = \phi(\underline{x})^T \Sigma_p \phi(\underline{x}') = \phi(\underline{x})^T \Sigma_p^{1/2} \Sigma_p^{1/2} \phi(\underline{x}') = \psi(\underline{x})^T \cdot \psi(\underline{x}')
+\]
+
+A \textbf{Gaussian Process (GP)} is a collection of random variables, any finite number of which have a joint Gaussian distribution.
+
+section{Gaussian Process Formulation and Covariance}
+
+\noindent \textbf{Mean Function:}
+\[
+m(\underline{x}) = \mathbb{E}[f(\underline{x})]
+\]
+
+\noindent \textbf{Covariance Function:}
+\[
+k(\underline{x}, \underline{x}') = \mathbb{E}\left[(f(\underline{x}) - m(\underline{x}))(f(\underline{x}') - m(\underline{x}'))\right]
+\]
+
+For simplicity, we assume $m(\underline{x}) = 0$.
+
+If we use Gaussian Processes to model a relation between two random variables $f(\underline{x})$, the expected value that better fits the data satisfies:
+\begin{itemize}
+    \item A random variable is affected more by its neighbors than for away points.
+    \item The covariance lessens with distance.
+\end{itemize}
+
+\subsection{Common Choice for the Covariance Function}
+\[
+k(\underline{x}_p, \underline{x}_q) = k \exp\left(-\frac{1}{2l} \|\underline{x}_p - \underline{x}_q\|^2\right)
+\]
+
+We don't know values of $l$ and $k$ that best fit our problem. We have to find them.
+
+\subsection{Training and Testing Joint Distribution}
+Let $\underline{f}$ be training data and $\underline{f}_*$ be testing data:
+\[
+\begin{pmatrix} \underline{f} \\ \underline{f}_* \end{pmatrix} \sim \mathcal{N}\left(\underline{0}, \begin{pmatrix} K(\underline{x}, \underline{x}') & K(\underline{x}, \underline{x}_*) \\ K(\underline{x}_*, \underline{x}) & K(\underline{x}_*, \underline{x}_*) \end{pmatrix}\right)
+\]
+
+\noindent \textbf{Predictive Distribution:}
+\[
+P(f_* \mid \underline{x}_*, \underline{x}, f) = \mathcal{N}\left( K(\underline{x}_*, \underline{x}) K(\underline{x}, \underline{x})^{-1} f, \; K(\underline{x}_*, \underline{x}_*) - K(\underline{x}_*, \underline{x}) K(\underline{x}, \underline{x})^{-1} K(\underline{x}, \underline{x}_*) \right)
+\]
+
+\section{Noisy Observations}
+
+Case where data is not noisy. If it's noisy, consider:
+\[
+y = f(\underline{x}) + \varepsilon
+\]
+
+\[
+\text{Cov}(\underline{y}) = K(\underline{x}, x') + \sigma_n^2 I
+\]
+
+\noindent \textbf{Noisy Predictive Distribution:}
+\begin{align*}
+P(f_* \mid X, \underline{y}, x_*) = \mathcal{N}\Big(& K(x_*, x) [K(x, x) + \sigma_n^2 I]^{-1} \underline{y}, \\
+& K(x_*, x_*) - K(x_*, x) [K(x, x) + \sigma_n^2 I]^{-1} K(x, x_*) \Big)
+\end{align*}
+
+\begin{itemize}
+    \item It only depends on the inputs obtained in training, not the values obtained in training.
+    \item If you see that by fitting the polynomial the residuals are high, you might use Gaussian Proceses.
+    \item GP is basically a prior you define, assuming your random variables in the $y$-axis are together distributed as a multi-Dimentional Gaussian Distribution.
+    \item GPs are used in time series if sin or cos are not a good fit.
+\end{itemize}
+\end{document}
