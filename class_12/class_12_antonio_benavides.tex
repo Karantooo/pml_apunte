@@ -1,0 +1,684 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+
+\geometry{margin=1in}
+
+\title{Naive Bayes Classifier}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem Formulation}
+
+Consider a classification problem with $d$ binary features and $k$ possible classes. Each observation is represented as
+
+\[
+x = (x_1,x_2,\dots,x_d),
+\qquad x_j \in \{0,1\}.
+\]
+
+The class label is
+
+\[
+y \in \{1,\dots,k\}.
+\]
+
+We represent the class label using a one-hot encoding:
+
+\[
+y = (y_1,y_2,\dots,y_k),
+\]
+
+where
+
+\[
+y_l \in \{0,1\},
+\]
+
+and exactly one component is equal to one:
+
+\[
+\sum_{l=1}^{k} y_l = 1.
+\]
+
+Therefore,
+
+\[
+y=l
+\iff
+y_l=1
+\quad\text{and}\quad
+y_j=0 \quad \forall j\neq l.
+\]
+
+The joint representation of the data can be visualized as
+
+\[
+\begin{pmatrix}
+     & x_1 & x_2 & x_3 & \ldots & x_d & y \\
+    x_1 & 0 & 1 & 1 & \ldots & 1 & 1 \\
+    x_2 & 0 & 1 & 0 & \ldots & 1 & 0 \\
+    \vdots & \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\
+    x_n & 1 & 1 & 0 & \ldots & 0 & 0
+\end{pmatrix}.
+\]
+
+\section{Class Prior Distribution}
+
+Let
+
+\[
+\mu_l = P(y=l)
+\]
+
+denote the prior probability of class $l$. Since the classes form a probability distribution,
+
+\[
+\sum_{l=1}^{k} \mu_l = 1.
+\]
+
+Using the one-hot representation, the probability of $y$ can be written as
+
+\[
+P(y\mid\mu)
+=
+\prod_{l=1}^{k}\mu_l^{y_l}.
+\]
+
+Indeed, because exactly one $y_l$ is equal to one, this product selects the probability corresponding to the observed class.
+
+\section{Bernoulli Feature Model}
+
+Each feature $x_j$ is binary:
+
+\[
+x_j \in \{0,1\}.
+\]
+
+For each feature $j$ and class $l$, define
+
+\[
+\theta_{jl}
+=
+P(x_j=1\mid y=l).
+\]
+
+Therefore, conditioned on class $l$, the probability of observing feature $x_j$ is given by the Bernoulli distribution:
+
+\[
+P(x_j\mid y=l)
+=
+\theta_{jl}^{x_j}
+(1-\theta_{jl})^{1-x_j}.
+\]
+
+The Naive Bayes assumption states that the features are conditionally independent given the class:
+
+\[
+P(x_1,\dots,x_d\mid y=l)
+=
+\prod_{j=1}^{d}P(x_j\mid y=l).
+\]
+
+Using the one-hot representation of $y$, this can be written as
+
+\[
+P(x\mid y,\theta)
+=
+\prod_{j=1}^{d}
+\prod_{l=1}^{k}
+\left[
+\theta_{jl}^{x_j}
+(1-\theta_{jl})^{1-x_j}
+\right]^{y_l}.
+\]
+
+Consequently, the joint probability of $x$ and $y$ is
+
+\[
+\begin{aligned}
+P(y,x\mid\mu,\theta)
+&=
+P(y\mid\mu)P(x\mid y,\theta)
+\\[4pt]
+&=
+\prod_{l=1}^{k}\mu_l^{y_l}
+\prod_{j=1}^{d}
+\prod_{l=1}^{k}
+\left[
+\theta_{jl}^{x_j}
+(1-\theta_{jl})^{1-x_j}
+\right]^{y_l}.
+\end{aligned}
+\]
+
+\section{Maximum Likelihood Estimation}
+
+Suppose we have a labeled dataset
+
+\[
+D=
+\left\{
+(x^{(i)},y^{(i)})
+\right\}_{i=1}^{n}.
+\]
+
+Each observation is
+
+\[
+x^{(i)}
+=
+(x_{i1},x_{i2},\dots,x_{id}),
+\]
+
+where
+
+\[
+x_{ij}=x_j^{(i)}.
+\]
+
+The class label is represented using one-hot encoding:
+
+\[
+y_{il}
+=
+\mathbb{I}(y^{(i)}=l),
+\]
+
+where $\mathbb{I}(\cdot)$ is the indicator function. Thus,
+
+\[
+y_{il}\in\{0,1\},
+\]
+
+and
+
+\[
+\sum_{l=1}^{k}y_{il}=1.
+\]
+
+Assuming the observations are independent, the likelihood of the dataset is
+
+\[
+P(D\mid\mu,\theta)
+=
+\prod_{i=1}^{n}
+P(x^{(i)},y^{(i)}\mid\mu,\theta).
+\]
+
+Substituting the Naive Bayes model gives
+
+\[
+P(D\mid\mu,\theta)
+=
+\prod_{i=1}^{n}
+\left[
+\prod_{l=1}^{k}\mu_l^{y_{il}}
+\right]
+\left[
+\prod_{j=1}^{d}
+\prod_{l=1}^{k}
+\left(
+\theta_{jl}^{x_{ij}}
+(1-\theta_{jl})^{1-x_{ij}}
+\right)^{y_{il}}
+\right].
+\]
+
+It is more convenient to maximize the log-likelihood:
+
+\[
+\begin{aligned}
+\log P(D\mid\mu,\theta)
+=
+&\sum_{i=1}^{n}\sum_{l=1}^{k}
+y_{il}\log\mu_l
+\\
+&+
+\sum_{i=1}^{n}
+\sum_{j=1}^{d}
+\sum_{l=1}^{k}
+y_{il}
+\left[
+x_{ij}\log\theta_{jl}
++
+(1-x_{ij})
+\log(1-\theta_{jl})
+\right].
+\end{aligned}
+\]
+
+Rearranging the terms,
+
+\[
+\begin{aligned}
+\log P(D\mid\mu,\theta)
+=
+&\sum_{l=1}^{k}
+\sum_{i=1}^{n}
+y_{il}\log\mu_l
+\\
+&+
+\sum_{j=1}^{d}
+\sum_{l=1}^{k}
+\left[
+\left(
+\sum_{i=1}^{n}y_{il}x_{ij}
+\right)
+\log\theta_{jl}
+\right.
+\\
+&\qquad\qquad\qquad\left.
++
+\left(
+\sum_{i=1}^{n}
+y_{il}(1-x_{ij})
+\right)
+\log(1-\theta_{jl})
+\right].
+\end{aligned}
+\]
+
+Define the number of observations belonging to class $l$ as
+
+\[
+N_l
+=
+\sum_{i=1}^{n}y_{il}.
+\]
+
+Also define
+
+\[
+N_{jl}
+=
+\sum_{i=1}^{n}y_{il}x_{ij},
+\]
+
+which is the number of observations in class $l$ for which feature $j$ is equal to one.
+
+Similarly, define
+
+\[
+N_{jl}^{0}
+=
+\sum_{i=1}^{n}y_{il}(1-x_{ij}),
+\]
+
+which is the number of observations in class $l$ for which feature $j$ is equal to zero.
+
+Since every observation belongs to exactly one class,
+
+\[
+N_l=N_{jl}+N_{jl}^{0}.
+\]
+
+Therefore, the log-likelihood becomes
+
+\[
+\boxed{
+\log P(D\mid\mu,\theta)
+=
+\sum_{l=1}^{k}
+N_l\log\mu_l
++
+\sum_{j=1}^{d}
+\sum_{l=1}^{k}
+\left[
+N_{jl}\log\theta_{jl}
++
+N_{jl}^{0}\log(1-\theta_{jl})
+\right].
+}
+\]
+
+\section{Maximum Likelihood Estimate of $\theta_{jl}$}
+
+For a fixed feature $j$ and class $l$, we maximize
+
+\[
+N_{jl}\log\theta_{jl}
++
+N_{jl}^{0}\log(1-\theta_{jl}).
+\]
+
+Taking the derivative with respect to $\theta_{jl}$,
+
+\[
+\frac{\partial}{\partial\theta_{jl}}
+\left[
+N_{jl}\log\theta_{jl}
++
+N_{jl}^{0}\log(1-\theta_{jl})
+\right]
+=
+\frac{N_{jl}}{\theta_{jl}}
+-
+\frac{N_{jl}^{0}}{1-\theta_{jl}}.
+\]
+
+Setting the derivative equal to zero,
+
+\[
+\frac{N_{jl}}{\theta_{jl}}
+-
+\frac{N_{jl}^{0}}{1-\theta_{jl}}
+=0.
+\]
+
+Thus,
+
+\[
+N_{jl}(1-\theta_{jl})
+=
+N_{jl}^{0}\theta_{jl}.
+\]
+
+Expanding,
+
+\[
+N_{jl}
+=
+(N_{jl}+N_{jl}^{0})\theta_{jl}.
+\]
+
+Therefore,
+
+\[
+\boxed{
+\hat{\theta}_{jl}
+=
+\frac{N_{jl}}
+{N_{jl}+N_{jl}^{0}}
+=
+\frac{N_{jl}}{N_l}.
+}
+\]
+
+Hence, the maximum likelihood estimate of $\theta_{jl}$ is simply the empirical proportion of observations in class $l$ for which feature $j$ is equal to one.
+
+\section{Maximum Likelihood Estimate of $\mu_l$}
+
+We now maximize
+
+\[
+\sum_{l=1}^{k}N_l\log\mu_l
+\]
+
+subject to the constraint
+
+\[
+\sum_{l=1}^{k}\mu_l=1.
+\]
+
+Using a Lagrange multiplier $\lambda$, define
+
+\[
+\mathcal{L}(\mu,\lambda)
+=
+\sum_{l=1}^{k}N_l\log\mu_l
++
+\lambda
+\left(
+1-\sum_{l=1}^{k}\mu_l
+\right).
+\]
+
+Taking the derivative with respect to $\mu_l$,
+
+\[
+\frac{\partial\mathcal{L}}{\partial\mu_l}
+=
+\frac{N_l}{\mu_l}
+-
+\lambda.
+\]
+
+Setting the derivative equal to zero,
+
+\[
+\frac{N_l}{\mu_l}
+=
+\lambda.
+\]
+
+Therefore,
+
+\[
+\mu_l
+=
+\frac{N_l}{\lambda}.
+\]
+
+Using the constraint
+
+\[
+\sum_{l=1}^{k}\mu_l=1,
+\]
+
+we obtain
+
+\[
+\sum_{l=1}^{k}
+\frac{N_l}{\lambda}
+=
+1.
+\]
+
+Hence,
+
+\[
+\lambda
+=
+\sum_{l=1}^{k}N_l.
+\]
+
+Since every observation belongs to exactly one class,
+
+\[
+\sum_{l=1}^{k}N_l=n,
+\]
+
+where $n$ is the number of observations. Therefore,
+
+\[
+\boxed{
+\hat{\mu}_l
+=
+\frac{N_l}{n}.
+}
+\]
+
+Thus, the maximum likelihood estimate of the prior probability of class $l$ is the empirical frequency of that class.
+
+\section{Prediction}
+
+Given a new observation
+
+\[
+x=(x_1,\dots,x_d),
+\]
+
+we want to predict its class. According to Bayes' theorem,
+
+\[
+P(y=l\mid x)
+=
+\frac{P(y=l,x)}
+{P(x)}.
+\]
+
+Since $P(x)$ is the same for every class, the predicted class can be obtained using
+
+\[
+\hat{y}
+=
+\operatorname*{arg\,max}_{l}
+P(y=l,x).
+\]
+
+Using the Naive Bayes model,
+
+\[
+P(y=l,x)
+=
+\mu_l
+\prod_{j=1}^{d}
+\theta_{jl}^{x_j}
+(1-\theta_{jl})^{1-x_j}.
+\]
+
+Therefore,
+
+\[
+\boxed{
+\hat{y}
+=
+\operatorname*{arg\,max}_{l}
+\left[
+\mu_l
+\prod_{j=1}^{d}
+\theta_{jl}^{x_j}
+(1-\theta_{jl})^{1-x_j}
+\right].
+}
+\]
+
+In practice, it is numerically more stable to work with logarithms. Since the logarithm is a monotonically increasing function,
+
+\[
+\hat{y}
+=
+\operatorname*{arg\,max}_{l}
+\log P(y=l,x).
+\]
+
+Thus,
+
+\[
+\boxed{
+\hat{y}
+=
+\operatorname*{arg\,max}_{l}
+\left[
+\log\mu_l
++
+\sum_{j=1}^{d}
+\left(
+x_j\log\theta_{jl}
++
+(1-x_j)\log(1-\theta_{jl})
+\right)
+\right].
+}
+\]
+
+Substituting the maximum likelihood estimates,
+
+\[
+\hat{\mu}_l=\frac{N_l}{n}
+\]
+
+and
+
+\[
+\hat{\theta}_{jl}
+=
+\frac{N_{jl}}{N_l},
+\]
+
+we obtain
+
+\[
+\boxed{
+\hat{y}
+=
+\operatorname*{arg\,max}_{l}
+\left[
+\log\left(\frac{N_l}{n}\right)
++
+\sum_{j=1}^{d}
+\left(
+x_j
+\log\frac{N_{jl}}{N_l}
++
+(1-x_j)
+\log\frac{N_{jl}^{0}}{N_l}
+\right)
+\right].
+}
+\]
+
+\section{Summary}
+
+The Bernoulli Naive Bayes classifier assumes that:
+
+\begin{enumerate}
+    \item The class variable $y$ follows a categorical distribution:
+    \[
+    P(y=l)=\mu_l.
+    \]
+
+    \item Each feature $x_j$ is binary:
+    \[
+    x_j\in\{0,1\}.
+    \]
+
+    \item Conditional on the class, the features are independent:
+    \[
+    P(x\mid y=l)
+    =
+    \prod_{j=1}^{d}P(x_j\mid y=l).
+    \]
+
+    \item Each feature follows a Bernoulli distribution:
+    \[
+    P(x_j\mid y=l)
+    =
+    \theta_{jl}^{x_j}
+    (1-\theta_{jl})^{1-x_j}.
+    \]
+
+    \item The maximum likelihood estimates are
+    \[
+    \boxed{
+    \hat{\mu}_l=\frac{N_l}{n}
+    }
+    \]
+    and
+    \[
+    \boxed{
+    \hat{\theta}_{jl}=\frac{N_{jl}}{N_l}.
+    }
+    \]
+
+    \item Classification is performed by
+    \[
+    \boxed{
+    \hat{y}
+    =
+    \operatorname*{arg\,max}_{l}
+    \left[
+    \log\hat{\mu}_l
+    +
+    \sum_{j=1}^{d}
+    \left(
+    x_j\log\hat{\theta}_{jl}
+    +
+    (1-x_j)\log(1-\hat{\theta}_{jl})
+    \right)
+    \right].
+    }
+    \]
+\end{enumerate}
+
+This model is known as the \textbf{Bernoulli Naive Bayes classifier} because each feature is modeled as a Bernoulli random variable.
+
+\end{document}
