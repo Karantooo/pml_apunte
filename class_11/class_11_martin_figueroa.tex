@@ -1,0 +1,235 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{geometry}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\title{\textbf{Class 11}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\section{Feature Maps and Linear Models}
+% ============================================================
+
+The notes introduce a feature map
+\[
+\phi:\mathbb{R}^{D}\rightarrow\mathbb{R}^{N},
+\]
+which maps an input $x$ into a feature representation $\phi(x)$. A polynomial example is
+\[
+\phi(x)=(1,x,x^2,x^3).
+\]
+
+For several inputs $x_1,\ldots,x_n$, the feature values can be collected into a design matrix. In the notation of the handwritten notes,
+\[
+\Phi =
+\begin{pmatrix}
+\phi_1(x_1) & \phi_2(x_1) & \cdots & \phi_N(x_1)\\
+\vdots & \vdots & & \vdots\\
+\phi_1(x_n) & \phi_2(x_n) & \cdots & \phi_N(x_n)
+\end{pmatrix}.
+\]
+
+A function can then be represented as a linear model in feature space:
+\[
+\boxed{f(x)=\phi^{T}(x)w}.
+\]
+
+% ============================================================
+\section{Predictive Distribution in Feature Space}
+% ============================================================
+
+The notes write a Gaussian predictive distribution of the form
+\[
+p(f_*\mid x_*,X,y)
+\sim
+\mathcal{N}\!\left(
+\frac{1}{\sigma_n^2}\phi(x_*)^{T}A^{-1}\Phi y,
+\phi(x_*)^{T}A^{-1}\phi(x_*)
+\right),
+\]
+with
+\[
+A=\sigma_n^{-2}\Phi\Phi^{T}+\Sigma_p^{-1}.
+\]
+
+This expression is then rewritten in terms of a kernel.
+
+% ============================================================
+\section{From Features to Kernels}
+% ============================================================
+
+The kernel induced by the feature representation and the prior covariance is written as
+\[
+\boxed{
+k(x,x')=\phi(x)^{T}\Sigma_p\phi(x')
+}.
+\]
+
+The notes introduce a square root of the prior covariance,
+\[
+(\Sigma_p^{1/2})^2=\Sigma_p,
+\]
+and define a transformed feature map
+\[
+\psi(x)=\Sigma_p^{1/2}\phi(x).
+\]
+
+Therefore,
+\begin{align*}
+k(x,x')
+&=\phi(x)^{T}\Sigma_p\phi(x')\\
+&=\phi(x)^{T}\Sigma_p^{1/2}\Sigma_p^{1/2}\phi(x')\\
+&=\boxed{\psi(x)^{T}\psi(x')}.
+\end{align*}
+
+Thus the kernel can be interpreted as an inner product between transformed feature vectors.
+
+% ============================================================
+\section{Mean and Covariance Functions}
+% ============================================================
+
+The notes define the mean function as
+\[
+\boxed{m(x)=\mathbb{E}[f(x)]}
+\]
+and record the zero-mean case
+\[
+m(x)=0.
+\]
+
+The covariance function is written as
+\[
+\boxed{
+k(x,x')=
+\mathbb{E}\left[(f(x)-m(x))(f(x')-m(x'))\right]
+}.
+\]
+
+These two functions characterize the Gaussian-process representation used in the remainder of the notes.
+
+% ============================================================
+\section{Example Kernel}
+% ============================================================
+
+An exponential squared-distance kernel is recorded in the notes in the form
+\[
+\boxed{
+k(x_p,x_q)
+=
+\kappa\exp\!\left(-\frac{1}{2}\lVert x_p-x_q\rVert^2\right)
+}.
+\]
+
+% ============================================================
+\section{Gaussian Process Prior}
+% ============================================================
+
+Using the transformed feature representation
+\[
+\psi(x)=\Sigma_p^{1/2}\phi(x),
+\]
+the notes distinguish the training function values $f$ and a test function value $f_*$. Their joint distribution is Gaussian:
+\[
+\begin{pmatrix}
+f\\
+f_*
+\end{pmatrix}
+\sim
+\mathcal{N}\!\left(
+0,
+\begin{pmatrix}
+k(X,X) & k(X,x_*)\\
+k(x_*,X) & k(x_*,x_*)
+\end{pmatrix}
+\right).
+\]
+
+Conditioning the joint Gaussian gives
+\[
+\boxed{
+p(f_*\mid X,x_*,f)
+=
+\mathcal{N}\!\left(
+k(x_*,X)k(X,X)^{-1}f,
+\;k(x_*,x_*)-k(x_*,X)k(X,X)^{-1}k(X,x_*)
+\right)
+}.
+\]
+
+% ============================================================
+\section{Observation Noise}
+% ============================================================
+
+The notes then introduce noisy observations,
+\[
+y=f(x)+\varepsilon,
+\]
+with noise variance $\sigma_n^2$. Consequently,
+\[
+\boxed{\operatorname{Cov}(y)=k(X,X)+\sigma_n^2I}.
+\]
+
+Replacing the latent training values by the noisy observations gives the predictive distribution
+\[
+\boxed{
+p(f_*\mid X,y,x_*)
+=
+\mathcal{N}\!\left(
+\mu_*,\sigma_*^2
+\right)
+}
+\]
+with
+\[
+\boxed{
+\mu_*
+=
+k(x_*,X)
+\left[k(X,X)+\sigma_n^2I\right]^{-1}y
+}
+\]
+and
+\[
+\boxed{
+\sigma_*^2
+=
+k(x_*,x_*)
+-k(x_*,X)
+\left[k(X,X)+\sigma_n^2I\right]^{-1}
+k(X,x_*)
+}.
+\]
+
+% ============================================================
+\section{Key Takeaways}
+% ============================================================
+
+\begin{itemize}
+    \item A feature map $\phi(x)$ allows a model to remain linear in its weights while representing nonlinear functions of the original input.
+    \item A prior covariance over weights induces the kernel
+    \[
+    k(x,x')=\phi(x)^T\Sigma_p\phi(x').
+    \]
+    \item By defining $\psi(x)=\Sigma_p^{1/2}\phi(x)$, the kernel becomes an inner product $k(x,x')=\psi(x)^T\psi(x')$.
+    \item A Gaussian process is characterized here through a mean function $m(x)$ and covariance/kernel function $k(x,x')$.
+    \item Training and test function values have a joint Gaussian distribution, so the predictive distribution follows by Gaussian conditioning.
+    \item Observation noise adds $\sigma_n^2I$ to the training covariance matrix.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{geometry}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\newcommand{\indep}{\perp\!\!\!\perp}
+
+\title{\textbf{Class 10}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\section{Conditional Independence in Directed Graphical Models}
+% ============================================================
+
+This class continues the study of conditional independence in directed graphical models. The handwritten notes consist mainly of graphical exercises in which different paths are inspected to determine whether two variables are independent, either marginally or after conditioning on a set of variables.
+
+For two variables $X$ and $Y$ and a conditioning set $Z$, the notation
+\[
+X \indep Y \mid Z
+\]
+means that $X$ and $Y$ are conditionally independent given $Z$. When the conditioning set is empty, we write
+\[
+X \indep Y \mid \varnothing.
+\]
+
+The graphical criterion used in the exercises is d-separation: $X$ and $Y$ are conditionally independent given $Z$ when every path between them is blocked by the conditioning set.
+
+% ============================================================
+\section{Path Structures Used in d-Separation}
+% ============================================================
+
+The exercises repeatedly use the three elementary path structures introduced in the previous class.
+
+\subsection{Chain}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=1.8cm]
+\node[circle,draw] (X) {$X$};
+\node[circle,draw,right=of X] (Y) {$Y$};
+\node[circle,draw,right=of Y] (Z) {$Z$};
+\draw[->] (X) -- (Y);
+\draw[->] (Y) -- (Z);
+\end{tikzpicture}
+\end{center}
+
+For the chain $X\to Y\to Z$, conditioning on the middle variable $Y$ blocks the path between $X$ and $Z$.
+
+\subsection{Fork}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=1.8cm]
+\node[circle,draw] (Y) {$Y$};
+\node[circle,draw,below left=of Y] (X) {$X$};
+\node[circle,draw,below right=of Y] (Z) {$Z$};
+\draw[->] (Y) -- (X);
+\draw[->] (Y) -- (Z);
+\end{tikzpicture}
+\end{center}
+
+For a fork, conditioning on the common parent blocks the path between its children.
+
+\subsection{Collider}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=1.8cm]
+\node[circle,draw] (X) {$X$};
+\node[circle,draw,right=of X] (Y) {$Y$};
+\node[circle,draw,right=of Y] (Z) {$Z$};
+\draw[->] (X) -- (Y);
+\draw[<-] (Z) -- (Y);
+\end{tikzpicture}
+\end{center}
+
+A collider blocks a path when neither the collider nor one of its descendants is observed. Conditioning on the collider can open the path.
+
+% ============================================================
+\section{Graphical Independence Exercises}
+% ============================================================
+
+The handwritten notes contain several d-separation exercises. The procedure is to enumerate the relevant paths between the queried variables and determine whether each path is active or blocked under the stated conditioning set.
+
+\subsection{Four-node example}
+
+One exercise uses the graph
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=1.7cm]
+\node[circle,draw] (A) {$A$};
+\node[circle,draw,below left=of A] (B) {$B$};
+\node[circle,draw,below right=of A] (C) {$C$};
+\node[circle,draw,below=2.6cm of A] (D) {$D$};
+\draw[->] (B) -- (A);
+\draw[->] (C) -- (A);
+\draw[->] (B) -- (D);
+\draw[->] (C) -- (D);
+\end{tikzpicture}
+\end{center}
+
+The notes ask independence questions such as whether $B$ and $C$ are independent without conditioning and whether $A$ and $D$ are independent without conditioning. The latter is marked \emph{No} in the handwritten notes.
+
+\subsection{Graph with variables $U,V,W,X,Y,T,Z$}
+
+A second exercise uses the following readable structure:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=1.5cm]
+\node[circle,draw] (U) {$U$};
+\node[circle,draw,right=2.6cm of U] (V) {$V$};
+\node[circle,draw,below=of U] (W) {$W$};
+\node[circle,draw,below=of V] (X) {$X$};
+\node[circle,draw,below right=of V] (T) {$T$};
+\node[circle,draw,below right=of W] (Y) {$Y$};
+\node[circle,draw,below=of T] (Z) {$Z$};
+\draw[->] (U) -- (W);
+\draw[->] (V) -- (W);
+\draw[->] (V) -- (X);
+\draw[->] (V) -- (T);
+\draw[->] (W) -- (Y);
+\draw[->] (X) -- (Y);
+\draw[->] (T) -- (Z);
+\end{tikzpicture}
+\end{center}
+
+The handwritten page tests several marginal and conditional independence statements involving these variables. Some of the written conditioning symbols and yes/no annotations are faint, so they are not expanded here beyond what can be read reliably from the source image.
+
+% ============================================================
+\section{Longer d-Separation Exercises}
+% ============================================================
+
+Another page contains larger graphs and explicitly checks individual paths rather than deciding independence from a single local structure. The notes illustrate the useful strategy:
+
+\begin{enumerate}[label=\arabic*.]
+    \item Choose the two variables in the independence query.
+    \item Enumerate all undirected paths connecting them.
+    \item For each path, identify chains, forks, and colliders.
+    \item Apply the conditioning set to decide whether that path is active or blocked.
+    \item The queried variables are d-separated only if \emph{all} paths are blocked.
+\end{enumerate}
+
+One worked query is written as
+\[
+D \indep J \mid G,H,
+\]
+and the handwritten conclusion is \emph{Yes}. The page shows the relevant paths separately, with conditioned nodes crossed or shaded while checking whether each route is blocked.
+
+Another query is written as
+\[
+I \indep B \mid H,
+\]
+with a graph containing the paths through $G,E,D$ and through $H$. The page is primarily a path-analysis exercise rather than a new theoretical result.
+
+A further query is written as
+\[
+I \indep C \mid H,F,
+\]
+and the handwritten conclusion is \emph{No}. The associated graph contains the readable connections
+\[
+G\to I,\qquad G\to H,\qquad G\to E,\qquad E\to F,
+\qquad C\to D,\qquad D\to F.
+\]
+Thus the exercise again emphasizes that every path must be inspected under the complete conditioning set.
+
+% ============================================================
+\section{Conditional Probability in a Directed Chain}
+% ============================================================
+
+The notes also consider the directed chain
+\[
+X\to Y\to Z.
+\]
+
+The conditional distribution of $X$ given $Z$ is written using Bayes' rule:
+\[
+P(X\mid Z)
+=
+\frac{P(Z\mid X)P(X)}{P(Z)}.
+\]
+
+Because $Y$ is the intermediate variable, $P(Z\mid X)$ can be obtained by marginalizing over $Y$:
+\[
+P(Z\mid X)
+=
+\sum_y P(Z\mid y)P(y\mid X).
+\]
+
+Substituting this expression gives
+\[
+\boxed{
+P(X\mid Z)
+=
+\frac{\displaystyle\sum_y P(Z\mid y)P(y\mid X)P(X)}{P(Z)}
+}.
+\]
+
+This derivation illustrates how the factorization encoded by the directed graph can be combined with Bayes' rule and marginalization.
+
+% ============================================================
+\section{Key Takeaways}
+% ============================================================
+
+\begin{itemize}
+    \item Conditional-independence questions in a DAG are answered by considering \emph{all} paths between the queried variables.
+    \item Chains and forks are blocked when their middle node is conditioned on.
+    \item Colliders behave oppositely: an unobserved collider blocks a path, while conditioning on it can open the path.
+    \item A single active path is enough to conclude that two variables are not d-separated by the conditioning set.
+    \item Graph factorization can be used together with marginalization and Bayes' rule to derive conditional distributions, as in the chain $X\to Y\to Z$.
+\end{itemize}
+
+\end{document}
