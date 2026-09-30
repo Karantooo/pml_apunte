@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20260930_142005.jpg
+% 20260930_142008.jpg
+% 20260930_142011.jpg
+% 20260930_142014.jpg
+% 20260930_142016.jpg
+% 20260930_142020.jpg
+% 20260930_142022.jpg
+% 20260930_142026.jpg
+% 20260930_142029.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+\tikzset{node/.style={draw,circle,minimum size=7mm,inner sep=1pt}, edge/.style={-{Stealth[length=2mm]},thick}}
+
+\title{PML -- Class 10}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Conditional independence and d-separation}
+
+% Source image: 20260930_142005.jpg
+Consider the following directed graphical model:
+\[
+\begin{tikzpicture}[node distance=13mm and 15mm,baseline=(current bounding box.center)]
+  \node[node] (A) {A}; \node[node,below=of A] (B) {B};
+  \node[node,below left=of B] (C) {C}; \node[node,below=of C] (D) {D};
+  \node[node,below=of D] (F) {F}; \node[node,left=of D] (E) {E};
+  \node[node,above left=of E] (G) {G}; \node[node,left=of G] (I) {I};
+  \node[node,below=of I] (J) {J}; \node[node,below=of G] (H) {H};
+  \draw[edge] (A)--(B); \draw[edge] (B)--(C); \draw[edge] (C)--(D);
+  \draw[edge] (D)--(F); \draw[edge] (B)--(F); \draw[edge] (E)--(D); \draw[edge] (E)--(F);
+  \draw[edge] (G)--(E); \draw[edge] (G)--(H); \draw[edge] (G)--(I);
+  \draw[edge] (I)--(J);
+\end{tikzpicture}
+\]
+
+The question in the notes is whether observing $F$ makes $B$ and $I$ conditionally independent.  It does not:
+\[
+B \not\!\perp\!\!\!\perp I\mid F.
+\]
+Indeed, conditioning on the collider $F$ opens, for example, the trail
+\[
+B\longrightarrow F\longleftarrow E\longleftarrow G\longrightarrow I.
+\]
+% Correction (20260930_142005.jpg, lower annotation): the handwritten tentative conclusion says ``independent''; corrected because conditioning on collider F activates the displayed trail.
+
+% Source image: 20260930_142008.jpg
+The relevant subgraph was redrawn as
+\[
+\begin{tikzpicture}[node distance=13mm and 18mm,baseline=(current bounding box.center)]
+ \node[node] (B) {B}; \node[node,below left=of B] (C) {C}; \node[node,below=of C] (D) {D};
+ \node[node,below=of D] (F) {F}; \node[node,left=of D] (E) {E};
+ \node[node,above left=of E] (G) {G}; \node[node,left=of G] (I) {I};
+ \draw[edge] (B)--(C); \draw[edge] (C)--(D); \draw[edge] (E)--(D); \draw[edge] (D)--(F);
+ \draw[edge] (G)--(E); \draw[edge] (G)--(I);
+\end{tikzpicture}
+\]
+with the annotation ``$F$ is observed'' and the conclusion: ``They are not conditionally independent.''
+
+\medskip
+% Source image: 20260930_142011.jpg
+The notes then test blocking trails such as
+\[
+D-E-G-H-I-J.
+\]
+Conditioning on $G$ blocks this trail; trying the same trail again gives the same conclusion.
+\notecomment{``G blocks the path.'' \quad ``Let's try another path.'' \quad ``G still blocks the notion.''}
+\unclear{20260930\_142008.jpg through 20260930\_142011.jpg, lower lines: the two endpoint variables and the full conditioning set in the handwritten d-separation query are not legible enough to reproduce reliably.}
+
+% Source image: 20260930_142014.jpg
+For the original graph, the notes record the following checks:
+\begin{align*}
+ I &\perp\!\!\!\perp B\mid H, &\text{so $I$ and $B$ are conditionally independent},\\
+ B &\perp\!\!\!\perp I, &\text{they are independent},\\
+ I &\not\!\perp\!\!\!\perp C\mid H,F, &\text{not independent}.
+\end{align*}
+The last dependence follows because observing the collider $F$ opens trails through $F$.
+
+% Source image: 20260930_142016.jpg
+\subsection*{Alternative drawings}
+Two alternative graph sketches are preserved below.
+\[
+\begin{tikzpicture}[node distance=13mm and 18mm,baseline=(current bounding box.center)]
+ \node[node] (I) {I}; \node[node,right=of I] (G) {G}; \node[node,right=of G] (E) {E};
+ \node[node,right=of E] (D) {D}; \node[node,above right=of D] (C) {C}; \node[node,below=of D] (F) {F};
+ \draw[edge] (G)--(I); \draw[edge] (G)--(E); \draw[edge] (E)--(D); \draw[edge] (C)--(D); \draw[edge] (D)--(F);
+\end{tikzpicture}
+\]
+\notecomment{``Second option.''}
+\unclear{20260930\_142016.jpg, lower ``Second option'' diagram: several node labels and arrows are overwritten and cannot be transcribed faithfully.}
+
+% Source image: 20260930_142020.jpg
+\subsection*{More graph configurations}
+\[
+\begin{tikzpicture}[node distance=13mm and 18mm,baseline=(current bounding box.center)]
+ \node[node] (I) {I}; \node[node,right=of I] (G) {G}; \node[node,right=of G] (E) {E};
+ \node[node,right=of E] (F) {F}; \node[node,right=of F] (D) {D}; \node[node,above=of D] (C) {C};
+ \draw[edge] (G)--(I); \draw[edge] (G)--(E); \draw[edge] (E)--(F); \draw[edge] (D)--(F); \draw[edge] (C)--(D);
+\end{tikzpicture}
+\]
+\notecomment{``Third option.''}
+
+Another exercise sketch is the diamond
+\[
+\begin{tikzpicture}[node distance=13mm and 18mm,baseline=(current bounding box.center)]
+ \node[node] (A) {A}; \node[node,below left=of A] (B) {B}; \node[node,below right=of A] (C) {C}; \node[node,below=of A] (D) {D};
+ \draw[edge] (A)--(B); \draw[edge] (A)--(C); \draw[edge] (B)--(D); \draw[edge] (C)--(D);
+\end{tikzpicture}
+\]
+\notecomment{``Another exercise.'' \quad ``$B \perp\!\!\!\perp C\mid\varnothing$?'' \quad ``Second option: $A \perp\!\!\!\perp D\mid\varnothing$.''}
+
+\section{Worked d-separation exercise}
+
+% Source image: 20260930_142022.jpg
+Consider
+\[
+\begin{tikzpicture}[node distance=13mm and 18mm,baseline=(current bounding box.center)]
+ \node[node] (U) {U}; \node[node,right=of U] (W) {W}; \node[node,above right=of W] (V) {V};
+ \node[node,below right=of V] (X) {X}; \node[node,below=of W] (Y) {Y};
+ \node[node,right=of V] (T) {T}; \node[node,below=of T] (Z) {Z};
+ \draw[edge] (U)--(W); \draw[edge] (V)--(W); \draw[edge] (V)--(X); \draw[edge] (W)--(Y); \draw[edge] (X)--(Y); \draw[edge] (V)--(T); \draw[edge] (T)--(Z);
+\end{tikzpicture}
+\]
+The four checks and their conclusions are
+\begin{enumerate}[label=\arabic*)]
+ \item $V\not\!\perp\!\!\!\perp Z$: the directed path $V\to T\to Z$ is active; hence they are dependent.
+ \item $V\perp\!\!\!\perp Z\mid T$: conditioning on the non-collider $T$ blocks that path; hence they are independent.
+ \item $U\perp\!\!\!\perp V$: the only connecting trail has collider $W$, which is not observed; hence they are independent.
+ \item $U\not\!\perp\!\!\!\perp V\mid W$: observing collider $W$ opens $U\to W\leftarrow V$; hence they are dependent.
+\end{enumerate}
+
+% Source image: 20260930_142026.jpg
+For the same graph, the handwritten questions can be answered as follows:
+\begin{align*}
+ U &\perp\!\!\!\perp V\mid X, & U &\not\!\perp\!\!\!\perp V\mid Y, & U &\perp\!\!\!\perp V\mid Z,\\
+ W &\not\!\perp\!\!\!\perp X, & X &\perp\!\!\!\perp T\mid V, & X &\not\!\perp\!\!\!\perp W\mid U,\\
+ Y &\not\!\perp\!\!\!\perp Z.&&&
+\end{align*}
+\notecomment{``Let's reverse the chain.''}
+\unclear{20260930\_142026.jpg, final three-node reversed-chain sketch: its labels are heavily overwritten.}
+
+\section{Inference in a chain-structured Bayesian network}
+
+% Source image: 20260930_142029.jpg
+For the chain $X\to Y\to Z$, derive the posterior of $X$ after observing $Z$:
+\begin{align*}
+ p(x\mid z)
+ &= \sum_y p(x,y\mid z)\\
+ &= \frac{\sum_y p(z\mid x,y)\,p(y\mid x)\,p(x)}{p(z)}\\
+ &= \frac{p(x)\sum_y p(z\mid y)\,p(y\mid x)}{p(z)}\\
+ &= \alpha\,p(x)\sum_y p(z\mid y)\,p(y\mid x),
+\end{align*}
+where $\alpha=1/p(z)$ is the normalizing constant.  The third line uses the conditional-independence assumption $Z\perp\!\!\!\perp X\mid Y$ implied by the chain.
+% Correction (20260930_142029.jpg, derivation): made the marginalisation over y explicit and wrote p(z|x,y)=p(z|y), the chain's required conditional-independence assumption.
+
+The notes also list the relevant independences:
+\[
+ X\perp\!\!\!\perp Z\mid Y,
+ \qquad
+ X\not\!\perp\!\!\!\perp Z,
+ \qquad
+ Y\not\!\perp\!\!\!\perp Z.
+\]
+\unclear{20260930\_142029.jpg, lower-left and lower-right lists: a few additional conditional-independence symbols are visible but their conditioning variables are not legible.}
+
+\end{document}

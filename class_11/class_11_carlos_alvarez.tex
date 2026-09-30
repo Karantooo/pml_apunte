@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20260930_142035.jpg
+% 20260930_142039.jpg
+% 20260930_142041.jpg
+% 20260930_142045.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\title{PML -- Class 11}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Feature maps and Bayesian linear regression}
+
+% Source image: 20260930_142035.jpg
+Let
+\[
+\boldsymbol{\phi}\colon \mathbb{R}^{D}\longrightarrow\mathbb{R}^{N},
+\qquad
+\mathbf{x}\longmapsto \boldsymbol{\phi}(\mathbf{x}).
+\]
+An example feature map recorded in the notes is
+\[
+\boldsymbol{\phi}(x)=(1,x,x^2,x^3).
+\]
+Writing the feature functions as $\phi_1,\ldots,\phi_N$, the feature matrix for inputs $\mathbf{x}_1,\ldots,\mathbf{x}_n$ is
+\[
+\boldsymbol{\Phi}^{\mathsf T}(mathbf{X})=
+\begin{pmatrix}
+ \phi_1(\mathbf{x}_1) & \phi_2(\mathbf{x}_1) & \cdots & \phi_N(\mathbf{x}_1)\\
+ \vdots & \vdots & \ddots & \vdots\\
+ \phi_1(\mathbf{x}_n) & \phi_2(\mathbf{x}_n) & \cdots & \phi_N(\mathbf{x}_n)
+\end{pmatrix}.
+\]
+The model output is written as
+\[
+ f(\mathbf{x})=\boldsymbol{\phi}(\mathbf{x})^{\mathsf T}\mathbf{w}.
+\]
+\notecomment{The page contains a large arrow from the feature-map construction to the formulas below.}
+
+% Source image: 20260930_142039.jpg
+For a test input $\mathbf{x}_*$, the notes give the Bayesian linear-regression predictive distribution in the form
+\[
+ p\bigl(f_*\mid \mathbf{x}_*,\mathbf{X},\mathbf{y}\bigr)
+ =\mathcal{N}\!\left(
+ \frac{1}{\sigma_n^2}\boldsymbol{\phi}(\mathbf{x}_*)^{\mathsf T}\mathbf{A}^{-1}
+ \boldsymbol{\Phi}^{\mathsf T}\mathbf{y},
+ \boldsymbol{\phi}(\mathbf{x}_*)^{\mathsf T}\mathbf{A}^{-1}
+ \boldsymbol{\phi}(\mathbf{x}_*)
+ \right),
+\]
+where
+\[
+ \mathbf{A}=\sigma_n^{-2}\boldsymbol{\Phi}^{\mathsf T}\boldsymbol{\Phi}
+ +\boldsymbol{\Sigma}_p^{-1}.
+\]
+
+The covariance matrix is introduced as
+\[
+ \mathbf{K}=\boldsymbol{\Phi}\boldsymbol{\Sigma}_p\boldsymbol{\Phi}^{\mathsf T}.
+\]
+For two inputs $\mathbf{x}$ and $\mathbf{x}'$, define
+\[
+ k(\mathbf{x},\mathbf{x}')=
+ \boldsymbol{\phi}(\mathbf{x})^{\mathsf T}\boldsymbol{\Sigma}_p
+ \boldsymbol{\phi}(\mathbf{x}').
+\]
+
+Assuming $\boldsymbol{\Sigma}_p$ is symmetric positive semidefinite, take a symmetric square root
+$\boldsymbol{\Sigma}_p^{1/2}$ and define
+\[
+ \boldsymbol{\mu}(\mathbf{x})=\boldsymbol{\Sigma}_p^{1/2}\boldsymbol{\phi}(\mathbf{x}).
+\]
+Then
+\begin{align*}
+ k(\mathbf{x},\mathbf{x}')
+ &=\boldsymbol{\phi}(\mathbf{x})^{\mathsf T}\boldsymbol{\Sigma}_p^{1/2}
+   \boldsymbol{\Sigma}_p^{1/2}\boldsymbol{\phi}(\mathbf{x}')\\
+ &=\boldsymbol{\mu}(\mathbf{x})^{\mathsf T}\boldsymbol{\mu}(\mathbf{x}').
+\end{align*}
+% Clarification (20260930_142039.jpg): the handwritten line says ``symmetric positive''; positive semidefiniteness is sufficient for a covariance matrix and its square root.
+
+\section{Gaussian processes}
+
+% Source image: 20260930_142041.jpg
+The function is modeled as a Gaussian process:
+\[
+ f(\mathbf{x})\sim\mathcal{GP}\bigl(m(\mathbf{x}),k(\mathbf{x},\mathbf{x}')\bigr),
+\]
+where
+\begin{align*}
+ m(\mathbf{x})&=\mathbb{E}[f(\mathbf{x})],\\
+ k(\mathbf{x},\mathbf{x}')&=
+ \mathbb{E}\!\left[(f(\mathbf{x})-m(\mathbf{x}))
+ (f(\mathbf{x}')-m(\mathbf{x}'))\right].
+\end{align*}
+The notes specialize to $m(\mathbf{x})=0$.
+
+For inputs $\mathbf{x}_p,\mathbf{x}_q$, a radial basis function kernel is written in the notes as
+\[
+ k(\mathbf{x}_p,\mathbf{x}_q)
+ =\kappa\exp\!\left(
+ -\frac{1}{\underbrace{\text{[unclear]}}_{\text{kernel scale}}}
+ \lVert\mathbf{x}_p-\mathbf{x}_q\rVert^2
+ \right).
+\]
+\unclear{20260930\_142041.jpg, kernel line: the coefficient in the denominator of the exponent is not readable with enough confidence to distinguish between common RBF conventions.}
+
+Let $\mathbf{f}$ denote the training function values and $\mathbf{f}_*$ the test function values.  Their joint distribution is
+\[
+ \begin{pmatrix}\mathbf{f}\\\mathbf{f}_*\end{pmatrix}
+ \sim\mathcal{N}\!\left(
+ \begin{pmatrix}\mathbf{0}\\\mathbf{0}\end{pmatrix},
+ \begin{pmatrix}
+ \mathbf{K}(\mathbf{X},\mathbf{X}) & \mathbf{K}(\mathbf{X},\mathbf{X}_*)\\
+ \mathbf{K}(\mathbf{X}_*,\mathbf{X}) & \mathbf{K}(\mathbf{X}_*,\mathbf{X}_*)
+ \end{pmatrix}
+ \right).
+\]
+Consequently,
+\begin{align*}
+ p(\mathbf{f}_*\mid\mathbf{X}_*,\mathbf{X},\mathbf{f})
+ ={}&\mathcal{N}\!\bigl(
+ \mathbf{K}(\mathbf{X}_*,\mathbf{X})\mathbf{K}(\mathbf{X},\mathbf{X})^{-1}\mathbf{f},\\
+ &\mathbf{K}(\mathbf{X}_*,\mathbf{X}_*)-
+ \mathbf{K}(\mathbf{X}_*,\mathbf{X})\mathbf{K}(\mathbf{X},\mathbf{X})^{-1}
+ \mathbf{K}(\mathbf{X},\mathbf{X}_*)
+ \bigr).
+\end{align*}
+
+\section{Noisy observations}
+
+% Source image: 20260930_142045.jpg
+The observation model is
+\[
+ \mathbf{y}=\mathbf{f}(\mathbf{X})+\boldsymbol{\varepsilon},
+ \qquad
+ \operatorname{Cov}(\mathbf{y})=
+ \mathbf{K}(\mathbf{X},\mathbf{X})+\sigma_n^2\mathbf{I}.
+\]
+Thus the posterior over the latent test values is
+\begin{align*}
+ p(\mathbf{f}_*\mid\mathbf{X},\mathbf{y},\mathbf{X}_*)
+ ={}&\mathcal{N}\!\bigl(
+ \mathbf{K}(\mathbf{X}_*,\mathbf{X})
+ [\mathbf{K}(\mathbf{X},\mathbf{X})+\sigma_n^2\mathbf{I}]^{-1}\mathbf{y},\\
+ &\mathbf{K}(\mathbf{X}_*,\mathbf{X}_*)-
+ \mathbf{K}(\mathbf{X}_*,\mathbf{X})
+ [\mathbf{K}(\mathbf{X},\mathbf{X})+\sigma_n^2\mathbf{I}]^{-1}
+ \mathbf{K}(\mathbf{X},\mathbf{X}_*)
+ \bigr).
+\end{align*}
+
+\end{document}
