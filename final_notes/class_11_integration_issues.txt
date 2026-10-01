@@ -1,0 +1,8 @@
+Class 11 integration issues
+
+- The class-11 transcript was used as supporting context. Its automatic transcription contains numerous malformed phrases and matrix-symbol errors, so equations were taken from the written notes and checked for dimensional consistency.
+- Design-matrix orientation varies among the source files. The integrated notes use Phi in R^{n x N}, with rows phi(x_i)^T. This makes A = sigma_n^{-2} Phi^T Phi + Sigma_p^{-1} and K = Phi Sigma_p Phi^T dimensionally consistent.
+- One source names the transformed feature map mu(x); others use psi(x). The integrated notes use psi(x), avoiding a clash with the predictive mean.
+- The RBF denominator is unclear in one handwritten-note transcription. The integrated notes use the standard 2 ell^2 form because it is stated in another source and fits the lecture discussion; the uncertainty is marked in the document.
+- A source says that the noisy predictive covariance ``only depends on the inputs,'' which is correct for fixed kernel and noise hyperparameters. The integrated wording makes that qualification explicit.
+- Transcript-only practical remarks about time series, polynomial overfitting, and cautious GP use were incorporated only as blue supplementary study support where they matched the written material.

@@ -1,0 +1,7 @@
+Class 10 integration issues
+
+- The class-10 transcript is heavily affected by speech-recognition errors. It was used only where it agreed with written notes, especially for the d-separation workflow and the final chain-inference discussion.
+- One source version states B independent I given F. This conflicts with the graph and the detailed notes/transcript: F is a collider (and observing it activates B -> F <- E <- G -> I). The integrated notes use B not independent I given F and retain the reason explicitly.
+- The exact lower-line query accompanying some ``second option''/``third option'' graphs is not readable. Those graphs were not used to assert new conditional-independence claims.
+- The U,V,W,X,Y,T,Z exercise has a complete answer list in one source. A different source lists only partial questions; the integrated list follows the complete source and agrees with d-separation.
+- The transcript contains lengthy garbled dialogue and project/course-administration material. It was omitted because it is not reliable class-note content.

@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\newcommand{\supp}[1]{{\color{blue}#1}}
+\newcommand{\exsupp}[1]{{\color{green!45!black}#1}}
+\newcommand{\unclear}[1]{\textit{\textcolor{gray}{[Uncertain in the source notes: #1]}}}
+\title{Probabilistic Machine Learning -- Class 11\\From Bayesian Linear Regression to Gaussian Processes}
+\date{}
+\begin{document}
+\maketitle
+\begin{tcolorbox}[colback=gray!6,colframe=gray!55,title=Reading legend]
+Black text is derived from the original class notes. \textcolor{blue}{Blue text} is supplementary conceptual explanation added afterward for study; \textcolor{green!45!black}{dark-green text} is a supplementary example added afterward for study. Blue and dark-green material was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
+\end{tcolorbox}
+\tableofcontents
+
+\section{Feature maps and linear models}
+A feature map sends an input from its original space into a feature space:
+\[
+\boldsymbol{\phi}:\mathbb{R}^D\longrightarrow\mathbb{R}^N,
+\qquad \mathbf{x}\longmapsto\boldsymbol{\phi}(\mathbf{x}).
+\]
+An example from the notes is
+\[
+\boldsymbol{\phi}(x)=(1,x,x^2,x^3)^{\mathsf T}.
+\]
+For inputs $\mathbf{x}_1,\ldots,\mathbf{x}_n$, define the design matrix $\boldsymbol{\Phi}\in\mathbb{R}^{n\times N}$ by taking row $i$ as $\boldsymbol{\phi}(\mathbf{x}_i)^{\mathsf T}$. A model that is linear in the feature-space weights is
+\[
+f(\mathbf{x})=\boldsymbol{\phi}(\mathbf{x})^{\mathsf T}\mathbf{w}.
+\]
+The notes motivate feature maps as a way to represent nonlinear relations in the original input while retaining a linear model in the weights.
+
+\supp{The dimension $N$ need not be smaller than $D$. A feature map is useful when the transformed representation makes the relation easier to model, but a high-order polynomial may also fit noise; this practical caution appears in the lecture transcript.}
+
+\section{Bayesian linear regression in feature space}
+Assume
+\[
+\mathbf{w}\sim\mathcal{N}(\mathbf{0},\boldsymbol{\Sigma}_p),
+\qquad
+\mathbf{y}=\boldsymbol{\Phi}\mathbf{w}+\boldsymbol{\varepsilon},
+\qquad
+\boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2\mathbf{I}).
+\]
+Define
+\[
+\mathbf{A}=\sigma_n^{-2}\boldsymbol{\Phi}^{\mathsf T}\boldsymbol{\Phi}+\boldsymbol{\Sigma}_p^{-1}.
+\]
+For a test input $\mathbf{x}_*$, the notes give the predictive distribution of the latent value as
+\[
+p(f_*\mid \mathbf{x}_*,\mathbf{X},\mathbf{y})=
+\mathcal{N}\!\left(
+\frac{1}{\sigma_n^2}\boldsymbol{\phi}(\mathbf{x}_*)^{\mathsf T}\mathbf{A}^{-1}\boldsymbol{\Phi}^{\mathsf T}\mathbf{y},
+\boldsymbol{\phi}(\mathbf{x}_*)^{\mathsf T}\mathbf{A}^{-1}\boldsymbol{\phi}(\mathbf{x}_*)
+\right).
+\]
+
+\section{The kernel induced by the weight prior}
+The covariance matrix over function values is
+\[
+\mathbf{K}=\boldsymbol{\Phi}\boldsymbol{\Sigma}_p\boldsymbol{\Phi}^{\mathsf T}.
+\]
+Its generic entry is the covariance function, or kernel,
+\[
+k(\mathbf{x},\mathbf{x}')=
+\boldsymbol{\phi}(\mathbf{x})^{\mathsf T}\boldsymbol{\Sigma}_p\boldsymbol{\phi}(\mathbf{x}').
+\]
+Since a covariance matrix is symmetric positive semidefinite, take a symmetric square root $\boldsymbol{\Sigma}_p^{1/2}$ and set
+\[
+\boldsymbol{\psi}(\mathbf{x})=\boldsymbol{\Sigma}_p^{1/2}\boldsymbol{\phi}(\mathbf{x}).
+\]
+Then
+\begin{align*}
+k(\mathbf{x},\mathbf{x}')
+&=\boldsymbol{\phi}(\mathbf{x})^{\mathsf T}\boldsymbol{\Sigma}_p^{1/2}
+  \boldsymbol{\Sigma}_p^{1/2}\boldsymbol{\phi}(\mathbf{x}')\\
+&=\boldsymbol{\psi}(\mathbf{x})^{\mathsf T}\boldsymbol{\psi}(\mathbf{x}').
+\end{align*}
+Thus the kernel is an inner product in the transformed feature space.
+
+\section{Gaussian processes}
+A Gaussian process is a collection of random variables for which every finite subset has a joint Gaussian distribution. It is written
+\[
+f(\mathbf{x})\sim\mathcal{GP}\bigl(m(\mathbf{x}),k(\mathbf{x},\mathbf{x}')\bigr),
+\]
+where
+\[
+m(\mathbf{x})=\mathbb{E}[f(\mathbf{x})],
+\qquad
+k(\mathbf{x},\mathbf{x}')=
+\mathbb{E}\!\left[(f(\mathbf{x})-m(\mathbf{x}))(f(\mathbf{x}')-m(\mathbf{x}'))\right].
+\]
+The class specializes to the zero-mean case $m(\mathbf{x})=0$. The transcript emphasizes that the covariance function encodes how values at nearby inputs are expected to co-vary; common kernels decrease as distance grows.
+
+\subsection{Squared-exponential kernel}
+The notes give an RBF/squared-exponential kernel of the form
+\[
+k(\mathbf{x}_p,\mathbf{x}_q)=\sigma_f^2
+\exp\!\left(-\frac{\lVert\mathbf{x}_p-\mathbf{x}_q\rVert^2}{2\ell^2}\right),
+\]
+where $\sigma_f^2$ sets the vertical scale and $\ell$ is a length scale. These are hyperparameters to be learned or selected.
+
+\unclear{One handwritten transcription does not make the denominator of the exponent fully legible; other written notes and the lecture context support the standard $2\ell^2$ form displayed here.}
+
+\exsupp{With this kernel, $k(x,x)=\sigma_f^2$, while $k(x,x')$ becomes small when $\lVert x-x'\rVert$ is large relative to $\ell$. A larger $\ell$ therefore produces smoother prior functions.}
+
+\section{Gaussian-process regression without observation noise}
+Let $\mathbf{f}=\bigl(f(\mathbf{x}_1),\ldots,f(\mathbf{x}_n)\bigr)^{\mathsf T}$ and let $f_*=f(\mathbf{x}_*)$. Under a zero-mean GP,
+\[
+\begin{pmatrix}\mathbf{f}\\f_*\end{pmatrix}
+\sim\mathcal{N}\!\left(\mathbf{0},
+\begin{pmatrix}
+\mathbf{K}(\mathbf{X},\mathbf{X})&\mathbf{K}(\mathbf{X},\mathbf{x}_*)\\
+\mathbf{K}(\mathbf{x}_*,\mathbf{X})&K(\mathbf{x}_*,\mathbf{x}_*)
+\end{pmatrix}\right).
+\]
+Conditioning this joint Gaussian gives
+\begin{align*}
+p(f_*\mid\mathbf{x}_*,\mathbf{X},\mathbf{f})
+=\mathcal{N}\bigl(&\mathbf{K}(\mathbf{x}_*,\mathbf{X})\mathbf{K}(\mathbf{X},\mathbf{X})^{-1}\mathbf{f},\\
+&K(\mathbf{x}_*,\mathbf{x}_*)-\mathbf{K}(\mathbf{x}_*,\mathbf{X})\mathbf{K}(\mathbf{X},\mathbf{X})^{-1}\mathbf{K}(\mathbf{X},\mathbf{x}_*)\bigr).
+\end{align*}
+
+\section{Noisy observations}
+In practice, observations are noisy:
+\[
+\mathbf{y}=\mathbf{f}(\mathbf{X})+\boldsymbol{\varepsilon},
+\qquad \boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\sigma_n^2\mathbf{I}).
+\]
+Therefore
+\[
+\operatorname{Cov}(\mathbf{y})=\mathbf{K}(\mathbf{X},\mathbf{X})+\sigma_n^2\mathbf{I}.
+\]
+The posterior for a latent test value is
+\begin{align*}
+p(f_*\mid\mathbf{X},\mathbf{y},\mathbf{x}_*)
+=\mathcal{N}\bigl(&\mathbf{K}(\mathbf{x}_*,\mathbf{X})[\mathbf{K}(\mathbf{X},\mathbf{X})+\sigma_n^2\mathbf{I}]^{-1}\mathbf{y},\\
+&K(\mathbf{x}_*,\mathbf{x}_*)-\mathbf{K}(\mathbf{x}_*,\mathbf{X})[\mathbf{K}(\mathbf{X},\mathbf{X})+\sigma_n^2\mathbf{I}]^{-1}\mathbf{K}(\mathbf{X},\mathbf{x}_*)\bigr).
+\end{align*}
+The predictive variance depends on the input locations and kernel/noise parameters, whereas the predictive mean also depends on the observed targets $\mathbf{y}$.
+
+\supp{The lecture notes recommend considering GPs when a simple polynomial fit has large residuals or when a fixed parametric form is not suitable. They also caution that the Gaussian-process modelling assumption is substantive and should be assessed rather than applied automatically.}
+\end{document}

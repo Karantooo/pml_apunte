@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\supp}[1]{{\color{blue}#1}}
+\newcommand{\exsupp}[1]{{\color{green!45!black}#1}}
+\newcommand{\unclear}[1]{\textit{\textcolor{gray}{[Uncertain in the source notes: #1]}}}
+\title{Probabilistic Machine Learning -- Class 10\\Conditional Independence and Inference in a Chain}
+\date{}
+\begin{document}
+\maketitle
+\begin{tcolorbox}[colback=gray!6,colframe=gray!55,title=Reading legend]
+Black text is derived from the original class notes. \textcolor{blue}{Blue text} is supplementary conceptual explanation added afterward for study; \textcolor{green!45!black}{dark-green text} is a supplementary example added afterward for study. Blue and dark-green material was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
+\end{tcolorbox}
+\tableofcontents
+
+\section{Conditional independence in directed graphical models}
+The class consists principally of d-separation exercises. For variables $X,Y$ and conditioning set $S$, $X\indep Y\mid S$ means that every trail between $X$ and $Y$ is blocked by $S$. A single active trail is enough to conclude $X\not\indep Y\mid S$.
+
+\supp{A trail is blocked when it contains an observed non-collider (a chain or fork middle node), or an unobserved collider with no observed descendant. Conversely, observing a collider, or one of its descendants, can activate the trail.}
+
+\exsupp{For the collider $R\to C\leftarrow S$, $R\indep S$ when nothing is observed. Conditioning on $C$ changes the conclusion: $R\not\indep S\mid C$.}
+
+\section{Main graph exercise}
+The notes use the directed graph
+\[
+A\to B,\quad B\to C,\quad B\to F,\quad C\to D,\quad E\to D,\quad D\to F,\quad E\to F,
+\]
+\[
+G\to E,\quad G\to H,\quad G\to I,\quad I\to H,\quad I\to J.
+\]
+Here $F$ is a collider on, among others, $B\to F\leftarrow E$. Thus, with no observation on $F$, it blocks trails that pass through it as a collider.
+
+\subsection{Conditioning on the descendant/collider structure}
+One query asks whether $B$ and $I$ are conditionally independent given $F$. They are not:
+\[
+B\not\indep I\mid F.
+\]
+Conditioning on $F$ activates the collider trail
+\[
+B\to F\leftarrow E\leftarrow G\to I.
+\]
+The same conclusion is reached from the longer path analysis in the notes: although some routes are blocked, one activated route suffices.
+
+\subsection{Recorded checks}
+The notes record the following conclusions for this graph:
+\begin{align*}
+D&\indep J\mid G,H,\\
+I&\indep B\mid H,\\
+B&\indep I,\\
+I&\not\indep C\mid H,F.
+\end{align*}
+For the first query, the notes emphasize that conditioning on $G$ blocks the relevant routes to $J$, even while $H$ is also observed. For the last query, observing $F$ activates a collider route and observing $H$ activates the collider $I\to H\leftarrow G$, leaving active routes between $I$ and $C$.
+
+\unclear{Several handwritten diagrams labeled ``second option'' and ``third option,'' as well as one lower-line query, have overwritten node labels or arrows. Their readable structure is represented above, but no unverified query has been reconstructed.}
+
+\section{Four-node collider exercise}
+Another graph has
+\[
+B\to A\leftarrow C,\qquad B\to D\leftarrow C.
+\]
+With neither $A$ nor $D$ observed, both paths between $B$ and $C$ contain an unobserved collider, so
+\[
+B\indep C.
+\]
+The notes also correctly mark $A$ and $D$ as dependent marginally: both routes $A\leftarrow B\to D$ and $A\leftarrow C\to D$ are open forks.
+
+\section{Worked graph with $U,V,W,X,Y,T,Z$}
+The directed edges are
+\[
+U\to W,\quad V\to W,\quad V\to X,\quad W\to Y,\quad X\to Y,\quad V\to T\to Z.
+\]
+The following list merges all readable answers from the notes:
+\begin{align*}
+V&\not\indep Z, & V&\indep Z\mid T,\\
+U&\indep V, & U&\not\indep V\mid W,\\
+U&\indep V\mid X, & U&\not\indep V\mid Y, & U&\indep V\mid Z,\\
+W&\not\indep X, & X&\not\indep W\mid U, & X&\indep T\mid V,\\
+Y&\not\indep Z, & Y&\not\indep Z\mid X, & Y&\indep Z\mid V,\\
+W&\indep Z\mid V, & U&\indep Z, & U&\not\indep Z\mid Y.
+\end{align*}
+For example, $V\to T\to Z$ is active marginally and is blocked by conditioning on $T$. Also, $U\to W\leftarrow V$ is blocked until $W$ is observed; conditioning on the descendant $Y$ likewise activates the collider at $W$.
+
+\section{Inference in the chain $X\to Y\to Z$}
+The class ends by deriving the posterior of $X$ after observing $Z$. Starting from marginalization and Bayes' rule,
+\begin{align*}
+p(x\mid z)
+ &=\sum_y p(x,y\mid z)\\
+ &=\frac{\sum_y p(z\mid x,y)p(y\mid x)p(x)}{p(z)}\\
+ &=\frac{p(x)\sum_y p(z\mid y)p(y\mid x)}{p(z)}\\
+ &=\alpha\,p(x)\sum_y p(z\mid y)p(y\mid x),
+\end{align*}
+where $\alpha=1/p(z)$. The third line uses the conditional independence supplied by the chain,
+\[
+Z\indep X\mid Y,\qquad p(z\mid x,y)=p(z\mid y).
+\]
+The notes additionally state $X\not\indep Z$ and $Y\not\indep Z$.
+
+\supp{For continuous $Y$, replace the sum by an integral. The notes point out that this can make exact inference difficult, motivating numerical or approximate inference methods.}
+
+\exsupp{If $Y$ has values $y_1,y_2$, then $p(z\mid x)=p(z\mid y_1)p(y_1\mid x)+p(z\mid y_2)p(y_2\mid x)$: the observation likelihood is averaged over the unobserved middle variable.}
+\end{document}
