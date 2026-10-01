@@ -1,0 +1,2348 @@
+1
+00:00:00,000 --> 00:00:12,000
+R, H, and J.
+
+2
+00:00:12,000 --> 00:00:28,000
+D to D, D to C, C to D, D to F, D to F, D to D, and F.
+
+3
+00:00:28,000 --> 00:00:48,000
+D to D, D to I, D to H, D to J.
+
+4
+00:00:48,000 --> 00:00:58,000
+So, first question. Before the variables are latent, so none of the variables is observed.
+
+5
+00:00:58,000 --> 00:01:09,000
+Is A independent from F? Well, I imagine that in order to be A and F are mutually independent,
+
+6
+00:01:09,000 --> 00:01:18,000
+we've got to analyze all the parts from A to F and see if any one of them is blocked.
+
+7
+00:01:18,000 --> 00:01:33,000
+And the blocked, I mean, I mean the trick for J here is that it goes up, what kind of a method is it?
+
+8
+00:01:33,000 --> 00:01:46,000
+The first part of A to F is A, B, which is a chain.
+
+9
+00:01:46,000 --> 00:01:55,000
+And if you remember, a chain with non-verbal variables is not blocked.
+
+10
+00:01:55,000 --> 00:02:09,000
+So, this part is not blocked. Then we've got A, B, C, D, F. Again, this is a chain.
+
+11
+00:02:09,000 --> 00:02:19,000
+Now the variable is observed, so A and B are not mutually independent.
+
+12
+00:02:19,000 --> 00:02:29,000
+Okay. Let's see.
+
+13
+00:02:29,000 --> 00:02:40,000
+Well, there is also another part, which is A, B, C, D, E, F.
+
+14
+00:02:40,000 --> 00:02:58,000
+And again, this is not blocked because E is a common part of D and F, and if it is not observed, then it's not blocked.
+
+15
+00:02:58,000 --> 00:03:01,000
+This is a chain, which is not blocked.
+
+16
+00:03:01,000 --> 00:03:10,000
+So, let's see now if any energy are independent.
+
+17
+00:03:10,000 --> 00:03:16,000
+So, let's see what happens on energy.
+
+18
+00:03:16,000 --> 00:03:36,000
+So, again, we are still seeing a case in which none of the variables are related.
+
+19
+00:03:36,000 --> 00:03:41,000
+So, A to G, G is an energy.
+
+20
+00:03:41,000 --> 00:04:01,000
+So, we've got one part, which is A, B, C, D, E, F, and then E and G.
+
+21
+00:04:01,000 --> 00:04:17,000
+So, I'm marking A, B, C, D, F, D.
+
+22
+00:04:17,000 --> 00:04:42,000
+So, we've got a chain down to F, but then we've got here D, F, E, and we also got a chain from G to E and F,
+
+23
+00:04:42,000 --> 00:04:56,000
+and to look at this one here, this piece.
+
+24
+00:04:56,000 --> 00:05:07,000
+So, F is a common child of D and E.
+
+25
+00:05:07,000 --> 00:05:12,000
+So, we are in a case of W here.
+
+26
+00:05:12,000 --> 00:05:26,000
+And as you may remember, if the base is not worked out, then there's two parents are independent.
+
+27
+00:05:26,000 --> 00:05:45,000
+So, in this case, F, which is related, blocks this piece of the part, D and E, then this part, this one part, this block.
+
+28
+00:05:45,000 --> 00:05:50,000
+So, let's see another part.
+
+29
+00:05:51,000 --> 00:05:54,000
+Let's see, it is also blocked.
+
+30
+00:05:54,000 --> 00:06:05,000
+Well, another part would be A, B, F, and then again E, G.
+
+31
+00:06:05,000 --> 00:06:29,000
+Okay? So, I'm coming to the A, B, F, and then we've got E and G.
+
+32
+00:06:29,000 --> 00:06:35,000
+So, what happens here is something is similar to what I've made.
+
+33
+00:06:35,000 --> 00:06:38,000
+So, we've got a chain up there.
+
+34
+00:06:38,000 --> 00:06:43,000
+However, F is a common child of D and E.
+
+35
+00:06:43,000 --> 00:06:49,000
+So, this piece of the part is blocked by F.
+
+36
+00:06:49,000 --> 00:06:57,000
+And so, A and G are independent.
+
+37
+00:06:57,000 --> 00:07:00,000
+Okay?
+
+38
+00:07:00,000 --> 00:07:08,000
+You can also look at E by saying whether B and E are independent.
+
+39
+00:07:08,000 --> 00:07:14,000
+However, B is a child of A and E. It is a child of G.
+
+40
+00:07:14,000 --> 00:07:26,000
+So, the independence is a stable extent of balance.
+
+41
+00:07:26,000 --> 00:07:31,000
+So, A and B are the entry and entry factors.
+
+42
+00:07:31,000 --> 00:07:34,000
+Let's see another example.
+
+43
+00:07:56,000 --> 00:07:58,000
+Okay?
+
+44
+00:07:58,000 --> 00:08:00,000
+Okay?
+
+45
+00:08:11,000 --> 00:08:19,000
+So, we want to see if we can now B and I,
+
+46
+00:08:19,000 --> 00:08:31,000
+B and I, conditional independent, given F.
+
+47
+00:08:31,000 --> 00:08:42,000
+So, the question is if we do the F, okay?
+
+48
+00:08:42,000 --> 00:08:48,000
+R, B, F, I, conditional independent.
+
+49
+00:08:48,000 --> 00:08:56,000
+So, again, we've got to analyze the parts from B to I.
+
+50
+00:08:56,000 --> 00:08:59,000
+So, one part is following.
+
+51
+00:08:59,000 --> 00:09:04,000
+Start from G.
+
+52
+00:09:04,000 --> 00:09:18,000
+And then B, C, D, E, G, and I.
+
+53
+00:09:18,000 --> 00:09:21,000
+So, F is here.
+
+54
+00:09:21,000 --> 00:09:25,000
+So, we should see that F is a child of D.
+
+55
+00:09:25,000 --> 00:09:27,000
+Okay?
+
+56
+00:09:27,000 --> 00:09:32,000
+So, then suppose this part of the, of that.
+
+57
+00:09:32,000 --> 00:09:39,000
+So, I'm going to take a part here.
+
+58
+00:09:39,000 --> 00:09:42,000
+So, this does catch up.
+
+59
+00:09:42,000 --> 00:09:48,000
+So, this B and we put C.
+
+60
+00:09:48,000 --> 00:09:58,000
+Then we put C.
+
+61
+00:09:58,000 --> 00:10:01,000
+And then G.
+
+62
+00:10:01,000 --> 00:10:07,000
+And then 5.
+
+63
+00:10:07,000 --> 00:10:17,000
+And here, F is the conditional independent.
+
+64
+00:10:17,000 --> 00:10:26,000
+So, we've got a chain from B to D.
+
+65
+00:10:26,000 --> 00:10:31,000
+And a chain from G to D, right?
+
+66
+00:10:31,000 --> 00:10:43,000
+However, both chains would not be, would not be blocked.
+
+67
+00:10:43,000 --> 00:10:52,000
+And we've got a common part here from E to I, which is a plot.
+
+68
+00:10:52,000 --> 00:11:00,000
+However, we have a C, D, E, which is a web.
+
+69
+00:11:00,000 --> 00:11:05,000
+So, D is a common child of C and E, right?
+
+70
+00:11:05,000 --> 00:11:10,000
+So, I would say D is not observed.
+
+71
+00:11:10,000 --> 00:11:18,000
+So, this part would be blocked because this piece is blocked.
+
+72
+00:11:18,000 --> 00:11:24,000
+However, F, which is a child of D, is observed.
+
+73
+00:11:24,000 --> 00:11:29,000
+So, in fact, the child of D is observed,
+
+74
+00:11:29,000 --> 00:11:38,000
+outgrows this part of the plot and constantly outgrows the entire plot.
+
+75
+00:11:38,000 --> 00:11:44,000
+So, this part is a plot.
+
+76
+00:11:44,000 --> 00:11:48,000
+Therefore, we cannot say that, but different I,
+
+77
+00:11:48,000 --> 00:11:54,000
+conditional independent, is a peaceful practice in law.
+
+78
+00:11:54,000 --> 00:11:55,000
+Okay?
+
+79
+00:11:55,000 --> 00:11:58,000
+You missed the classes on conditional independent.
+
+80
+00:11:58,000 --> 00:12:01,000
+And still you're a conscious book.
+
+81
+00:12:01,000 --> 00:12:03,000
+Yeah.
+
+82
+00:12:03,000 --> 00:12:08,000
+You can see.
+
+83
+00:12:08,000 --> 00:12:12,000
+Yeah.
+
+84
+00:12:12,000 --> 00:12:14,000
+I'm sorry.
+
+85
+00:12:14,000 --> 00:12:16,000
+I'm sorry.
+
+86
+00:12:16,000 --> 00:12:18,000
+I'm sorry.
+
+87
+00:12:18,000 --> 00:12:20,000
+Conditional independent.
+
+88
+00:12:20,000 --> 00:12:21,000
+Yeah.
+
+89
+00:12:21,000 --> 00:12:22,000
+On my own.
+
+90
+00:12:22,000 --> 00:12:24,000
+Okay.
+
+91
+00:12:24,000 --> 00:12:26,000
+You just want to make a special.
+
+92
+00:12:26,000 --> 00:12:27,000
+Okay.
+
+93
+00:12:27,000 --> 00:12:28,000
+Yeah.
+
+94
+00:12:28,000 --> 00:12:29,000
+Okay.
+
+95
+00:12:29,000 --> 00:12:31,000
+But just ask if you don't understand.
+
+96
+00:12:31,000 --> 00:12:45,000
+Anyway, I believe some of these classes for you to cut this so that you get your doubts.
+
+97
+00:12:45,000 --> 00:12:46,000
+Okay.
+
+98
+00:12:46,000 --> 00:12:59,000
+So, let's see now if D and she are conditional independent.
+
+99
+00:12:59,000 --> 00:13:10,000
+When we observe not one variable, but two variables.
+
+100
+00:13:10,000 --> 00:13:27,000
+So, now ask if D is conditional independent from JD.
+
+101
+00:13:27,000 --> 00:13:55,000
+And even that we observe G and H. So, we observe two variables.
+
+102
+00:13:55,000 --> 00:13:56,000
+Okay.
+
+103
+00:13:56,000 --> 00:13:57,000
+So, we observe G.
+
+104
+00:13:57,000 --> 00:14:02,000
+And I like it when it's not H.
+
+105
+00:14:02,000 --> 00:14:05,000
+Is that what you observe?
+
+106
+00:14:05,000 --> 00:14:06,000
+Okay.
+
+107
+00:14:06,000 --> 00:14:21,000
+So, one part of the D to J is a problem.
+
+108
+00:14:21,000 --> 00:14:33,000
+So, we observe the E, G, H, I, J.
+
+109
+00:14:33,000 --> 00:14:42,000
+And one part of it here.
+
+110
+00:14:42,000 --> 00:14:58,000
+So, this D and E and G and H.
+
+111
+00:14:58,000 --> 00:15:06,000
+Then I and finally J.
+
+112
+00:15:06,000 --> 00:15:08,000
+Okay.
+
+113
+00:15:08,000 --> 00:15:18,000
+Where G and H are the two.
+
+114
+00:15:18,000 --> 00:15:27,000
+So, another is that H is the child of G.
+
+115
+00:15:27,000 --> 00:15:35,000
+So, what do we have here?
+
+116
+00:15:35,000 --> 00:15:45,000
+Well, we've got a chain from G to E where E is not a term.
+
+117
+00:15:45,000 --> 00:15:57,000
+Then we've got E and H which are common children of G.
+
+118
+00:15:57,000 --> 00:16:04,000
+And then we've got a, well, is that a piece?
+
+119
+00:16:04,000 --> 00:16:14,000
+Is that a piece which will be a web where H is observed.
+
+120
+00:16:14,000 --> 00:16:18,000
+So, one would say, okay, this piece is unblocked.
+
+121
+00:16:18,000 --> 00:16:25,000
+However, this blocks all the paths.
+
+122
+00:16:25,000 --> 00:16:37,000
+So, G blocks the path.
+
+123
+00:16:37,000 --> 00:16:47,000
+So, whatever happens afterwards, another block.
+
+124
+00:16:47,000 --> 00:16:51,000
+So, this path is blocked.
+
+125
+00:16:51,000 --> 00:16:53,000
+Okay.
+
+126
+00:16:53,000 --> 00:17:16,000
+However, to make sure that, well, to make sure that,
+
+127
+00:17:16,000 --> 00:17:35,500
+this piece is not vaccines served.
+
+128
+00:17:35,500 --> 00:17:45,500
+I'm going to work out which parts have,
+
+129
+00:17:45,500 --> 00:18:01,500
+So, you can forget each in this case.
+
+130
+00:18:01,500 --> 00:18:06,500
+And this part is blocked or not?
+
+131
+00:18:06,500 --> 00:18:11,500
+It's blocked.
+
+132
+00:18:11,500 --> 00:18:20,500
+Because there is G that blocks these fragments of the problem.
+
+133
+00:18:20,500 --> 00:18:23,500
+So both paths are blocked.
+
+134
+00:18:23,500 --> 00:18:29,500
+So, J and J are conditionally independent when you use a G and a H.
+
+135
+00:18:29,500 --> 00:18:42,500
+So as you can see here, we have one example which instead of considering one conditionally variable,
+
+136
+00:18:42,500 --> 00:18:48,500
+we consider a set of conditionally variables.
+
+137
+00:18:48,500 --> 00:18:58,500
+And as I explained to you two weeks ago, we modulated the problem with J and N.
+
+138
+00:18:58,500 --> 00:19:12,500
+One of the more variables needed to make use of which can be another variable which is latent.
+
+139
+00:19:12,500 --> 00:19:14,500
+Right.
+
+140
+00:19:14,500 --> 00:19:20,500
+And we'll move on to more examples.
+
+141
+00:19:20,500 --> 00:19:39,500
+Let's see if pi is independent.
+
+142
+00:19:39,500 --> 00:20:01,500
+So that's if pi is a condition independent of the given page.
+
+143
+00:20:01,500 --> 00:20:26,500
+So, we have a page this time, and we wonder if pi, which is the page that would end in a conditionally independent.
+
+144
+00:20:26,500 --> 00:20:36,500
+So, what are the paths from I to B?
+
+145
+00:20:36,500 --> 00:20:47,500
+Well, it is I, G, B, C, D, for instance.
+
+146
+00:20:47,500 --> 00:20:58,500
+Then we could have I, J, I, H, J, B, C, D.
+
+147
+00:20:58,500 --> 00:21:01,500
+Well, let's do this.
+
+148
+00:21:01,500 --> 00:21:27,500
+So, it's I, then it says I, G, then J to B, then D, then C, then D.
+
+149
+00:21:27,500 --> 00:21:43,500
+So, 1.2, well, if this pi is independent, I'm not.
+
+150
+00:21:43,500 --> 00:21:45,500
+Right.
+
+151
+00:21:45,500 --> 00:21:57,500
+Well, actually, it is not.
+
+152
+00:21:57,500 --> 00:22:04,500
+Because D is a common shadow of Nc.
+
+153
+00:22:04,500 --> 00:22:06,500
+Right.
+
+154
+00:22:06,500 --> 00:22:15,500
+So, D blocks the path from I.
+
+155
+00:22:15,500 --> 00:22:21,500
+Well, in this case, I would say that I and B are independent.
+
+156
+00:22:21,500 --> 00:22:24,500
+That's a little bit of a result.
+
+157
+00:22:25,500 --> 00:22:35,500
+If we, for instance, also consider the fact that H is observed, right?
+
+158
+00:22:35,500 --> 00:22:41,500
+H is observed, and that H is a common shadow of I and G.
+
+159
+00:22:41,500 --> 00:22:49,500
+Actually, the fact that H is observed blocks the path already here.
+
+160
+00:22:54,500 --> 00:23:05,500
+Right, so, actually, yes, H, where Nc, okay, we can see D is blocking the path.
+
+161
+00:23:05,500 --> 00:23:10,500
+But in fact, H is observed, so the path is already blocked here.
+
+162
+00:23:10,500 --> 00:23:18,500
+That is, as we saw two weeks ago, once we observed the common shadow, I is there.
+
+163
+00:23:18,500 --> 00:23:25,500
+If we observe I, remember I, we can see anything about G.
+
+164
+00:23:25,500 --> 00:23:28,500
+Okay.
+
+165
+00:23:28,500 --> 00:23:35,500
+The fact that I happens once H happens.
+
+166
+00:23:35,500 --> 00:23:38,500
+Oh, no, sorry, I'm mistaken.
+
+167
+00:23:38,500 --> 00:23:43,500
+Sorry, but excuse me, I was mistaken.
+
+168
+00:23:43,500 --> 00:23:45,500
+Yeah.
+
+169
+00:23:45,500 --> 00:23:47,500
+I'm making a mistake.
+
+170
+00:23:47,500 --> 00:23:52,500
+H is a common shadow of I and G, okay.
+
+171
+00:23:52,500 --> 00:23:58,500
+So, yeah, H is observed, so this path would not be blocked, or would be unblocked.
+
+172
+00:23:58,500 --> 00:24:01,500
+But D is blocking the path of the way.
+
+173
+00:24:01,500 --> 00:24:04,500
+Yeah, that's what we can say.
+
+174
+00:24:04,500 --> 00:24:16,500
+And now, one would say, okay,
+
+175
+00:24:17,500 --> 00:24:31,500
+what happened, we can see that this path, I, G, E, F, P, right.
+
+176
+00:24:31,500 --> 00:24:40,500
+Well, E and P, but F and F is data.
+
+177
+00:24:40,500 --> 00:24:46,500
+So, this path would also be blocked.
+
+178
+00:24:46,500 --> 00:24:58,500
+Another path would be I, H, G, E, D, C, E, F.
+
+179
+00:24:58,500 --> 00:25:02,500
+D would block the path.
+
+180
+00:25:02,500 --> 00:25:11,500
+We can also have I, G, E, F, D, C, E.
+
+181
+00:25:11,500 --> 00:25:20,500
+So, F is a common shadow of D and P, and if it is not observed, it would block the path.
+
+182
+00:25:20,500 --> 00:25:32,500
+So, the simple fact that any path of I, G includes either one system, one way,
+
+183
+00:25:32,500 --> 00:25:42,500
+or the other G's will block the path when D or F are not observed.
+
+184
+00:25:42,500 --> 00:25:50,500
+If they are observed, if they were observed, then they would unlock that path.
+
+185
+00:25:50,500 --> 00:26:00,500
+Okay, so I and P are conditionally independent in the user H.
+
+186
+00:26:00,500 --> 00:26:13,500
+Okay, H includes this path, or this path, but the written variables here block the path.
+
+187
+00:26:13,500 --> 00:26:25,500
+Okay.
+
+188
+00:26:25,500 --> 00:26:30,500
+And let's see.
+
+189
+00:26:30,500 --> 00:26:33,500
+Let's ask another question.
+
+190
+00:26:33,500 --> 00:26:38,500
+So, let's quote now that nothing variables is observed.
+
+191
+00:26:38,500 --> 00:26:50,500
+And I'll ask you this D independent of G, given nothing.
+
+192
+00:26:50,500 --> 00:26:55,500
+So, if R, T, and G independent, no conditionally independent.
+
+193
+00:26:55,500 --> 00:27:06,500
+So, D is here, and G is down here.
+
+194
+00:27:06,500 --> 00:27:11,500
+So, I'll take a conditionally independent.
+
+195
+00:27:20,500 --> 00:27:30,500
+Okay.
+
+196
+00:27:50,500 --> 00:28:00,500
+Okay.
+
+197
+00:28:20,500 --> 00:28:30,500
+Okay.
+
+198
+00:28:51,500 --> 00:29:01,500
+Okay.
+
+199
+00:29:01,500 --> 00:29:11,500
+Okay.
+
+200
+00:29:11,500 --> 00:29:21,500
+So,
+
+201
+00:29:21,500 --> 00:29:46,500
+D, E, G, E, I, G.
+
+202
+00:29:46,500 --> 00:29:59,500
+So, the problem now is that G and R are components of H, and H is related.
+
+203
+00:29:59,500 --> 00:30:10,500
+So, since whatever path from D to J to J will include this system here,
+
+204
+00:30:10,500 --> 00:30:15,500
+we have given the line of components of H,
+
+205
+00:30:15,500 --> 00:30:17,500
+the path wouldn't work.
+
+206
+00:30:17,500 --> 00:30:21,500
+So, the path wouldn't work.
+
+207
+00:30:21,500 --> 00:30:27,500
+And then it's the same thing that happened here.
+
+208
+00:30:27,500 --> 00:30:37,500
+So, any path from I to B includes either the resistance of common child,
+
+209
+00:30:37,500 --> 00:30:43,500
+or the resistance of common child, and so any path would be blocked.
+
+210
+00:30:43,500 --> 00:30:46,500
+And so, the same happens here.
+
+211
+00:30:46,500 --> 00:31:05,500
+So, any path from D to J would be blocked, including the system I, G, H.
+
+212
+00:31:05,500 --> 00:31:17,500
+And since H is not there, the path is important.
+
+213
+00:31:17,500 --> 00:31:21,500
+E, E and H is blocked.
+
+214
+00:31:21,500 --> 00:31:24,500
+But E and E is connected.
+
+215
+00:31:24,500 --> 00:31:29,500
+This is a chain, this is all.
+
+216
+00:31:29,500 --> 00:31:32,500
+E to what?
+
+217
+00:31:32,500 --> 00:31:37,500
+G, I, J.
+
+218
+00:31:37,500 --> 00:31:39,500
+Okay, it's a chain.
+
+219
+00:31:39,500 --> 00:31:44,500
+Yes.
+
+220
+00:31:44,500 --> 00:31:52,500
+But the point is that, yeah, it is true, it is a chain.
+
+221
+00:31:52,500 --> 00:31:59,500
+But the point is that, again, since there is H here,
+
+222
+00:31:59,500 --> 00:32:11,500
+the effect of H needed is that I mean, it's the block,
+
+223
+00:32:11,500 --> 00:32:17,500
+is to make H and I.
+
+224
+00:32:17,500 --> 00:32:26,500
+I mean, I guess it may seem a bit confusing, but, well,
+
+225
+00:32:26,500 --> 00:32:30,500
+oh, no, sorry.
+
+226
+00:32:30,500 --> 00:32:34,500
+You're right.
+
+227
+00:32:34,500 --> 00:32:37,500
+What are you just looking at?
+
+228
+00:32:37,500 --> 00:32:40,500
+Yeah, no, you're right.
+
+229
+00:32:40,500 --> 00:32:44,500
+You're wrong, yeah.
+
+230
+00:32:44,500 --> 00:32:46,500
+Yes.
+
+231
+00:32:46,500 --> 00:32:49,500
+So, I didn't know there is this system here.
+
+232
+00:32:49,500 --> 00:32:51,500
+Again, yeah, that's true.
+
+233
+00:32:51,500 --> 00:32:57,500
+That is a chain, and the chain with all the differences is open.
+
+234
+00:32:57,500 --> 00:33:01,500
+So, yeah.
+
+235
+00:33:21,500 --> 00:33:27,500
+Okay.
+
+236
+00:33:27,500 --> 00:33:32,500
+So, let's say an example, which I need as an exercise.
+
+237
+00:33:32,500 --> 00:33:38,500
+Now, if we use H and F, okay,
+
+238
+00:33:38,500 --> 00:33:43,500
+R, I and C conditionally,
+
+239
+00:33:43,500 --> 00:33:48,500
+so, the question is,
+
+240
+00:33:48,500 --> 00:33:51,500
+R, R,
+
+241
+00:33:51,500 --> 00:33:54,500
+C conditionally,
+
+242
+00:33:54,500 --> 00:33:56,500
+D conditionally,
+
+243
+00:33:56,500 --> 00:34:00,500
+and C conditionally, F.
+
+244
+00:34:26,500 --> 00:34:35,500
+Nothing to me?
+
+245
+00:34:35,500 --> 00:34:40,500
+Yeah, because H and F are,
+
+246
+00:34:40,500 --> 00:34:44,500
+both cases are common children,
+
+247
+00:34:44,500 --> 00:34:46,500
+so common children, two by both.
+
+248
+00:34:46,500 --> 00:34:48,500
+So, then we can go.
+
+249
+00:34:48,500 --> 00:34:53,500
+And then I can.
+
+250
+00:34:53,500 --> 00:34:56,500
+So, if you look from I to C,
+
+251
+00:34:56,500 --> 00:35:01,500
+you have I, G, E, D, C, okay?
+
+252
+00:35:01,500 --> 00:35:04,500
+So, in this case,
+
+253
+00:35:04,500 --> 00:35:08,500
+this is the chain, I, G, E,
+
+254
+00:35:08,500 --> 00:35:11,500
+then we've got D,
+
+255
+00:35:11,500 --> 00:35:15,500
+and we've got C.
+
+256
+00:35:15,500 --> 00:35:20,500
+However, so you've got a system, E, B, C,
+
+257
+00:35:20,500 --> 00:35:26,500
+and I'm going to hit you with the same supply.
+
+258
+00:35:26,500 --> 00:35:29,500
+So, let's analyze the parts.
+
+259
+00:35:29,500 --> 00:35:36,500
+First part, I,
+
+260
+00:35:36,500 --> 00:35:46,500
+I, G, E,
+
+261
+00:35:46,500 --> 00:35:53,500
+D, and C.
+
+262
+00:35:53,500 --> 00:35:59,500
+But what we see in this part is blocked.
+
+263
+00:35:59,500 --> 00:36:06,500
+However, F,
+
+264
+00:36:06,500 --> 00:36:09,500
+which is a chain of D, is observed.
+
+265
+00:36:09,500 --> 00:36:13,500
+So, it is an opposite path.
+
+266
+00:36:13,500 --> 00:36:25,500
+Second option.
+
+267
+00:36:25,500 --> 00:36:27,500
+Second option.
+
+268
+00:36:27,500 --> 00:36:31,500
+I,
+
+269
+00:36:31,500 --> 00:36:35,500
+I, H,
+
+270
+00:36:35,500 --> 00:36:40,500
+G,
+
+271
+00:36:40,500 --> 00:36:48,500
+E, F,
+
+272
+00:36:48,500 --> 00:36:55,500
+D, C.
+
+273
+00:36:55,500 --> 00:37:01,500
+Well, H is observed, so it is involved.
+
+274
+00:37:01,500 --> 00:37:07,500
+Then, from G to E to F, it is involved.
+
+275
+00:37:07,500 --> 00:37:11,500
+Because it is a chain where E is not observed.
+
+276
+00:37:11,500 --> 00:37:14,500
+And then from D to D, it is also involved,
+
+277
+00:37:14,500 --> 00:37:18,500
+because F is observed.
+
+278
+00:37:18,500 --> 00:37:22,500
+So, basically, H involves these,
+
+279
+00:37:22,500 --> 00:37:25,500
+and F involves these.
+
+280
+00:37:25,500 --> 00:37:27,500
+And these are two chains,
+
+281
+00:37:27,500 --> 00:37:29,500
+which the central form is leaving,
+
+282
+00:37:29,500 --> 00:37:37,500
+so they are involved.
+
+283
+00:37:37,500 --> 00:37:41,500
+What is another option we have?
+
+284
+00:37:41,500 --> 00:37:44,500
+The back end.
+
+285
+00:37:44,500 --> 00:37:49,500
+E, E, I, E, F, B, C.
+
+286
+00:37:49,500 --> 00:37:51,500
+Yeah, that's correct.
+
+287
+00:37:51,500 --> 00:37:55,500
+I, G,
+
+288
+00:37:55,500 --> 00:37:58,500
+and this is also involved.
+
+289
+00:37:58,500 --> 00:38:02,500
+Because G is a common path of I and E,
+
+290
+00:38:02,500 --> 00:38:05,500
+so I, G, E is involved.
+
+291
+00:38:05,500 --> 00:38:11,500
+F is a common path of E and D,
+
+292
+00:38:11,500 --> 00:38:14,500
+and so E, F, B is involved.
+
+293
+00:38:14,500 --> 00:38:16,500
+And C, D, F is a chain
+
+294
+00:38:16,500 --> 00:38:19,500
+in which the central form is not observed,
+
+295
+00:38:19,500 --> 00:38:24,500
+so it is involved.
+
+296
+00:38:24,500 --> 00:38:30,500
+Anyway, it is sufficient to show that this common path is involved,
+
+297
+00:38:30,500 --> 00:38:36,500
+to see that the two variables are initially dependent.
+
+298
+00:38:36,500 --> 00:38:43,500
+Okay.
+
+299
+00:38:43,500 --> 00:38:53,500
+Now, a very simple exercise.
+
+300
+00:38:54,500 --> 00:39:03,500
+Okay.
+
+301
+00:39:03,500 --> 00:39:20,500
+Okay.
+
+302
+00:39:20,500 --> 00:39:35,500
+So, B and C independent.
+
+303
+00:39:35,500 --> 00:39:39,500
+B and C independent.
+
+304
+00:39:39,500 --> 00:39:49,500
+Okay.
+
+305
+00:39:49,500 --> 00:40:14,500
+Okay.
+
+306
+00:40:14,500 --> 00:40:16,500
+So, yes or no?
+
+307
+00:40:16,500 --> 00:40:19,500
+Yes.
+
+308
+00:40:19,500 --> 00:40:21,500
+Are you sure?
+
+309
+00:40:21,500 --> 00:40:33,500
+Yes.
+
+310
+00:40:33,500 --> 00:40:37,500
+Because in both cases,
+
+311
+00:40:37,500 --> 00:40:41,500
+B and C are the parents of A
+
+312
+00:40:41,500 --> 00:40:45,500
+and also the parents of D.
+
+313
+00:40:45,500 --> 00:40:47,500
+Okay.
+
+314
+00:40:47,500 --> 00:40:51,500
+So, if A, D are observed,
+
+315
+00:40:51,500 --> 00:40:58,500
+both paths from E to C are adopted.
+
+316
+00:40:58,500 --> 00:41:02,500
+And now, other question,
+
+317
+00:41:02,500 --> 00:41:12,500
+is A independent from D?
+
+318
+00:41:12,500 --> 00:41:14,500
+Yes.
+
+319
+00:41:14,500 --> 00:41:28,500
+Because B and C are the parents of A and D.
+
+320
+00:41:28,500 --> 00:41:38,500
+And both paths from A to D are adopted.
+
+321
+00:41:38,500 --> 00:41:46,500
+All right.
+
+322
+00:41:46,500 --> 00:42:09,500
+Exercise.
+
+323
+00:42:09,500 --> 00:42:28,500
+So, we have this model, U and W, V, X, 1, T, Z.
+
+324
+00:42:40,500 --> 00:42:49,500
+So, this starts with two further questions.
+
+325
+00:42:49,500 --> 00:42:58,500
+And we have the other exercise for you.
+
+326
+00:42:59,500 --> 00:43:14,500
+So, B independent from Z and W.
+
+327
+00:43:14,500 --> 00:43:22,500
+Please, B independent from Z, 2, 1, T.
+
+328
+00:43:22,500 --> 00:43:32,500
+Please, follow the instructions.
+
+329
+00:43:32,500 --> 00:43:42,500
+So, we have two B independent from Z.
+
+330
+00:43:42,500 --> 00:43:45,500
+So, you can answer these two questions
+
+331
+00:43:45,500 --> 00:43:52,500
+and then give you more questions in the room.
+
+332
+00:43:53,500 --> 00:43:56,500
+Let's...
+
+333
+00:43:56,500 --> 00:43:59,500
+You can walk away.
+
+334
+00:43:59,500 --> 00:44:02,500
+You can experience.
+
+335
+00:44:02,500 --> 00:44:05,500
+Yeah.
+
+336
+00:44:06,500 --> 00:44:08,500
+Okay.
+
+337
+00:44:08,500 --> 00:44:11,500
+U independent from V is given in our room.
+
+338
+00:44:11,500 --> 00:44:13,500
+Oh, here in the room.
+
+339
+00:44:35,500 --> 00:44:38,500
+Okay.
+
+340
+00:45:05,500 --> 00:45:08,500
+Okay.
+
+341
+00:45:35,500 --> 00:45:38,500
+Okay.
+
+342
+00:46:05,500 --> 00:46:07,500
+Okay.
+
+343
+00:46:35,500 --> 00:46:37,500
+Okay.
+
+344
+00:47:05,500 --> 00:47:07,500
+Okay.
+
+345
+00:47:35,500 --> 00:47:37,500
+Okay.
+
+346
+00:48:05,500 --> 00:48:07,500
+Okay.
+
+347
+00:48:35,500 --> 00:48:37,500
+Okay.
+
+348
+00:49:05,500 --> 00:49:07,500
+Okay.
+
+349
+00:49:35,500 --> 00:49:37,500
+Okay.
+
+350
+00:50:05,500 --> 00:50:07,500
+Okay.
+
+351
+00:50:35,500 --> 00:50:37,500
+Okay.
+
+352
+00:51:05,500 --> 00:51:07,500
+Okay.
+
+353
+00:51:35,500 --> 00:51:37,500
+Okay.
+
+354
+00:52:05,500 --> 00:52:07,500
+Okay.
+
+355
+00:52:35,500 --> 00:52:37,500
+Okay.
+
+356
+00:53:05,500 --> 00:53:07,500
+Okay.
+
+357
+00:53:35,500 --> 00:53:37,500
+Okay.
+
+358
+00:53:37,500 --> 00:53:39,500
+Okay.
+
+359
+00:54:07,500 --> 00:54:09,500
+Okay.
+
+360
+00:54:09,500 --> 00:54:11,500
+Okay.
+
+361
+00:54:11,500 --> 00:54:13,500
+Okay.
+
+362
+00:54:13,500 --> 00:54:15,500
+Okay.
+
+363
+00:54:15,500 --> 00:54:17,500
+Okay.
+
+364
+00:54:17,500 --> 00:54:19,500
+Okay.
+
+365
+00:54:19,500 --> 00:54:21,500
+Okay.
+
+366
+00:54:21,500 --> 00:54:23,500
+Okay.
+
+367
+00:54:23,500 --> 00:54:25,500
+Okay.
+
+368
+00:54:25,500 --> 00:54:31,500
+So, I want to answer the questions.
+
+369
+00:54:31,500 --> 00:54:33,500
+No?
+
+370
+00:54:33,500 --> 00:54:35,500
+No.
+
+371
+00:54:35,500 --> 00:54:37,500
+Yes?
+
+372
+00:54:37,500 --> 00:54:39,500
+Okay.
+
+373
+00:54:39,500 --> 00:54:41,500
+No.
+
+374
+00:54:41,500 --> 00:54:43,500
+No.
+
+375
+00:54:43,500 --> 00:54:45,500
+V, D, Z.
+
+376
+00:54:45,500 --> 00:54:47,500
+Yeah.
+
+377
+00:54:47,500 --> 00:54:49,500
+That's a shame.
+
+378
+00:54:49,500 --> 00:54:51,500
+And it's given by...
+
+379
+00:54:51,500 --> 00:54:53,500
+So, the five is okay.
+
+380
+00:54:53,500 --> 00:54:55,500
+And R, V, Z, even in the given T?
+
+381
+00:54:55,500 --> 00:54:57,500
+No.
+
+382
+00:54:57,500 --> 00:54:59,500
+Because T is blocked.
+
+383
+00:54:59,500 --> 00:55:01,500
+Hmm.
+
+384
+00:55:01,500 --> 00:55:03,500
+What?
+
+385
+00:55:03,500 --> 00:55:07,500
+If the only block from D to Z is a chain,
+
+386
+00:55:07,500 --> 00:55:11,500
+and essentially, no, that chain, which is D to Z,
+
+387
+00:55:11,500 --> 00:55:13,500
+then R is closed.
+
+388
+00:55:13,500 --> 00:55:15,500
+Oh, I see.
+
+389
+00:55:15,500 --> 00:55:17,500
+Yeah, T is closed and...
+
+390
+00:55:17,500 --> 00:55:19,500
+Yeah.
+
+391
+00:55:19,500 --> 00:55:21,500
+B is not...
+
+392
+00:55:21,500 --> 00:55:23,500
+And...
+
+393
+00:55:25,500 --> 00:55:31,500
+Well, if you use a T, then you're going to get nothing.
+
+394
+00:55:31,500 --> 00:55:33,500
+Yeah, nothing. Yeah, they are not developed.
+
+395
+00:55:33,500 --> 00:55:35,500
+Okay.
+
+396
+00:55:35,500 --> 00:55:37,500
+And what about U and B?
+
+397
+00:55:37,500 --> 00:55:39,500
+At least it's a bit more complex.
+
+398
+00:55:39,500 --> 00:55:41,500
+No.
+
+399
+00:55:41,500 --> 00:55:43,500
+No.
+
+400
+00:55:43,500 --> 00:55:45,500
+No.
+
+401
+00:55:45,500 --> 00:55:47,500
+What?
+
+402
+00:55:47,500 --> 00:55:49,500
+No.
+
+403
+00:55:49,500 --> 00:55:53,500
+Only that is a chain.
+
+404
+00:55:53,500 --> 00:55:57,500
+Well, from U, from U and B,
+
+405
+00:55:57,500 --> 00:56:03,500
+you use UWB, which is a system of common chain.
+
+406
+00:56:03,500 --> 00:56:07,500
+And if you don't observe W,
+
+407
+00:56:07,500 --> 00:56:11,500
+then U and B will be independent.
+
+408
+00:56:11,500 --> 00:56:13,500
+Okay?
+
+409
+00:56:13,500 --> 00:56:19,500
+The other option is UWYXB.
+
+410
+00:56:21,500 --> 00:56:25,500
+If Y is not observed,
+
+411
+00:56:25,500 --> 00:56:27,500
+then the piece apart,
+
+412
+00:56:27,500 --> 00:56:35,500
+U is W, WX, Y, B, both.
+
+413
+00:56:35,500 --> 00:56:39,500
+That's what you should be independent.
+
+414
+00:56:43,500 --> 00:56:47,500
+And if you observe W,
+
+415
+00:56:47,500 --> 00:56:49,500
+what happens?
+
+416
+00:56:49,500 --> 00:56:55,500
+Have you gone for bandwidth?
+
+417
+00:56:55,500 --> 00:56:57,500
+Yes, that's correct.
+
+418
+00:56:57,500 --> 00:56:59,500
+Because if you observe W,
+
+419
+00:56:59,500 --> 00:57:01,500
+then there is at least a part,
+
+420
+00:57:01,500 --> 00:57:05,500
+UWB, which is a plot.
+
+421
+00:57:05,500 --> 00:57:07,500
+And so...
+
+422
+00:57:07,500 --> 00:57:09,500
+UW...
+
+423
+00:57:09,500 --> 00:57:11,500
+UW...
+
+424
+00:57:11,500 --> 00:57:13,500
+Yes.
+
+425
+00:57:13,500 --> 00:57:15,500
+So if you...
+
+426
+00:57:15,500 --> 00:57:19,500
+If you observe W,
+
+427
+00:57:19,500 --> 00:57:21,500
+then there is at least one part,
+
+428
+00:57:21,500 --> 00:57:23,500
+which is UWB,
+
+429
+00:57:23,500 --> 00:57:25,500
+which is a plot.
+
+430
+00:57:25,500 --> 00:57:27,500
+And so, well, one could say,
+
+431
+00:57:27,500 --> 00:57:31,500
+okay, but I have a part,
+
+432
+00:57:31,500 --> 00:57:33,500
+UWYXB,
+
+433
+00:57:33,500 --> 00:57:35,500
+which is a plot,
+
+434
+00:57:35,500 --> 00:57:37,500
+because I observe W,
+
+435
+00:57:37,500 --> 00:57:39,500
+but I have a chain.
+
+436
+00:57:39,500 --> 00:57:41,500
+However,
+
+437
+00:57:41,500 --> 00:57:43,500
+there is at least one other part,
+
+438
+00:57:43,500 --> 00:57:45,500
+which is a plot.
+
+439
+00:57:45,500 --> 00:57:47,500
+And so,
+
+440
+00:57:47,500 --> 00:57:49,500
+why is it a plot?
+
+441
+00:57:49,500 --> 00:57:51,500
+Will you like...
+
+442
+00:57:51,500 --> 00:57:53,500
+We're not a little bit involved.
+
+443
+00:57:53,500 --> 00:57:55,500
+So, I'm answering this question.
+
+444
+00:57:55,500 --> 00:57:57,500
+Okay.
+
+445
+00:57:57,500 --> 00:57:59,500
+So,
+
+446
+00:57:59,500 --> 00:58:01,500
+UW is a common part, I think,
+
+447
+00:58:01,500 --> 00:58:05,500
+so if I observe W,
+
+448
+00:58:05,500 --> 00:58:07,500
+in this instance,
+
+449
+00:58:07,500 --> 00:58:09,500
+then this part will be a plot.
+
+450
+00:58:09,500 --> 00:58:15,500
+Okay, so, there is one unblocked part.
+
+451
+00:58:15,500 --> 00:58:17,500
+And so, two variables are not...
+
+452
+00:58:17,500 --> 00:58:19,500
+We set it in...
+
+453
+00:58:19,500 --> 00:58:21,500
+We set it in...
+
+454
+00:58:21,500 --> 00:58:23,500
+Okay, so...
+
+455
+00:58:23,500 --> 00:58:25,500
+Um...
+
+456
+00:58:25,500 --> 00:58:27,500
+You can do...
+
+457
+00:58:27,500 --> 00:58:29,500
+Actually, you can answer
+
+458
+00:58:29,500 --> 00:58:31,500
+lots of questions on this exercise,
+
+459
+00:58:31,500 --> 00:58:33,500
+but...
+
+460
+00:58:33,500 --> 00:58:35,500
+You will learn a domain.
+
+461
+00:58:35,500 --> 00:58:37,500
+So,
+
+462
+00:58:37,500 --> 00:58:39,500
+one question.
+
+463
+00:58:39,500 --> 00:58:41,500
+If there was another part
+
+464
+00:58:41,500 --> 00:58:43,500
+between...
+
+465
+00:58:43,500 --> 00:58:45,500
+if you know
+
+466
+00:58:45,500 --> 00:58:47,500
+it will change the...
+
+467
+00:58:47,500 --> 00:58:49,500
+the... the variables,
+
+468
+00:58:49,500 --> 00:58:51,500
+even...
+
+469
+00:58:51,500 --> 00:58:53,500
+the... you also...
+
+470
+00:58:53,500 --> 00:58:55,500
+So, what do you mean?
+
+471
+00:58:55,500 --> 00:58:57,500
+You mean, if there is a kind of...
+
+472
+00:58:57,500 --> 00:58:59,500
+a...
+
+473
+00:58:59,500 --> 00:59:01,500
+a...
+
+474
+00:59:01,500 --> 00:59:03,500
+a...
+
+475
+00:59:03,500 --> 00:59:05,500
+I mean, if there is a kind of...
+
+476
+00:59:05,500 --> 00:59:07,500
+a...
+
+477
+00:59:07,500 --> 00:59:09,500
+The H between B and W
+
+478
+00:59:09,500 --> 00:59:11,500
+will...
+
+479
+00:59:11,500 --> 00:59:13,500
+remove it.
+
+480
+00:59:13,500 --> 00:59:15,500
+Oh, the...
+
+481
+00:59:15,500 --> 00:59:17,500
+Yes.
+
+482
+00:59:17,500 --> 00:59:19,500
+But this H...
+
+483
+00:59:19,500 --> 00:59:21,500
+Yeah.
+
+484
+00:59:21,500 --> 00:59:23,500
+Will U and B
+
+485
+00:59:23,500 --> 00:59:25,500
+be independent
+
+486
+00:59:25,500 --> 00:59:27,500
+between W and W also?
+
+487
+00:59:27,500 --> 00:59:29,500
+Yeah, I think so.
+
+488
+00:59:29,500 --> 00:59:31,500
+Yeah, yeah.
+
+489
+00:59:31,500 --> 00:59:33,500
+This is good.
+
+490
+00:59:33,500 --> 00:59:35,500
+Thank you.
+
+491
+00:59:35,500 --> 00:59:37,500
+Okay, so...
+
+492
+00:59:37,500 --> 00:59:39,500
+Um...
+
+493
+00:59:39,500 --> 00:59:41,500
+On this same model,
+
+494
+00:59:41,500 --> 00:59:43,500
+you can actually
+
+495
+00:59:43,500 --> 00:59:45,500
+answer lots of questions.
+
+496
+00:59:45,500 --> 00:59:47,500
+For instance,
+
+497
+00:59:47,500 --> 00:59:49,500
+is...
+
+498
+00:59:49,500 --> 00:59:51,500
+R, U, N, W...
+
+499
+00:59:51,500 --> 00:59:53,500
+Sorry, U and B...
+
+500
+00:59:53,500 --> 00:59:55,500
+Are they independent?
+
+501
+00:59:55,500 --> 00:59:57,500
+Are they independent?
+
+502
+00:59:57,500 --> 00:59:59,500
+Are U and B
+
+503
+00:59:59,500 --> 01:00:01,500
+independent?
+
+504
+01:00:01,500 --> 01:00:03,500
+Are U and W
+
+505
+01:00:03,500 --> 01:00:05,500
+are U and B
+
+506
+01:00:05,500 --> 01:00:07,500
+independent?
+
+507
+01:00:07,500 --> 01:00:09,500
+Yeah, that's it.
+
+508
+01:00:09,500 --> 01:00:11,500
+And then...
+
+509
+01:00:11,500 --> 01:00:13,500
+Um...
+
+510
+01:00:13,500 --> 01:00:15,500
+Um...
+
+511
+01:00:15,500 --> 01:00:17,500
+So...
+
+512
+01:00:19,500 --> 01:00:21,500
+We do an exercise
+
+513
+01:00:23,500 --> 01:00:25,500
+about the kind of facts
+
+514
+01:00:25,500 --> 01:00:27,500
+conditionally embedded
+
+515
+01:00:27,500 --> 01:00:29,500
+between W
+
+516
+01:00:29,500 --> 01:00:31,500
+and T
+
+517
+01:00:31,500 --> 01:00:33,500
+conditionally embedded
+
+518
+01:00:33,500 --> 01:00:35,500
+between W
+
+519
+01:00:35,500 --> 01:00:37,500
+between W
+
+520
+01:00:37,500 --> 01:00:39,500
+between W
+
+521
+01:00:39,500 --> 01:00:41,500
+between W and D
+
+522
+01:00:41,500 --> 01:00:43,500
+between W and W
+
+523
+01:00:43,500 --> 01:00:45,500
+between W and W
+
+524
+01:00:45,500 --> 01:00:47,500
+between W and W
+
+525
+01:00:47,500 --> 01:00:49,500
+between W and W
+
+526
+01:00:49,500 --> 01:00:51,500
+So, again, the exercise is
+
+527
+01:00:51,500 --> 01:00:53,500
+between W and W
+
+528
+01:00:53,500 --> 01:00:55,500
+between W and W
+
+529
+01:00:55,500 --> 01:01:21,500
+So x, w, u, y, f, n, n, nothing.
+
+530
+01:01:21,500 --> 01:01:50,500
+So let's do this way.
+
+531
+01:01:50,500 --> 01:01:53,500
+I would like to show you something.
+
+532
+01:01:53,500 --> 01:02:02,500
+And then you can barely read the exercises to feel better.
+
+533
+01:02:02,500 --> 01:02:14,500
+But first of all, I want to introduce you to something, which is just fun.
+
+534
+01:02:14,500 --> 01:02:26,500
+So that's simple, so that we have a chain.
+
+535
+01:02:26,500 --> 01:02:34,500
+The chain x, y, z.
+
+536
+01:02:34,500 --> 01:02:40,500
+We have the observed z thing.
+
+537
+01:02:40,500 --> 01:02:42,500
+So z is observed.
+
+538
+01:02:42,500 --> 01:03:05,500
+And we want to calculate e of z, sort of p of x, p of x, given n of z.
+
+539
+01:03:05,500 --> 01:03:30,500
+So basically, this is the same, if you are saying, to complete the x, as by x, given z, then we will use z as by z.
+
+540
+01:03:30,500 --> 01:03:38,500
+So to do this calculation, the only thing that we can do here is the case of Bayes formula.
+
+541
+01:03:38,500 --> 01:03:53,500
+So p of z, p of x, which is our blackmail, times p of x, which is the price, divided by p of z.
+
+542
+01:03:53,500 --> 01:04:13,500
+So p of z, given x, in a chain that is e of z, of all the values of y, of p of z, given y times p of y, given x.
+
+543
+01:04:13,500 --> 01:04:26,500
+So it's just the same thing, whether marginalizing the joint probability distribution, all of the values of y.
+
+544
+01:04:26,500 --> 01:04:31,500
+Including this program, the same marginalization of y.
+
+545
+01:04:31,500 --> 01:04:40,500
+And to do the e of the shape of the model, the joint probability will marginalize the y, the joint probability distribution,
+
+546
+01:04:40,500 --> 01:04:44,500
+which will give us p of z, p of x.
+
+547
+01:04:50,500 --> 01:04:56,500
+Okay, times p of x, divided by p of z.
+
+548
+01:05:10,500 --> 01:05:24,500
+Which we can write as, did you copy this?
+
+549
+01:05:24,500 --> 01:05:39,500
+Okay.
+
+550
+01:05:39,500 --> 01:06:01,500
+Which we can write as, alpha, which is a normalization constant, times p of x, times lambda of x.
+
+551
+01:06:01,500 --> 01:06:10,500
+The lambda of x is equal to, to a right of x.
+
+552
+01:06:14,500 --> 01:06:30,500
+Okay, so what is that, such a problem is relatively easy to solve, if we have values for each of these probabilities.
+
+553
+01:06:30,500 --> 01:06:33,500
+So if we get numbers for each of the probabilities.
+
+554
+01:06:33,500 --> 01:06:46,500
+However, it becomes hard when these probabilities are no longer, by no longer numbers, that probability distribution is.
+
+555
+01:06:46,500 --> 01:06:55,500
+Because p of z, in order to obtain p of z, we say this is a continuous variable.
+
+556
+01:06:55,500 --> 01:07:11,500
+We've got to integrate all this, and as I explained in the beginning of course, normal functions are, but not all each of us are travelable.
+
+557
+01:07:11,500 --> 01:07:28,500
+So that the thing may become higher and so we have to resort to numerical techniques, and this numerical techniques may be a, a, a, a, competitionary expansion.
+
+558
+01:07:28,500 --> 01:07:41,500
+So as you can see, when we move the problem of X of difference from simple to variable
+
+559
+01:07:41,500 --> 01:07:49,500
+case which we saw at the beginning of the course to a favorable case, like favorable
+
+560
+01:07:49,500 --> 01:08:07,500
+is possible to change, the difficulty of calculations and cost of accommodation cost increases significantly.
+
+561
+01:08:07,500 --> 01:08:18,500
+So next week we'll see some examples where a huge probability is, a huge probability number.
+
+562
+01:08:18,500 --> 01:08:28,500
+So the expectation will be really easy.
+
+563
+01:08:28,500 --> 01:08:40,500
+But then in the second half of course we'll see the approximate, what is called the approximate difference
+
+564
+01:08:40,500 --> 01:08:57,500
+in which instead of doing the difference exactly, we use approximations which are either based on, which can be based on assembly or functional approximation.
+
+565
+01:08:57,500 --> 01:09:13,500
+So, yeah.
+
+566
+01:09:13,500 --> 01:09:30,500
+So next week in the exercise in this practice session we'll see these things and a simple classification model is called base in nine days.
+
+567
+01:09:30,500 --> 01:09:52,500
+So nine days, so I explained the theory behind the nine days. However, nine days is implemented in whatever machine learning library.
+
+568
+01:09:52,500 --> 01:10:03,500
+The point of the nine days is interesting, the high-machined case is that it is an interesting application of conditional independence to machine learning.
+
+569
+01:10:03,500 --> 01:10:10,500
+And this simple model is used, at least I've seen, span in case.
+
+570
+01:10:10,500 --> 01:10:22,500
+So it's a span, span in case.
+
+571
+01:10:22,500 --> 01:10:35,500
+Okay, so let's manage this.
+
+572
+01:10:35,500 --> 01:11:04,500
+So the other thing that you can test here, on the same model, why conditional independence on set given x, why conditional independence on set given b, but w condition independent.
+
+573
+01:11:04,500 --> 01:11:14,500
+So nothing, and you can determine it on set.
+
+574
+01:11:14,500 --> 01:11:41,500
+Okay, so if you're interested in difference, and we can talk about projects,
+
+575
+01:11:41,500 --> 01:11:47,500
+maybe starting something, some application.
+
+576
+01:11:47,500 --> 01:12:01,500
+So one thing that we won't manage to see is an approximate example which is called the approximate measurement of ABC.
+
+577
+01:12:01,500 --> 01:12:22,500
+So, somebody used to be in a store room to do some modeling, but in this room, it's quite popular, so there's not much literature and that makes it quite interesting.
+
+578
+01:12:22,500 --> 01:12:29,500
+So the thing is that it's a bit of a practical thing.
+
+579
+01:12:29,500 --> 01:12:34,500
+So if anyone who is interested in it, so probably.
+
+580
+01:12:34,500 --> 01:12:51,500
+Another thing that we were connected to, one of our students was doing was to use something that is called the ratio of forces to the clustering.
+
+581
+01:12:51,500 --> 01:13:08,500
+The clustering of data is not a thing for the, it's meant to be an image.
+
+582
+01:13:08,500 --> 01:13:37,500
+And if you are interested in clustering of the mapping of data, then this is the value of the value of the new one, which I used to do to quality of mass in the data spaces.
+
+583
+01:13:37,500 --> 01:13:48,500
+In general.
+
+584
+01:13:48,500 --> 01:13:59,500
+This is a rough project for under-valued pieces, but mainly for private pieces.
+
+585
+01:13:59,500 --> 01:14:01,500
+You can do that.
+
+586
+01:14:01,500 --> 01:14:03,500
+Try to.
+
+587
+01:14:03,500 --> 01:14:13,500
+Okay.
+

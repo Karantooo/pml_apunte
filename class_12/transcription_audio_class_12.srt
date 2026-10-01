@@ -1,0 +1,1272 @@
+1
+00:00:00,000 --> 00:00:04,000
+to the table for xd okay?
+
+2
+00:00:04,000 --> 00:00:14,000
+And the n plus we assume that the pictures are in conditional events.
+
+3
+00:00:14,000 --> 00:00:26,000
+So, the sum of the n instead of 1 plus is even, so the training stage is like the probability
+
+4
+00:00:26,000 --> 00:00:46,000
+of x1 to xd given y is equal to the product of j equals to 1d of p of xj given y.
+
+5
+00:00:46,000 --> 00:01:02,000
+Okay, so suppose that we know the joint probability distribution, then we write the xi and we obtain
+
+6
+00:01:02,000 --> 00:01:19,000
+by calculating the value of j for which p of the probability, for which the probability
+
+7
+00:01:19,000 --> 00:01:27,000
+of y is equal to j given that we observe our features is maximum.
+
+8
+00:01:27,000 --> 00:01:51,000
+So, for the whole of the product, it is the other marks over j of p of j of y equal to j of x1 to xd.
+
+9
+00:01:51,000 --> 00:02:01,000
+So, we are defined in the probability of the probability of the features and the denominator does not depend on the denominator.
+
+10
+00:02:01,000 --> 00:02:09,000
+So, essentially this would be a theory to finding the maximum of the probability because the probability is changed.
+
+11
+00:02:09,000 --> 00:02:20,000
+Because remember when we find the maximum, we write all the j0 over y in this case.
+
+12
+00:02:20,000 --> 00:02:34,000
+So, this term here is not the y, so that is not the constant probability.
+
+13
+00:02:35,000 --> 00:02:40,000
+Okay, so, where is the simple mode of applied?
+
+14
+00:02:40,000 --> 00:02:50,000
+Well, essentially in the Bayer-Walds representations of texts, where the text is represented by the dictionary of words.
+
+15
+00:02:50,000 --> 00:02:54,000
+And then, I will show you something here.
+
+16
+00:03:20,000 --> 00:03:33,000
+So, x2, xd, xd and then we get a regular y.
+
+17
+00:03:33,000 --> 00:03:46,000
+So, we get super-dash, the features of words, so it is crazy.
+
+18
+00:03:46,000 --> 00:04:07,000
+Okay, so, we get x1, x2 and xn.
+
+19
+00:04:07,000 --> 00:04:17,000
+And we assume that all these texts are at least 0 and 1, where x is 0.
+
+20
+00:04:17,000 --> 00:04:25,000
+It means that the word of the dictionary is not present and 1 means that it is present.
+
+21
+00:04:25,000 --> 00:04:36,000
+So, 1, 0, 1, of course, the other is the different.
+
+22
+00:04:36,000 --> 00:05:01,000
+And then, of course, this is 1, 1, 0, and then the label, we assume that the label in this example is also a binary variable, which is 0 or 1.
+
+23
+00:05:01,000 --> 00:05:24,000
+And the way since we can use these representational texts, where we get a dictionary of words and we represent some texts in a variable of 0 and 1, where 0 represents the word is not present and 1 occurs when the word is present.
+
+24
+00:05:24,000 --> 00:05:37,000
+And we can use this, for instance, to classify events, essentially to generate an email and a spam.
+
+25
+00:05:37,000 --> 00:05:45,000
+So, if we want to buy a spam filter, if we want to trade a spam filter, we could use this model around this representation.
+
+26
+00:05:45,000 --> 00:05:56,000
+And we assume that a spam is, the label is 1, the email is spam, 0, the email is a genuine one.
+
+27
+00:05:56,000 --> 00:06:04,000
+So, the right way is, one of the applications is spam.
+
+28
+00:06:04,000 --> 00:06:26,000
+So, our features would be the words and we assume that the component of vector x, the j component, would be 0, 1, according to the word, is present, is absent from one.
+
+29
+00:06:26,000 --> 00:06:33,000
+And the label would be our class responsible.
+
+30
+00:06:33,000 --> 00:06:38,000
+And why?
+
+31
+00:06:38,000 --> 00:06:53,000
+So, let's say the case of the spam filter, the responsible, the label, can be 0 or 1, so genuine or spam.
+
+32
+00:06:53,000 --> 00:07:00,000
+But in general, we can apply the naive Bayes, right?
+
+33
+00:07:00,000 --> 00:07:10,000
+We can use the naive Bayes as a multi-class model.
+
+34
+00:07:10,000 --> 00:07:15,000
+But K, this is a natural number.
+
+35
+00:07:15,000 --> 00:07:25,000
+So, in the case of the spam filter, K would be equal to 2, but we can have general K greater than 2.
+
+36
+00:07:25,000 --> 00:07:30,000
+So, let's go.
+
+37
+00:07:30,000 --> 00:07:38,000
+So, let's consider the case in which K is whatever integer number, whatever integer number.
+
+38
+00:07:38,000 --> 00:07:54,000
+And let's see how mathematically we solve the problem of finding the odd marks.
+
+39
+00:07:54,000 --> 00:08:07,000
+So, the training model, which is a multi-class, again, is set of features and then the data set of data.
+
+40
+00:08:07,000 --> 00:08:15,000
+So, we assume that...
+
+41
+00:08:15,000 --> 00:08:18,000
+So, let's introduce...
+
+42
+00:08:18,000 --> 00:08:26,000
+So, we see that Y, the label, would be a number of 1, 2 Bayes, 1, 2.
+
+43
+00:08:26,000 --> 00:08:38,000
+But we need you to represent these very few in a certain way.
+
+44
+00:08:38,000 --> 00:08:45,000
+So, we represent Y using a vector problem.
+
+45
+00:08:45,000 --> 00:09:02,000
+But Y is a vector of components, Y1, Y2, Yk, where the general Yn is 0 or 1.
+
+46
+00:09:02,000 --> 00:09:14,000
+So, if the object belongs to class 1, then Y1 would be equal to 1, and all the rest of the components would be equal to 0.
+
+47
+00:09:14,000 --> 00:09:29,000
+If the object is a data point is of class 2, then the vector would be 0, 1, 0, 0, 0, 0, 1, 2, K.
+
+48
+00:09:29,000 --> 00:09:40,000
+So, we use this representation to see whether the word would be clear and label.
+
+49
+00:09:40,000 --> 00:09:58,000
+So, we would say that in general, data point J is of class L, if and only if Yn is equal to 1, and...
+
+50
+00:09:58,000 --> 00:10:27,000
+And for all J, J is equal to 12, so if J is equal to 12,
+
+51
+00:10:27,000 --> 00:10:38,000
+then Y, Yj is equal to 0.
+
+52
+00:10:38,000 --> 00:10:51,000
+So, let's introduce new J, which is the probability that Y is of class J.
+
+53
+00:10:51,000 --> 00:11:00,000
+So, obviously, since we use this formula, at least for the representation of class for the label,
+
+54
+00:11:00,000 --> 00:11:16,000
+the sum over L of the new L is equal to 1, because if Y is equal to J, so I mean, the J is...
+
+55
+00:11:16,000 --> 00:11:23,000
+I mean, this is for the definition of probability.
+
+56
+00:11:23,000 --> 00:11:36,000
+If we have K classes, then new J is the probability of data point I to new class J,
+
+57
+00:11:36,000 --> 00:11:45,000
+then the sum of all the probabilities of the classes to the new class 1,
+
+58
+00:11:45,000 --> 00:11:52,000
+that comes from the definition of probability.
+
+59
+00:11:52,000 --> 00:12:06,000
+So, P of Y, the probability distribution of the labels, will depend on new, right, the past and new.
+
+60
+00:12:06,000 --> 00:12:20,000
+So, P of Y, P of Y, and if we assume that your current of which class is independent,
+
+61
+00:12:20,000 --> 00:12:32,000
+then we can write that the probability is a product for L from 1 to K of new L to YL.
+
+62
+00:12:32,000 --> 00:12:46,000
+So, since we use this representation for Y, what happens is that, in fact, this probability will be new L,
+
+63
+00:12:46,000 --> 00:13:00,000
+because if the function of data point is a class 1, then the product for all the L, the not 1, will be just 1.
+
+64
+00:13:00,000 --> 00:13:11,000
+So, we will have new 1 times 1 times 1 times 1 times 1 times 1, okay?
+
+65
+00:13:11,000 --> 00:13:16,000
+Because YL will be equal to 1 just plus 1.
+
+66
+00:13:16,000 --> 00:13:18,000
+That's all.
+
+67
+00:13:18,000 --> 00:13:24,000
+We have still just the same.
+
+68
+00:13:24,000 --> 00:13:32,000
+Okay, so, the left hand, X are in the variable.
+
+69
+00:13:32,000 --> 00:13:43,000
+So, X would be a number of negative components to XT.
+
+70
+00:13:43,000 --> 00:13:48,000
+And number of each in the variable is 1.
+
+71
+00:13:48,000 --> 00:14:10,000
+So, basically, the set of the variable, the value of the variable, would be the coefficient of 0, 1, 3 times.
+
+72
+00:14:10,000 --> 00:14:37,000
+So, again, this representation is slightly different from this one.
+
+73
+00:14:37,000 --> 00:14:51,000
+So, X1, I mean X, if not necessarily a vector that is 1, that's 0, 0, just 1 by 1, 0.
+
+74
+00:14:51,000 --> 00:14:59,000
+But it would be a vector of 0s and 1, okay, where a certain word appears in the text.
+
+75
+00:14:59,000 --> 00:15:11,000
+So, what a certain component is, a certain feature is in the, a certain feature or third number in general.
+
+76
+00:15:11,000 --> 00:15:27,000
+Okay, so, we can write then the probability that each of, the pitch of J is equal to 1, given that the class is equal to 12,
+
+77
+00:15:27,000 --> 00:15:39,000
+that is, jA to the X, j times 1 minus jA to the 1 minus xj.
+
+78
+00:15:39,000 --> 00:15:44,000
+Okay, and that's just because for each feature,
+
+79
+00:15:44,000 --> 00:16:02,000
+I mean, saying that each component is 0, 1 according to the certain particular feature occurs or not in a data set.
+
+80
+00:16:03,000 --> 00:16:15,000
+It is equivalent to, say, a toss of coin and a calculated probability, one toss of getting a handle of it.
+
+81
+00:16:15,000 --> 00:16:18,000
+Okay, it's just a fine piece.
+
+82
+00:16:18,000 --> 00:16:25,000
+The feature can be or not be in a data set.
+
+83
+00:16:25,000 --> 00:16:54,000
+Okay, so, now, since, well, since the, in data, since the data is of,
+
+84
+00:16:54,000 --> 00:17:19,000
+of, of, of, of CUS, an N, even though if yN is 1, then we can write the expression as the product over L of theta, jN, to the Xj times 1 minus theta, jN.
+
+85
+00:17:24,000 --> 00:17:36,000
+And that's because, remember, this is the probability of xj equals 1, given that y is equal to 12.
+
+86
+00:17:36,000 --> 00:17:41,000
+So, this occurs if and only if yL is equal to 1.
+
+87
+00:17:41,000 --> 00:17:50,000
+Okay, so if we write this product, if we solve this product, no, we solve this product.
+
+88
+00:17:50,000 --> 00:17:54,000
+We have that yL is equal to 1.
+
+89
+00:17:54,000 --> 00:18:01,000
+And then all the other components are 0.
+
+90
+00:18:01,000 --> 00:18:07,000
+So it could be this to yL times 1 times 5 times 5 times 5 times 5.
+
+91
+00:18:07,000 --> 00:18:17,000
+Okay, now I wrote it in this way because it could be more convenient for the calculations that would be added to the data.
+
+92
+00:18:18,000 --> 00:18:24,000
+Now, let's look at, what is this?
+
+93
+00:18:24,000 --> 00:18:41,000
+Theta, yeah, so theta is the probability, so this is the probability that, yeah, so, yeah, the probability that y actually is equal to 1,
+
+94
+00:18:41,000 --> 00:18:47,000
+meaning that y is equal to 1, okay, we call it theta, jN, okay.
+
+95
+00:18:47,000 --> 00:19:00,000
+Now, theta, jN, since xj can be other 1, 0, we can write this as theta, jN, to the xj, because xj is equal to 1, 0.
+
+96
+00:19:00,000 --> 00:19:17,000
+Okay, but now if y is equal to 1, then with the probability theta, jN, then if we multiply this by 1 minus theta, jN,
+
+97
+00:19:17,000 --> 00:19:22,000
+which is not equal to 0, 1 minus xj, what happens?
+
+98
+00:19:22,000 --> 00:19:41,000
+Well, it happens that if xj is equal to 1, then yn since j is equal to 0, so this would be equal to 1, and so we have 1 times theta, jN, to the xj.
+
+99
+00:19:41,000 --> 00:19:55,000
+So, essentially, this is another way of writing theta, jN, and so we write theta, jN, simply theta, jN, because theta, jN is the random design.
+
+100
+00:19:56,000 --> 00:20:03,000
+So, this is actually equal to the variable, right?
+
+101
+00:20:03,000 --> 00:20:16,000
+If we multiply by this term, since 1 and xj is equal to 0, this is equal to 1, so we multiply this by 1, okay?
+
+102
+00:20:16,000 --> 00:20:23,000
+In that case, xj should not be equal to 1, because this is a distribution, right?
+
+103
+00:20:23,000 --> 00:20:25,000
+What's that?
+
+104
+00:20:25,000 --> 00:20:33,000
+In the probability distribution, we are assigning a specific value of 1 to a theta, but this is a probability distribution, right?
+
+105
+00:20:33,000 --> 00:20:35,000
+So, it shouldn't be a sign?
+
+106
+00:20:36,000 --> 00:20:50,000
+No, because, so, this is a number, so we know that xj is equal to 1, y is equal to n, for this unknown, this theta, jN.
+
+107
+00:20:50,000 --> 00:21:02,000
+So, this is actually a p or xj equal to 1, here y is equal to n, and p for jN, which is a term.
+
+108
+00:21:02,000 --> 00:21:22,000
+I want to show you a bit, solving the problem of finding the best class of plus-prime theta, which we will end up finding in the parameters, mu and theta.
+
+109
+00:21:23,000 --> 00:21:28,000
+Okay.
+
+110
+00:21:28,000 --> 00:21:47,000
+So, the joint probability distribution, which I remind you, is one that we need to maximize the argument that I was supposed to find before.
+
+111
+00:21:47,000 --> 00:21:59,000
+By definition, we want to p of y times p of x1 to xd given y, okay?
+
+112
+00:21:59,000 --> 00:22:05,000
+Well, this is the first one, and then, one given y.
+
+113
+00:22:06,000 --> 00:22:29,000
+This is equal then to the product, and it was 1, 1, 2k, or mu and 2yN times the product, or we will put 1 into here, or we will put 1 into k,
+
+114
+00:22:29,000 --> 00:22:47,000
+and then we will find the sum of theta, jN, pxj times 1 minus theta, jN, 1 minus xj, 2yN.
+
+115
+00:22:47,000 --> 00:22:59,000
+Now, the product here is done by assuming that each of the components in here are each of the teachers' items.
+
+116
+00:22:59,000 --> 00:23:10,000
+So, this is the joint probability of x1 and x2 up to xd given y.
+
+117
+00:23:10,000 --> 00:23:31,000
+And so, we took this, which is just the probability of component xj, and we multiply it by the other components, assuming that each component is a random variable for these individuals, and they are eventually random.
+
+118
+00:23:31,000 --> 00:24:00,000
+So, the advantage then in writing this function here in this box, so I elevate it as a power of yl, power in yl, is that in this way we thought the probability of xj given yl, okay?
+
+119
+00:24:00,000 --> 00:24:09,000
+So, here is the condition of the product, okay?
+
+120
+00:24:14,000 --> 00:24:21,000
+So, it seems it means that once we fix one yl, we will go to a different function.
+
+121
+00:24:22,000 --> 00:24:23,000
+Okay.
+
+122
+00:24:24,000 --> 00:24:34,000
+So, now, remember that, so, this is a joint probability, okay?
+
+123
+00:24:34,000 --> 00:24:38,000
+We can do that in two ways.
+
+124
+00:24:38,000 --> 00:24:51,000
+So, we can do that with the distribution of the, as a joint probability distribution of y and x.
+
+125
+00:24:51,000 --> 00:25:08,000
+But if we, if we are training the moment, okay, we need a train set, so we normally have a set of labels and a set of labels.
+
+126
+00:25:09,000 --> 00:25:22,000
+And if we have a set of labels, but we don't know mu and j, then this becomes a function of mu and j.
+
+127
+00:25:24,000 --> 00:25:31,000
+And in general, this function will not be equal to the distribution of the product.
+
+128
+00:25:31,000 --> 00:25:37,000
+It is something that we derive from the probability distribution of x and y.
+
+129
+00:25:37,000 --> 00:25:46,000
+So, it is something which is similar to the likelihood function, but it is not the likelihood function.
+
+130
+00:25:47,000 --> 00:26:06,000
+To write the likelihood function, we need a data set, a set of data.
+
+131
+00:26:07,000 --> 00:26:14,000
+Okay, so, so, I can take the mu to, um,
+
+132
+00:26:38,000 --> 00:26:43,000
+let's say we have a set of data.
+
+133
+00:26:48,000 --> 00:26:51,000
+So, we have a data set here.
+
+134
+00:26:52,000 --> 00:27:12,000
+And here it is, um, d, and this is data 1, data 1, um, data 2, uh, data 2,
+
+135
+00:27:12,000 --> 00:27:22,000
+and data n.
+
+136
+00:27:23,000 --> 00:27:29,000
+And each of these data will be a vector,
+
+137
+00:27:29,000 --> 00:27:37,000
+the branch component is equal to 0 or 1 according to a set of future key elements.
+
+138
+00:27:37,000 --> 00:27:55,000
+So, um, oh, I did, um, so, actually, we should write this in this point, sorry.
+
+139
+00:27:56,000 --> 00:28:08,000
+So, each, each data is a, is a pair of a vector, x, a feature, and a label.
+
+140
+00:28:11,000 --> 00:28:17,000
+Um, which is, um, this one, one, two, okay.
+
+141
+00:28:17,000 --> 00:28:21,000
+So, we have a vector, a feature, and a label.
+
+142
+00:28:22,000 --> 00:28:36,000
+Uh, okay, so, um, let's define now the variable y, i, n.
+
+143
+00:28:42,000 --> 00:28:47,000
+Should I just say i or y, i equal to 12?
+
+144
+00:28:47,000 --> 00:28:52,000
+This is not a vector, it's an independent, sorry.
+
+145
+00:28:52,000 --> 00:28:55,000
+It's equal to n.
+
+146
+00:28:55,000 --> 00:29:07,000
+Which is, we are going to say that, um, the nth component of y, i is equal to 0 or 1
+
+147
+00:29:07,000 --> 00:29:16,000
+according to the, uh, data i is over plus n.
+
+148
+00:29:18,000 --> 00:29:21,000
+Okay? Yeah.
+
+149
+00:29:21,000 --> 00:29:33,000
+So, obviously, the sum, um, all that, and the y are here to be equal to 1.
+
+150
+00:29:33,000 --> 00:29:48,000
+So, the features would be the same thing in this way.
+
+151
+00:29:48,000 --> 00:29:58,000
+So, we have x i, which is a vector, which is x i 1, the component of x i 1, and x i d.
+
+152
+00:29:59,000 --> 00:30:10,000
+Well, uh, basically, the component rj, which is the component j, i.
+
+153
+00:30:13,000 --> 00:30:14,000
+Okay.
+
+154
+00:30:14,000 --> 00:30:26,000
+Now, if we have these set of observations, and this function, we may want to, uh, we
+
+155
+00:30:26,000 --> 00:30:36,000
+may think of, um, calculating, uh, of, of training the model, well, simply maximizing,
+
+156
+00:30:36,000 --> 00:30:41,000
+simply by writing the life of the function and maximizing it.
+
+157
+00:30:41,000 --> 00:30:42,000
+Okay?
+
+158
+00:30:42,000 --> 00:30:56,000
+Uh, generally, we could also take, um, what you might need, and as you, as you know, this
+
+159
+00:30:56,000 --> 00:31:03,000
+is a, we might have to say, I apply the Bayes theorem and assume, uh, uniform distribution
+
+160
+00:31:03,000 --> 00:31:08,000
+for theta and min.
+
+161
+00:31:08,000 --> 00:31:20,000
+So, let's write the life of the function starting from this, um, this provision.
+
+162
+00:31:20,000 --> 00:31:28,000
+So, we have n observations, and so, with n observations, the life of the function, which we write,
+
+163
+00:31:28,000 --> 00:31:31,000
+and basically, the total notation.
+
+164
+00:31:38,000 --> 00:31:42,000
+Here, the n and n, and theta.
+
+165
+00:31:42,000 --> 00:32:08,000
+And, um, the product, and it goes from one to n, all p of y i, um, x i, and, um, this
+
+166
+00:32:08,000 --> 00:32:37,000
+is the, um, x i, and y i, and this would be equal to the product, i and this would be
+
+167
+00:32:37,000 --> 00:33:05,000
+equal to the product of n, n, because from one to k, um, we would add to y i, n, times
+
+168
+00:33:05,000 --> 00:33:16,000
+the product, and k goes from one to d, of the product, and it goes from one to k, of
+
+169
+00:33:16,000 --> 00:33:42,000
+the product, and it goes from one to k, of the product, and it goes from one to k, of
+
+170
+00:33:42,000 --> 00:34:02,000
+the product, and it goes from one to k, of the product, and it goes from one to k, of
+
+171
+00:34:02,000 --> 00:34:22,000
+the product, and it goes from one to k, of the product, and it goes from one to k, of
+
+172
+00:34:22,000 --> 00:34:30,000
+the product, which implies which contain products and sums, and it is also, um,
+
+173
+00:34:30,000 --> 00:34:41,000
+a combination of the two regions, because, um, if there are features that are real, the
+
+174
+00:34:41,000 --> 00:34:52,000
+thing that was below, um, and if we multiply the small number by the large number, the
+
+175
+00:34:52,000 --> 00:35:02,000
+large number, we score, and it is always a problem, but it works with very small numbers,
+
+176
+00:35:02,000 --> 00:35:09,000
+okay? So, when you are working with, um, a maximum, I mean, when you are finding the
+
+177
+00:35:09,000 --> 00:35:20,000
+maximum, or minimum, of, um, a function, it is often convenient to work with the lower
+
+178
+00:35:20,000 --> 00:35:34,000
+number, and so, we, um, calculate the overall number of k, of k, and k, and this is called
+
+179
+00:35:34,000 --> 00:36:00,000
+the sum over i, the sum of k, of y, i, k, and that's the lower angle, and k plus,
+
+180
+00:36:00,000 --> 00:36:26,000
+um, plus the sum, um, over k, of y, i, k, times, um, x, i, k, flowing, and we got k,
+
+181
+00:36:26,000 --> 00:36:45,000
+plus, one minus x, i, g, times, um, the lower angle of one minus k, that's the yearly,
+
+182
+00:36:45,000 --> 00:36:57,000
+and this is equal, and we can, um, interchange the, the, all of those of the, um, sum, sumations,
+
+183
+00:36:57,000 --> 00:37:10,000
+so we can think of the sum over n, of y, i, of the sum over i, of y, i, times the lower
+
+184
+00:37:10,000 --> 00:37:34,000
+angle of k, plus the sum over g, times sum over n, of the sum over i, of y, i, n, times
+
+185
+00:37:34,000 --> 00:37:51,000
+one minus x, i, g, times the lower angle of p, that's the yearly, and plus the sum over
+
+186
+00:37:51,000 --> 00:38:08,000
+k, times one minus p, that's the yearly, times one minus, um, one minus, um, one minus x,
+
+187
+00:38:08,000 --> 00:38:26,000
+i, g, times, we write, we keep the order, here, I'm sorry, so one minus x, one minus x, i,
+
+188
+00:38:26,000 --> 00:38:46,000
+and we write, um, sum over n, sum over n, sum over n, sum over n, sum over n, sum over
+
+189
+00:38:46,000 --> 00:39:00,000
+n, sum over n, sum over n, sum over n, sum over n, sum over n, sum over n, sum over n, sum
+
+190
+00:39:00,000 --> 00:39:05,000
+So, the YIN would call it mL, mSatL.
+
+191
+00:39:08,000 --> 00:39:10,000
+Let's zoom up here.
+
+192
+00:39:19,000 --> 00:39:24,000
+So, this is equal to mL times the lower,
+
+193
+00:39:24,000 --> 00:39:38,000
+so it is sum over m, mL times the lower, mL times plus.
+
+194
+00:39:38,000 --> 00:40:02,000
+Yes, again, we can create this m, m, jL, because it depends on j and m,
+
+195
+00:40:02,000 --> 00:40:06,000
+and the lower m, jL, does not depend on i.
+
+196
+00:40:06,000 --> 00:40:31,000
+So, the right is sum over j, sum over m, and jL times the lower m of eta, jL.
+
+197
+00:40:31,000 --> 00:40:41,000
+And we can write now, we can rename the sum and the i of y, y, y, and x, y minus x and j,
+
+198
+00:40:41,000 --> 00:40:50,000
+which depends on j and m, we name it n, 0, jL.
+
+199
+00:40:55,000 --> 00:40:59,000
+Times the lower, or minus eta, jL.
+
+200
+00:41:00,000 --> 00:41:12,000
+Okay, so, let's look at the meaning of these aggregations at the insurers, for insurers.
+
+201
+00:41:12,000 --> 00:41:30,000
+So, mL is the number of data points whose reference label is m, so it is the number of data points in class n.
+
+202
+00:41:30,000 --> 00:41:40,000
+Okay, the number of books of class machine learning books, for instance.
+
+203
+00:41:41,000 --> 00:41:55,000
+And jL is the number of data points that have class n, in which the jth feature appears, for instance,
+
+204
+00:41:56,000 --> 00:42:02,000
+the machine learning books in which the word function appears.
+
+205
+00:42:05,000 --> 00:42:16,000
+And n, 0, jL, with the number of data points of class n, in which the feature, j, that's not appear,
+
+206
+00:42:16,000 --> 00:42:23,000
+for instance, the machine learning books in which the word function has not appear,
+
+207
+00:42:23,000 --> 00:42:26,000
+and it will probably not in that case.
+
+208
+00:42:34,000 --> 00:42:42,000
+So, we're going to maximize the likelihood function, so we're going to maximize it with,
+
+209
+00:42:42,000 --> 00:42:53,000
+let's say we find, let's calculate gradient, this is function of mL and eta, jL,
+
+210
+00:42:53,000 --> 00:42:58,000
+so we have to find, calculate each of the variables.
+
+211
+00:43:01,000 --> 00:43:10,000
+So, while we have no constraints on teta, jL, we do have a constraint of mL,
+
+212
+00:43:10,000 --> 00:43:17,000
+if you remember, the sum of the muL, sum of all muL must be equal to 1.
+
+213
+00:43:18,000 --> 00:43:28,000
+So, to find the maximum of the width with respect to teta, jL,
+
+214
+00:43:28,000 --> 00:43:35,000
+it will be just calculation, we'll just imply the calculation gradient.
+
+215
+00:43:35,000 --> 00:43:40,000
+Here, we have to use the Ransh multipliers.
+
+216
+00:44:06,000 --> 00:44:23,000
+So, let's start from eta, jL, so the probability of e, e, mL, and eta,
+
+217
+00:44:23,000 --> 00:44:34,000
+with respect to teta, in the end, it will just be equal to m, jL, divided by eta, jL,
+
+218
+00:44:34,000 --> 00:44:42,000
+plus m, no, jL, divided by 1 minus eta, jL.
+
+219
+00:44:43,000 --> 00:45:00,000
+And by setting this equal to 0, we've got eta, jL, equal to m, m, jL, divided by m0,
+
+220
+00:45:00,000 --> 00:45:03,000
+jL plus mjL.
+
+221
+00:45:04,000 --> 00:45:11,000
+Now, if we add the number of objects across, and each feature, j is absent,
+
+222
+00:45:11,000 --> 00:45:17,000
+to the number of data points of class n, in which feature j is present,
+
+223
+00:45:17,000 --> 00:45:26,000
+what we get, what we got, is the number of objects of class n.
+
+224
+00:45:28,000 --> 00:45:37,000
+Because any data of class n may or may not have a feature j.
+
+225
+00:45:37,000 --> 00:45:46,000
+So, if we add what we can state there, into the data points in which feature j is absent,
+
+226
+00:45:46,000 --> 00:45:50,000
+and the data points in which each of j is not absent.
+
+227
+00:45:50,000 --> 00:45:57,000
+So, it will be equal to mjL, divided by m, m.
+
+228
+00:45:58,000 --> 00:46:07,000
+For, to find out the maximum width with respect to muL,
+
+229
+00:46:07,000 --> 00:46:15,000
+we have to write the average function, and derive it.
+
+230
+00:46:15,000 --> 00:46:22,000
+And the original function.
+
+231
+00:46:46,000 --> 00:46:56,000
+The original function is equal to, so it will be m of muL,
+
+232
+00:46:56,000 --> 00:47:06,000
+where she's m, m, lower than muL, and the change will be complied,
+
+233
+00:47:06,000 --> 00:47:13,000
+and the value of the value of muL, is m of muL,
+
+234
+00:47:13,000 --> 00:47:19,000
+plus the constant, which is lambda, the one tip in my flyer,
+
+235
+00:47:19,000 --> 00:47:24,000
+times one minus some.
+
+236
+00:47:29,000 --> 00:47:35,000
+And, well, remember that this is very easy, just as far as the value,
+
+237
+00:47:35,000 --> 00:47:40,000
+because one minus the sum over m, muL is zero.
+
+238
+00:47:44,000 --> 00:47:49,000
+So, let's derive the original function.
+
+239
+00:47:53,000 --> 00:48:01,000
+And the variable of this will be m of muL,
+
+240
+00:48:01,000 --> 00:48:12,000
+3.2 mk divided by muL, plus lambda,
+
+241
+00:48:12,000 --> 00:48:19,000
+where it is minus lambda, because the derivative with respect to muL,
+
+242
+00:48:19,000 --> 00:48:26,000
+here is one, so it is lambda times minus one, so it is minus lambda.
+
+243
+00:48:31,000 --> 00:48:41,000
+And so, if we set the derivative, equal to zero,
+
+244
+00:48:41,000 --> 00:49:00,000
+then we've got muL, muL is equal to mL divided by lambda.
+
+245
+00:49:00,000 --> 00:49:11,000
+However, the sum over m of muL must be equal to one,
+
+246
+00:49:11,000 --> 00:49:24,000
+so it means that the sum over mL divided by lambda must be equal to one.
+
+247
+00:49:25,000 --> 00:49:34,000
+Therefore, lambda would be equal to the sum over l of mL.
+
+248
+00:49:36,000 --> 00:49:43,000
+But the sum over l of nL is the number of data points,
+
+249
+00:49:44,000 --> 00:49:54,000
+because nL are data points of plus l, and if we sum all the nLs,
+
+250
+00:49:54,000 --> 00:49:57,000
+then number of data points.
+
+251
+00:49:59,000 --> 00:50:08,000
+So, muL would be mL divided by m.
+
+252
+00:50:14,000 --> 00:50:17,000
+Okay.
+
+253
+00:50:23,000 --> 00:50:32,000
+So, in this case, remember, in this case, we could trade,
+
+254
+00:50:32,000 --> 00:50:37,000
+we could do the difference of armaments in the model,
+
+255
+00:50:37,000 --> 00:50:41,000
+the one that was much better, it was very simple.
+
+256
+00:50:41,000 --> 00:50:47,000
+We used maximum light movement, but as you know, maximum light movement is the same,
+
+257
+00:50:47,000 --> 00:50:57,000
+the same with light and base theorem, assuming flat light, flat light is formed for armaments.
+
+258
+00:50:57,000 --> 00:50:59,000
+So, we could do a direct impact.
+
+259
+00:50:59,000 --> 00:51:02,000
+It's one of the few cases.
+
+260
+00:51:02,000 --> 00:51:12,000
+So, let's see now what happens when we want to predict the class of a new data model.
+
+261
+00:51:12,000 --> 00:51:21,000
+Or if we have a test set, and we want to see if actually armaments work or not.
+
+262
+00:51:22,000 --> 00:51:31,000
+So, let's see that we have a new data point x with t components,
+
+263
+00:51:35,000 --> 00:51:41,000
+and we want to predict its class y.
+
+264
+00:51:41,000 --> 00:51:46,000
+So, remember, this can happen in two cases.
+
+265
+00:51:46,000 --> 00:51:52,000
+Either we have a new data point and we don't know its class,
+
+266
+00:51:52,000 --> 00:51:59,000
+or we split up sample into training a test,
+
+267
+00:51:59,000 --> 00:52:10,000
+and we want to predict the level of finding the test data points and compare the reaction level.
+
+268
+00:52:11,000 --> 00:52:21,000
+So, as we said, y, the predicted level,
+
+269
+00:52:21,000 --> 00:52:37,000
+would be the armaments over j, p, y, the input, j, p and the features.
+
+270
+00:52:37,000 --> 00:52:43,000
+So, x1 to xd.
+
+271
+00:52:43,000 --> 00:52:55,000
+And, as we said, 4 is actually equal to the armaments over j of the joint probability distribution.
+
+272
+00:52:55,000 --> 00:53:02,000
+y is equal to j, and x1 to xd.
+
+273
+00:53:08,000 --> 00:53:17,000
+So, this will be 4 then, to the armaments over j.
+
+274
+00:53:17,000 --> 00:53:24,000
+So now, probability distribution, probability distribution, right?
+
+275
+00:53:24,000 --> 00:53:32,000
+So, here y and x, let's try this for easy documentation.
+
+276
+00:53:32,000 --> 00:53:37,000
+As you go to the product,
+
+277
+00:53:37,000 --> 00:53:45,000
+for the n for the y times the product,
+
+278
+00:53:45,000 --> 00:53:53,000
+the d of the product, y2k of theta,
+
+279
+00:53:53,000 --> 00:54:07,000
+dn to dx, i, g, sorry, dxg, dxg,
+
+280
+00:54:07,000 --> 00:54:14,000
+that's 1 minus theta, dn to 1 minus x2.
+
+281
+00:54:14,000 --> 00:54:18,000
+2 to y, yeah.
+
+282
+00:54:23,000 --> 00:54:34,000
+So, this is like this.
+
+283
+00:54:34,000 --> 00:54:42,000
+So, this is a joint probability distribution.
+
+284
+00:54:42,000 --> 00:54:46,000
+We know the features, we know the parameters,
+
+285
+00:54:46,000 --> 00:54:53,000
+so this will essentially be a function of y.
+
+286
+00:54:53,000 --> 00:55:00,000
+And, if we take the logarithm of this probability distribution,
+
+287
+00:55:00,000 --> 00:55:05,000
+so the logarithm of p, p, y and x,
+
+288
+00:55:05,000 --> 00:55:24,000
+it will be equal to the logarithm of muL.
+
+289
+00:55:24,000 --> 00:55:35,000
+So, we have yL times the logarithm of muL.
+
+290
+00:55:35,000 --> 00:55:45,000
+So, we have this sum of the k of yL times the logarithm of muL,
+
+291
+00:55:45,000 --> 00:56:04,000
+plus the sum of the g of the sum of the l of yL times
+
+292
+00:56:04,000 --> 00:56:21,000
+xj, logarithm of muL, theta, dn, plus yL times 1 minus xj
+
+293
+00:56:21,000 --> 00:56:32,000
+times the logarithm of muL, theta, dn.
+
+294
+00:56:32,000 --> 00:57:01,000
+Okay, so, well, we should then find the maximum of these, these two.
+
+295
+00:57:01,000 --> 00:57:12,000
+Well, way to proceed would be, okay, for this, if we want to calculate many
+
+296
+00:57:12,000 --> 00:57:24,000
+very finite number of classes, which is k, then we can calculate this probability
+
+297
+00:57:24,000 --> 00:57:30,000
+for each variable of class.
+
+298
+00:57:30,000 --> 00:57:37,000
+So, let's say we want to calculate the probability that our data point is across
+
+299
+00:57:37,000 --> 00:57:47,000
+l, a certain l, then yL is equal to 1, and then we write the probability
+
+300
+00:57:47,000 --> 00:58:13,000
+that our data point is across l, and then we write the probability that our data point
+
+301
+00:58:13,000 --> 00:58:41,000
+is across l, and then we write the probability that our data point is across l, and then
+
+302
+00:58:41,000 --> 00:59:07,000
+we write the probability that our data point is across l, and then we write the probability
+
+303
+00:59:07,000 --> 00:59:36,000
+that our data point is across l, and then we write the probability that our data point
+
+304
+00:59:36,000 --> 01:00:02,000
+is across l, and then we write the probability that our data point is across l, and then
+
+305
+01:00:02,000 --> 01:00:28,000
+we write the probability that our data point is across l, and then we write the probability
+
+306
+01:00:28,000 --> 01:00:54,000
+that our data point is across l, and then we write the probability that our data point
+
+307
+01:00:54,000 --> 01:01:22,000
+is across l, and then we write the probability that our data point is across l, and then
+
+308
+01:01:23,000 --> 01:01:47,000
+we write the probability that our data point is across l, and then we write the probability
+
+309
+01:01:47,000 --> 01:02:16,000
+that our data point is across l, and then we write the probability that our data point
+
+310
+01:02:17,000 --> 01:02:46,000
+is across l, and then we write the probability that our data point is across l, and then
+
+311
+01:02:47,000 --> 01:03:16,000
+we write the probability that our data point is across l, and then we write the probability
+
+312
+01:03:17,000 --> 01:03:45,000
+that our data point is across l, and then we write the probability that our data point
+
+313
+01:03:47,000 --> 01:04:15,000
+is across l, and then we write the probability that our data point is across l, and then
+
+314
+01:04:17,000 --> 01:04:46,000
+we write the probability that our data point is across l, and then we write the probability
+
+315
+01:04:47,000 --> 01:05:16,000
+that our data point is across l, and then we write the probability that our data point
+
+316
+01:05:17,000 --> 01:05:46,000
+is across l, and then we write the probability that our data point is across l, and then
+
+317
+01:05:47,000 --> 01:06:16,000
+we write the probability that our data point is across l, and then we write the probability
+
+318
+01:06:17,000 --> 01:06:45,000
+that our data point is across l, and then we write the probability that our data point
+
