@@ -1,0 +1,633 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=1in}
+
+\title{Bayesian Inference}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Bayesian Inference}
+
+Bayesian inference allows us to update the probability of a hypothesis after
+observing some evidence. In general, Bayes' theorem is given by
+
+$$
+P(A \mid B)
+=
+\frac{P(B \mid A)P(A)}{P(B)}.
+$$
+
+In the context of a probabilistic model with a latent function $f(x)$, we can
+write the posterior distribution as
+
+$$
+P(f(x) \mid y,x)
+\propto
+P(y \mid f(x),x)P(f(x)).
+$$
+
+The proportionality symbol is used because the term $P(y \mid x)$ is a
+normalizing constant that does not depend on $f(x)$.
+
+\section{Gaussian Process}
+
+A Gaussian Process (GP) defines a probability distribution over functions.
+A common prior is written as
+
+$$
+f(x) \sim \mathcal{GP}\left(0,k(x,x')\right),
+$$
+
+where the mean function is zero and $k(x,x')$ is the covariance function,
+also called the kernel.
+
+For an observed input $x$ and a new input $x_\star$, the corresponding
+function values have a joint Gaussian distribution:
+
+$$
+\begin{pmatrix}
+f(x)\\
+f(x_\star)
+\end{pmatrix}
+\sim
+\mathcal{N}
+\left(
+\begin{pmatrix}
+0\\
+0
+\end{pmatrix},
+\begin{pmatrix}
+k(x,x) & k(x,x_\star)\\
+k(x_\star,x) & k(x_\star,x_\star)
+\end{pmatrix}
+\right).
+$$
+
+Therefore, the conditional distribution of $f(x_\star)$ given $f(x)$ is
+
+$$
+P(f(x_\star)\mid f(x),x,x_\star)
+=
+\mathcal{N}\left(\mu_\star,\sigma_\star^2\right),
+$$
+
+where
+
+$$
+\mu_\star
+=
+\frac{k(x_\star,x)}{k(x,x)}f(x),
+$$
+
+and
+
+$$
+\sigma_\star^2
+=
+k(x_\star,x_\star)
+-
+\frac{k(x_\star,x)^2}{k(x,x)}.
+$$
+
+\section{The Car Battery Example}
+
+Consider the following Bayesian Network:
+
+\begin{center}
+\begin{tikzpicture}[
+every node/.style={
+circle,
+draw,
+minimum size=8mm
+},
+>=Stealth
+]
+\node (B) at (-2,0) {$B$};
+\node (G) at (0,-2) {$G$};
+\node (F) at (2,0) {$F$};
+
+```
+\draw[->] (B) -- (G);
+\draw[->] (F) -- (G);
+```
+
+\end{tikzpicture}
+\end{center}
+
+The variables are binary:
+
+$$
+B,F,G \in \{0,1\}.
+$$
+
+We interpret the variables as follows:
+
+\begin{itemize}
+\item $B$: the battery is working.
+\item $F$: the fuel system is working.
+\item $G$: the car starts.
+\end{itemize}
+
+The prior probabilities are
+
+$$
+P(B=1)=0.9,
+\qquad
+P(F=1)=0.9.
+$$
+
+Therefore,
+
+$$
+P(B=0)=0.1,
+\qquad
+P(F=0)=0.1.
+$$
+
+The conditional probabilities for the car starting are
+
+$$
+P(G=1\mid B=1,F=1)=0.8,
+$$
+
+$$
+P(G=1\mid B=1,F=0)=0.2,
+$$
+
+$$
+P(G=1\mid B=0,F=1)=0.1,
+$$
+
+and
+
+$$
+P(G=1\mid B=0,F=0)=0.1.
+$$
+
+Since $G$ is binary, we can obtain the probabilities of the car not
+starting using
+
+$$
+P(G=0\mid B,F)
+=
+1-P(G=1\mid B,F).
+$$
+
+Thus,
+
+$$
+P(G=0\mid B=1,F=1)=0.2,
+$$
+
+$$
+P(G=0\mid B=1,F=0)=0.8,
+$$
+
+$$
+P(G=0\mid B=0,F=1)=0.9,
+$$
+
+and
+
+$$
+P(G=0\mid B=0,F=0)=0.9.
+$$
+
+\section{Question 1}
+
+We want to calculate
+
+$$
+P(F=0\mid G=0).
+$$
+
+In words, we want to determine the probability that the fuel system is not
+working given that the car does not start.
+
+Using Bayes' theorem,
+
+$$
+P(F=0\mid G=0)
+=
+\frac{
+P(G=0\mid F=0)P(F=0)
+}{
+P(G=0)
+}.
+$$
+
+However, $G$ also depends on the battery state $B$. Therefore, we cannot
+calculate $P(G=0\mid F=0)$ directly from a single entry in the conditional
+probability table. We must marginalize over $B$.
+
+\subsection{Step 1: Calculate $P(G=0\mid F=0)$}
+
+Using the law of total probability,
+
+$$
+P(G=0\mid F=0)
+=
+\sum_{b\in\{0,1\}}
+P(G=0\mid B=b,F=0)P(B=b).
+$$
+
+Therefore,
+
+$$
+\begin{aligned}
+P(G=0\mid F=0)
+={}&
+P(G=0\mid B=1,F=0)P(B=1)
+\\
+&+
+P(G=0\mid B=0,F=0)P(B=0).
+\end{aligned}
+$$
+
+Substituting the given probabilities,
+
+$$
+\begin{aligned}
+P(G=0\mid F=0)
+&=
+(0.8)(0.9)+(0.9)(0.1)
+\\
+&=
+0.72+0.09
+\\
+&=
+0.81.
+\end{aligned}
+$$
+
+Therefore,
+
+$$
+\boxed{P(G=0\mid F=0)=0.81}.
+$$
+
+\subsection{Step 2: Calculate $P(G=0)$}
+
+To calculate $P(G=0)$, we must consider all possible combinations of $B$
+and $F$:
+
+$$
+P(G=0)
+=
+\sum_{b,f}
+P(G=0\mid B=b,F=f)P(B=b,F=f).
+$$
+
+Before observing $G$, the variables $B$ and $F$ are independent. Therefore,
+
+$$
+P(B=b,F=f)=P(B=b)P(F=f).
+$$
+
+Consequently,
+
+$$
+\begin{aligned}
+P(G=0)
+={}&
+P(G=0\mid B=1,F=1)P(B=1)P(F=1)
+\\
+&+
+P(G=0\mid B=1,F=0)P(B=1)P(F=0)
+\\
+&+
+P(G=0\mid B=0,F=1)P(B=0)P(F=1)
+\\
+&+
+P(G=0\mid B=0,F=0)P(B=0)P(F=0).
+\end{aligned}
+$$
+
+Substituting the values,
+
+$$
+\begin{aligned}
+P(G=0)
+={}&
+(0.2)(0.9)(0.9)
++
+(0.8)(0.9)(0.1)
+\\
+&+
+(0.9)(0.1)(0.9)
++
+(0.9)(0.1)(0.1).
+\end{aligned}
+$$
+
+Thus,
+
+$$
+\begin{aligned}
+P(G=0)
+&=
+0.162+0.072+0.081+0.009
+\\
+&=
+0.324.
+\end{aligned}
+$$
+
+Therefore,
+
+$$
+\boxed{P(G=0)=0.324}.
+$$
+
+\subsection{Step 3: Apply Bayes' theorem}
+
+We now substitute the values obtained above into Bayes' theorem:
+
+$$
+P(F=0\mid G=0)
+=
+\frac{(0.81)(0.1)}{0.324}.
+$$
+
+Therefore,
+
+$$
+P(F=0\mid G=0)
+=
+\frac{0.081}{0.324}
+=
+0.25.
+$$
+
+Hence,
+
+$$
+\boxed{P(F=0\mid G=0)=0.25}.
+$$
+
+Therefore, given that the car does not start, the probability that the fuel
+system is not working is
+
+$$
+\boxed{25\%}.
+$$
+
+\subsection{Why does observing $G$ create dependence?}
+
+The structure of the network is
+
+$$
+B\rightarrow G\leftarrow F.
+$$
+
+The variable $G$ is a \emph{collider} because two arrows point into it.
+
+Before observing $G$, the variables $B$ and $F$ are independent:
+
+$$
+B\perp F.
+$$
+
+However, conditioning on the collider can make them dependent:
+
+$$
+B\not\perp F\mid G.
+$$
+
+Intuitively, if we observe that the car does not start, information about the
+battery changes our belief about the fuel system, because both variables can
+explain the observed state of $G$.
+
+\section{Question 2}
+
+Now suppose that we know both
+
+$$
+G=0
+$$
+
+and
+
+$$
+B=0.
+$$
+
+We want to calculate
+
+$$
+P(F=0\mid G=0,B=0).
+$$
+
+Here, it is convenient to consider $(G=0,B=0)$ as the complete evidence.
+Therefore, we can apply Bayes' theorem directly:
+
+$$
+\boxed{
+P(F=0\mid G=0,B=0)
+=
+\frac{
+P(G=0,B=0\mid F=0)P(F=0)
+}{
+P(G=0,B=0)
+}
+}
+$$
+
+This formulation is useful because the prior refers only to the hypothesis
+we are trying to infer, namely $F=0$.
+
+Since $B$ and $F$ are independent before observing $G$,
+
+$$
+P(F=0)=0.1.
+$$
+
+We now calculate the numerator and denominator separately.
+
+\subsection{Step 1: Calculate the numerator}
+
+The numerator is
+
+$$
+P(G=0,B=0\mid F=0)P(F=0).
+$$
+
+First, we calculate
+
+$$
+P(G=0,B=0\mid F=0).
+$$
+
+Using the product rule,
+
+$$
+P(G=0,B=0\mid F=0)
+=
+P(G=0\mid B=0,F=0)
+P(B=0\mid F=0).
+$$
+
+Because $B$ and $F$ are independent before observing $G$,
+
+$$
+P(B=0\mid F=0)=P(B=0)=0.1.
+$$
+
+From the conditional probability table,
+
+$$
+P(G=0\mid B=0,F=0)=0.9.
+$$
+
+Therefore,
+
+$$
+\begin{aligned}
+P(G=0,B=0\mid F=0)
+&=
+(0.9)(0.1)
+\\
+&=
+0.09.
+\end{aligned}
+$$
+
+Multiplying by the prior probability $P(F=0)$ gives
+
+$$
+\begin{aligned}
+P(G=0,B=0\mid F=0)P(F=0)
+&=
+(0.09)(0.1)
+\\
+&=
+0.009.
+\end{aligned}
+$$
+
+Thus, the numerator is
+
+$$
+\boxed{0.009}.
+$$
+
+\subsection{Step 2: Calculate the denominator}
+
+The denominator is
+
+$$
+P(G=0,B=0).
+$$
+
+We do not know the value of $F$, so we must consider both possible values:
+
+$$
+F=0
+$$
+
+and
+
+$$
+F=1.
+$$
+
+Using the law of total probability,
+
+$$
+\begin{aligned}
+P(G=0,B=0)
+={}&
+P(G=0,B=0,F=0)
+\\
+&+
+P(G=0,B=0,F=1).
+\end{aligned}
+$$
+
+We calculate each term separately.
+
+For $F=0$,
+
+$$
+\begin{aligned}
+P(G=0,B=0,F=0)
+&=
+P(G=0\mid B=0,F=0)
+P(B=0)
+P(F=0)
+\\
+&=
+(0.9)(0.1)(0.1)
+\\
+&=
+0.009.
+\end{aligned}
+$$
+
+For $F=1$,
+
+$$
+\begin{aligned}
+P(G=0,B=0,F=1)
+&=
+P(G=0\mid B=0,F=1)
+P(B=0)
+P(F=1)
+\\
+&=
+(0.9)(0.1)(0.9)
+\\
+&=
+0.081.
+\end{aligned}
+$$
+
+Therefore,
+
+$$
+\begin{aligned}
+P(G=0,B=0)
+&=
+0.009+0.081
+\\
+&=
+0.09.
+\end{aligned}
+$$
+
+Thus,
+
+$$
+\boxed{P(G=0,B=0)=0.09}.
+$$
+
+\subsection{Step 3: Apply Bayes' theorem}
+
+We can now substitute the numerator and denominator into Bayes' theorem:
+
+$$
+P(F=0\mid G=0,B=0)
+=
+\frac{0.009}{0.09}.
+$$
+
+Therefore,
+
+$$
+\boxed{
+P(F=0\mid G=0,B=0)=0.10=10\%
+}.
+$$
+
+\end{document}
