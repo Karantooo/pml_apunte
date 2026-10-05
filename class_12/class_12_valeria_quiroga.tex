@@ -1,0 +1,196 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\title{\textbf{Probabilistic Machine Learning: Naïve Bayes Notes}}
+\author{Valeria Quiroga}
+\date{28/09/2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Naïve Bayes}
+
+
+\subsection{Graphical Structure \& Joint Probability}
+\begin{itemize}
+    \item \textbf{Graphical Representation:} $y$ is the parent node pointing to feature nodes $x_1, x_2, \dots, x_d$.
+    \item \textbf{Conditional Independence Assumption:}
+    \[
+    P(x_1, \dots, x_d \mid y) = \prod_{j=1}^d P(x_j \mid y)
+    \]
+\end{itemize}
+
+\subsection{Maximum A Posteriori (MAP) Decision Rule}
+\[
+p(x) = \underset{j}{\operatorname{argmax}} \, P(y=j \mid x_1, \dots, x_d)
+\]
+\[
+= \underset{j}{\operatorname{argmax}} \left\{ \frac{P(y=j, x_1, \dots, x_d)}{P(x_1, \dots, x_d)} \right\}
+\]
+
+\noindent\textit{Solving the problem of $\operatorname{argmax}$ -- \textbf{PROBLEM:} Finding the best class.}
+
+\subsection{Training Data Table Example}
+\begin{center}
+\begin{tabular}{c c c c c c | c}
+\toprule
+& $x_1$ & $x_2$ & $x_3$ & $\dots$ & $x_d$ & $y$ \\
+\midrule
+& apple & crazy & bargain & $\dots$ & buy & label \\
+$\underline{x}^{(1)}$ & $0$ & $1$ & $1$ & $\dots$ & $1$ & $1$ \\
+$\underline{x}^{(2)}$ & $0$ & $1$ & $0$ & $\dots$ & $1$ & $0$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\ddots$ & $\vdots$ & $\vdots$ \\
+$\underline{x}^{(d)}$ & $1$ & $1$ & $0$ & $\dots$ & $0$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{Features:} words, $x_i \in \{0, 1\}$
+    \item \textbf{Labels:} $y \in \{1, \dots, K\}$ -- \textit{we can use naive bayes as a multiclass model.}
+\end{itemize}
+
+\subsection{Multiclass Label Encoding}
+(*) $\underline{y} = (y_1, y_2, \dots, y_K)$, where $y_\ell \in \{0, 1\}$ such that all $y_\ell$ are $0$ after the $1$st one (or active class).
+
+\begin{itemize}
+    \item \textbf{Datapoint condition:} 
+    \[
+    y = \ell \iff y_\ell = 1 \land (\forall j, j \neq \ell \implies y_j = 0)
+    \]
+    \item \textbf{Let's introduce the probability:}
+    \[
+    \mu_j = P(y=j), \quad \sum_{\ell=1}^K \mu_\ell = 1
+    \]
+\end{itemize}
+
+\newpage
+
+\section{Likelihood Formulation}
+
+\[
+  P(\underline{y}) = P(\underline{y} \mid \underline{\mu}) = \prod_{\ell=1}^K \mu_\ell^{y_\ell}
+\]
+
+\begin{itemize}
+    \item $\underline{x} = (x_1, \dots, x_d), \quad \mathcal{X} = \{0, 1\}^d$
+    \item \textit{vector of 0s and 1s indicating if the word appears in the text.}
+\end{itemize}
+
+\[
+P(x_j = 1 \mid y = \ell) = \theta_{j\ell}^{x_j} (1-\theta_{j\ell})^{1-x_j}
+\]
+
+Since $(*)$, only if $y_\ell = 1$:
+\[
+= \prod_{\ell=1}^K \left[ \theta_{j\ell}^{x_j} (1-\theta_{j\ell})^{1-x_j} \right]^{y_\ell}
+\]
+
+\[
+P(y, x_1, \dots, x_d) = P(y) P(x_1, \dots, x_d \mid y) = \prod_{\ell=1}^K \mu_\ell^{y_\ell} \prod_{j=1}^d \prod_{\ell=1}^K \left[ \theta_{j\ell}^{x_j} (j-\theta_{j\ell})^{1-x_j} \right]^{y_\ell}
+\]
+
+\begin{itemize}
+    \item* \textit{We can take this as a probability distribution of $y$ given $x_j$} (and the p. of $x_j$ given $y$).
+\end{itemize}
+
+\subsection{Writing the Likelihood Function}
+To write the likelihood function, we need samples of data:
+\[
+\mathcal{D} = \{\underline{x}^{(i)}, y^{(i)}\}_{i=1}^N, \quad y_{i\ell} = \mathbb{I}(y^{(i)} = \ell), \quad y_{i\ell} \in \{0, 1\}
+\]
+\[
+\sum_{\ell=1}^K y_{i\ell} = 1, \quad \underline{x}^{(i)} = (x_{i1}, \dots, x_{id}), \quad x_{ij} = x_j^{(i)}
+\]
+
+\[
+  P(\mathcal{D} \mid \underline{\mu}, \underline{\theta}) = \prod_{i=1}^N P(\underline{x}^{(i)}, \underline{y^{(i)}} \mid \underline{\mu}, \underline{\theta}) = \prod_{i=1}^N \left( \prod_{\ell=1}^K \mu_\ell^{y_{i\ell}} \prod_{j=1}^d \prod_{\ell=1}^K \left[ \theta_{j\ell}^{x_{ij}} (1-\theta_{j\ell})^{1-x_{ij}} \right]^{y_{i\ell}} \right)
+\]
+
+\[
+\log P(\mathcal{D} \mid \underline{\mu}, \underline{\theta}) = \sum_{i=1}^N \left\{ \sum_{\ell=1}^K y_{i\ell} \log \mu_\ell + \sum_{j=1}^d y_{i\ell} [x_{ij} \log \theta_{j\ell} + (1-x_{ij}) \log(1-\theta_{j\ell})] \right\}
+\]
+
+\newpage
+
+\section{Maximum Likelihood Estimation \& Optimization}
+
+\[
+= \sum_{\ell=1}^K \sum_{i=1}^N y_{i\ell} \log \mu_\ell + \sum_{j=1}^d \sum_{\ell=1}^K \left\{ \sum_{i=1}^N y_{i\ell} x_{ij} \log \theta_{j\ell} + \sum_{i=1}^N y_{i\ell} (1-x_{ij}) \log(1-\theta_{j\ell}) \right\}
+\]
+
+\[
+= \sum_{\ell=1}^K N_\ell \log \mu_\ell + \sum_{j=1}^d \sum_{\ell=1}^K \left\{ N_{j\ell} \log \theta_{j\ell} + N^0_{j\ell} \log(1-\theta_{j\ell}) \right\}
+\]
+ \textit{* We have to use Lagrange multipliers.}
+
+\begin{itemize}
+    \item $N_\ell$ = number of data points with class $\ell$.
+    \item $N_{j\ell}, N^0_{j\ell}$ = feature counts.
+\end{itemize}
+
+\[
+\frac{\partial P(\mathcal{D} \mid \underline{\mu}, \underline{\theta})}{\partial \mathcal{D}_{j\ell}} = \frac{N_{j\ell}}{\theta_{j\ell}} + \frac{N^0_{j\ell}}{j-\theta_{j\ell}} = 0
+\]
+
+\[
+\theta_{j\ell} = \frac{N_{j\ell}}{N_{j\ell} + N^0_{j\ell}} = \frac{N_{j\ell}}{N_\ell}
+\]
+
+\subsection{Lagrange Function for $\mu$}
+To find the max, we have to write the lagrange function:
+\[
+\mathcal{L}(\underline{\mu}) = N_\ell \log \mu_\ell + \lambda \left( 1 - \sum_{\ell=1}^K \mu_\ell \right) \quad \text{where} \quad \sum_{\ell=1}^K \mu_\ell = 1 \implies
+\]
+
+\[
+\frac{\partial \mathcal{L}}{\partial \mu_\ell} = \frac{N_\ell}{\mu_\ell} - \lambda, \quad \frac{N_\ell}{\mu_\ell} - \lambda = 0, \quad  \mu_\ell = \frac{N_\ell}{\lambda} = \frac{N_\ell}{N}
+\]
+
+\[
+\sum_{\ell=1}^K \mu_\ell = 1 \implies \sum_{\ell=1}^K \frac{N_\ell}{\lambda} = 1, \quad \lambda = \sum_{\ell=1}^K N_\ell = N
+\]
+
+\subsection{Predict a label $y$}
+\[
+\underline{x} = (x_1, \dots, x_d) = y
+\]
+\[
+\hat{y} = \underset{j}{\operatorname{argmax}} \, P(y=j \mid x_1, \dots, x_d)
+\]
+\[
+= \underset{j}{\operatorname{argmax}} \, P(y=j, x_1, \dots, x_d)
+\]
+
+\newpage
+
+\section{Joint Probability and Inference Summary}
+
+\[
+P(y, \underline{x}) = \prod_{\ell=1}^K \mu_\ell^{y_\ell} \prod_{j=1}^d \prod_{\ell=1}^K \left[ \theta_{j\ell}^{x_j} (1-\theta_{j\ell})^{1-x_j} \right]^{-j_\ell} \quad / \log()
+\]
+
+\[
+\log(P(y, \underline{x})) = \sum_{\ell=1}^K y_\ell \log \mu_\ell + \sum_{j=1}^d \sum_{\ell=1}^K \left[ y_\ell x_j \log \theta_{j\ell} + y_\ell (1-x_j) \log(1-\theta_{j\ell}) \right]
+\]
+
+\noindent\textit{say we want to calculate the probability of $\ell$ being a certain value.}
+
+\[
+\log P(y=\ell, \underline{x}) = \log \mu_\ell + \sum_{j=1}^d \left[ x_j \log \theta_{j\ell} + (1-x_j) \log(1-\theta_{j\ell}) \right]
+\]
+\[
+= \log \left(\frac{N_\ell}{N}\right) + \sum_{j=1}^d \left[ \log \left(\frac{N_{j\ell}}{N_\ell}\right) + (1-x_j) \log \left(\frac{N^0_{j\ell}}{N_\ell}\right) \right]
+\]
+
+\noindent\textit{calculate the probability for each class, compare and get the maximum.}
+
+
+\end{document}

@@ -1,1 +1,7 @@
 *:Zone.Identifier
+*.fls
+*.log
+*.synctex.gz
+*.out
+*.aux
+*.fdb_latexmk
