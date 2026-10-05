@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{margin=1in}
+
+\title{Class 13 -- Gaussian Processes and Bayesian Networks}
+\date{October 2, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Gaussian Processes}
+
+The posterior over the latent function is written as
+\[
+p(f\mid \mathbf y,\mathbf X)
+\propto
+p(\mathbf y\mid f(\mathbf X),\mathbf X)\,p(f(\mathbf X)).
+\]
+
+The Gaussian-process prior is
+\[
+p(f(\mathbf X))
+=
+\mathcal{GP}\!\left(\mathbf 0,k(\mathbf X,\mathbf X')\right).
+\]
+
+For training function values $f$ and a test value $f_*$, the joint Gaussian
+distribution is written in the notes as
+\[
+p(f_*,f\mid \mathbf X_*)
+=
+\mathcal N
+\left(
+\mathbf 0,
+\begin{pmatrix}
+k(\mathbf X,\mathbf X) & k(\mathbf X,\mathbf X_*)\\
+k(\mathbf X_*,\mathbf X) & k(\mathbf X_*,\mathbf X_*)
+\end{pmatrix}
+\right).
+\]
+
+\section{The Car Battery}
+
+Consider three binary variables
+\[
+B,F,G\in\{0,1\},
+\]
+with the graphical model
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1.5cm and 2.2cm,
+    every node/.style={draw,circle,minimum size=9mm},
+    >={Latex}
+]
+\node (B) {$B$};
+\node (F) [right=of B] {$F$};
+\node (G) [below right=0.9cm and 0.75cm of B] {$G$};
+
+\draw[->] (B) -- (G);
+\draw[->] (F) -- (G);
+\end{tikzpicture}
+\end{center}
+
+The probabilities given in the notes are
+\[
+P(B=1)=0.9,
+\qquad
+P(B=0)=0.1,
+\]
+and
+\[
+P(F=1)=0.9,
+\qquad
+P(F=0)=0.1.
+\]
+
+The conditional probabilities for $G$ are
+\[
+P(G=1\mid B=1,F=1)=0.8,
+\]
+\[
+P(G=1\mid B=1,F=0)=0.2,
+\]
+\[
+P(G=1\mid B=0,F=1)=0.2,
+\]
+\[
+P(G=1\mid B=0,F=0)=0.1.
+\]
+
+Therefore,
+\[
+P(G=0\mid B=0,F=1)=0.8,
+\qquad
+P(G=0\mid B=0,F=0)=0.9.
+\]
+
+\subsection{Computing \texorpdfstring{$P(F=0\mid G=0)$}{P(F=0 | G=0)}}
+
+For $G=0$,
+\[
+P(F=0\mid G=0)
+=
+\frac{P(G=0\mid F=0)P(F=0)}
+     {P(G=0)}.
+\]
+
+Marginalizing over $B$ in the numerator and over $B,F$ in the denominator,
+\[
+P(F=0\mid G=0)
+=
+\frac{
+\sum_B P(G=0\mid F=0,B)P(B)P(F=0)
+}{
+\sum_{B,F}P(G=0\mid B,F)P(B)P(F)
+}.
+\]
+
+Using the values written in the notes,
+\[
+P(F=0\mid G=0)
+=
+\frac{
+0.1(0.9)(0.1)+0.8(0.1)(0.9)
+}{
+(0.9)(0.1)(0.1)
++(0.8)(0.1)(0.9)
++(0.8)(0.9)(0.1)
++(0.2)(0.9)(0.9)
+}.
+\]
+
+The result recorded in the notes is
+\[
+P(F=0\mid G=0)=0.257.
+\]
+
+\subsection{Computing \texorpdfstring{$P(F=0\mid G=0,B=0)$}{P(F=0 | G=0, B=0)}}
+
+Using Bayes' rule,
+\[
+P(F=0\mid G=0,B=0)
+=
+\frac{
+P(G=0\mid F=0,B=0)\,P(F=0\mid B=0)
+}{
+P(G=0\mid B=0)
+}.
+\]
+
+From the graph, the notes use
+\[
+P(F=0\mid B=0)=P(F=0)=0.1.
+\]
+
+Also,
+\[
+P(G=1\mid B=0,F=0)=0.1
+\]
+implies
+\[
+P(G=0\mid B=0,F=0)=0.9.
+\]
+
+The denominator is marginalized over $F$:
+\[
+P(G=0\mid B=0)
+=
+P(G=0\mid B=0,F=0)P(F=0)
++
+P(G=0\mid B=0,F=1)P(F=1).
+\]
+
+Using the values in the notes,
+\[
+P(G=0\mid B=0)
+=
+0.9(0.1)+0.8(0.9)
+=
+0.81.
+\]
+
+Therefore,
+\[
+P(F=0\mid G=0,B=0)
+=
+\frac{0.9\cdot 0.1}{0.81}
+=
+0.1111.
+\]
+
+\end{document}
