@@ -1,0 +1,90 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{lmodern} % Standard scalable Latin Modern font
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{Probabilistic Machine Learning: Gaussian Mixtures \& Bayesian Networks}}
+\date{02/10/2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Gaussian Processes / Mixtures}
+
+\noindent\textit{There is no clear function or function body, just a distribution of points.}
+
+\[
+p(f(\underline{x}) \mid y, \underline{x}) \propto P(y \mid f(x), \underline{x}) \, P(f(\underline{x}))
+\]
+\[
+P(f(\mathcal{N})) = \mathcal{GP}(0, K(\underline{x}, \underline{x}'))
+\]
+
+\noindent If you assume the likelihood is extracted from a Gaussian Distribution, its a Gaussian Process.
+\\
+\textbf{Conditional Gaussian function:} 
+\[
+  p(f_* \mid \underline{f}, x_*) = \mathcal{N}\left(0, \begin{pmatrix} K(x, x) & K(x, x_*) \\ K(x_*, x) & K(x_*, x_*) \end{pmatrix}\right)
+\]
+When you do a fit regression with Probability distribution, the problem reduces to finding the hyperparameters. The best values for $K$.
+
+\noindent \textbf{The criteria:} value of covariance decreases if the distance increases.
+
+\noindent If the errors (width of posterior) are larger than the variable, it indicates poor fit.
+
+\section{Exercise: The Car Battery (from Bishop chapter 8)}
+
+\begin{itemize}
+    \item \textbf{Battery $B$:} flat ($0$), loaded ($1$)
+    \item \textbf{Fuel $F$:} empty ($0$), full ($1$)
+    \item \textbf{State Elec. $G$:} fuel gauge
+    \item $x_i \in \{0, 1\}$
+\end{itemize}
+
+\[
+\begin{aligned}
+P(B=0) &= 0.1 &\quad P(G=1 \mid B=1, F=1) &= 0.8 &\quad P(G=1 \mid B=0, F=0) &= 0.1 \\
+P(B=1) &= 0.9 & P(G=1 \mid B=1, F=0) &= 0.2 & & \\
+P(F=1) &= 0.9 & P(G=1 \mid B=0, F=1) &= 0.2 & & \\
+P(F=0) &= 0.1 & & & &
+\end{aligned}
+\]
+
+\newpage
+
+\section{Inference on Bayesian Networks}
+
+Let's suppose that we turn the car on and we observe \underline{$G=0$}.
+
+\noindent ¿What is the probability that the Fuel is empty? ($F=0$)
+
+\[
+P(F=0 \mid G=0) = \frac{P(G=0 \mid F=0) \, P(F=0)}{P(G=0)}
+\]
+
+\noindent \textit{* We need to take into account the third variable, if only to marginalize.}
+
+\[
+  P(F=0 \mid G=0) = \frac{\overbrace{\sum_B P(G=0 \mid F=0, B) P(B)}^{marginalization} P(F=0)}{\sum_{B, F} P(G=0 \mid B, F) P(B) P(F)}
+\]
+\[
+= \frac{0.1 \cdot (0.9 \cdot 0.1 + 0.8 \cdot 0.9)}{(0.9 \cdot 0.1 \cdot 0.1) + (0.8 \cdot 0.1 \cdot 0.9) + (0.8 \cdot 0.9 \cdot 0.1) + (0.2 \cdot 0.9 \cdot 0.9)} = 0.257
+\]
+
+\noindent The probability of the $G=0$ given $F=0$ is $0.257$.
+
+\subsection{Additional Exercises}
+\[
+P(F=0 \mid G=0, B=0) = \frac{P(G=0 \mid F=0, B=0) P(F=0)}{P(G=0 \mid B=0)}
+\]
+\[
+= \frac{P(F=0) \, P(G=0 \mid F=0, B=0)}{P(G=0 \mid B=0)} = \frac{0.1 \cdot 0.8}{\sum_F P(G=0 \mid B=0, F) \cdot P(F)} \approx 0.11
+\]
+
+\noindent The knowledge of $B=0$ makes the prediction less certain than not knowing. (because its lower than the marginalization over $B$). Not necessarily true for $B=1$.
+
+\end{document}
