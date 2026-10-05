@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261002_095407.jpg
+% 20261002_095411.jpg
+% 20261002_095414.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\begin{document}
+
+\section*{Class 13}
+
+% Source image: 20261002_095407.jpg
+\begin{align*}
+  p\bigl(\mathbf{f}\mid\mathbf{x},\mathbf{y}\bigr)
+  &\propto p\bigl(\mathbf{y}\mid\mathbf{f},\mathbf{x}\bigr)\,
+  p\bigl(\mathbf{f}\mid\mathbf{x}\bigr),\\
+  f &\sim \mathcal{GP}\bigl(0,k(\mathbf{x},\mathbf{x}')\bigr),\\
+  \mathbf{f}=f(\mathbf{x})&\sim\mathcal{N}\bigl(\mathbf{0},K(\mathbf{x},\mathbf{x})\bigr).
+\end{align*}
+
+\[
+ \begin{pmatrix}\mathbf{f}\\f_*\end{pmatrix}
+ \sim\mathcal{N}\!\left(\mathbf{0},
+ \begin{pmatrix}
+  k(\mathbf{x},\mathbf{x}) & k(\mathbf{x},\mathbf{x}_*)\\
+  k(\mathbf{x}_*,\mathbf{x}) & k(\mathbf{x}_*,\mathbf{x}_*)
+ \end{pmatrix}\right).
+\]
+% Correction (20261002_095407.jpg, Gaussian-process lines): a GP is a distribution over the function f, while its values at finitely many inputs are multivariate normal. The notation is normalized accordingly.
+\unclear{20261002\_095407.jpg, Gaussian-process line: the exact handwritten notation before the normal distribution is not fully legible. The covariance block matrix is legible.}
+
+\subsection*{Example 1 (Chapter 8, Bishop)}
+
+The diagram in the notes is the Bayesian network
+\[
+ B \longrightarrow G \longleftarrow F.
+\]
+Each variable is binary: $B,F,G\in\{0,1\}$.
+
+\notecomment{$B$ is a battery; the final words describing its states are partly unclear (they appear to include ``loaded'' and ``empty'').}
+\notecomment{$F$ is fuel.}
+
+The priors used in the later calculations are
+\[
+ p(B=1)=0.9,\qquad p(B=0)=0.1,\qquad
+ p(F=1)=0.1,\qquad p(F=0)=0.9.
+\]
+% Correction (20261002_095407.jpg, bottom): the handwritten value for p(F=0) is visually ambiguous; 0.9 is required by the binary prior p(F=1)=0.1 and is used downstream.
+
+% Source image: 20261002_095411.jpg
+The conditional probability table recorded for $G=1$ is
+\[
+\begin{array}{c|cc}
+ & F=1 & F=0\\ \hline
+ B=1 & 0.8 & 0.2\\
+ B=0 & 0.2 & 0.1
+\end{array}
+\qquad\text{where each entry is }p(G=1\mid B,F).
+\]
+% Correction (20261002_095411.jpg, top): the handwritten left-hand event is partly obscured in several rows. The interpretation p(G=1|B,F) is supported by the four listed values and the later use of their complements for p(G=0|B,F).
+
+Because $B$ and $F$ are independent root nodes in the network, we get into the car and observe $G=0$. By Bayes' rule,
+\[
+ p(F=0\mid G=0)
+ =\frac{p(G=0\mid F=0)\,p(F=0)}{p(G=0)}.
+\]
+
+We must marginalize over the other variable, $B$:
+\begin{align*}
+ p(F=0\mid G=0)
+ &=\frac{\displaystyle\sum_b p(G=0\mid b,F=0)\,p(b)\,p(F=0)}
+ {\displaystyle\sum_{b,f}p(G=0\mid b,f)\,p(b)\,p(f)}\\
+ &=\frac{0.9\bigl(0.9\cdot0.1+0.8\cdot0.9\bigr)}
+ {0.8\cdot0.1\cdot0.1+0.9\cdot0.1\cdot0.9+0.2\cdot0.9\cdot0.1+0.8\cdot0.9\cdot0.9}\\
+ &=\frac{0.729}{0.755}\approx0.966.
+\end{align*}
+% Correction (20261002_095411.jpg, bottom): the displayed arithmetic and final value 0.257 are inconsistent with the binary priors and table. Complements of p(G=1|B,F) yield the corrected result above.
+
+% Source image: 20261002_095414.jpg
+Let us suppose that we observe $G=0$ and know $B=0$. Since $B$ and $F$ are independent a priori,
+\begin{align*}
+ p(F=0\mid G=0,B=0)
+ &=\frac{p(G=0,B=0\mid F=0)\,p(F=0)}{p(G=0,B=0)}\\
+ &=\frac{p(G=0\mid B=0,F=0)\,p(F=0)}{p(G=0\mid B=0)}.
+\end{align*}
+
+\notecomment{My attempt doesn't seem to translate.}
+
+Using the table and priors above,
+\begin{align*}
+ p(F=0\mid G=0,B=0)
+ &=\frac{0.9\cdot0.9}
+ {0.8\cdot0.1+0.9\cdot0.9}\\
+ &=\frac{0.81}{0.89}\approx0.910.
+\end{align*}
+% Correction (20261002_095414.jpg, lower derivation): the handwritten numerator 0.8*0.1 and the denominator's conditioning labels do not implement the preceding Bayes-rule formula. The corrected calculation conditions consistently on B=0.
+
+\end{document}
