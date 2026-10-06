@@ -1,0 +1,60 @@
+Class 12 integration and coverage report
+Generated: 2026-10-06
+
+Outcome
+- A standalone English LaTeX article was generated from every usable source in class_12.
+- class_12_guille.tex is the structural backbone because it contains the fullest coherent derivations.
+- All multi-step maximum-likelihood derivations, proofs, boundary cases, prediction formulas, and source examples were retained.
+- Added study support is blue, including separability, concavity/boundary checks, the normalized posterior, the linear-score interpretation, Laplace smoothing, and the variants comparison.
+
+Source-to-output coverage
+- class_12_antonio_benavides.tex — 684 physical lines.
+  Contributions: problem formulation; one-hot labels; categorical prior; Bernoulli feature model; full likelihood and log-likelihood; sufficient counts; detailed MLE derivations for theta and mu; prediction rule and summary.
+  Destination: Problem Formulation, Generative Model, Maximum Likelihood Estimation, Prediction.
+  Disposition: preserved; repeated exposition merged.
+
+- class_12_carlos_alvarez.tex — 206 physical lines.
+  Contributions: graphical model; conditional-independence statement; compact likelihood; correction of the missing minus sign in the theta derivative; fitted log-score.
+  Destination: Generative Model, graphical-model figure, MLE, Prediction.
+  Disposition: preserved; repeated exposition merged.
+
+- class_12_guille.tex — 932 physical lines.
+  Contributions: coherent full chapter; parameter counting; formal independence proposition; sufficient-statistic and separability results; full MLE proofs; posterior and fitted classifier; limitations.
+  Destination: all principal sections.
+  Disposition: preserved as the structural backbone. External cross-document references were rewritten for a standalone document.
+
+- class_12_valeria_quiroga.tex — 196 physical lines.
+  Contributions: multiclass interpretation; spam-word table; one-hot encoding; likelihood; Lagrange derivation; prediction score; several transcription ambiguities.
+  Destination: original spam-email example, model, MLE, Prediction.
+  Disposition: mathematically valid content preserved; exact duplicates merged; errors recorded below.
+
+- class_12_martin_figueroa.tex — 4-page PDF stored with a .tex extension (165,414 bytes).
+  Contributions after PDF extraction: graphical model; one-hot representation; Bernoulli joint model; likelihood; sufficient counts; theta and mu estimates; classification score.
+  Destination: Generative Model, MLE, Prediction.
+  Disposition: preserved through content verification; duplicate derivations merged. The misleading extension is recorded as a repository issue.
+
+- PML_28-09_naive_bayes.pdf — 5 pages.
+  Contributions: spam example; difference between multiclass and multilabel; parameter-count interpretation; linear-classifier form; Laplace smoothing; Bernoulli/multinomial/categorical/Gaussian variants.
+  Destination: Problem Formulation, parameter-count remark, Prediction, supplementary study-support box.
+  Disposition: preserved. Material identified by the PDF itself as a complement is marked blue.
+
+- transcription_audio_class_12.srt — 1,272 physical lines.
+  Contributions: verbal motivation; distinction between a joint distribution and a likelihood requiring a dataset; reason for using logs; meanings of counts; need for a Lagrange multiplier only for mu; training/test prediction context.
+  Destination: Generative Model, MLE, Prediction.
+  Disposition: preserved semantically; transcription repetition and recognition noise excluded.
+
+Corrections and ambiguities
+- The feature-parameter derivative requires a minus sign because d log(1-theta)/d theta = -1/(1-theta).
+- Scalar class labels and one-hot vectors were separated as Y and bold y.
+- Feature and class indices were harmonized to J features and K classes.
+- Valeria's source contains (j-theta) in place of (1-theta), an exponent -j_l in the joint model, and an incorrect derivative variable; the consistent Bernoulli formulas from the other sources were used.
+- The audio transcript repeatedly mistranscribes likelihood, argmax, theta, mu, and class indices; uncertain phrases were not reproduced literally.
+- The Martin source is binary PDF content despite its .tex filename.
+
+Anti-compression audit
+- Most detailed coherent LaTeX source: class_12_guille.tex, 932 physical lines.
+- Integrated output: 1,018 physical lines (929 nonblank, noncomment lines) after final validation.
+- The output exceeds the 60 percent guardrail and preserves the source's derivation and proof structure.
+- The 1,272-line SRT is not used as a line-count baseline because timestamp blocks and repeated speech-recognition fragments dominate it; all distinct mathematical content was covered.
+- The binary Martin file is not counted as 1,410 text lines; it was audited as a four-page PDF.
+

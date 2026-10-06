@@ -1,0 +1,1018 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xcolor,enumitem,hyperref,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\blue}[1]{\textcolor{blue!70!black}{#1}}
+\newcommand{\green}[1]{\textcolor{green!45!black}{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newtcolorbox{legendbox}{colback=gray!7,colframe=gray!55,title=Reading legend}
+\newtcolorbox{studybox}{colback=blue!4,colframe=blue!55!black,title=Study support,coltitle=black,breakable}
+\newtcolorbox{examplebox}{colback=green!4,colframe=green!45!black,title=Supplementary example,coltitle=black,breakable}
+\title{Probabilistic Machine Learning\\Class 12: Bernoulli Naive Bayes}
+\author{}\date{28 September 2026}
+\begin{document}
+\maketitle
+\begin{legendbox}
+Black text is material derived from the original class notes.
+\blue{Blue text} is supplementary conceptual explanation added afterward for study.
+\green{Dark-green text} is a supplementary example added afterward for study.
+Blue and dark-green content was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
+\end{legendbox}
+\tableofcontents
+\clearpage
+\begin{center}
+  \textit{28 September 2026}
+\end{center}
+
+% Source: notes/2026-09-28/class_12_antonio_benavides.tex (full derivations)
+% and notes/2026-09-28/class_12_carlos_alvarez.tex (condensed version with the
+% graphical model). Corrections and completions, recorded invisibly per
+% AGENTS.md:
+%   * Both sources overloaded the letter y for the scalar class label and for
+%     its one-hot vector encoding (antonio lines 27-49; carlos lines 72-80);
+%     the scalar/vector duality was also implicit in the likelihood sections
+%     (antonio lines 187-205, carlos lines 109-120). Corrected to a scalar
+%     class label Y and a one-hot vector \mathbf{y} used consistently.
+%   * Antonio used d features and k classes (e.g., lines 20-31), Carlos used
+%     d features and K classes; harmonized to J features and K classes.
+%   * Carlos's file records in a correction comment (line 167) that the board
+%     derivative of the theta term omitted the minus sign in the second term;
+%     the transcription already fixed it. The minus sign is written
+%     explicitly here, justified by d/dtheta log(1-theta) = -1/(1-theta).
+%   * Antonio's "joint representation of the data" matrix (lines 63-71) named
+%     its rows x_1,...,x_n, reusing the feature-vector symbol for examples;
+%     rewritten as the coded data table with rows indexed by example i.
+%   * Antonio's summary (lines 619-682) was a checklist with boxes; rewritten
+%     as the closing remarks section in book style.
+%   * Not carried out in the sources and added here: strict concavity and
+%     boundary cases of the two maximizations (the interior stationary point
+%     only covers 0 < N_{jl} < N_l and N_l > 0), the separability of the
+%     log-likelihood that licenses maximizing each parameter separately, the
+%     normalization check of the prior over the simplex, and the explicit
+%     posterior with the total-probability denominator.
+%   * PRML citations: Sec. 1.5.4, Eqs. (1.84)-(1.85), p. 46, and Sec. 8.2.2,
+%     Fig. 8.24, pp. 380-381 (verified in the local PDF).
+
+This chapter develops the \emph{naive Bayes classifier}, the simplest
+\emph{generative} classification model for discrete data. The generative
+strategy inverts the prediction problem: instead of modeling the posterior
+class probabilities directly, it models the joint distribution of the class
+label and the features, then recovers the posterior by Bayes' theorem. The naive Bayes model couples a categorical class prior
+with class-conditional feature distributions and assumes that, conditioned
+on the class, the features are mutually independent; graphically, the class
+node is the common cause of all feature nodes, the common-cause fork structure replicated over all features. The chapter treats the
+version with binary features, in which each feature follows a Bernoulli
+distribution; it works out the generative model, derives the maximum
+likelihood estimates of all parameters in full, and states the resulting
+classification rule.
+
+\section{Problem Formulation}
+\label{sec:nb-problem}
+
+Consider a classification problem in which each observation is described by
+$J$ binary features and one categorical class label. A labeled dataset
+$\mathcal{D}$ of $n$ examples consists of pairs
+\begin{equation}
+  \bigl\{(\mathbf{x}_i, Y_i)\bigr\}_{i=1}^{n},
+  \qquad
+  \mathbf{x}_i=(x_{i1},\ldots,x_{iJ}),
+  \qquad
+  x_{ij}\in\{0,1\},
+  \qquad
+  Y_i\in\{1,\ldots,K\},
+  \label{eq:nb-dataset}
+\end{equation}
+where the first index $i=1,\ldots,n$ numbers the examples, the second index
+$j=1,\ldots,J$ numbers the features, and $Y_i$ is the class of example $i$.
+Feature $j$ of example $i$ is a switch that is active ($x_{ij}=1$) or
+inactive ($x_{ij}=0$); a class label is one of $K$ alternatives. The
+binary case of two classes is the special case $K=2$, in which
+$Y_i\in\{1,2\}$ under the indexing of \cref{eq:nb-dataset}; texts that
+encode the two alternatives as $\{0,1\}$ merely relabel them, and the
+one-hot indices $y_{il}=\mathbb{I}(Y_i=l)$ below keep
+$l\in\{1,\ldots,K\}$ throughout.
+
+Because the class label is categorical, it is convenient to encode it as a
+one-hot vector.
+
+\begin{definition}[One-hot encoding of the class label]
+\label[definition]{def:nb-one-hot}
+The class label $Y_i$ of example $i$ is represented by the one-hot vector
+\begin{equation}
+  \mathbf{y}_i=(y_{i1},\ldots,y_{iK}),
+  \qquad
+  y_{il}=\mathbb{I}(Y_i=l)\in\{0,1\},
+  \qquad
+  \sum_{l=1}^{K}y_{il}=1,
+  \label{eq:nb-one-hot}
+\end{equation}
+where $\mathbb{I}(\cdot)$ denotes the indicator function. Thus
+$Y_i=l$ if and only if $y_{il}=1$ and $y_{im}=0$ for all $m\neq l$: exactly
+one component of $\mathbf{y}_i$ equals one, and it marks the observed class.
+\end{definition}
+
+The dataset is then a table of $n$ rows, one per example: the $J$ feature
+columns followed by the $K$ one-hot class columns,
+\begin{equation}
+  \begin{array}{ccc|ccc}
+    x_{11} & \cdots & x_{1J} & y_{11} & \cdots & y_{1K}\\
+    x_{21} & \cdots & x_{2J} & y_{21} & \cdots & y_{2K}\\
+    \vdots &        & \vdots & \vdots &        & \vdots\\
+    x_{n1} & \cdots & x_{nJ} & y_{n1} & \cdots & y_{nK}
+  \end{array}
+  \label{eq:nb-data-table}
+\end{equation}
+\paragraph{Original spam-email example.}
+The class notes illustrate the representation with spam detection. Each feature
+indicates whether a word such as \emph{apple}, \emph{crazy},
+\emph{bargain}, or \emph{buy} occurs in an email, and the label records
+whether the email belongs to the target class. Several word indicators may be
+active at once, whereas exactly one class indicator is active.
+
+This is the coded form of the data on which the estimation of the next
+sections operates: every quantity that the likelihood will need is a count
+of ones in suitable columns of \cref{eq:nb-data-table}.
+
+\section{The Generative Model}
+\label{sec:nb-model}
+
+The model specifies how an example is generated in two steps: first the
+class is drawn, then the features are drawn conditioned on the class. This
+is a \emph{generative} model in the sense of PRML
+\cite[Sec.~8.2.2, pp.~380--381]{bishop2006prml}: it models the joint
+distribution of classes and features, from which both the prior and the
+likelihood of any new example follow.
+
+\subsection{Class Prior}
+
+Let
+\begin{equation}
+  \mu_l
+  =
+  P(Y=l),
+  \qquad
+  l=1,\ldots,K,
+  \label{eq:nb-prior-def}
+\end{equation}
+denote the prior probability of class $l$. The class probabilities form a
+probability distribution over the $K$ classes,
+\begin{equation}
+  \mu_l\geq 0,
+  \qquad
+  \sum_{l=1}^{K}\mu_l=1,
+  \label{eq:nb-prior-constraint}
+\end{equation}
+which has the usual probability-simplex form. Under the one-hot encoding of
+\cref{def:nb-one-hot}, the distribution of the label vector is the product
+\begin{equation}
+  p(\mathbf{y}\mid\boldsymbol{\mu})
+  =
+  \prod_{l=1}^{K}\mu_l^{y_l},
+  \qquad
+  \boldsymbol{\mu}=(\mu_1,\ldots,\mu_K).
+  \label{eq:nb-prior}
+\end{equation}
+Because exactly one component of $\mathbf{y}$ equals one, the product
+selects the single factor $\mu_l$ with $y_l=1$, while every other factor is
+$\mu_m^{0}=1$; hence $p(\mathbf{y}\mid\boldsymbol{\mu})=P(Y=l)$ whenever
+$Y=l$. \Cref{eq:nb-prior} is the multinomial PMF specialized to a single trial, $N=1$: the
+multinomial coefficient reduces to one, and the count vector $\mathbf{y}$
+marks which of the $K$ categories was drawn. This one-trial multinomial is
+usually called the \emph{categorical} distribution.
+
+\subsection{Bernoulli Feature Model}
+
+Each feature is binary, $x_j\in\{0,1\}$. For each pair of feature index $j$
+and class $l$ introduce a parameter
+\begin{equation}
+  \theta_{jl}
+  =
+  P(x_j=1\mid Y=l),
+  \label{eq:nb-theta-def}
+\end{equation}
+the probability that feature $j$ is active in class $l$. Conditioned on the
+class, the feature therefore follows a Bernoulli distribution, the single-trial case of the binomial distribution:
+\begin{equation}
+  p(x_j\mid Y=l)
+  =
+  \theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j}.
+  \label{eq:nb-bernoulli}
+\end{equation}
+Indeed, setting $x_j=1$ in \cref{eq:nb-bernoulli} returns $\theta_{jl}$ and
+setting $x_j=0$ returns $1-\theta_{jl}$, and summing the two cases gives
+$\theta_{jl}+(1-\theta_{jl})=1$, so the model is normalized for every
+$(j,l)$ without any further constraint on the parameters beyond
+$\theta_{jl}\in[0,1]$; the open interval $(0,1)$ matters only where
+log-likelihoods or log-scores are taken, because at the boundary a score
+becomes infinite (\cref{rem:nb-zero-counts}). Collect all feature
+parameters in the vector
+$\boldsymbol{\theta}=(\theta_{jl})_{j,l}$ of size $JK$.
+
+\subsection{The Naive Bayes Assumption}
+
+Modeling the joint distribution of $\mathbf{x}=(x_1,\ldots,x_J)$ directly
+would require $2^{J}$ probabilities per class. The \emph{naive Bayes
+assumption} avoids this: conditioned on the class, the features are
+mutually independent,
+\begin{equation}
+  p(x_1,\ldots,x_J\mid Y=l)
+  =
+  \prod_{j=1}^{J}p(x_j\mid Y=l).
+  \label{eq:nb-assumption}
+\end{equation}
+This is the conditional independence of the features given the class in the
+strong (mutual) form. It implies in particular the pairwise statements $x_i\indep x_j\mid Y$ for all $i\neq j$; an equivalent characterization reads: once the class is known, no
+additional feature changes the distribution of any other feature. The word
+\emph{naive} refers to the strength of this assumption: real features
+typically exhibit dependencies that the model ignores.
+
+Substituting the Bernoulli PMFs \cref{eq:nb-bernoulli} into
+\cref{eq:nb-assumption} and using the one-hot encoding of the class gives a
+compact form of the class-conditional distribution:
+\begin{equation}
+  p(\mathbf{x}\mid\mathbf{y},\boldsymbol{\theta})
+  =
+  \prod_{j=1}^{J}\prod_{l=1}^{K}
+  \left[\theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j}\right]^{y_l}.
+  \label{eq:nb-conditional-onehot}
+\end{equation}
+For a one-hot $\mathbf{y}$ with $y_l=1$, the exponentiation by $y_l$
+discriminates between classes: only the block of factors indexed by $l$
+survives, because $\theta_{jm}^{x_j}(1-\theta_{jm})^{1-x_j}$ raised to the
+power $0$ equals $1$ for all $m\neq l$.
+
+\begin{definition}[Bernoulli naive Bayes model]
+\label[definition]{def:nb-model}
+The \emph{Bernoulli naive Bayes model} is the joint distribution over the
+class label and the feature vector obtained from the class prior
+\cref{eq:nb-prior} and the class-conditional distribution
+\cref{eq:nb-conditional-onehot}:
+\begin{equation}
+  p(\mathbf{y},\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+  =
+  p(\mathbf{y}\mid\boldsymbol{\mu})\,
+  p(\mathbf{x}\mid\mathbf{y},\boldsymbol{\theta})
+  =
+  \prod_{l=1}^{K}\mu_l^{y_l}
+  \prod_{j=1}^{J}\prod_{l=1}^{K}
+  \left[\theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j}\right]^{y_l}.
+  \label{eq:nb-joint}
+\end{equation}
+Equivalently, for the scalar label $Y=l$,
+\begin{equation}
+  p(Y=l,\mathbf{x}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+  =
+  \mu_l\prod_{j=1}^{J}
+  \theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j}.
+  \label{eq:nb-joint-scalar}
+\end{equation}
+\end{definition}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      >=Stealth,
+      nbnode/.style={circle,draw,minimum size=8mm,inner sep=0pt},
+      nbobs/.style={nbnode,fill=black!12},
+      nbdet/.style={circle,draw,fill=black!75,text=white,
+                    minimum size=5mm,inner sep=0.3pt},
+      nbdots/.style={inner sep=0pt},
+    ]
+    \node[nbdet] (mu)    at (-2.9,2.1)  {$\boldsymbol{\mu}$};
+    \node[nbnode] (y) at (0,0.4) {$y$};
+    \node[nbobs]  (x1) at (-2.4,-1.2) {$x_1$};
+    \node[nbobs]  (x2) at (-0.8,-1.2) {$x_2$};
+    \node[nbdots]      at (0.8,-1.2)  {$\cdots$};
+    \node[nbobs]  (xJ) at (2.4,-1.2)  {$x_J$};
+    \node[nbdet] (theta) at (0,-3.3)   {$\boldsymbol{\theta}$};
+    \draw[->] (mu) -- (y);
+    \draw[->] (y) -- (x1);
+    \draw[->] (y) -- (x2);
+    \draw[->] (y) -- (xJ);
+    \draw[->] (theta) -- (x1);
+    \draw[->] (theta) -- (x2);
+    \draw[->] (theta) -- (xJ);
+    \draw[rounded corners,black!60]
+      (-3.3,-2.0) rectangle (3.3,1.3);
+    \node[black!60] at (2.95,-1.7) {$n$};
+  \end{tikzpicture}
+  \caption{Graphical model for the Bernoulli naive Bayes classifier. The
+  class node $y$ is the parent of every feature node $x_j$; one plate
+  contains one example $(y,\mathbf{x})$, and the plate is repeated $n$
+  times for the training set. Shaded nodes are observed. The parameters
+  $\boldsymbol{\mu}$ and $\boldsymbol{\theta}$ are shown as small solid
+  dots, the convention of PRML for deterministic parameters held fixed
+  \cite[Sec.~8.1, Fig.~8.5, p.~364]{bishop2006prml} (PRML's own naive
+  Bayes figure, Figure~8.24, omits them); their role is explicit in the
+  factorization \cref{eq:nb-joint}. Because the parameters are fixed
+  constants rather than random variables, trails through them are blocked
+  and the independence structure of \cref{prop:nb-independence} is
+  unaffected.}
+  \label{fig:nb-graph}
+\end{figure}
+
+\begin{proposition}[Independence structure of the naive Bayes model]
+\label[proposition]{prop:nb-independence}
+Let $(Y,\mathbf{x})$ follow the naive Bayes model of \cref{def:nb-model}.
+Then:
+\begin{enumerate}
+  \item for all distinct $i,j$, the features are conditionally independent
+  given the class, $x_i\indep x_j\mid Y$;
+  \item marginally, the features are in general dependent, that is,
+  $p(\mathbf{x})$ does not factorize as
+  $\prod_{j}p(x_j)$ for a general choice of the parameters.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The graph of \cref{fig:nb-graph} is a fork with common cause $y$ and the
+features as effects, so the claims are the common-cause fork properties extended to several effects. For the first
+claim, condition the joint \cref{eq:nb-joint} on $Y=l$ (for any $l$ with
+$\mu_l>0$): by \cref{eq:nb-assumption} the conditional distribution of
+$\mathbf{x}$ factorizes as
+$p(x_1,\ldots,x_J\mid Y=l)=\prod_{j}p(x_j\mid Y=l)$, which is the pairwise
+conditional independence statement the definition of conditional independence applied to
+$x_i$ and $x_j$. For the second claim, marginalize
+\cref{eq:nb-joint-scalar} over the class:
+\begin{equation}
+  p(\mathbf{x})
+  =
+  \sum_{l=1}^{K}\mu_l\prod_{j=1}^{J}
+  \theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j},
+  \label{eq:nb-marginal}
+\end{equation}
+a mixture of the $K$ class-conditional distributions. As in the two-node fork case, a mixture of product distributions does
+not in general reduce to a product: knowing one feature shifts the class
+posterior, which in turn changes the distribution of every other feature.
+\end{proof}
+
+\begin{remark}\color{blue!70!black}
+\label[remark]{rem:nb-parameter-count}
+The conditional independence assumption has a decisive effect on the
+complexity of the model. The joint distribution of
+$(Y,\mathbf{x})=(Y,x_1,\ldots,x_J)$ over $2^{J}K$ atomic outcomes requires
+$2^{J}K-1$ free parameters if modeled without structure. Under
+\cref{eq:nb-joint}, the free parameters are the $K-1$ independent class
+priors $\mu_l$ (one normalization constraint
+\cref{eq:nb-prior-constraint}) and the $JK$ feature probabilities
+$\theta_{jl}$ (each Bernoulli factor being self-normalizing), that is,
+$(K-1)+JK$ parameters in total. The comparison $JK+K-1$ against
+$2^{J}K-1$ grows only linearly in $J$ instead of exponentially, which is
+what makes density estimation feasible in high-dimensional feature spaces;
+this is the advantage emphasized in PRML
+\cite[Sec.~8.2.2, p.~381]{bishop2006prml}. The same reduction underlies the
+fusing of heterogeneous data sources through the conditional independence
+assumption of PRML
+\cite[Sec.~1.5.4, Eqs.~(1.84)--(1.85), p.~46]{bishop2006prml}.
+\end{remark}
+
+\section{Maximum Likelihood Estimation}
+\label{sec:nb-mle}
+
+We now fit the parameters $(\boldsymbol{\mu},\boldsymbol{\theta})$ of the
+model \cref{def:nb-model} to the labeled dataset \cref{eq:nb-dataset} by
+maximum likelihood, in the spirit of the earlier Gaussian maximum-likelihood treatment. The training labels are observed, so
+the likelihood is a product over examples of the joint
+\cref{eq:nb-joint-scalar} evaluated at the observed data.
+
+\subsection{Likelihood and Log-Likelihood}
+
+Assume the $n$ examples are drawn independently from the model. Then the
+likelihood of the dataset factorizes over examples,
+\begin{equation}
+  p(\mathcal{D}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+  =
+  \prod_{i=1}^{n}p(\mathbf{x}_i,Y_i\mid\boldsymbol{\mu},\boldsymbol{\theta})
+  =
+  \prod_{i=1}^{n}
+  \left[\prod_{l=1}^{K}\mu_l^{y_{il}}\right]
+  \prod_{j=1}^{J}\prod_{l=1}^{K}
+  \left[\theta_{jl}^{x_{ij}}(1-\theta_{jl})^{1-x_{ij}}\right]^{y_{il}},
+  \label{eq:nb-likelihood}
+\end{equation}
+where $x_{ij}$ is feature $j$ of example $i$ and
+$\mathbf{y}_i=(y_{i1},\ldots,y_{iK})$ is the one-hot encoding of $Y_i$ from
+\cref{eq:nb-one-hot}. Taking the logarithm converts the products into sums
+and gives the log-likelihood
+\begin{equation}
+  \begin{aligned}
+    \log p(\mathcal{D}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+    ={}&
+    \sum_{i=1}^{n}\sum_{l=1}^{K}y_{il}\log\mu_l\\
+    &+
+    \sum_{i=1}^{n}\sum_{j=1}^{J}\sum_{l=1}^{K}y_{il}
+    \left[
+      x_{ij}\log\theta_{jl}
+      +(1-x_{ij})\log(1-\theta_{jl})
+    \right].
+  \end{aligned}
+  \label{eq:nb-loglik-expanded}
+\end{equation}
+The two lines separate completely: the first depends only on the class
+priors, the second only on the feature parameters. Grouping the summands by
+$(j,l)$ rather than by example $i$ makes the counts explicit:
+\begin{equation}
+  \begin{aligned}
+    \log p(\mathcal{D}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+    ={}&
+    \sum_{l=1}^{K}\left(\sum_{i=1}^{n}y_{il}\right)\log\mu_l\\
+    &+
+    \sum_{j=1}^{J}\sum_{l=1}^{K}
+    \left[
+      \left(\sum_{i=1}^{n}y_{il}x_{ij}\right)\log\theta_{jl}
+      +
+      \left(\sum_{i=1}^{n}y_{il}(1-x_{ij})\right)\log(1-\theta_{jl})
+    \right].
+  \end{aligned}
+  \label{eq:nb-loglik-grouped}
+\end{equation}
+
+\subsection{Sufficient Counts}
+
+Define, for each class $l$ and each feature $j$,
+\begin{equation}
+  N_l=\sum_{i=1}^{n}y_{il},
+  \qquad
+  N_{jl}=\sum_{i=1}^{n}y_{il}x_{ij},
+  \qquad
+  N^{0}_{jl}=\sum_{i=1}^{n}y_{il}(1-x_{ij}).
+  \label{eq:nb-counts}
+\end{equation}
+Because the factor $y_{il}$ selects exactly the examples belonging to class
+$l$, these three quantities are counts: $N_l$ is the number of examples in
+class $l$, $N_{jl}$ is the number of examples in class $l$ with feature $j$
+active, and $N^{0}_{jl}$ is the number of examples in class $l$ with
+feature $j$ inactive. Every example belongs to exactly one class and, within
+class $l$, every example has feature $j$ either active or inactive, so the
+counts satisfy the bookkeeping identities
+\begin{equation}
+  N_{jl}+N^{0}_{jl}=N_l
+  \label{eq:nb-count-split}
+\end{equation}
+for every $(j,l)$, and
+\begin{equation}
+  \sum_{l=1}^{K}N_l
+  =
+  \sum_{l=1}^{K}\sum_{i=1}^{n}y_{il}
+  =
+  \sum_{i=1}^{n}\left(\sum_{l=1}^{K}y_{il}\right)
+  =
+  \sum_{i=1}^{n}1
+  =
+  n.
+  \label{eq:nb-count-total}
+\end{equation}
+With \cref{eq:nb-counts}, the log-likelihood \cref{eq:nb-loglik-grouped}
+becomes
+\begin{equation}
+  \boxed{\;
+    \log p(\mathcal{D}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+    =
+    \sum_{l=1}^{K}N_l\log\mu_l
+    +
+    \sum_{j=1}^{J}\sum_{l=1}^{K}
+    \left[
+      N_{jl}\log\theta_{jl}
+      +
+      N^{0}_{jl}\log(1-\theta_{jl})
+    \right].
+  \;}
+  \label{eq:nb-loglik}
+\end{equation}
+The counts \cref{eq:nb-counts} are sufficient statistics: once they are
+computed from the table \cref{eq:nb-data-table}, the entire
+log-likelihood is determined by them.
+
+\begin{studybox}\color{blue!70!black}
+\begin{proposition}[Separability of the log-likelihood]
+\label[proposition]{prop:nb-separability}
+In \cref{eq:nb-loglik}, each parameter appears in exactly one term: the
+priors $\mu_l$ appear only in the first sum (jointly, through the
+constraint \cref{eq:nb-prior-constraint}), and each feature parameter
+$\theta_{jl}$ appears only in its own summand
+$N_{jl}\log\theta_{jl}+N^{0}_{jl}\log(1-\theta_{jl})$. Consequently the
+joint maximization over
+$(\boldsymbol{\mu},\boldsymbol{\theta})$ decomposes into $JK$ independent
+one-dimensional maximizations, one for each $\theta_{jl}$, plus a single
+constrained maximization over the simplex of $\boldsymbol{\mu}$; the joint
+maximum likelihood estimate is the product of the individual estimates.
+\end{proposition}
+
+\begin{proof}
+Immediate from \cref{eq:nb-loglik}: if
+$(\hat{\boldsymbol{\mu}},\hat{\boldsymbol{\theta}})$ maximizes
+\cref{eq:nb-loglik} subject to \cref{eq:nb-prior-constraint}, then for any
+feasible competitor
+$(\boldsymbol{\mu},\boldsymbol{\theta})$,
+\begin{equation}
+  \log p(\mathcal{D}\mid\boldsymbol{\mu},\boldsymbol{\theta})
+  -\log p(\mathcal{D}\mid\hat{\boldsymbol{\mu}},\hat{\boldsymbol{\theta}})
+  =
+  \sum_{l=1}^{K}N_l\log\frac{\mu_l}{\hat{\mu}_l}
+  +
+  \sum_{j=1}^{J}\sum_{l=1}^{K}
+  \left[
+    N_{jl}\log\frac{\theta_{jl}}{\hat{\theta}_{jl}}
+    +
+    N^{0}_{jl}\log\frac{1-\theta_{jl}}{1-\hat{\theta}_{jl}}
+  \right]
+  \leq 0,
+  \label{eq:nb-separability-gap}
+\end{equation}
+because the first sum is nonpositive by the prior maximization of
+\cref{thm:nb-mu-mle} below and each bracketed term is nonpositive by the
+feature maximization of \cref{thm:nb-theta-mle} below; the two
+optimizations interfere with each other nowhere, since every parameter
+variable occurs in exactly one of the two groups.
+\end{proof}
+\end{studybox}
+
+\subsection{Maximum Likelihood Estimate of \texorpdfstring{$\theta_{jl}$}{theta-jl}}
+
+By \cref{prop:nb-separability} the feature parameters may be estimated one
+at a time. Fix a pair $(j,l)$ and consider the one-dimensional objective
+\begin{equation}
+  f_{jl}(\theta)
+  =
+  N_{jl}\log\theta+N^{0}_{jl}\log(1-\theta),
+  \qquad
+  \theta\in(0,1).
+  \label{eq:nb-theta-objective}
+\end{equation}
+No normalization constraint has to be imposed on $\theta$: as noted after
+\cref{eq:nb-bernoulli}, the Bernoulli PMF is automatically normalized over
+the two values of $x_j$, so the parameter space is the full closed
+interval $[0,1]$. The log-likelihood in \cref{eq:nb-theta-objective} is
+finite only on the open interval $(0,1)$, where the logarithms are
+defined; the boundary values $\theta_{jl}=0$ and $\theta_{jl}=1$ are
+reached when a count is zero and are treated at the end of the proof and
+in \cref{rem:nb-zero-counts}.
+
+\begin{theorem}[Maximum likelihood estimate of the feature parameters]
+\label[theorem]{thm:nb-theta-mle}
+Suppose class $l$ is represented in the dataset, $N_l=N_{jl}+N^{0}_{jl}>0$.
+The maximum likelihood estimate of $\theta_{jl}$ is
+\begin{equation}
+  \hat{\theta}_{jl}
+  =
+  \frac{N_{jl}}{N_{jl}+N^{0}_{jl}}
+  =
+  \frac{N_{jl}}{N_l},
+  \label{eq:nb-theta-mle}
+\end{equation}
+the empirical proportion of examples in class $l$ with feature $j$ active.
+\end{theorem}
+
+\begin{proof}
+Differentiate \cref{eq:nb-theta-objective}, using the chain rule for the
+second term, $\frac{\mathrm{d}}{\mathrm{d}\theta}\log(1-\theta)=-\frac{1}{1-\theta}$:
+\begin{equation}
+  f_{jl}'(\theta)
+  =
+  \frac{N_{jl}}{\theta}
+  -
+  \frac{N^{0}_{jl}}{1-\theta}.
+  \label{eq:nb-theta-derivative}
+\end{equation}
+Setting $f_{jl}'(\theta)=0$ gives
+\begin{equation}
+  \frac{N_{jl}}{\theta}
+  =
+  \frac{N^{0}_{jl}}{1-\theta}
+  \quad\Longrightarrow\quad
+  N_{jl}(1-\theta)=N^{0}_{jl}\theta.
+  \label{eq:nb-theta-stationarity}
+\end{equation}
+Expanding the left side and collecting the terms in $\theta$,
+\begin{equation}
+  N_{jl}
+  =
+  N_{jl}\theta+N^{0}_{jl}\theta
+  =
+  \bigl(N_{jl}+N^{0}_{jl}\bigr)\theta
+  =
+  N_l\theta.
+  \label{eq:nb-theta-solve}
+\end{equation}
+\par\color{blue!70!black}
+\textbf{Supplementary verification and boundary cases.}
+If $0<N_{jl}<N_l$, \cref{eq:nb-theta-solve} has the unique
+interior solution $\hat{\theta}_{jl}=N_{jl}/N_l$ from
+\cref{eq:nb-theta-mle}. To confirm that this stationary point is a maximum,
+differentiate \cref{eq:nb-theta-derivative} once more:
+\begin{equation}
+  f_{jl}''(\theta)
+  =
+  -\frac{N_{jl}}{\theta^{2}}
+  -
+  \frac{N^{0}_{jl}}{(1-\theta)^{2}}
+  <0
+  \qquad\text{for all }\theta\in(0,1),
+  \label{eq:nb-theta-concavity}
+\end{equation}
+because $N_{jl},N^{0}_{jl}$ cannot vanish simultaneously
+(\cref{eq:nb-count-split} with $N_l>0$). Thus $f_{jl}$ is strictly concave
+on $(0,1)$, and the stationary point is the unique global maximizer there.
+If $N_{jl}=0$, then $f_{jl}(\theta)=N_l\log(1-\theta)$ is strictly
+decreasing and is maximized at the boundary $\hat{\theta}_{jl}=0$; if
+$N^{0}_{jl}=0$, then $f_{jl}(\theta)=N_l\log\theta$ is strictly increasing
+and is maximized at $\hat{\theta}_{jl}=1$. In both boundary cases the value
+coincides with the fraction $N_{jl}/N_l$ of \cref{eq:nb-theta-mle}, so the
+formula is uniform over all cases.
+\end{proof}
+
+\subsection{Maximum Likelihood Estimate of \texorpdfstring{$\mu_l$}{mu-l}}
+
+The class priors are coupled through the normalization constraint
+\cref{eq:nb-prior-constraint}, so their estimation is a constrained
+optimization problem over the probability simplex. The objective is the
+prior part of \cref{eq:nb-loglik},
+\begin{equation}
+  g(\boldsymbol{\mu})
+  =
+  \sum_{l=1}^{K}N_l\log\mu_l,
+  \qquad
+  \mu_l>0,
+  \qquad
+  \sum_{l=1}^{K}\mu_l=1.
+  \label{eq:nb-mu-objective}
+\end{equation}
+
+\begin{theorem}[Maximum likelihood estimate of the class prior]
+\label[theorem]{thm:nb-mu-mle}
+The maximum likelihood estimate of the class prior is
+\begin{equation}
+  \hat{\mu}_l=\frac{N_l}{n},
+  \qquad
+  l=1,\ldots,K,
+  \label{eq:nb-mu-mle}
+\end{equation}
+the empirical frequency of class $l$ in the dataset.
+\end{theorem}
+
+\begin{proof}
+Adjoin the constraint \cref{eq:nb-prior-constraint} with a Lagrange
+multiplier $\lambda$ (here $\lambda$ is only an auxiliary scalar of the optimization) and define the Lagrangian
+\begin{equation}
+  \mathcal{L}(\boldsymbol{\mu},\lambda)
+  =
+  \sum_{l=1}^{K}N_l\log\mu_l
+  +
+  \lambda\left(1-\sum_{l=1}^{K}\mu_l\right).
+  \label{eq:nb-lagrangian}
+\end{equation}
+Stationarity with respect to each $\mu_l$ gives
+\begin{equation}
+  \frac{\partial\mathcal{L}}{\partial\mu_l}
+  =
+  \frac{N_l}{\mu_l}
+  -
+  \lambda
+  =
+  0,
+  \qquad
+  l=1,\ldots,K,
+  \label{eq:nb-mu-stationarity}
+\end{equation}
+so that $\mu_l=N_l/\lambda$ for every $l$: at a stationary point all priors
+are proportional to their counts. Imposing the constraint determines the
+multiplier:
+\begin{equation}
+  1
+  =
+  \sum_{l=1}^{K}\mu_l
+  =
+  \frac{1}{\lambda}\sum_{l=1}^{K}N_l
+  =
+  \frac{n}{\lambda},
+  \qquad\text{so}\qquad
+  \lambda=n,
+  \label{eq:nb-lagrange-solve}
+\end{equation}
+where the second equality is the bookkeeping identity
+\cref{eq:nb-count-total}. Substituting $\lambda=n$ into
+$\mu_l=N_l/\lambda$ yields \cref{eq:nb-mu-mle}.
+
+\par\color{blue!70!black}
+\textbf{Supplementary verification and boundary cases.}
+It remains to identify the maximizer. The Hessian of $g$ with respect to $\boldsymbol{\mu}$ is
+diagonal,
+\begin{equation}
+  \frac{\partial^{2}g}{\partial\mu_l^{2}}
+  =
+  -\frac{N_l}{\mu_l^{2}}<0
+  \qquad\text{for }\mu_l>0,
+  \label{eq:nb-mu-concavity}
+\end{equation}
+so $g$ is strictly concave on the interior of the simplex whenever every
+$N_l>0$; the stationary point is then the unique maximizer on the interior,
+and boundary classes with $N_l=0$ receive the estimate $\hat{\mu}_l=0$,
+which again agrees with \cref{eq:nb-mu-mle}. The estimates
+\cref{eq:nb-mu-mle} also satisfy the constraint, since
+$\sum_{l}\hat{\mu}_l=\sum_l N_l/n=1$ by \cref{eq:nb-count-total}.
+\end{proof}
+
+\begin{remark}\color{blue!70!black}
+\label[remark]{rem:nb-mle-interpretation}
+Both estimates are empirical frequencies:
+$\hat{\mu}_l=N_l/n$ estimates the prior $P(Y=l)$ by the observed class
+frequencies, and $\hat{\theta}_{jl}=N_{jl}/N_l$ estimates each Bernoulli
+parameter $P(x_j=1\mid Y=l)$ by the frequency of active feature $j$ among
+the examples of class $l$. The naive Bayes model therefore never requires
+estimating a probability for a full feature combination: each parameter is
+read off from the $2\times K$ table of the pair $(x_j,Y)$, one pair at a
+time, which is the estimation-side counterpart of the parameter-count
+argument of \cref{rem:nb-parameter-count}. This also shows that the maximum
+likelihood fit of the naive Bayes model is consistent with fitting the
+saturated model of the joint table of $(x_j,Y)$ for each $j$ separately.
+\end{remark}
+
+\section{Prediction}
+\label{sec:nb-prediction}
+
+With the parameters in hand, the classifier is complete: the model
+\cref{def:nb-model} assigns a probability to every pair
+(class, feature vector), and Bayes' theorem converts it into class
+posteriors.
+
+\subsection{Posterior Class Probabilities}
+
+Given a new feature vector $\mathbf{x}=(x_1,\ldots,x_J)$, the quantity of
+interest is the posterior class probability $P(Y=l\mid\mathbf{x})$. By
+Bayes' theorem (Bayes' theorem),
+\begin{equation}
+  P(Y=l\mid\mathbf{x})
+  =
+  \frac{p(Y=l,\mathbf{x})}{p(\mathbf{x})},
+  \label{eq:nb-bayes-posterior}
+\end{equation}
+\begin{studybox}
+\color{blue!70!black}
+\textbf{Supplementary derivation of the normalized posterior.}
+
+The denominator is the marginal likelihood of the feature vector, which
+by the law of total probability is a sum
+of the joint probabilities over all classes:
+\begin{equation}
+  p(\mathbf{x})
+  =
+  \sum_{m=1}^{K}p(Y=m,\mathbf{x})
+  =
+  \sum_{m=1}^{K}
+  \mu_m\prod_{j=1}^{J}
+  \theta_{jm}^{x_j}(1-\theta_{jm})^{1-x_j}.
+  \label{eq:nb-evidence}
+\end{equation}
+Substituting the joint model \cref{eq:nb-joint-scalar} into
+\cref{eq:nb-bayes-posterior} gives the full posterior class distribution
+\begin{equation}
+  \boxed{\;
+    P(Y=l\mid\mathbf{x},\boldsymbol{\mu},\boldsymbol{\theta})
+    =
+    \frac{
+      \mu_l\prod_{j=1}^{J}\theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j}
+    }{
+      \sum_{m=1}^{K}
+      \mu_m\prod_{j=1}^{J}\theta_{jm}^{x_j}(1-\theta_{jm})^{1-x_j}
+    }.
+  \;}
+  \label{eq:nb-posterior}
+\end{equation}
+The posterior sums to one over $l$ because the denominator
+\cref{eq:nb-evidence} is exactly the sum of the numerator values.
+\end{studybox}
+
+\subsection{Decision Rule}
+
+Classification consists of selecting the class with the largest posterior.
+Since the denominator of \cref{eq:nb-posterior} is positive and common to
+all classes, it does not affect the comparison, and the decision can be
+taken directly on the joint probabilities:
+\begin{equation}
+  \hat{y}
+  =
+  \operatorname*{arg\,max}_{l\in\{1,\ldots,K\}}
+  \;p(Y=l,\mathbf{x})
+  =
+  \operatorname*{arg\,max}_{l\in\{1,\ldots,K\}}
+  \left[
+    \mu_l\prod_{j=1}^{J}
+    \theta_{jl}^{x_j}(1-\theta_{jl})^{1-x_j}
+  \right].
+  \label{eq:nb-decision}
+\end{equation}
+
+In practice it is numerically more stable to work in the logarithmic
+domain: the product in \cref{eq:nb-decision} may underflow when many
+probabilities of small magnitude are multiplied, whereas its logarithm is a
+sum of well-scaled terms. Since the logarithm is strictly increasing,
+\begin{equation}
+  \hat{y}
+  =
+  \operatorname*{arg\,max}_{l\in\{1,\ldots,K\}}
+  \log p(Y=l,\mathbf{x})
+  =
+  \operatorname*{arg\,max}_{l\in\{1,\ldots,K\}}
+  \left[
+    \log\mu_l
+    +
+    \sum_{j=1}^{J}
+    \left(
+      x_j\log\theta_{jl}
+      +
+      (1-x_j)\log(1-\theta_{jl})
+    \right)
+  \right].
+  \label{eq:nb-decision-log}
+\end{equation}
+
+\subsection{Classifier with Fitted Parameters}
+
+Substituting the maximum likelihood estimates
+$\hat{\mu}_l=N_l/n$ of \cref{thm:nb-mu-mle} and
+$\hat{\theta}_{jl}=N_{jl}/N_l$ of \cref{thm:nb-theta-mle} into
+\cref{eq:nb-decision-log}, and using
+$1-\hat{\theta}_{jl}=N^{0}_{jl}/N_l$ (a consequence of
+\cref{eq:nb-count-split}), yields the ready-to-use score
+\begin{equation}
+  \boxed{\;
+    \hat{y}
+    =
+    \operatorname*{arg\,max}_{l\in\{1,\ldots,K\}}
+    \left[
+      \log\frac{N_l}{n}
+      +
+      \sum_{j=1}^{J}
+      \left(
+        x_j\log\frac{N_{jl}}{N_l}
+        +
+        (1-x_j)\log\frac{N^{0}_{jl}}{N_l}
+      \right)
+    \right].
+  \;}
+  \label{eq:nb-decision-mle}
+\end{equation}
+Equipped with the estimates \cref{eq:nb-mu-mle}, \cref{eq:nb-theta-mle},
+the posterior \cref{eq:nb-posterior} also becomes fully explicit. Write
+\begin{equation}
+  \hat{s}_l(\mathbf{x})
+  :=\log\frac{N_l}{n}
+  +\sum_{j=1}^{J}
+  \left(
+    x_j\log\frac{N_{jl}}{N_l}
+    +(1-x_j)\log\frac{N^{0}_{jl}}{N_l}
+  \right)
+  \label{eq:nb-log-score-mle}
+\end{equation}
+for the fitted log-score --- the bracketed quantity over which the
+argmax in \cref{eq:nb-decision-mle} ranges. The numerator of
+\cref{eq:nb-posterior} is then the exponential of the score of the
+observed feature vector under class $l$, and the denominator normalizes
+the $K$ scores:
+\begin{equation}
+  \hat{P}(Y=l\mid\mathbf{x})
+  =
+  \frac{\exp\bigl(\hat{s}_l(\mathbf{x})\bigr)}
+       {\displaystyle\sum_{m=1}^{K}\exp\bigl(\hat{s}_m(\mathbf{x})\bigr)}.
+  \label{eq:nb-posterior-mle}
+\end{equation}
+
+\begin{remark}[Degenerate classes and zero counts]\color{blue!70!black}
+\label[remark]{rem:nb-zero-counts}
+The scores in \cref{eq:nb-decision-mle} inherit a fragility from the
+maximum likelihood estimates. If $N_{jl}=0$ for some pair $(j,l)$, then
+$\hat{\theta}_{jl}=0$, and any new example with $x_j=1$ receives the score
+$-\infty$ for class $l$: that class is excluded outright, no matter how
+favorable the remaining $J-1$ features are, even though the evidence
+consists of a single observation. Conversely, the estimate
+$\hat{\theta}_{jl}=1$ obtained when $N^{0}_{jl}=0$ asserts that feature $j$
+is active in every example of class $l$. This overconfidence at the
+boundary is a general weakness of plug-in maximum likelihood for
+probabilities estimated from small counts; the standard remedy is to
+replace the raw frequencies by smoothed estimates that mix in a small
+pseudo-count, so that no parameter is estimated as exactly $0$ or $1$.
+\end{remark}
+
+\begin{studybox}
+\color{blue!70!black}
+\textbf{Supplementary study support: linear scores, smoothing, and variants.}
+
+For Bernoulli naive Bayes, the class score can be rearranged as
+\begin{equation}
+  \log p(Y=l,\mathbf{x})
+  =
+  b_l+\sum_{j=1}^{J}w_{jl}x_j,
+  \qquad
+  w_{jl}=\log\frac{\theta_{jl}}{1-\theta_{jl}},
+  \qquad
+  b_l=\log\mu_l+\sum_{j=1}^{J}\log(1-\theta_{jl}).
+  \label{eq:nb-linear-score}
+\end{equation}
+Therefore, the boundary between any two classes is a hyperplane in the
+binary feature space.
+
+A standard remedy for zero counts is Laplace (add-one) smoothing:
+\begin{equation}
+  \widetilde{\theta}_{jl}
+  =
+  \frac{N_{jl}+1}{N_l+2},
+  \label{eq:nb-laplace}
+\end{equation}
+which is also the posterior mean under a uniform Beta prior. This keeps
+the fitted Bernoulli probabilities strictly between zero and one.
+
+The naive Bayes family keeps the conditional-independence structure while
+changing the class-conditional feature model: Bernoulli naive Bayes uses
+binary presence/absence features, multinomial naive Bayes uses counts,
+categorical naive Bayes uses discrete multivalued features, and Gaussian
+naive Bayes uses continuous features. For text classification, multinomial
+naive Bayes is often preferable when word frequencies matter, while the
+Bernoulli version is natural when only presence or absence is recorded.
+\end{studybox}
+
+\section{Remarks on the Bernoulli Naive Bayes Classifier}
+\label{sec:nb-remarks}
+
+\begin{remark}[Why generative, and why naive]\color{blue!70!black}
+\label[remark]{rem:nb-generative}
+The classifier is called \emph{generative} because \cref{def:nb-model}
+specifies the full data-generating mechanism: it defines $p(\mathbf{y},\mathbf{x})$,
+from which the posterior $p(Y\mid\mathbf{x})$ follows through Bayes'
+theorem. This contrasts with \emph{discriminative} approaches, which model
+the posterior $p(Y\mid\mathbf{x})$ directly without describing how
+$\mathbf{x}$ is generated. Within the generative strategy, the word
+\emph{naive} flags the conditional independence assumption
+\cref{eq:nb-assumption}, and \emph{Bernoulli} refers to the feature model
+\cref{eq:nb-bernoulli}: the name \emph{Bernoulli naive Bayes classifier}
+records both modeling choices. Other naive Bayes variants keep the
+independence structure and change only the class-conditional family, for
+instance to categorical distributions for discrete multi-valued features or
+to Gaussians for real-valued features, exactly as described in PRML
+\cite[Sec.~8.2.2, p.~381]{bishop2006prml}.
+\end{remark}
+
+\begin{remark}[Graphical reading]\color{blue!70!black}
+\label[remark]{rem:nb-graphical}
+The graph of \cref{fig:nb-graph} makes the assumptions of the model
+visible, in line with the general Bayesian-network factorization principle: the joint distribution
+\cref{eq:nb-joint} factorizes exactly as the graph prescribes, one
+conditional distribution per node. Observing the class blocks all paths
+between feature nodes, because every such path is tail-to-tail at $y$; this
+is why the features are conditionally independent given the class, and why
+they are generally dependent once the class is marginalized
+(\cref{prop:nb-independence} and \cref{rem:nb-parameter-count}). PRML
+discusses this structure as the canonical example of a model whose
+independence properties are read off from the graph
+\cite[Sec.~8.2.2, Fig.~8.24, pp.~380--381]{bishop2006prml}, and uses the
+same conditional independence assumption to combine predictions from
+separate data sources
+\cite[Sec.~1.5.4, Eqs.~(1.84)--(1.85), p.~46]{bishop2006prml}.
+\end{remark}
+
+\begin{remark}[Strengths and limitations]\color{blue!70!black}
+\label[remark]{rem:nb-strengths}
+The naive Bayes classifier is inexpensive to fit: the sufficient statistics
+\cref{eq:nb-counts} are single passes over the data table, and the
+estimates \cref{eq:nb-mu-mle}, \cref{eq:nb-theta-mle} are closed-form
+frequencies. The parameter count is linear in $J$
+(\cref{rem:nb-parameter-count}), which makes the model attractive when the
+feature dimension is high or when features of different types must be
+combined, each family being modeled by its own class-conditional
+distribution. The price is the strength of the independence assumption: if
+the true class-conditional densities exhibit substantial feature
+dependencies, the model misrepresents $p(\mathbf{x}\mid Y)$. Even then the
+classifier can perform well in practice, because the argmax decision
+\cref{eq:nb-decision} depends on the class-conditional densities only
+through their ordering across classes, and decision boundaries can be
+insensitive to errors in the fine structure of those densities, as
+illustrated in PRML
+\cite[Sec.~8.2.2, p.~381]{bishop2006prml} and
+\cite[Sec.~1.5.4, Fig.~1.27, p.~44]{bishop2006prml}. The zero-count
+fragility of \cref{rem:nb-zero-counts} is the most common practical
+defect and is routinely addressed by smoothing the frequency estimates.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{bishop2006prml}
+Christopher M. Bishop.
+\newblock \emph{Pattern Recognition and Machine Learning}.
+\newblock Springer, 2006.
+\end{thebibliography}
+\end{document}
+

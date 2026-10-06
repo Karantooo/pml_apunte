@@ -1,0 +1,61 @@
+CLASS 13 INTEGRATION REPORT
+Generated: 2026-10-06
+Output: class_13_integrated_notes.tex
+
+OUTPUT VALIDATION
+- Physical lines: 556
+- Nonblank, noncomment lines: 485
+- Anti-compression threshold: 290 useful lines (60% of 482)
+- Guardrail status: PASS
+- Canonical numerical results: p(F=0|G=0) = 0.257 and
+  p(F=0|G=0,B=0) = 0.111.
+
+SOURCE COVERAGE
+1. class_13_antonio_benavides.tex
+   Source size: 633 physical / 482 useful lines.
+   Coverage: GP review, Bayesian update, fuel-gauge graph, priors,
+   marginalization, and explaining-away calculation are represented.
+   Reconciliation: this file reads p(G=1|B=0,F=1) as 0.1 and obtains
+   approximately 0.25 and 0.10. That numerical variant is not merged into
+   the canonical table because it conflicts with the coherent majority.
+
+2. class_13_carlos_alvarez.tex
+   Source size: 118 physical / 89 useful lines.
+   Coverage: GP review and the fuel-gauge calculation are represented.
+   Reconciliation: its alternate reading p(F=1)=0.1 yields approximately
+   0.966 and 0.910 and conflicts with the stated full-tank prior in the
+   other notes. The conceptual material is preserved; the inconsistent
+   numerical variant is documented here rather than silently adopted.
+
+3. class_13_guille.tex
+   Source size: 440 physical / 388 useful lines.
+   Coverage: used as the structural backbone; all substantive topics,
+   derivations, equations, and the complete car example are preserved.
+   External book-level references were rewritten as self-contained prose.
+   Its explicit corrections/completions are marked blue.
+
+4. class_13_martin_figueroa.tex
+   Source size: 198 physical / 172 useful lines.
+   Coverage: GP prior/review, Bayes rule, the canonical conditional table,
+   and the 0.257/0.111 explaining-away results are represented.
+
+5. class_13_valeria_quiroga.tex
+   Source size: 90 physical / 67 useful lines.
+   Coverage: GP covariance interpretation, posterior-fit diagnostic, Bayes
+   rule, and the 0.257/0.11 car results are represented.
+   Reconciliation: one numerator contains 0.8 where the table implies 0.9;
+   the intended approximate result and the consistent calculation are used.
+
+DECISIONS AND CORRECTIONS
+- The canonical model uses p(B=1)=p(F=1)=0.9 and the four probabilities
+  p(G=1|B,F) = 0.8, 0.2, 0.2, 0.1.
+- This choice is supported by Guille, Martin, and Valeria and reproduces the
+  corrected PRML-aligned values 0.257 and 0.111.
+- The posterior-over-training-values derivation, GP predictive derivation,
+  marginal-likelihood answer, and equivalent Bayes rearrangements are blue
+  because they are reconstructed/completed study support.
+- No substantive course topic was intentionally omitted.
+- A student aside mentioning GANs was excluded because the source itself
+  identifies it as not part of the course content.
+- No content was minified into compressed one-line LaTeX.
+
