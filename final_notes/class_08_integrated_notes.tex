@@ -3,94 +3,764 @@
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
 \usepackage{lmodern}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{xcolor}
-\usepackage{enumitem}
-\usepackage{hyperref}
-\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xcolor,enumitem,hyperref,microtype}
 \usepackage[most]{tcolorbox}
 \usepackage[margin=2.5cm]{geometry}
+\usepackage[nameinlink,noabbrev]{cleveref}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\N}{\mathcal{N}}
 \newcommand{\Cov}{\operatorname{Cov}}
 \newcommand{\blue}[1]{\textcolor{blue!70!black}{#1}}
 \newcommand{\green}[1]{\textcolor{green!45!black}{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
 \newtcolorbox{legendbox}{colback=gray!7,colframe=gray!55,title=Reading legend}
-\newtcolorbox{studybox}{colback=blue!4,colframe=blue!55!black,title=Study support,coltitle=black}
-\newtcolorbox{examplebox}{colback=green!4,colframe=green!45!black,title=Supplementary example,coltitle=black}
+\newtcolorbox{studybox}{colback=blue!4,colframe=blue!55!black,title=Study support,coltitle=black,breakable}
+\newtcolorbox{examplebox}{colback=green!4,colframe=green!45!black,title=Supplementary example,coltitle=black,breakable}
 \title{Probabilistic Machine Learning\\Class 08: Integrated Study Notes}
-\author{}
-\date{September 7, 2026}
+\author{}\date{7 September 2026}
 \begin{document}
 \maketitle
 \begin{legendbox}
-Black text is material derived from the original class notes. \blue{Blue text} is supplementary conceptual explanation added afterward for study, and \green{dark-green text} is a supplementary example added afterward for study. Blue and dark-green content was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
+Black text is material derived from the original class notes.
+\blue{Blue text} is supplementary conceptual explanation or a completed solution added afterward for study.
+\green{Dark-green text} is a supplementary example added afterward for study.
+Blue and dark-green content was not present in the original notes and must not be attributed to the lecturer or the original note-takers.
 \end{legendbox}
 \tableofcontents
+\clearpage
+\begin{center}
+  \textit{7 September 2026}
+\end{center}
 
-\section{Posterior predictive distribution in Bayesian linear regression}
-Consider the linear model $f(\mathbf{x})=\mathbf{w}^{\mathsf T}\mathbf{x}$. For a new input $\mathbf{x}_*$ and a scalar prediction $f_*$, marginalize the posterior of the weights:
-\begin{equation}
-p(f_*\mid\mathbf{x}_*,X,\mathbf{y})=\int p(f_*\mid\mathbf{x}_*,\mathbf{w})p(\mathbf{w}\mid X,\mathbf{y})\,d\mathbf{w}.
-\end{equation}
-With Gaussian measurement noise $\sigma_n^2$ and a Gaussian weight posterior,
-\begin{align}
-p(f_*\mid\mathbf{x}_*,\mathbf{w})&\propto\exp\left[-\frac{(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*)^2}{2\sigma_n^2}\right],\\
-p(\mathbf{w}\mid X,\mathbf{y})&\propto\exp\left[-\frac12(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf T}A^{-1}(\mathbf{w}-\bar{\mathbf{w}})\right].
-\end{align}
-The relevant quadratic expansions are
-\begin{align}
-(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*)^2&=f_*^2-2f_*\mathbf{w}^{\mathsf T}\mathbf{x}_*+\mathbf{w}^{\mathsf T}\mathbf{x}_*\mathbf{x}_*^{\mathsf T}\mathbf{w},\\
-(\mathbf{w}-\bar{\mathbf{w}})^{\mathsf T}A^{-1}(\mathbf{w}-\bar{\mathbf{w}})&=\mathbf{w}^{\mathsf T}A^{-1}\mathbf{w}-2\mathbf{w}^{\mathsf T}A^{-1}\bar{\mathbf{w}}+\bar{\mathbf{w}}^{\mathsf T}A^{-1}\bar{\mathbf{w}}.
-\end{align}
-Here $A^{-1}$ is symmetric, so the two cross terms are equal. Terms independent of $\mathbf{w}$ are absorbed into the normalization. Define
-\begin{equation}
-L^{-1}=A^{-1}+\sigma_n^{-2}\mathbf{x}_*\mathbf{x}_*^{\mathsf T},\qquad
-L^{-1}\mathbf{m}=\sigma_n^{-2}f_*\mathbf{x}_*+A^{-1}\bar{\mathbf{w}}.
-\end{equation}
-Then the $\mathbf{w}$-dependent exponent is completed as
-\begin{equation}
-\mathbf{w}^{\mathsf T}L^{-1}\mathbf{w}-2\mathbf{w}^{\mathsf T}L^{-1}\mathbf{m}
-=(\mathbf{w}-\mathbf{m})^{\mathsf T}L^{-1}(\mathbf{w}-\mathbf{m})-\mathbf{m}^{\mathsf T}L^{-1}\mathbf{m}.
-\end{equation}
-The remaining integral is Gaussian. Thus the predictive distribution is Gaussian:
-\begin{equation}
-\boxed{p(f_*\mid\mathbf{x}_*,X,\mathbf{y})=\N\left(f_*\mid\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}},\;\mathbf{x}_*^{\mathsf T}A\mathbf{x}_*+\sigma_n^2\right).}
-\end{equation}
-Its variance is the sum of parameter uncertainty and observation noise.
-\begin{studybox}\blue{If $f_*$ denotes a noiseless latent function value rather than a new noisy observation, omit the observation-noise term: its predictive variance is $\mathbf{x}_*^{\mathsf T}A\mathbf{x}_*$.}\end{studybox}
+% Source: notes/2026-09-07/IMG_0823-IMG_0827.HEIC. The class worked three
+% segments: (1) the direct evaluation of the posterior predictive integral by
+% completing the square, announced as an exercise in the previous class
+% (Exercise 1 of the previous class exercises); (2) the covariance of two random
+% variables and its computational form; (3) maximum likelihood estimation for
+% the Gaussian with a uniform prior. Board slips corrected: (i) the factor
+% 1/(2*sigma_m^2) was distributed over the A^{-1} terms of the posterior
+% kernel (IMG_0824) — the A^{-1} terms must not carry the sigma_m^{-2}
+% factor; (ii) the linear coefficient of the collected exponent was written
+% with a minus before A^{-1}\bar{w} (IMG_0824); the algebra gives a plus;
+% (iii) the variance sigma_m^2 was attached to the noiseless function value
+% f_* — treated here as the measurement variance of the new observation, per
+% PRML Sec. 3.3.2, Eqs. (3.57)-(3.59), p. 156; (iv) the covariance solution
+% (IMG_0825) dropped an expectation sign and double-counted the constant
+% term — rewritten by linearity of expectation; (v) the header "sample
+% covariance" (IMG_0825) misnames the population covariance, which is
+% expectation-based rather than data-based; (vi) the maximum likelihood
+% derivation of the variance (IMG_0827) was left incomplete after the
+% substitution sigma^2 = theta — completed per PRML Sec. 1.2.4,
+% Eqs. (1.53)-(1.59), pp. 26-28. The flat-prior framing is
+% D'Agostini Sec. 5.9, Eq. (61), p. 17.
 
-\section{Covariance}
-For random variables $X,Y$ with finite second moments,
-\begin{equation}
-\Cov(X,Y)=\E[(X-\E[X])(Y-\E[Y])].
-\end{equation}
-Expanding and using linearity of expectation gives
-\begin{align}
-\Cov(X,Y)&=\E[XY-X\E[Y]-Y\E[X]+\E[X]\E[Y]]\\
-&=\E[XY]-\E[X]\E[Y].
-\end{align}
-Hence $\Cov(X,Y)=\Cov(Y,X)$, and $\Cov(X,X)=\operatorname{Var}(X)$.
-\begin{examplebox}\green{For $X\in\{-1,1\}$ with equal probabilities, $\E[X]=0$ and $\operatorname{Var}(X)=\E[X^2]=1$. If $Y=2X$, then $\Cov(X,Y)=\E[2X^2]-0=2$.}\end{examplebox}
+This class works through three connected topics. First, it carries out the
+direct evaluation of the posterior predictive integral of
+the posterior predictive definition: the evaluation announced as Exercise~1 of
+the previous class exercises is performed by expanding the two Gaussian kernels
+and completing the square in the weights. Second, it introduces the
+covariance of two random variables together with its computational form,
+the identity quoted without proof in the earlier variance-from-moments discussion. Third,
+it derives maximum likelihood estimation for the Gaussian distribution,
+obtained from Bayes' theorem with a uniform prior, and connects it with the
+Bayesian posterior of the earlier Bayesian regression material.
 
-\section{Maximum likelihood estimation for a Gaussian}
-Let $x_1,\ldots,x_N$ be independent observations from $\N(\mu,\sigma^2)$. With a uniform prior on $\mu$, Bayes' rule gives $p(\mu\mid\mathbf{x})\propto p(\mathbf{x}\mid\mu)$, so maximizing the posterior is equivalent to maximizing the likelihood:
+\section{Direct Evaluation of the Predictive Integral}
+\label{sec:predictive-integral}
+
+Recall the linear model and its Gaussian weight posterior,
 \begin{equation}
-p(\mathbf{x}\mid\mu)=\frac{1}{(2\pi\sigma^2)^{N/2}}\exp\left[-\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i-\mu)^2\right].
+  p(\mathbf{w}\mid\mathbf{X},\mathbf{y})
+  =\mathcal{N}(\mathbf{w}\mid\bar{\mathbf{w}},\mathbf{A}),
+  \qquad
+  \mathbf{A}^{-1}=\boldsymbol{\Sigma}_p^{-1}
+                 +\sigma_n^{-2}\mathbf{X}^{\mathsf T}\mathbf{X},
+  \qquad
+  \bar{\mathbf{w}}=\sigma_n^{-2}\,\mathbf{A}\,\mathbf{X}^{\mathsf T}\mathbf{y}.
+  \label{eq:posterior-recall-pcm}
 \end{equation}
-The log-likelihood is
+The new quantity is treated as a \emph{measured} value
+$f_*$ at a new input $\mathbf{x}_*\in\mathbb{R}^{p}$, whose likelihood given
+the weights is Gaussian with a variance $\sigma_m^2$ describing the noise of
+that measurement,
 \begin{equation}
-\ell(\mu)=-\frac{N}{2}\log(2\pi)-\frac{N}{2}\log(\sigma^2)-\frac{1}{2\sigma^2}\sum_{i=1}^{N}(x_i-\mu)^2.
+  p(f_*\mid\mathbf{x}_*,\mathbf{w})
+  =\mathcal{N}\bigl(f_*\mid\mathbf{w}^{\mathsf T}\mathbf{x}_*,\,
+                    \sigma_m^2\bigr).
+  \label{eq:predictive-likelihood-fstar}
 \end{equation}
-For known $\sigma^2$,
+The role of $\sigma_m^2$ is discussed in
+\cref{rem:predictive-measurement-variance} below.
+
+% Source: notes/2026-09-07/IMG_0823.HEIC — the integral is exactly the one in
+% the posterior predictive definition with y_* replaced by the measured f_* and
+% sigma_n^2 by sigma_m^2.
+The predictive integral of the posterior predictive definition reads
 \begin{equation}
-\frac{\partial\ell}{\partial\mu}=\frac{1}{\sigma^2}\sum_{i=1}^{N}(x_i-\mu)=0
-\quad\Longrightarrow\quad
-\boxed{\hat\mu_{\mathrm{ML}}=\frac1N\sum_{i=1}^{N}x_i.}
+  p(f_*\mid\mathbf{x}_*,\mathbf{X},\mathbf{y})
+  =\int
+   \mathcal{N}\bigl(f_*\mid\mathbf{w}^{\mathsf T}\mathbf{x}_*,\,
+                    \sigma_m^2\bigr)\,
+   \mathcal{N}(\mathbf{w}\mid\bar{\mathbf{w}},\mathbf{A})\,
+   \mathrm{d}\mathbf{w}.
+  \label{eq:predictive-integral-fstar}
 \end{equation}
-The second derivative is $-N/\sigma^2<0$, confirming a maximum. Estimating the variance as well gives
+Since normalizing constants do not affect the shape of the result, only the
+exponent of the integrand matters. The exponent is the sum of the two
+Gaussian kernels
 \begin{equation}
-\boxed{\widehat{\sigma^2}_{\mathrm{ML}}=\frac1N\sum_{i=1}^{N}(x_i-\hat\mu_{\mathrm{ML}})^2.}
+  -\frac{1}{2\sigma_m^2}\bigl(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*\bigr)^2
+  -\frac12\bigl(\mathbf{w}-\bar{\mathbf{w}}\bigr)^{\mathsf T}
+           \mathbf{A}^{-1}
+           \bigl(\mathbf{w}-\bar{\mathbf{w}}\bigr).
+  \label{eq:predictive-total-exponent}
 \end{equation}
-\begin{studybox}\blue{The maximum-likelihood variance uses $N$ in the denominator and is biased low. The usual unbiased sample-variance estimator instead divides by $N-1$.}\end{studybox}
+
+\paragraph{Expanding both kernels.}
+Expanding the posterior kernel with
+the standard Gaussian quadratic-form expansion (with
+$\boldsymbol{\Lambda}=\mathbf{A}^{-1}$, $\mathbf{w}$ in place of
+$\mathbf{x}$, and $\bar{\mathbf{w}}$ in place of $\boldsymbol{\mu}$) gives
+\begin{equation}
+  -\frac12\Bigl[
+    \mathbf{w}^{\mathsf T}\mathbf{A}^{-1}\mathbf{w}
+    -\mathbf{w}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}
+    -\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}\mathbf{w}
+    +\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}
+  \Bigr].
+  \label{eq:posterior-kernel-expanded}
+\end{equation}
+The two cross terms are equal by the transpose identity
+\begin{equation}
+  \bigl(\mathbf{w}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}\bigr)^{\mathsf T}
+  =\bar{\mathbf{w}}^{\mathsf T}
+   \bigl(\mathbf{A}^{-1}\bigr)^{\mathsf T}
+   \bigl(\mathbf{w}^{\mathsf T}\bigr)^{\mathsf T}
+  =\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}\mathbf{w},
+  \label{eq:transpose-quadratic-identity}
+\end{equation}
+where the last step uses
+$(ABC)^{\mathsf T}=C^{\mathsf T}B^{\mathsf T}A^{\mathsf T}$
+(the three-factor transpose identity) and the symmetry of
+$\mathbf{A}^{-1}$, which follows from the symmetry of the covariance
+$\mathbf{A}$. The two cross terms therefore combine into
+$-2\,\mathbf{w}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}$, and the constant
+$\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}$ does not
+involve $\mathbf{w}$.
+
+% Source: notes/2026-09-07/IMG_0823.HEIC — the likelihood kernel was expanded
+% as f_*^2 - 2 f_* W^T x_* + (W^T x_*)^2.
+Expanding the likelihood kernel,
+\begin{equation}
+  \bigl(f_*-\mathbf{w}^{\mathsf T}\mathbf{x}_*\bigr)^2
+  =f_*^2-2f_*\,\mathbf{w}^{\mathsf T}\mathbf{x}_*
+          +\bigl(\mathbf{w}^{\mathsf T}\mathbf{x}_*\bigr)^2,
+  \qquad
+  \bigl(\mathbf{w}^{\mathsf T}\mathbf{x}_*\bigr)^2
+  =\bigl(\mathbf{w}^{\mathsf T}\mathbf{x}_*\bigr)
+   \bigl(\mathbf{w}^{\mathsf T}\mathbf{x}_*\bigr)^{\mathsf T}
+  =\mathbf{w}^{\mathsf T}\mathbf{x}_*\mathbf{x}_*^{\mathsf T}\mathbf{w}.
+  \label{eq:likelihood-kernel-expanded}
+\end{equation}
+The second identity turns the squared inner product into a genuine quadratic
+form in $\mathbf{w}$.
+
+\paragraph{Collecting the quadratic in $\mathbf{w}$.}
+Gathering terms that are quadratic, linear, and constant in $\mathbf{w}$, the
+total exponent \cref{eq:predictive-total-exponent} becomes
+\begin{equation}
+  -\frac12\,
+   \mathbf{w}^{\mathsf T}\mathbf{L}^{-1}\mathbf{w}
+  +\mathbf{w}^{\mathsf T}\mathbf{r}
+  -\frac{f_*^2}{2\sigma_m^2}
+  -\frac12\,\bar{\mathbf{w}}^{\mathsf T}
+           \mathbf{A}^{-1}\bar{\mathbf{w}},
+  \label{eq:predictive-collected-exponent}
+\end{equation}
+with
+\begin{equation}
+  \mathbf{L}^{-1}
+  =\mathbf{A}^{-1}
+   +\sigma_m^{-2}\,\mathbf{x}_*\mathbf{x}_*^{\mathsf T},
+  \qquad
+  \mathbf{r}
+  =\sigma_m^{-2}\,f_*\,\mathbf{x}_*
+   +\mathbf{A}^{-1}\bar{\mathbf{w}}.
+  \label{eq:predictive-precision-linear}
+\end{equation}
+The matrix $\mathbf{L}^{-1}$ is the precision of the completed-square
+Gaussian in $\mathbf{w}$: it is symmetric and positive definite, being the
+sum of the posterior precision $\mathbf{A}^{-1}$ and a positive multiple of
+$\mathbf{x}_*\mathbf{x}_*^{\mathsf T}$.
+
+% Source: notes/2026-09-07/IMG_0824.HEIC — the board defined
+% L^{-1} = (1/sigma_m^2) x_* x_*^T + A^{-1} and reduced the integral to the
+% completed square, leaving the final expansion as an exercise.
+\paragraph{Completing the square.}
+Since $\mathbf{L}^{-1}$ is symmetric, the $\mathbf{w}$-dependent part of
+\cref{eq:predictive-collected-exponent} can be written as a completed square,
+\begin{equation}
+  -\frac12\,\mathbf{w}^{\mathsf T}\mathbf{L}^{-1}\mathbf{w}
+  +\mathbf{w}^{\mathsf T}\mathbf{r}
+  =-\frac12\bigl(\mathbf{w}-\mathbf{m}\bigr)^{\mathsf T}
+             \mathbf{L}^{-1}
+             \bigl(\mathbf{w}-\mathbf{m}\bigr)
+   +\frac12\,\mathbf{m}^{\mathsf T}\mathbf{L}^{-1}\mathbf{m},
+  \label{eq:predictive-completed-square}
+\end{equation}
+where $\mathbf{m}=\mathbf{L}\,\mathbf{r}$ is the mean of the completed
+Gaussian; the second equality holds because
+$\mathbf{L}^{-1}\mathbf{m}=\mathbf{r}$ and
+$\tfrac12\mathbf{m}^{\mathsf T}\mathbf{L}^{-1}\mathbf{m}
+ =\tfrac12\,\mathbf{r}^{\mathsf T}\mathbf{L}\,\mathbf{r}$, using the symmetry
+of $\mathbf{L}^{-1}$ and hence of $\mathbf{L}$.
+
+\paragraph{Evaluating the Gaussian integral.}
+Substituting \cref{eq:predictive-completed-square} into
+\cref{eq:predictive-integral-fstar}, the integrand becomes
+$\exp\bigl(-\tfrac12(\mathbf{w}-\mathbf{m})^{\mathsf T}
+\mathbf{L}^{-1}(\mathbf{w}-\mathbf{m})\bigr)$ times factors independent of
+$\mathbf{w}$. By the normalization of the multivariate Gaussian density
+(the multivariate Gaussian normalization),
+\begin{equation}
+  \int_{\mathbb{R}^{p}}
+  \exp\Bigl(-\tfrac12\bigl(\mathbf{w}-\mathbf{m}\bigr)^{\mathsf T}
+  \mathbf{L}^{-1}\bigl(\mathbf{w}-\mathbf{m}\bigr)\Bigr)
+  \,\mathrm{d}\mathbf{w}
+  =(2\pi)^{p/2}\,|\mathbf{L}|^{1/2}.
+  \label{eq:predictive-gaussian-integral}
+\end{equation}
+All that remains of the integral is therefore an $f_*$-dependent exponential
+factor, and the predictive distribution takes the form
+\begin{equation}
+  p(f_*\mid\mathbf{x}_*,\mathbf{X},\mathbf{y})
+  \propto
+  \exp\Bigl(
+    -\frac{f_*^2}{2\sigma_m^2}
+    +\frac12\,\mathbf{r}^{\mathsf T}\mathbf{L}\,\mathbf{r}
+    -\frac12\,\bar{\mathbf{w}}^{\mathsf T}
+             \mathbf{A}^{-1}\bar{\mathbf{w}}
+  \Bigr),
+  \label{eq:predictive-reduced-exponent}
+\end{equation}
+where the constant of proportionality collects $|\mathbf{L}|^{1/2}$,
+$|\mathbf{A}|^{-1/2}$, and powers of $2\pi$. It remains to expand
+$\tfrac12\,\mathbf{r}^{\mathsf T}\mathbf{L}\,\mathbf{r}$ and match the
+coefficients of the resulting quadratic in $f_*$; this final expansion uses
+the rank-one structure of $\mathbf{L}^{-1}$ and is carried out in
+Exercise~1 of \cref{sec:exercises-pcm}, which completes the proof of the
+following result.
+
+% Source: notes/2026-09-07/IMG_0824.HEIC — the boxed result is the class
+% exercise "finish this derivation (solve it with posterior predictive
+% covariance)"; the final form is the Gaussian predictive kernel.
+\begin{theorem}[Predictive distribution by completing the square]
+\label{thm:predictive-integral-value}
+Under the linear-Gaussian regression model with posterior
+\cref{eq:posterior-recall-pcm} and measurement likelihood
+\cref{eq:predictive-likelihood-fstar}, the predictive distribution
+\cref{eq:predictive-integral-fstar} is Gaussian,
+\begin{equation}
+  p(f_*\mid\mathbf{x}_*,\mathbf{X},\mathbf{y})
+  =\mathcal{N}\bigl(f_*\mid\mu_*,\,s_*^2\bigr),
+  \qquad
+  \mu_*=\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}},
+  \qquad
+  s_*^2=\mathbf{x}_*^{\mathsf T}\mathbf{A}\,\mathbf{x}_*
+        +\sigma_m^2.
+  \label{eq:predictive-final}
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Role of the measurement variance]
+\label[remark]{rem:predictive-measurement-variance}
+The variance $\sigma_m^2$ is the noise level attached to the new measured
+quantity $f_*$ in \cref{eq:predictive-likelihood-fstar}. When the new
+quantity is
+an actual observation $y_*$ of the same noisy process that generated the
+training data, $\sigma_m^2=\sigma_n^2$ and
+\cref{thm:predictive-integral-value} is exactly the posterior predictive
+the standard posterior-predictive result. When the quantity of interest is the
+noiseless function value itself, the measurement noise is absent: setting
+$\sigma_m^2=0$ in \cref{eq:predictive-final} recovers the noiseless predictive distribution of the regression surface. In both readings the
+structure is the same: the predictive mean is the posterior-mean prediction
+$\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}}$, and the predictive variance adds
+the weight uncertainty $\mathbf{x}_*^{\mathsf T}\mathbf{A}\mathbf{x}_*$ to
+the irreducible noise $\sigma_m^2$, as summarized by the predictive-variance decomposition.
+\end{remark}
+
+\section{Covariance and Its Computational Form}
+\label{sec:covariance-computational}
+
+Variance, the variance-from-moments identity, measures how a single random
+variable spreads around its mean. The \emph{covariance} of two random
+variables measures the corresponding relationship between two of them: the
+extent to which deviations of one variable from its mean are accompanied by
+deviations of the other from its mean, that is, the tendency of the two
+variables to vary together.
+
+\begin{definition}[Covariance of two random variables]
+\label{def:scalar-covariance}
+Let $X$ and $Y$ be random variables with finite second moments. Their
+\emph{covariance} is
+\begin{equation}
+  \operatorname{Cov}(X,Y)
+  =\mathbb{E}\Bigl[\bigl(X-\mathbb{E}[X]\bigr)
+                   \bigl(Y-\mathbb{E}[Y]\bigr)\Bigr].
+  \label{eq:scalar-covariance}
+\end{equation}
+\end{definition}
+
+% Source: notes/2026-09-07/IMG_0825.HEIC — the class stated the identity as an
+% exercise and gave a rough solution ("this should be verified"); the proof
+% below is the clean linearity-of-expectation argument. The identity is
+% PRML Eq. (1.41), p. 21, quoted without proof in
+% the earlier variance-from-moments discussion; the covariance-matrix definition is
+% Matrix Cookbook Sec. 6.1.2, Eqs. (304)-(305), p. 34.
+\begin{proposition}[Computational form of the covariance]
+\label[proposition]{prop:covariance-computational-form}
+For random variables $X$ and $Y$ with finite second moments,
+\begin{equation}
+  \operatorname{Cov}(X,Y)
+  =\mathbb{E}[XY]-\mathbb{E}[X]\,\mathbb{E}[Y].
+  \label{eq:covariance-computational-form}
+\end{equation}
+This is the identity of
+PRML~\cite[Sec.~1.2.2, Eq.~(1.41), p.~21]{bishop2006prml}; the corresponding
+covariance-matrix definition is
+\cite[Sec.~6.1.2, Eqs.~(304)--(305), p.~34]{petersen2012matrix}.
+\end{proposition}
+
+\begin{proof}
+Expand the product inside the expectation of
+\cref{eq:scalar-covariance}:
+\begin{equation}
+  \bigl(X-\mathbb{E}[X]\bigr)\bigl(Y-\mathbb{E}[Y]\bigr)
+  =XY-\mathbb{E}[Y]\,X-\mathbb{E}[X]\,Y
+        +\mathbb{E}[X]\,\mathbb{E}[Y].
+  \label{eq:covariance-expansion}
+\end{equation}
+The expectations $\mathbb{E}[X]$ and $\mathbb{E}[Y]$ are constants, so they
+factor out of any expectation: $\mathbb{E}[c\,Z]=c\,\mathbb{E}[Z]$ for a
+constant $c$, and the expectation of a constant is the constant itself,
+$\mathbb{E}[1]=1$. By the linearity of expectation,
+\begin{align}
+  \operatorname{Cov}(X,Y)
+  &=\mathbb{E}[XY]
+    -\mathbb{E}[Y]\,\mathbb{E}\bigl[\mathbb{E}[X]\bigr]_{\!X}
+    -\mathbb{E}[X]\,\mathbb{E}\bigl[\mathbb{E}[Y]\bigr]_{\!Y}
+    +\mathbb{E}[X]\,\mathbb{E}[Y]
+    \nonumber\\
+  &=\mathbb{E}[XY]-\mathbb{E}[Y]\,\mathbb{E}[X]
+    -\mathbb{E}[X]\,\mathbb{E}[Y]
+    +\mathbb{E}[X]\,\mathbb{E}[Y]
+  \nonumber\\
+  &=\mathbb{E}[XY]-\mathbb{E}[X]\,\mathbb{E}[Y],
+  \label{eq:covariance-proof-linearity}
+\end{align}
+which is \cref{eq:covariance-computational-form}.
+\end{proof}
+
+\begin{remark}
+\label[remark]{rem:covariance-proves-earlier-identity}
+The proof of \cref{prop:covariance-computational-form} establishes the
+identity quoted in the earlier variance-from-moments discussion and extends the variance
+identity the variance-from-moments identity: taking $Y=X$ in
+\cref{eq:covariance-computational-form} gives
+$\operatorname{Cov}(X,X)=\mathbb{E}[X^2]-\mathbb{E}[X]^2$, exactly the
+variance.
+\end{remark}
+
+\begin{corollary}[Symmetry and the variance as a special case]
+\label[corollary]{cor:covariance-symmetry}
+For random variables $X$ and $Y$ with finite second moments,
+\begin{enumerate}
+  \item $\operatorname{Cov}(X,Y)=\operatorname{Cov}(Y,X)$;
+  \item $\operatorname{Cov}(X,X)=\operatorname{Var}(X)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The first claim follows from the commutativity of the product of random
+variables: $(X-\mathbb{E}[X])(Y-\mathbb{E}[Y])
+=(Y-\mathbb{E}[Y])(X-\mathbb{E}[X])$ pointwise, so the expectations
+\cref{eq:scalar-covariance} agree; equivalently,
+\cref{eq:covariance-computational-form} is symmetric in $X$ and $Y$. The
+second claim is $\operatorname{Cov}(X,X)
+=\mathbb{E}[(X-\mathbb{E}[X])^2]$, which is
+$\operatorname{Var}(X)$ by the variance-from-moments identity.
+\end{proof}
+
+\begin{remark}[From two variables to random vectors]
+\label[remark]{rem:covariance-matrix-components}
+For a random vector $\mathbf{X}$ with components $X_1,\ldots,X_D$ and mean
+$\boldsymbol{\mu}$, the covariance matrix collects the pairwise covariances: its entries
+are $\Sigma_{ij}=\operatorname{Cov}(X_i,X_j)$. Definition
+\cref{def:scalar-covariance} is the $i,j$ entry of the matrix form
+$\operatorname{Cov}(\mathbf{X})
+ =\mathbb{E}\bigl[(\mathbf{X}-\boldsymbol{\mu})
+   (\mathbf{X}-\boldsymbol{\mu})^{\mathsf T}\bigr]$
+\cite[Sec.~6.1.2, Eq.~(305), p.~34]{petersen2012matrix}. The symmetry of the
+matrix reflects \cref{cor:covariance-symmetry}, and
+$\operatorname{Cov}(X_i,X_i)=\operatorname{Var}(X_i)$ populates the diagonal.
+\end{remark}
+
+\section{Maximum Likelihood Estimation for the Gaussian}
+\label{sec:mle-gaussian}
+
+% Source: notes/2026-09-07/IMG_0826.HEIC — the class framed maximum
+% likelihood estimation through Bayes' theorem with a uniform prior.
+Return to the Gaussian model with unknown mean: $N$ i.i.d.\ measurements
+$x_1,\ldots,x_N$ with known variance $\sigma^2$ and unknown $\mu$, with likelihood
+\begin{equation}
+  p(\mathbf{x}\mid\mu)
+  =\frac{1}{(2\pi\sigma^2)^{N/2}}
+   \exp\Bigl[-\frac{1}{2\sigma^2}
+   \sum_{i=1}^{N}(x_i-\mu)^2\Bigr],
+  \qquad
+  \mathbf{x}=(x_1,\ldots,x_N).
+  \label{eq:mle-gaussian-likelihood}
+\end{equation}
+Bayes' theorem gives the posterior
+\begin{equation}
+  p(\mu\mid\mathbf{x})
+  =\frac{p(\mathbf{x}\mid\mu)\,p(\mu)}{p(\mathbf{x})}
+  \propto p(\mathbf{x}\mid\mu)\,p(\mu),
+  \label{eq:mle-bayes-proportional}
+\end{equation}
+where the evidence $p(\mathbf{x})$ does not depend on $\mu$.
+
+\begin{remark}[Maximum likelihood from a uniform prior]
+\label[remark]{rem:flat-prior-mle}
+Suppose the prior knowledge about $\mu$ is so weak that a uniform
+distribution is a practical choice for the prior, $p(\mu)=\text{const}$.
+Then \cref{eq:mle-bayes-proportional} reduces to
+$p(\mu\mid\mathbf{x})\propto p(\mathbf{x}\mid\mu)$: the posterior is
+proportional to the likelihood $L(\mu;\mathbf{x}):=p(\mathbf{x}\mid\mu)$
+viewed as a function of $\mu$. The value of $\mu$ that maximizes the
+posterior is therefore the value that maximizes the likelihood, a result
+known as the \emph{maximum likelihood principle}. In the Bayesian
+framework it requires no new rule: it is the special case of maximizing the
+posterior under a uniform prior, and the inference is insensitive to
+multiplicative factors in the likelihood. See
+D'Agostini~\cite[Sec.~5.9, Eq.~(61), p.~17]{dagostini2003bayesian}.
+\end{remark}
+
+% Source: notes/2026-09-07/IMG_0826.HEIC — the board wrote the likelihood
+% with normalizer (2*pi)^{N/2} sigma^N and the log-likelihood
+% -N/2 ln(2*pi) - N ln(sigma) - (1/(2 sigma^2)) sum (x_i - mu)^2.
+Writing the likelihood explicitly,
+\begin{equation}
+  p(\mathbf{x}\mid\mu)
+  =\frac{1}{(2\pi)^{N/2}\,\sigma^{N}}
+   \exp\Bigl(-\frac{1}{2\sigma^2}
+   \sum_{i=1}^{N}(x_i-\mu)^2\Bigr),
+  \label{eq:mle-likelihood-normalized}
+\end{equation}
+and taking the logarithm,
+\begin{equation}
+  \log \mathcal{L}(\mu)
+  =\log p(\mathbf{x}\mid\mu)
+  =-\frac{N}{2}\log 2\pi
+   -N\log\sigma
+   -\frac{1}{2\sigma^2}
+    \sum_{i=1}^{N}(x_i-\mu)^2.
+  \label{eq:mle-log-likelihood}
+\end{equation}
+Only the last term depends on $\mu$; the first two are constants of the
+optimization. The maximum likelihood estimate $\hat\mu_{\mathrm{ML}}$ is
+found by differentiating \cref{eq:mle-log-likelihood} with respect to
+$\mu$ and setting the derivative to zero, which locates the extremal points
+of the log-likelihood.
+
+\begin{theorem}[Maximum likelihood estimate of the mean]
+\label{thm:mle-gaussian-mean}
+The maximum of the log-likelihood \cref{eq:mle-log-likelihood} with respect
+to $\mu$ is attained at the sample mean,
+\begin{equation}
+  \hat\mu_{\mathrm{ML}}
+  =\frac{1}{N}\sum_{i=1}^{N}x_i=\bar{x},
+  \label{eq:mle-mean-estimate}
+\end{equation}
+the average of the measurements. This is
+PRML~\cite[Sec.~1.2.4, Eq.~(1.55), p.~27]{bishop2006prml}.
+\end{theorem}
+
+\begin{proof}
+Expanding each square as
+$(x_i-\mu)^2=x_i^2-2x_i\mu+\mu^2$ and differentiating the sum
+term by term,
+\begin{equation}
+  \frac{\mathrm{d}}{\mathrm{d}\mu}
+  \sum_{i=1}^{N}(x_i-\mu)^2
+  =\frac{\mathrm{d}}{\mathrm{d}\mu}
+   \Bigl(\sum_{i=1}^{N}x_i^2
+   -2\mu\sum_{i=1}^{N}x_i
+   +N\mu^2\Bigr)
+  =-2\sum_{i=1}^{N}x_i+2N\mu,
+  \label{eq:mle-mean-stationarity}
+\end{equation}
+because $\sum_i x_i^2$ does not involve $\mu$ and
+$\frac{\mathrm{d}}{\mathrm{d}\mu}N\mu^2=2N\mu$. Setting the derivative of
+\cref{eq:mle-log-likelihood} to zero, the factor
+$-\tfrac{1}{2\sigma^2}$ cancels and
+\begin{equation}
+  -2\sum_{i=1}^{N}x_i+2N\mu=0
+  \qquad\Longleftrightarrow\qquad
+  \mu=\frac{1}{N}\sum_{i=1}^{N}x_i .
+  \label{eq:mle-mean-solve}
+\end{equation}
+Exercise~2 of \cref{sec:exercises-pcm} verifies that this extremal point is
+indeed the maximum.
+\end{proof}
+
+% Source: notes/2026-09-07/IMG_0827.HEIC — the board started the variance
+% derivation with the substitution sigma^2 = theta and stopped after the
+% first two terms of the substituted log-likelihood; the derivation is
+% completed here per PRML Sec. 1.2.4, Eqs. (1.55)-(1.56), p. 27.
+\begin{proposition}[Maximum likelihood estimate of the variance]
+\label[proposition]{prop:mle-gaussian-variance}
+The maximum of the log-likelihood \cref{eq:mle-log-likelihood} with respect
+to the variance is
+\begin{equation}
+  \widehat{\sigma^2}_{\mathrm{ML}}
+  =\frac{1}{N}\sum_{i=1}^{N}\bigl(x_i-\hat\mu_{\mathrm{ML}}\bigr)^2,
+  \label{eq:mle-variance-estimate}
+\end{equation}
+the sample variance measured about the maximum likelihood mean. This is
+PRML~\cite[Sec.~1.2.4, Eq.~(1.56), p.~27]{bishop2006prml}.
+\end{proposition}
+
+\begin{proof}
+Denote the variance by $\theta=\sigma^2$. Substituting
+$\hat\mu_{\mathrm{ML}}$ from \cref{thm:mle-gaussian-mean} for $\mu$ --- the
+joint maximization of \cref{eq:mle-log-likelihood} decouples, so the mean
+can be optimized first and then inserted
+\cite[Sec.~1.2.4, p.~27]{bishop2006prml} --- and writing
+$S=\sum_{i=1}^{N}(x_i-\hat\mu_{\mathrm{ML}})^2$, the log-likelihood becomes
+a function of $\theta$ alone,
+\begin{equation}
+  \log \mathcal{L}(\theta)
+  =-\frac{N}{2}\log 2\pi
+   -\frac{N}{2}\log\theta
+   -\frac{S}{2\theta}.
+  \label{eq:mle-variance-log-likelihood}
+\end{equation}
+Differentiating with respect to $\theta$ and setting the result to zero,
+\begin{equation}
+  \frac{\mathrm{d}}{\mathrm{d}\theta}\log \mathcal{L}(\theta)
+  =-\frac{N}{2\theta}+\frac{S}{2\theta^2}
+  =0
+  \qquad\Longleftrightarrow\qquad
+  N\theta=S
+  \qquad\Longleftrightarrow\qquad
+  \theta=\frac{S}{N}.
+  \label{eq:mle-variance-stationarity}
+\end{equation}
+Exercise~2 of \cref{sec:exercises-pcm} verifies that this extremal point is
+the maximum.
+\end{proof}
+
+% Source: notes/2026-09-07 — the bias discussion was not on the board; it is
+% the standard continuation of the derivation, PRML Sec. 1.2.4,
+% Eqs. (1.57)-(1.59), pp. 27-28.
+\begin{studybox}\color{blue!70!black}\textbf{Supplementary explanation: bias of the maximum likelihood variance.}\par
+
+\label[remark]{rem:mle-variance-bias}
+The maximum likelihood estimates are functions of the data, so they are
+random variables when the data are random. Under the true Gaussian
+$\mathcal{N}(x\mid\mu,\sigma^2)$ one finds
+$\mathbb{E}[\hat\mu_{\mathrm{ML}}]=\mu$ but
+\begin{equation}
+  \mathbb{E}\bigl[\widehat{\sigma^2}_{\mathrm{ML}}\bigr]
+  =\frac{N-1}{N}\,\sigma^2 ,
+  \label{eq:mle-variance-bias}
+\end{equation}
+so on average the maximum likelihood estimate obtains the correct mean but
+systematically \emph{underestimates} the variance by the factor
+$(N-1)/N$ --- an instance of the bias of maximum likelihood. The unbiased
+estimate divides by $N-1$ instead of $N$,
+\begin{equation}
+  \widetilde{\sigma^2}
+  =\frac{1}{N-1}\sum_{i=1}^{N}\bigl(x_i-\hat\mu_{\mathrm{ML}}\bigr)^2 .
+  \label{eq:mle-variance-unbiased}
+\end{equation}
+See PRML~\cite[Sec.~1.2.4, Eqs.~(1.57)--(1.59),
+pp.~27--28]{bishop2006prml}.
+\end{studybox}
+
+\begin{studybox}\color{blue!70!black}\textbf{Supplementary explanation: flat-prior limit of the Bayesian posterior.}\par
+
+\label[remark]{rem:flat-prior-limit}
+The connection with the Bayesian posterior for a Gaussian mean is exact. Let the prior variance grow,
+$\sigma_0^2\to\infty$ (a uniform prior on $\mathbb{R}$). Then
+$1/\sigma_N^2=N/\sigma^2$, so $\sigma_N^2\to\sigma^2/N$, and
+\begin{equation}
+  \mu_N
+  \longrightarrow
+  \frac{\sigma^2}{N}\cdot\frac{\sum_{i=1}^{N}x_i}{\sigma^2}
+  =\frac{1}{N}\sum_{i=1}^{N}x_i
+  =\hat\mu_{\mathrm{ML}},
+  \qquad
+  \sigma_N^2\longrightarrow\frac{\sigma^2}{N}.
+  \label{eq:flat-prior-limit}
+\end{equation}
+Under a flat prior the posterior is centered exactly at the maximum
+likelihood estimate, with variance $\sigma^2/N$: the Bayesian answer
+collapses onto the maximum likelihood one, with the posterior spread
+matching the sampling variability of the estimate. Weak prior knowledge
+therefore widens the posterior, while data dominance reproduces the
+classical estimate --- the two regimes are two ends of the same formula.
+\end{studybox}
+
+\section{Exercises from the Class}
+\label{sec:exercises-pcm}
+
+\begin{enumerate}
+  \item \textbf{Finishing the predictive derivation.} Starting from the
+  reduced exponent \cref{eq:predictive-reduced-exponent}, expand
+  $\tfrac12\,\mathbf{r}^{\mathsf T}\mathbf{L}\,\mathbf{r}$ using the rank-one
+  structure of $\mathbf{L}^{-1}$ in \cref{eq:predictive-precision-linear},
+  match the coefficients of the resulting quadratic in $f_*$, and conclude
+  \cref{eq:predictive-final}.
+  \begin{proof}[\blue{Supplementary solution}]\color{blue!70!black}
+  The precision $\mathbf{L}^{-1}
+  =\mathbf{A}^{-1}+\sigma_m^{-2}\mathbf{x}_*\mathbf{x}_*^{\mathsf T}$
+  differs from $\mathbf{A}^{-1}$ by a rank-one update, so its inverse is
+  given by the Sherman--Morrison formula
+  \cite[Sec.~3.2.4, Eq.~(160), p.~18]{petersen2012matrix}, here applied with measurement variance $\sigma_m^2$:
+  \begin{equation}
+    \mathbf{L}
+    =\mathbf{A}
+     -\frac{\mathbf{A}\,\mathbf{x}_*\mathbf{x}_*^{\mathsf T}\mathbf{A}}
+            {\sigma_m^2+u},
+    \qquad
+    u:=\mathbf{x}_*^{\mathsf T}\mathbf{A}\,\mathbf{x}_* .
+    \label{eq:exf-sherman-morrison}
+  \end{equation}
+  Three consequences of \cref{eq:exf-sherman-morrison}, are needed:
+  \begin{align}
+    \mathbf{x}_*^{\mathsf T}\mathbf{L}\,\mathbf{x}_*
+    &=\frac{\sigma_m^2\,u}{\sigma_m^2+u},
+    \label{eq:exf-lxx}\\
+    \mathbf{x}_*^{\mathsf T}\mathbf{L}\,\mathbf{A}^{-1}\bar{\mathbf{w}}
+    &=\frac{\sigma_m^2}{\sigma_m^2+u}\,
+      \mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}},
+    \label{eq:exf-lxb}\\
+    \bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}
+      \mathbf{L}\,\mathbf{A}^{-1}\bar{\mathbf{w}}
+    &=\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}
+      -\frac{\bigl(\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}}\bigr)^2}
+             {\sigma_m^2+u}.
+    \label{eq:exf-lbwb}
+  \end{align}
+  For the first, multiply \cref{eq:exf-sherman-morrison} from left and right
+  by $\mathbf{x}_*^{\mathsf T}$ and $\mathbf{x}_*$:
+  $\mathbf{x}_*^{\mathsf T}\mathbf{L}\mathbf{x}_*
+   =u-u^2/(\sigma_m^2+u)=\sigma_m^2 u/(\sigma_m^2+u)$. For the second,
+  $\mathbf{L}\mathbf{A}^{-1}
+   =\mathbf{I}-\mathbf{A}\mathbf{x}_*\mathbf{x}_*^{\mathsf T}
+              /(\sigma_m^2+u)$, so
+  $\mathbf{x}_*^{\mathsf T}\mathbf{L}\mathbf{A}^{-1}\bar{\mathbf{w}}
+   =\bigl(1-u/(\sigma_m^2+u)\bigr)\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}}$.
+  For the third, $\mathbf{A}^{-1}\mathbf{L}\mathbf{A}^{-1}
+   =\mathbf{A}^{-1}-\mathbf{x}_*\mathbf{x}_*^{\mathsf T}
+                           /(\sigma_m^2+u)$.
+  Now expand $\tfrac12\mathbf{r}^{\mathsf T}\mathbf{L}\mathbf{r}$ with
+  $\mathbf{r}=\sigma_m^{-2}f_*\mathbf{x}_*+\mathbf{A}^{-1}\bar{\mathbf{w}}$:
+  \begin{equation}
+    \frac12\,\mathbf{r}^{\mathsf T}\mathbf{L}\,\mathbf{r}
+    =\frac12\Bigl[
+      \sigma_m^{-4}f_*^2\,\mathbf{x}_*^{\mathsf T}\mathbf{L}\mathbf{x}_*
+      +2\sigma_m^{-2}f_*\,
+        \mathbf{x}_*^{\mathsf T}\mathbf{L}\mathbf{A}^{-1}\bar{\mathbf{w}}
+      +\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}
+        \mathbf{L}\,\mathbf{A}^{-1}\bar{\mathbf{w}}
+    \Bigr].
+    \label{eq:exf-rlr}
+  \end{equation}
+  Inserting \cref{eq:exf-lxx}--\cref{eq:exf-lbwb} into
+  \cref{eq:exf-rlr} and combining with the explicit
+  $-f_*^2/(2\sigma_m^2)$ term of \cref{eq:predictive-reduced-exponent},
+  the exponent collects into coefficients of $f_*^2$, $f_*$, and a
+  constant:
+  \begin{align}
+    f_*^2\left(-\frac{1}{2\sigma_m^2}
+      +\frac{\mathbf{x}_*^{\mathsf T}\mathbf{L}\mathbf{x}_*}
+            {2\sigma_m^4}\right)
+    &=-\frac{1}{2(\sigma_m^2+u)},
+    \label{eq:exf-quadratic}\\
+    f_*\,\frac{\mathbf{x}_*^{\mathsf T}\mathbf{L}\mathbf{A}^{-1}
+      \bar{\mathbf{w}}}{\sigma_m^2}
+    &=\frac{f_*\,\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}}}
+            {\sigma_m^2+u},
+    \label{eq:exf-linear}\\
+    -\frac12\bar{\mathbf{w}}^{\mathsf T}\mathbf{A}^{-1}\bar{\mathbf{w}}
+    +\frac12\bar{\mathbf{w}}^{\mathsf T}
+      \mathbf{A}^{-1}\mathbf{L}\mathbf{A}^{-1}\bar{\mathbf{w}}
+    &=-\frac{(\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}})^2}
+            {2(\sigma_m^2+u)}.
+    \label{eq:exf-constant}
+  \end{align}
+  Writing $s_*^2=\sigma_m^2+u$ and
+  $\mu_*=\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}}$, the three
+  contributions combine into
+  \begin{equation}
+    -\frac{f_*^2-2\,\mu_*\,f_*+\mu_*^2}{2\,s_*^2}
+    =-\frac{(f_*-\mu_*)^2}{2\,s_*^2},
+    \label{eq:exf-gaussian-kernel}
+  \end{equation}
+  so the $f_*$-dependence of the predictive density is exactly the Gaussian
+  kernel with mean $\mu_*=\mathbf{x}_*^{\mathsf T}\bar{\mathbf{w}}$ and
+  variance $s_*^2=\sigma_m^2+\mathbf{x}_*^{\mathsf T}
+  \mathbf{A}\mathbf{x}_*$. All remaining factors are independent of $f_*$;
+  since the predictive density integrates to one, they equal the missing
+  normalizer $(2\pi s_*^2)^{-1/2}$. This establishes
+  \cref{eq:predictive-final}.
+  \end{proof}
+
+  \item \textbf{Verifying the extrema.} Show that the stationary points
+  found in \cref{thm:mle-gaussian-mean} and
+  \cref{prop:mle-gaussian-variance} are maxima, not minima.
+  \begin{proof}[\blue{Supplementary solution}]\color{blue!70!black}
+  For the mean, differentiating \cref{eq:mle-mean-stationarity} once more,
+  \begin{equation}
+    \frac{\mathrm{d}^2}{\mathrm{d}\mu^2}\log\mathcal{L}(\mu)
+    =-\frac{N}{\sigma^2}<0
+    \qquad\text{for every }\mu,
+    \label{eq:exv-mean-concavity}
+  \end{equation}
+  so the log-likelihood is strictly concave in $\mu$ and the stationary
+  point $\hat\mu_{\mathrm{ML}}$ is the unique global maximum.
+  For the variance, differentiating
+  \cref{eq:mle-variance-log-likelihood} twice and evaluating at the
+  stationary point $\theta=S/N$ from \cref{eq:mle-variance-stationarity},
+  \begin{equation}
+    \frac{\mathrm{d}^2}{\mathrm{d}\theta^2}\log\mathcal{L}(\theta)
+    =\frac{N}{2\theta^2}-\frac{S}{\theta^3}
+    \;\Bigg|_{\theta=S/N}
+    =\frac{N^3}{2S^2}-\frac{N^3}{S^2}
+    =-\frac{N^3}{2S^2}<0 ,
+    \label{eq:exv-variance-concavity}
+  \end{equation}
+  so the extremal point is a local maximum. Moreover
+  $\log\mathcal{L}(\theta)\to-\infty$ both as $\theta\to0^{+}$ (the term
+  $-S/(2\theta)$ dominates) and as $\theta\to\infty$ (the term
+  $-\tfrac{N}{2}\log\theta$ dominates), for $S>0$, so the local maximum is
+  the global one. Both stationary points located above are therefore
+  maxima of the likelihood.
+  \end{proof}
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{bishop2006prml} Christopher M. Bishop. \emph{Pattern Recognition and Machine Learning}. Springer, 2006.
+\bibitem{petersen2012matrix} Kaare Brandt Petersen and Michael Syskind Pedersen. \emph{The Matrix Cookbook}. Technical University of Denmark, 2012.
+\bibitem{dagostini2003bayesian} Giulio D'Agostini. \emph{Bayesian Reasoning in Data Analysis: A Critical Introduction}. World Scientific, 2003.
+\end{thebibliography}
 \end{document}
+

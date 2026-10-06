@@ -1,7 +1,49 @@
-Class 08 integration issues
+Class 08 integration and coverage report
+Generated: 2026-10-06
 
-- The folder contains class_07_guille.tex, although its title/date/topic match the Class 08 material. It was reviewed and treated as a Class 08 source because it is located in class_08.
-- Several notes use f_* for a noisy new observation while others phrase it as the expected/noiseless function value. The integrated notes distinguish these readings: add sigma_n^2 for a noisy observation and omit it for a latent function value.
-- One handwritten/transcribed source gave a minus sign in the completed-square linear coefficient. The consistent expansion yields +A^{-1}\bar{w}; the integrated notes use the plus sign.
-- ``Sample covariance'' was used for an expectation-based population covariance. The integrated notes use covariance and preserve the expectation definition.
-- A source's last variance-MLE line identified sigma_ML rather than sigma_ML^2. The integrated notes record the standard result for sigma_ML^2.
+Outcome
+- The integrated document was regenerated as a readable, non-minified standalone article.
+- class_08_guille.tex is the structural backbone because it contains the fullest derivations, proofs, remarks, and exercises.
+- The other four sources were used to verify the three class topics, notation, intermediate algebra, and recorded corrections.
+- No source-derived mathematical topic was intentionally excluded.
+
+Coverage table
+- class_08_antonio_benavides.tex — 542 physical lines.
+  Contributions: predictive integral setup; detailed expansion of both quadratic forms; completion of the square; covariance proof; Bayes-to-MLE argument; Gaussian mean derivation.
+  Destination: predictive-integral, covariance, and Gaussian-MLE sections.
+  Disposition: preserved; exact repetitions merged.
+
+- class_08_antonio_skorin.tex — 191 physical lines.
+  Contributions: explicit Gaussian-integral value; predictive mean/variance; mean and variance MLE derivations; correction of the sign in the linear term; correction from sigma_ML to sigma_ML^2.
+  Destination: predictive-integral theorem, measurement-variance discussion, and Gaussian-MLE sections.
+  Disposition: preserved; duplicate exposition merged.
+
+- class_08_guille.tex — 737 physical lines.
+  Contributions: full collected exponent; square completion; Gaussian integral; predictive theorem; measurement-noise interpretation; formal covariance proof and consequences; mean and variance MLE proofs; variance bias; flat-prior limit; two exercises with complete solutions.
+  Destination: all principal sections and exercises.
+  Disposition: preserved as the structural backbone. Cross-document references are retained as contextual references and may remain unresolved in standalone compilation.
+
+- class_08_martin_figueroa.tex — 416 physical lines.
+  Contributions: covariance expansion; predictive exponent collection; symmetry argument; likelihood normalization and log-likelihood.
+  Destination: covariance, predictive-integral, and Gaussian-MLE sections.
+  Disposition: preserved; exact repetitions merged.
+
+- class_08_valeria_quiroga.tex — 352 physical lines.
+  Contributions: scalar-prediction assumption; rationale for omitting normalization factors; handwritten sign ambiguity; covariance exercise; observation that logarithms preserve extrema.
+  Destination: predictive-integral, covariance, and Gaussian-MLE sections.
+  Disposition: preserved where mathematically correct; ambiguous or incorrect transcription recorded below.
+
+Corrections and ambiguities
+- A handwritten/transcribed source has a minus sign before A^{-1}\bar{w}; expansion requires a plus sign.
+- Some sources call the expectation-based quantity “sample covariance”; the integrated document uses “covariance.”
+- Sources alternate between f_* as a noisy observation and as a noiseless latent value. The integrated document distinguishes both cases.
+- One source states sigma_ML where the result is sigma_ML^2; the integrated document uses the variance.
+- Valeria’s filename is in class_08 but its title says Class 07. Its date and mathematical content agree with Class 08, so it was retained.
+- The bias, flat-prior discussion, and completed exercise solutions are post-class study support in the detailed source. They are retained and marked blue.
+
+Anti-compression audit
+- Largest source: 737 physical lines.
+- Integrated output: approximately 801 physical lines before final validation.
+- The output exceeds the 60 percent guardrail and preserves the detailed derivation/proof structure.
+- LaTeX was not intentionally minified; equations and environment delimiters remain on separate readable lines.
+
