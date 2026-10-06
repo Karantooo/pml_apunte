@@ -1,0 +1,398 @@
+%=====================================================================
+%  PML -- class of 28-09: Naive Bayes (Bernoulli), MLE and prediction
+%  Transcription of the handwritten notes with short complements.
+%  Compile: pdflatex (x2) or latexmk -pdf
+%=====================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\IfFileExists{lmodern.sty}
+  {\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{microtype}}
+  {\usepackage[OT1]{fontenc}}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xspace}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\newcommand{\indep}{\mathrel{\perp\!\!\!\perp}}
+\newcommand{\nindep}{\mathrel{\not\perp\!\!\!\perp}}
+\newcommand{\given}{\,|\,}
+\newcommand{\bx}{\underline{x}}
+\newcommand{\by}{\underline{y}}
+\newcommand{\bmu}{\underline{\mu}}
+\newcommand{\bsig}{\underline{\sigma}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\definecolor{obscol}{RGB}{31,119,180}
+\definecolor{blockcol}{RGB}{200,40,40}
+\definecolor{opencol}{RGB}{20,130,60}
+\newcommand{\Yes}{\textcolor{opencol}{\textbf{yes}}\xspace}
+\newcommand{\No}{\textcolor{blockcol}{\textbf{no}}\xspace}
+
+\newtcolorbox{fix}[1][]{colback=red!4,colframe=red!55!black,boxrule=0.6pt,
+  left=2mm,right=2mm,top=1mm,bottom=1mm,#1}
+\newtcolorbox{note}[1][]{colback=blue!4,colframe=blue!45!black,boxrule=0.6pt,
+  left=2mm,right=2mm,top=1mm,bottom=1mm,#1}
+
+\tikzset{
+  vertex/.style={circle,draw,minimum size=7mm,inner sep=0pt,font=\small},
+  obs/.style={vertex,fill=obscol!25,draw=obscol,very thick},
+  edge/.style={-{Stealth[length=2mm]},thick},
+}
+
+\setlist{nosep,leftmargin=*}
+\title{\vspace{-1.2cm}\bfseries Naive Bayes: model, likelihood and prediction\\[1mm]
+\large PML --- class of 28--09}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.0cm}
+
+\noindent\small
+Transcription of the class notes with the reasoning written out; the boxes in
+\textcolor{blue!45!black}{blue} are short complements. All indices start at $1$:
+$j=1,\dots,d$ for features, $\ell=1,\dots,k$ for classes, $i=1,\dots,N$ for
+examples.
+\normalsize
+
+%---------------------------------------------------------------------
+\section*{1. The example}
+
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & $x_1$ & $x_2$ & $x_3$ & $\cdots$ & $x_d$ & $y$ \\
+ & \emph{apple} & \emph{crazy} & \emph{bargain} & $\cdots$ & \emph{buy}
+ & \emph{label} \\
+\midrule
+$x^{(1)}$ & 0 & 1 & 1 & $\cdots$ & 1 & 1 \\
+$x^{(2)}$ & 0 & 1 & 0 & $\cdots$ & 1 & 0 \\
+$\vdots$  &   &   &   &          &   & $\vdots$ \\
+$x^{(N)}$ & 1 & 1 & 0 & $\cdots$ & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+E.g.\ \textbf{classification of spam emails}: each feature $x_j$ says whether a
+given word occurs in the email, and $y$ is the label.
+
+\medskip
+\noindent
+\textbf{Naive Bayes} works on the multiclass setting:
+\[
+  x_j \in \{0,1\}, \qquad \text{label } y \in \{1,\dots,k\}.
+\]
+Each example carries exactly \emph{one} of the $k$ labels. (That is not the same
+as \emph{multi-label} classification, where several labels can be active at
+once; that problem is usually handled with $k$ independent binary classifiers.)
+
+%---------------------------------------------------------------------
+\section*{2. Label representation (one-hot) and the prior}
+
+We use the following label representation:
+\[
+  \by = (y_1,y_2,\dots,y_k), \qquad y_\ell \in \{0,1\},
+\]
+\[
+  \boxed{\;y = \ell \iff y_\ell = 1 \;\wedge\; \bigl(\forall j,\; j\neq\ell
+  \Rightarrow y_j = 0\bigr)\;}
+\]
+i.e.\ a \textbf{one-hot} vector: exactly one entry equal to $1$, the one
+indexing the true class, and $\sum_{\ell}y_\ell=1$.
+
+\medskip
+\noindent
+Then, with $\mu_\ell := P(y=\ell)$ and $\sum_{\ell=1}^{k}\mu_\ell = 1$,
+\[
+  P(\by) \;=\; P(\by \given \bmu) \;=\; \prod_{\ell=1}^{k} \mu_\ell^{\,y_\ell}.
+\]
+The one-hot trick is what makes this work: all factors with $y_\ell=0$ become
+$1$, so the product collapses to $\mu_\ell$ for the single active class.
+
+\medskip
+\noindent
+For the inputs, $\bx = (x_1,\dots,x_d)$ with $\mathcal{X}=\{0,1\}^d$. This is
+\textbf{not} one-hot: $x_j=1$ if a certain feature (word) appears, $0$ otherwise,
+and several can be $1$ at the same time.
+
+%---------------------------------------------------------------------
+\section*{3. What is $\sigma$? The class-conditional model}
+
+$\sigma_{j\ell}$ is the probability that feature $j$ is present in an example of
+class $\ell$:
+\[
+  \sigma_{j\ell} \;:=\; P(x_j = 1 \given y = \ell)
+  \qquad\Longrightarrow\qquad
+  P(x_j \given y = \ell) \;=\; \sigma_{j\ell}^{\,x_j}\,
+  (1-\sigma_{j\ell})^{\,1-x_j},
+\]
+that is, one \textbf{Bernoulli} per (feature, class) pair: $d\cdot k$ parameters
+$\sigma_{j\ell}$, plus the $k$ parameters $\mu_\ell$. Note the difference
+between the two expressions: $\sigma_{j\ell}$ is a single \emph{number}, while
+$\sigma_{j\ell}^{x_j}(1-\sigma_{j\ell})^{1-x_j}$ is the Bernoulli pmf
+\emph{as a function of $x_j\in\{0,1\}$} --- the object the likelihood needs.
+
+\medskip
+\noindent
+Written with the one-hot vector, so that a single expression is valid for all
+classes at once,
+\begin{equation}
+  P(x_j \given \by) \;=\; \prod_{\ell=1}^{k}
+  \bigl[\sigma_{j\ell}^{\,x_j}(1-\sigma_{j\ell})^{\,1-x_j}\bigr]^{y_\ell},
+  \label{eq:bern}
+\end{equation}
+where the exponent $y_\ell$ selects the Bernoulli of the true class and turns
+every other factor into $1$.
+
+\medskip
+\noindent
+The \textbf{naive} assumption is that the features are conditionally independent
+given the label:
+\[
+  P(x_1,\dots,x_d\given \by) \;=\; \prod_{j=1}^{d} P(x_j\given\by).
+\]
+Hence
+\begin{equation}
+  P(\by, x_1,\dots,x_d) \;=\; P(\by)\,P(x_1,\dots,x_d\given \by)
+  \;=\;\prod_{\ell=1}^{k}\mu_\ell^{\,y_\ell}\;
+  \prod_{j=1}^{d}\prod_{\ell=1}^{k}
+  \bigl[\sigma_{j\ell}^{\,x_j}(1-\sigma_{j\ell})^{\,1-x_j}\bigr]^{y_\ell}.
+  \label{eq:joint}
+\end{equation}
+
+\begin{note}
+Graphically this is the DAG of the previous class with $y$ as the single common
+cause of all the $x_j$: every trail $x_j \leftarrow y \to x_{j'}$ is a fork, so
+conditioning on $y$ blocks it. That is exactly $x_j \indep x_{j'}\given y$.
+The assumption is false in practice (``cheap'' and ``bargain'' are correlated)
+but it reduces the number of parameters from $2^d$ per class to $d$ per class.
+\end{note}
+
+%---------------------------------------------------------------------
+\section*{4. Dataset and likelihood}
+
+The parameters here are $\sigma_{j\ell}$ and $\mu_\ell$; to turn
+\eqref{eq:joint} into a \emph{likelihood function} we need a dataset:
+\[
+  \mathcal{D} \;=\; \bigl\{\,\bx^{(i)},\,y^{(i)}\,\bigr\}_{i=1}^{N},
+  \qquad
+  \bx^{(i)} = (x_{i1},\dots,x_{id}),\qquad x_{ij}=x_j^{(i)} ,
+\]
+\[
+  y_{i\ell} \;=\; \mathbb{I}\bigl(y^{(i)}=\ell\bigr),
+  \qquad \sum_{\ell=1}^{k} y_{i\ell}=1 .
+\]
+
+\begin{note}
+$\mathbb{I}$ is the \emph{indicator function}: $\mathbb{I}(A)=1$ if the
+statement $A$ is true and $0$ otherwise. So $y_{i\ell}$ is simply the one-hot
+encoding of the label of example $i$, and sums of $y_{i\ell}$ are \emph{counts},
+which is how the $N_\ell$ below appear.
+\end{note}
+
+Assuming the $N$ examples are i.i.d.,
+\[
+  P(\mathcal{D}\given \bmu,\bsig)
+  \;=\;\prod_{i=1}^{N} P\bigl(\bx^{(i)},\by^{(i)}\given\bmu,\bsig\bigr)
+  \;=\;\prod_{i=1}^{N}\Bigl(\prod_{\ell=1}^{k}\mu_\ell^{\,y_{i\ell}}\Bigr)
+  \prod_{j=1}^{d}\prod_{\ell=1}^{k}
+  \bigl[\sigma_{j\ell}^{\,x_{ij}}(1-\sigma_{j\ell})^{\,1-x_{ij}}\bigr]^{y_{i\ell}} .
+\]
+
+Then we take the \textbf{log} (easier to maximise, computationally better: sums
+instead of products, no underflow):
+\begin{align}
+  \log P(\mathcal{D}\given\bmu,\bsig)
+  &= \sum_{i=1}^{N}\Bigl\{\sum_{\ell=1}^{k} y_{i\ell}\log\mu_\ell
+     + \sum_{j=1}^{d}\sum_{\ell=1}^{k} y_{i\ell}
+       \bigl[x_{ij}\log\sigma_{j\ell}+(1-x_{ij})\log(1-\sigma_{j\ell})\bigr]
+     \Bigr\} \notag\\[1mm]
+  &= \sum_{\ell=1}^{k}\underbrace{\Bigl(\sum_{i=1}^{N}y_{i\ell}\Bigr)}_{N_\ell}
+     \log\mu_\ell
+   + \sum_{j=1}^{d}\sum_{\ell=1}^{k}\Bigl\{
+     \underbrace{\Bigl(\sum_{i=1}^{N}y_{i\ell}x_{ij}\Bigr)}_{N_{j\ell}}
+     \log\sigma_{j\ell} \notag\\[1mm]
+  &\hphantom{{}={}}\qquad\qquad
+   + \underbrace{\Bigl(\sum_{i=1}^{N}y_{i\ell}(1-x_{ij})\Bigr)}_{N^{0}_{j\ell}}
+     \log(1-\sigma_{j\ell})\Bigr\} \notag\\[1mm]
+  &= \sum_{\ell=1}^{k} N_\ell\log\mu_\ell
+   + \sum_{j=1}^{d}\sum_{\ell=1}^{k}
+     \bigl\{N_{j\ell}\log\sigma_{j\ell}+N^{0}_{j\ell}\log(1-\sigma_{j\ell})\bigr\}.
+  \label{eq:loglik}
+\end{align}
+
+\noindent
+The renamed quantities are plain counts:
+\[
+  \begin{aligned}
+  N_\ell &= \#\{\text{examples of class }\ell\}, \\
+  N_{j\ell} &= \#\{\text{examples of class }\ell\text{ with } x_j=1\},
+  \qquad N^{0}_{j\ell} = N_\ell - N_{j\ell}.
+  \end{aligned}
+\]
+
+\begin{note}
+This is the payoff of the whole derivation: the log-likelihood depends on the
+data \emph{only} through these counts. Training a naive Bayes classifier is
+literally counting.
+\end{note}
+
+%---------------------------------------------------------------------
+\section*{5. Maximum likelihood: we need the derivatives}
+
+We maximise \eqref{eq:loglik}. Two blocks of parameters, and the $\mu_\ell$ are
+constrained by $\sum_\ell \mu_\ell = 1$, so for them we need
+\textbf{Lagrange multipliers}.
+
+\subsection*{5.1 The class priors $\mu_\ell$}
+
+\[
+  L(\bmu) \;=\; \sum_{\ell=1}^{k} N_\ell\log\mu_\ell
+  \;+\; \lambda\Bigl(1-\sum_{\ell=1}^{k}\mu_\ell\Bigr),
+  \qquad
+  \frac{\partial L}{\partial \mu_\ell} = \frac{N_\ell}{\mu_\ell}-\lambda .
+\]
+Setting the derivative to zero:
+\[
+  \frac{N_\ell}{\mu_\ell}-\lambda = 0
+  \;\Longrightarrow\; \mu_\ell = \frac{N_\ell}{\lambda},
+  \qquad\text{and}\qquad
+  \sum_{\ell=1}^{k}\frac{N_\ell}{\lambda}=1
+  \;\Longrightarrow\; \lambda = \sum_{\ell=1}^{k}N_\ell = N .
+\]
+So
+\[
+  \boxed{\;\mu_\ell \;=\; \frac{N_\ell}{\lambda} \;=\; \frac{N_\ell}{N}\;}
+\]
+the empirical frequency of each class.
+
+\subsection*{5.2 The feature probabilities $\sigma_{j\ell}$}
+
+These are \emph{unconstrained} (each $\sigma_{j\ell}\in[0,1]$ on its own), so no
+multiplier is needed and the derivative is immediate:
+\[
+  \frac{\partial}{\partial\sigma_{j\ell}}\log P(\mathcal{D}\given\bmu,\bsig)
+  = \frac{N_{j\ell}}{\sigma_{j\ell}}-\frac{N^{0}_{j\ell}}{1-\sigma_{j\ell}} = 0
+  \;\Longrightarrow\;
+  N_{j\ell}(1-\sigma_{j\ell}) = N^{0}_{j\ell}\,\sigma_{j\ell},
+\]
+and since $N_{j\ell}+N^{0}_{j\ell}=N_\ell$,
+\[
+  \boxed{\;\sigma_{j\ell} \;=\; \frac{N_{j\ell}}{N_{j\ell}+N^{0}_{j\ell}}
+  \;=\; \frac{N_{j\ell}}{N_\ell}\;}
+\]
+the fraction of examples of class $\ell$ in which feature $j$ appears. (Both
+derivatives are taken on the \emph{log}-likelihood rather than on
+$P(\mathcal{D}\given\bmu,\bsig)$; they have the same maximiser because $\log$ is
+strictly increasing.)
+
+%---------------------------------------------------------------------
+\section*{6. Prediction}
+
+Now say we have $\bx=(x_1,\dots,x_d)$ and we want to predict $y$:
+\[
+  \hat{y} \;=\; \argmax_{j}\; P(y=j \given x_1,\dots,x_d)
+  \;=\; \argmax_{j}\; P(y=j,\;x_1,\dots,x_d),
+\]
+the second equality because $P(\bx)$ does not depend on $j$. From
+\eqref{eq:joint},
+\[
+  \log P(\by,\bx) \;=\; \sum_{\ell=1}^{k} y_\ell\log\mu_\ell
+  + \sum_{j=1}^{d}\sum_{\ell=1}^{k}
+  \bigl[\,y_\ell x_j\log\sigma_{j\ell}
+  + y_\ell(1-x_j)\log(1-\sigma_{j\ell})\,\bigr],
+\]
+and fixing a class ($y_\ell=1$, the rest $0$) the sums over $\ell$ disappear:
+\begin{align}
+  \log P(y=\ell,\bx)
+  &= \log\mu_\ell + \sum_{j=1}^{d}
+     \bigl[\,x_j\log\sigma_{j\ell}+(1-x_j)\log(1-\sigma_{j\ell})\,\bigr]
+     \notag\\[1mm]
+  &= \log\!\Bigl(\frac{N_\ell}{N}\Bigr)
+   + \sum_{j=1}^{d}\Bigl[\,x_j\log\!\Bigl(\frac{N_{j\ell}}{N_\ell}\Bigr)
+   + (1-x_j)\log\!\Bigl(\frac{N^{0}_{j\ell}}{N_\ell}\Bigr)\Bigr],
+   \label{eq:score}
+\end{align}
+where the second line substitutes the ML estimates of \S5. The predicted class
+is the $\ell$ maximising this expression. Note how the two cases are symmetric:
+when $x_j=1$ only the first term inside the bracket survives, when $x_j=0$ only
+the second.
+
+\begin{note}
+\textbf{Why this is a linear classifier.} Grouping the terms,
+$\log P(y=\ell,\bx)=b_\ell+\sum_j w_{j\ell}x_j$ with
+$w_{j\ell}=\log\frac{\sigma_{j\ell}}{1-\sigma_{j\ell}}$ and
+$b_\ell=\log\mu_\ell+\sum_j\log(1-\sigma_{j\ell})$, so the decision boundary
+between two classes is a hyperplane in $\bx$.
+\end{note}
+
+\begin{note}
+\textbf{Practical caveat.} If a word never appears in class $\ell$ then
+$N_{j\ell}=0$, $\sigma_{j\ell}=0$ and $\log\sigma_{j\ell}=-\infty$: a single
+word vetoes the class. The usual fix is Laplace (add-one) smoothing,
+$\sigma_{j\ell}=(N_{j\ell}+1)/(N_\ell+2)$, which is the posterior mean under a
+uniform Beta prior.
+\end{note}
+
+\subsection*{6.1 Which naive Bayes is this?}
+
+Equation \eqref{eq:score}, together with the estimates $\mu_\ell=N_\ell/N$ and
+$\sigma_{j\ell}=N_{j\ell}/N_\ell$, \emph{is} the naive Bayes classifier for this
+setting --- but it is not the only naive Bayes classifier. What we built is
+\textbf{Bernoulli naive Bayes}: it is tied to the choice
+$x_j\in\{0,1\}$ with $P(x_j\given y=\ell)$ a Bernoulli, i.e.\ the features
+record the \emph{presence or absence} of each word.
+
+\medskip
+\noindent
+The family has one member per choice of class-conditional $P(x_j\given y)$,
+and only that factor changes:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Variant & Features $x_j$ & $P(x_j\given y=\ell)$ \\
+\midrule
+Bernoulli (this one) & binary, presence/absence & $\sigma_{j\ell}^{x_j}(1-\sigma_{j\ell})^{1-x_j}$ \\
+Multinomial & word \emph{counts} & multinomial over the vocabulary \\
+Categorical & discrete, $>2$ values & one categorical per feature \\
+Gaussian & continuous & $\mathcal{N}(\mu_{j\ell},\sigma^2_{j\ell})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\noindent
+In all of them the skeleton of the derivation is the one followed above: naive
+assumption $\Rightarrow$ factorised joint $\Rightarrow$ log-likelihood that
+depends on the data only through a few sufficient statistics (counts here, means
+and variances in the Gaussian case) $\Rightarrow$ closed-form ML estimates
+$\Rightarrow$ $\argmax$ of the log of the joint. For text classification,
+multinomial naive Bayes is usually the better default when word frequencies
+matter; Bernoulli tends to do well on short documents where only
+presence/absence is informative.
+
+%---------------------------------------------------------------------
+\section*{7. Three things to keep straight}
+
+\begin{enumerate}
+\item The one-hot encoding is not decoration: it is what turns
+      $P(\by)=\prod_\ell\mu_\ell^{y_\ell}$ and the exponents $y_{i\ell}$ into a
+      single formula valid for all classes, and what makes the log-likelihood
+      split into counts.
+\item $\sigma_{j\ell}=P(x_j=1\given y=\ell)$ is a \emph{number} per
+      (feature, class); $\sigma_{j\ell}^{x_j}(1-\sigma_{j\ell})^{1-x_j}$ is the
+      \emph{pmf} evaluated at $x_j$. They are not interchangeable.
+\item Lagrange multipliers are needed only for $\bmu$ (because
+      $\sum_\ell\mu_\ell=1$). The $\sigma_{j\ell}$ are free parameters and come
+      out of a plain derivative. Both estimates are just normalised counts:
+      $\mu_\ell=N_\ell/N$ and $\sigma_{j\ell}=N_{j\ell}/N_\ell$.
+\end{enumerate}
+
+\end{document}
