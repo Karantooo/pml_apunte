@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{Probabilistic Machine Learning Notes}
+\author{Class 14}
+\date{05/10/2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Monte Carlo Integration and Sampling (Page 1)}
+
+If $x$ is a Random Variable (RV) $\Rightarrow f(x)$ is also an RV and can be computed from $x$.
+
+If we want to generate a random sample from a uniform distribution over $[a, b]$ where $a, b \in \mathbb{R}$:
+\[
+x_i = a + \varepsilon (b - a), \quad \varepsilon \sim \mathcal{U}[0, 1]
+\]
+
+If we define the Monte Carlo estimator for the integral:
+\[
+\langle F^N \rangle = (b - a) \frac{1}{N} \sum_{i=0}^{N-1} f(x_i)
+\]
+
+Let's compute the expected value of this estimator:
+\begin{align*}
+\mathbb{E}[\langle F^N \rangle] &= \mathbb{E}\left[ (b - a) \frac{1}{N} \sum_{i=0}^{N-1} f(x_i) \right] \\
+&= \frac{(b - a)}{N} \sum_{i=0}^{N-1} \mathbb{E}[f(x_i)] \\
+&= \frac{(b - a)}{N} \sum_{i=0}^{N-1} \int_{a}^{b} f(x) p(x) \, dx \quad \text{(we assume $p(x)$ follows the same distribution as $f(x$))} \\
+&= \frac{(b - a)}{N} \sum_{i=0}^{N-1} \int_{a}^{b} f(x) p(x) \, dx = \frac{(b - a)}{N} \sum_{i=0}^{N-1} \int_{a}^{b} f(x) \frac{1}{b-a} \, dx \to
+\end{align*}
+
+\newpage
+
+\section{Expected Value Evaluation and Change of Variables (Page 2)}
+
+Continuing from the previous derivation:
+\[
+= \frac{(b - a)}{N} \sum_{i=0}^{N-1} \int_{a}^{b} f(x) \frac{1}{b-a} \, dx = \frac{1}{N} \sum_{i=1}^{N} \int_{a}^{b} f(x) \, dx = \int_{a}^{b} f(x) \, dx = F
+\]
+
+If we define $F = \int_{a}^{b} f(x) \, dx$, and our empirical estimator as:
+\[
+F^N = (b - a) \frac{1}{N-1} \sum_{i=0}^{N-1} f(x_i)
+\]
+
+If we can't calculate the true integral, we can sample it. That's why when we sample a random prior we can be sure we are close enough to the true integral.
+
+\subsection*{¿How do we sample?}
+From a general probability density:
+\begin{itemize}
+    \item Take a distribution where we can sample directly.
+    \item See if those datapoints are close enough to the true distribution. If not, discard them.
+\end{itemize}
+
+Let $z$ be a Random Variable, uniformly distributed:
+\[
+y = f(z) \quad \text{($y$ is another RV and has a different distribution than $z$)}
+\]
+
+Probability density transformation rule:
+\[
+p(y) \, dy = p(z) \, dz
+\]
+\[
+p(f(z)) \, dy = p(f(z)) \, d(f(z)) = \dots
+\]
+\[
+\Rightarrow p(y) = p(z) \frac{dz}{dy}
+\]
+
+\noindent\textit{Trick:} Choose values of $z$ so that values from $y$ have a certain distribution.
+
+\[
+\int_{-\infty}^{y} p(y') \, dy' = \int_{0}^{\infty} p(z') \, dz' = \int_{0}^{z} dz'
+\]
+\noindent(range because we assume $z \in [0, 1]$)
+
+\newpage
+
+\section{Transformation Method Examples (Page 3)}
+
+Let $h(y) = z \implies y = h^{-1}(z)$ (Sampling in Bishop Ch. 10).
+
+\subsection*{Example: Exponential Distribution}
+Note: Exponential distribution is a special case of gamma distribution.
+\[
+p(y) = \lambda e^{-\lambda y}, \quad 0 \le y \le +\infty
+\]
+
+We compute the cumulative distribution function $h(y)$:
+\begin{align*}
+h(y) = z &= \int_{-\infty}^{y} p(y') \, dy' = \int_{0}^{y} p(y') \, dy' = \int_{0}^{y} \lambda e^{-\lambda y'} \, dy' \\
+&= \left. -e^{-\lambda y'} \right|_{0}^{y} = 1 - e^{-\lambda y}
+\end{align*}
+
+We solve for $y = h^{-1}(z)$:
+\begin{align*}
+z &= 1 - e^{-\lambda y} \\
+z - 1 &= -e^{-\lambda y} \\
+e^{-\lambda y} &= 1 - z \\
+-\lambda y &= \ln(1 - z) \\
+y &= -\frac{1}{\lambda} \ln(1 - z)
+\end{align*}
+
+We use this transformation to sample $y$.
+
+\subsection*{Example: Cauchy (or Lorentzian) Distribution}
+\[
+p(y) = \frac{1}{\pi} \cdot \frac{1}{1 + y^2}, \quad y = \tan\left[\pi \left(z - \frac{1}{2}\right)\right]
+\]
+
+\newpage
+
+\section{Rejection Sampling (Pages 5 \& 6)}
+
+\subsection*{The Rejection Sampling Method}
+$p(z)$ (could be the posterior distribution after calculating the denominator). We can't solve the integral (denominator) between $\int_{-\infty}^{z} p(z') \, dz'$. We cannot sample $z$.
+
+\[
+p(z) = \frac{1}{z_p} \tilde{p}(z), \quad z_p \text{ unknown}
+\]
+\[
+p(z \mid \cdot) = \frac{p(\cdot \mid z) p(z)}{\int p(\cdot \mid x) p(x) \, dx} = \frac{p(\cdot \mid z) p(z)}{z_p} = \frac{\tilde{p}(z)}{z_p}
+\]
+
+Let's introduce $q(z)$ as the proposal distribution, and $k$ as a constant such that:
+\[
+k q(z) \ge \tilde{p}(z) \quad (\forall z \in \mathbb{R})
+\]
+Here, $kq(z)$ is the comparison function.
+
+\textbf{Sampling Algorithm:}
+\begin{enumerate}
+    \item First generate a number: $z_0 \sim q(z)$.
+    \item Generate a random number from the uniform distribution: $u_0 \sim \mathcal{U}\left(0, kq(z_0)\right)$ (or $u_0 \sim \frac{1}{kq(z_0) - 0}$).
+    \item If $u_0 > \tilde{p}(z_0)$: \textbf{REJECTED}, else \textbf{ACCEPTED}.
+\end{enumerate}
+
+What is the probability we accept a certain data point given $z$?
+\[
+p(\text{accept} \mid z) = \int_{0}^{\tilde{p}(z)} \frac{1}{kq(z)} \, dz = \frac{\tilde{p}(z)}{kq(z)}
+\]
+
+Joint probability of acceptance and $z$:
+\begin{align*}
+p(\text{accept}, z) &= q(z) p(\text{accept} \mid z) \\
+&= q(z) \frac{\tilde{p}(z)}{kq(z)} = \frac{\tilde{p}(z)}{k}
+\end{align*}
+
+Integrating over $z$:
+\[
+\int_{-\infty}^{z} p(\text{accept}, z) \, dz = \int_{-\infty}^{z} \frac{\tilde{p}(z)}{k} \, dz \implies p(\text{accept}) = \int_{-\infty}^{z} \frac{\tilde{p}(z)}{k} \, dz
+\]
+
+Also, we know that:
+\[
+k p(\text{accept}) = \int_{-\infty}^{\infty} \tilde{p}(z) \, dz = z_p \quad \text{(by definition). With$Zp$ the denominator of the true probability distribution)}
+\]
+Thus:
+\[
+k = \frac{z_p}{p(\text{accept})} \implies p(\text{accept}) = \frac{z_p}{k}
+\]
+
+\section{Importance Sampling (Page 6)}
+Allows to calculate the $\mathbb{E}[X]$ of a probability distribution of which we can't calculate directly.
+
+
+\end{document}
