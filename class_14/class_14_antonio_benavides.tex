@@ -1,0 +1,548 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=1in}
+
+\title{Monte Carlo Integration and Random Variable Sampling}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%=========================================================
+\section{Monte Carlo Integration}
+%=========================================================
+
+Let $X_1,\ldots,X_N$ be independent and identically distributed
+random variables with probability density function $p(x)$ on
+the interval $[a,b]$.
+
+The expectation of a function $f(X)$ is given by
+
+\[
+\mathbb{E}_p[f(X)]
+=
+\int_a^b f(x)p(x)\,dx.
+\]
+
+If $X$ follows a uniform distribution on $[a,b]$, then
+
+\[
+p(x)=\frac{1}{b-a},
+\qquad x\in[a,b].
+\]
+
+Therefore,
+
+\[
+\mathbb{E}_p[f(X)]
+=
+\int_a^b f(x)\frac{1}{b-a}\,dx.
+\]
+
+Rearranging the expression, we obtain
+
+\[
+\mathbb{E}_p[f(X)]
+=
+\frac{1}{b-a}\int_a^b f(x)\,dx.
+\]
+
+Hence, the integral can be expressed as
+
+\[
+\boxed{
+F=\int_a^b f(x)\,dx
+=(b-a)\mathbb{E}_p[f(X)]
+}
+\]
+
+Using the Monte Carlo approximation of the expectation,
+
+\[
+\mathbb{E}_p[f(X)]
+\approx
+\frac{1}{N}\sum_{i=1}^{N}f(X_i),
+\]
+
+we obtain the Monte Carlo estimator
+
+\[
+\boxed{
+F_N=\frac{b-a}{N}\sum_{i=1}^{N}f(X_i)
+}
+\]
+
+where
+
+\[
+X_i\sim U(a,b).
+\]
+
+Under the usual integrability assumptions, the law of large
+numbers guarantees that
+
+\[
+\lim_{N\to\infty}F_N
+=
+\int_a^b f(x)\,dx
+\]
+
+almost surely.
+
+%=========================================================
+\section{Transformation of Random Variables}
+%=========================================================
+
+Suppose we want to generate a random variable $Y$ with a
+given probability density function $p_Y(y)$, using a uniform
+random variable
+
+\[
+Z\sim U(0,1).
+\]
+
+The cumulative distribution function (CDF) of $Y$ is defined as
+
+\[
+H(y)=P(Y\leq y)
+=\int_{-\infty}^{y}p_Y(t)\,dt.
+\]
+
+If $H$ is continuous and strictly increasing, the inverse
+transform method defines
+
+\[
+\boxed{Y=H^{-1}(Z)}.
+\]
+
+Since $Z$ is uniformly distributed on $(0,1)$, this
+transformation generates samples from the desired distribution.
+
+\subsection{Change of Variables}
+
+Let
+
+\[
+Z=H(Y).
+\]
+
+The change-of-variables formula gives
+
+\[
+p_Z(z)
+=
+p_Y(y)\left|\frac{dy}{dz}\right|.
+\]
+
+Equivalently,
+
+\[
+p_Y(y)
+=
+p_Z(z)\left|\frac{dz}{dy}\right|.
+\]
+
+Since $z=H(y)$, we have
+
+\[
+\frac{dz}{dy}=H'(y)=p_Y(y).
+\]
+
+Because $Z\sim U(0,1)$,
+
+\[
+p_Z(z)=
+\begin{cases}
+1, & 0<z<1,\\
+0, & \text{otherwise}.
+\end{cases}
+\]
+
+Thus, the inverse CDF transformation is consistent with the
+target probability density function.
+
+\subsection{Algorithm}
+
+The inverse transform sampling algorithm consists of the
+following steps:
+
+\begin{enumerate}
+    \item Generate a random variable $Z\sim U(0,1)$.
+    \item Compute the inverse CDF $H^{-1}(Z)$.
+    \item Set $Y=H^{-1}(Z)$.
+\end{enumerate}
+
+The resulting variable $Y$ follows the desired distribution.
+
+%=========================================================
+\section{Example: Exponential Distribution}
+%=========================================================
+
+Consider the exponential probability density function
+
+\[
+p_Y(y)=
+\begin{cases}
+\lambda e^{-\lambda y}, & y\geq 0,\\
+0, & y<0,
+\end{cases}
+\qquad \lambda>0.
+\]
+
+The exponential distribution is a special case of the gamma
+distribution.
+
+\subsection{Step 1: Compute the CDF}
+
+For $y\geq 0$, the CDF is
+
+\[
+H(y)=\int_{0}^{y}\lambda e^{-\lambda t}\,dt.
+\]
+
+Integrating, we obtain
+
+\[
+H(y)
+=
+\left[-e^{-\lambda t}\right]_{0}^{y}.
+\]
+
+Therefore,
+
+\[
+\boxed{H(y)=1-e^{-\lambda y}}.
+\]
+
+\subsection{Step 2: Invert the CDF}
+
+Let $Z\sim U(0,1)$. Setting $Z=H(Y)$ gives
+
+\[
+Z=1-e^{-\lambda Y}.
+\]
+
+Rearranging,
+
+\[
+e^{-\lambda Y}=1-Z.
+\]
+
+Taking the natural logarithm on both sides,
+
+\[
+\ln(1-Z)=-\lambda Y.
+\]
+
+Solving for $Y$, we obtain
+
+\[
+\boxed{
+Y=-\frac{\ln(1-Z)}{\lambda}
+}.
+\]
+
+Since $1-Z$ is also uniformly distributed on $(0,1)$,
+an equivalent expression is
+
+\[
+\boxed{
+Y=-\frac{\ln Z}{\lambda}
+}.
+\]
+
+\subsection{Step 3: Generate Samples}
+
+To generate a sample from an exponential distribution:
+
+\begin{enumerate}
+    \item Generate $Z\sim U(0,1)$.
+    \item Compute
+    \[
+    Y=-\frac{\ln(1-Z)}{\lambda}.
+    \]
+    \item Return $Y$ as a sample from the exponential
+    distribution with rate parameter $\lambda$.
+\end{enumerate}
+
+%=========================================================
+\section{Example: Standard Cauchy Distribution}
+%=========================================================
+
+Consider the standard Cauchy probability density function
+
+\[
+p_Y(y)=\frac{1}{\pi}\frac{1}{1+y^2},
+\qquad y\in\mathbb{R}.
+\]
+
+Its cumulative distribution function is
+
+\[
+H(y)=\frac{1}{2}+\frac{1}{\pi}\arctan(y).
+\]
+
+Let $Z\sim U(0,1)$. By the inverse transform method,
+
+\[
+Z=\frac{1}{2}+\frac{1}{\pi}\arctan(Y).
+\]
+
+Rearranging,
+
+\[
+\arctan(Y)=\pi\left(Z-\frac{1}{2}\right).
+\]
+
+Applying the tangent function to both sides gives
+
+\[
+\boxed{
+Y=\tan\left(\pi\left(Z-\frac{1}{2}\right)\right)
+}.
+\]
+
+This transformation generates samples from the standard
+Cauchy distribution.
+
+%=========================================================
+\section{Rejection Sampling}
+%=========================================================
+
+Rejection sampling is a method for generating samples from
+a target distribution when direct sampling is difficult.
+It can be used even when the normalization constant of
+the target density is unknown.
+
+Suppose the target probability density function is
+
+\[
+p(z)=\frac{\widetilde{p}(z)}{Z_p},
+\]
+
+where $\widetilde{p}(z)$ is an unnormalized density and
+
+\[
+Z_p=\int_{\mathbb{R}}\widetilde{p}(z)\,dz
+\]
+
+is the normalization constant.
+
+Assume that $\widetilde{p}(z)\geq 0$ and that $Z_p$ is finite
+and positive.
+
+Let $q(z)$ be a proposal probability density function from
+which we can easily generate samples.
+
+We require a constant $K>0$ such that
+
+\[
+\boxed{
+\widetilde{p}(z)\leq Kq(z)
+\qquad \text{for all } z\in\mathbb{R}
+}.
+\]
+
+In particular, the proposal density must be positive wherever
+the target density is positive.
+
+\subsection{Algorithm}
+
+The rejection sampling algorithm is as follows:
+
+\begin{enumerate}
+    \item Generate a candidate sample
+    \[
+    Z_0\sim q(z).
+    \]
+
+    \item Independently generate
+    \[
+    U_0\sim U(0,1).
+    \]
+
+    \item Accept $Z_0$ if
+    \[
+    \boxed{
+    U_0\leq
+    \frac{\widetilde{p}(Z_0)}{Kq(Z_0)}
+    }.
+    \]
+
+    \item Otherwise, reject $Z_0$ and return to Step 1.
+\end{enumerate}
+
+The acceptance ratio is between zero and one because
+
+\[
+\widetilde{p}(z)\leq Kq(z).
+\]
+
+\subsection{Acceptance Probability Given a Candidate}
+
+For a proposed value $Z_0=z$, the acceptance probability is
+
+\[
+P(\text{accept}\mid Z_0=z)
+=
+P\left(
+U_0\leq\frac{\widetilde{p}(z)}{Kq(z)}
+\right).
+\]
+
+Since $U_0$ is uniformly distributed on $(0,1)$,
+
+\[
+\boxed{
+P(\text{accept}\mid Z_0=z)
+=
+\frac{\widetilde{p}(z)}{Kq(z)}
+}.
+\]
+
+\subsection{Joint Density of a Candidate and Acceptance}
+
+The joint density of proposing $z$ and accepting it is
+
+\[
+p(z,\text{accept})
+=
+q(z)P(\text{accept}\mid Z_0=z).
+\]
+
+Substituting the acceptance probability,
+
+\[
+p(z,\text{accept})
+=
+q(z)\frac{\widetilde{p}(z)}{Kq(z)}.
+\]
+
+Therefore,
+
+\[
+\boxed{
+p(z,\text{accept})
+=
+\frac{\widetilde{p}(z)}{K}
+}.
+\]
+
+\subsection{Overall Acceptance Probability}
+
+The overall probability of accepting a candidate is obtained
+by integrating the joint density over the entire support:
+
+\[
+P(\text{accept})
+=
+\int_{\mathbb{R}}p(z,\text{accept})\,dz.
+\]
+
+Substituting the previous result,
+
+\[
+P(\text{accept})
+=
+\int_{\mathbb{R}}\frac{\widetilde{p}(z)}{K}\,dz.
+\]
+
+Since $K$ is constant,
+
+\[
+P(\text{accept})
+=
+\frac{1}{K}
+\int_{\mathbb{R}}\widetilde{p}(z)\,dz.
+\]
+
+Using the definition of $Z_p$,
+
+\[
+P(\text{accept})=\frac{Z_p}{K}.
+\]
+
+Hence,
+
+\[
+\boxed{
+P(\text{accept})=\frac{Z_p}{K}
+}.
+\]
+
+\subsection{Distribution of Accepted Samples}
+
+The conditional density of a candidate given that it
+has been accepted is
+
+\[
+p(z\mid\text{accept})
+=
+\frac{p(z,\text{accept})}{P(\text{accept})}.
+\]
+
+Substituting the expressions derived above,
+
+\[
+p(z\mid\text{accept})
+=
+\frac{\widetilde{p}(z)/K}{Z_p/K}.
+\]
+
+Simplifying,
+
+\[
+p(z\mid\text{accept})
+=
+\frac{\widetilde{p}(z)}{Z_p}.
+\]
+
+Therefore,
+
+\[
+\boxed{
+p(z\mid\text{accept})=p(z)
+}.
+\]
+
+This proves that rejection sampling generates samples from
+the desired target distribution.
+
+\subsection{Sampling Efficiency}
+
+The number of proposals required to obtain one accepted
+sample follows a geometric distribution with success
+probability $P(\text{accept})$.
+
+Consequently, the expected number of proposals is
+
+\[
+\mathbb{E}[N_{\text{proposals}}]
+=
+\frac{1}{P(\text{accept})}.
+\]
+
+Using the acceptance probability,
+
+\[
+\boxed{
+\mathbb{E}[N_{\text{proposals}}]
+=
+\frac{K}{Z_p}
+}.
+\]
+
+A tighter envelope generally improves sampling efficiency
+by increasing the acceptance probability.
+
+\end{document}
+
