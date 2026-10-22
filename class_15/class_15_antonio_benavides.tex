@@ -1,0 +1,459 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=1in}
+
+\title{Monte Carlo Methods, Random Walks, and Markov Chains}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Importance Sampling}
+
+Let \(p(z)\) be a target probability density function and
+\(q(z)\) a proposal distribution from which samples can be drawn.
+
+Our goal is to estimate the expectation of a function \(f(z)\)
+under the target distribution \(p(z)\):
+
+\[
+\mathbb{E}_p[f(Z)] = \int f(z)p(z)\,dz.
+\]
+
+Multiplying and dividing by \(q(z)\), we obtain
+
+\[
+\mathbb{E}_p[f(Z)]
+= \int f(z)\frac{p(z)}{q(z)}q(z)\,dz.
+\]
+
+Define the importance weight as
+
+\[
+r(z) = \frac{p(z)}{q(z)}.
+\]
+
+If \(Z^{(1)}, Z^{(2)}, \ldots, Z^{(N)}\) are independent samples
+drawn from \(q(z)\), the importance sampling estimator is
+
+\[
+\mathbb{E}_p[f(Z)]
+\approx
+\frac{1}{N}\sum_{i=1}^{N}
+f\left(Z^{(i)}\right)
+\frac{p\left(Z^{(i)}\right)}{q\left(Z^{(i)}\right)}.
+\]
+
+Equivalently,
+
+\[
+\widehat{\mathbb{E}}_p[f(Z)]
+=
+\frac{1}{N}\sum_{i=1}^{N}
+r_i f\left(Z^{(i)}\right),
+\]
+
+where
+
+\[
+r_i = \frac{p\left(Z^{(i)}\right)}{q\left(Z^{(i)}\right)}.
+\]
+
+\subsection{Importance Sampling with Unnormalized Densities}
+
+In many applications, the target and proposal densities are
+known only up to their normalization constants. We write
+
+\[
+p(z) = \frac{\widetilde{p}(z)}{Z_p},
+\qquad
+q(z) = \frac{\widetilde{q}(z)}{Z_q},
+\]
+
+where
+
+\[
+Z_p = \int \widetilde{p}(z)\,dz,
+\qquad
+Z_q = \int \widetilde{q}(z)\,dz.
+\]
+
+The constants \(Z_p\) and \(Z_q\) ensure that the corresponding
+densities integrate to one.
+
+Substituting these expressions into the expectation gives
+
+\[
+\mathbb{E}_p[f(Z)]
+=
+\frac{Z_q}{Z_p}
+\int f(z)
+\frac{\widetilde{p}(z)}{\widetilde{q}(z)}
+q(z)\,dz.
+\]
+
+Define the unnormalized importance weights as
+
+\[
+\widetilde{r}_i =
+\frac{\widetilde{p}\left(Z^{(i)}\right)}
+{\widetilde{q}\left(Z^{(i)}\right)}.
+\]
+
+The ratio of normalization constants can be estimated using
+
+\[
+\frac{Z_p}{Z_q}
+=
+\int
+\frac{\widetilde{p}(z)}{\widetilde{q}(z)}
+q(z)\,dz
+\approx
+\frac{1}{N}\sum_{i=1}^{N}\widetilde{r}_i.
+\]
+
+Therefore, the self-normalized importance sampling estimator is
+
+\[
+\boxed{
+\widehat{\mathbb{E}}_p[f(Z)]
+=
+\frac{\displaystyle\sum_{i=1}^{N}
+\widetilde{r}_i f\left(Z^{(i)}\right)}
+{\displaystyle\sum_{i=1}^{N}\widetilde{r}_i}
+}
+\]
+
+Define the normalized weights as
+
+\[
+w_i =
+\frac{\widetilde{r}_i}
+{\displaystyle\sum_{j=1}^{N}\widetilde{r}_j},
+\qquad
+\sum_{i=1}^{N}w_i = 1.
+\]
+
+The estimator can then be written as
+
+\[
+\widehat{\mathbb{E}}_p[f(Z)]
+=
+\sum_{i=1}^{N}w_i f\left(Z^{(i)}\right).
+\]
+
+This estimator does not require explicit knowledge of
+\(Z_p\) or \(Z_q\), although it is generally biased for
+finite \(N\).
+
+\section{Automata and Formal Languages}
+
+An alphabet is a finite, nonempty set of symbols. Consider
+the binary alphabet
+
+\[
+\Sigma = \{0,1\}.
+\]
+
+The set of all finite strings over \(\Sigma\) is denoted by
+\(\Sigma^*\).
+
+Consider the language consisting of all binary strings
+whose lengths are even:
+
+\[
+L = \{w \in \Sigma^* : |w| \text{ is even}\},
+\]
+
+where \(|w|\) denotes the length of string \(w\).
+
+This language can be recognized by a deterministic finite
+automaton (DFA) with two states:
+
+\begin{itemize}
+    \item \(q_{\mathrm{even}}\): the number of symbols read
+    so far is even.
+    \item \(q_{\mathrm{odd}}\): the number of symbols read
+    so far is odd.
+\end{itemize}
+
+The initial state is \(q_{\mathrm{even}}\), which is also
+the only accepting state.
+
+Reading either \(0\) or \(1\) switches the automaton between
+the two states.
+
+\section{Random Walks}
+
+Consider a sequence of independent random variables
+
+\[
+Z_1,Z_2,\ldots,Z_n,
+\]
+
+where each random variable takes values in \(\{-1,1\}\)
+with equal probability:
+
+\[
+\Pr(Z_i=-1)=\Pr(Z_i=1)=\frac{1}{2}.
+\]
+
+Define the random walk position after \(n\) steps as
+
+\[
+S_n = \sum_{j=1}^{n}Z_j,
+\qquad S_0=0.
+\]
+
+\subsection{Expected Position}
+
+By linearity of expectation,
+
+\[
+\mathbb{E}[S_n]
+=
+\mathbb{E}\left[\sum_{j=1}^{n}Z_j\right]
+=
+\sum_{j=1}^{n}\mathbb{E}[Z_j].
+\]
+
+For each step,
+
+\[
+\mathbb{E}[Z_j]
+=
+1\cdot\frac{1}{2}
++(-1)\cdot\frac{1}{2}
+=0.
+\]
+
+Consequently,
+
+\[
+\boxed{\mathbb{E}[S_n]=0}.
+\]
+
+\subsection{Second Moment and Variance}
+
+Expanding the square gives
+
+\[
+S_n^2
+=
+\left(\sum_{j=1}^{n}Z_j\right)^2
+=
+\sum_{j=1}^{n}Z_j^2
++
+2\sum_{1\leq i<j\leq n}Z_iZ_j.
+\]
+
+Since \(Z_j\in\{-1,1\}\), we have \(Z_j^2=1\).
+Furthermore, independence and zero mean imply
+
+\[
+\mathbb{E}[Z_iZ_j]
+=
+\mathbb{E}[Z_i]\mathbb{E}[Z_j]
+=0
+\qquad (i\neq j).
+\]
+
+Taking expectations yields
+
+\[
+\mathbb{E}[S_n^2]
+=
+\sum_{j=1}^{n}\mathbb{E}[Z_j^2]
++
+2\sum_{1\leq i<j\leq n}\mathbb{E}[Z_iZ_j]
+=n.
+\]
+
+Thus,
+
+\[
+\boxed{\mathbb{E}[S_n^2]=n}.
+\]
+
+Because \(\mathbb{E}[S_n]=0\), the variance is
+
+\[
+\boxed{\operatorname{Var}(S_n)=n}.
+\]
+
+\section{The Metropolis Algorithm (1953)}
+
+The Metropolis algorithm is a Markov chain Monte Carlo
+(MCMC) method used to generate samples from a target
+distribution \(p(z)\).
+
+Suppose the target density is known up to a normalization
+constant:
+
+\[
+p(z)=\frac{\widetilde{p}(z)}{Z_p}.
+\]
+
+Let \(q(z^\star\mid z^{(\tau)})\) be a proposal distribution
+that generates a candidate state \(z^\star\) from the current
+state \(z^{(\tau)}\).
+
+\subsection{Symmetric Proposal Distribution}
+
+The original Metropolis algorithm assumes a symmetric
+proposal distribution:
+
+\[
+q(z^\star\mid z^{(\tau)})
+=
+q(z^{(\tau)}\mid z^\star).
+\]
+
+The acceptance probability is
+
+\[
+\boxed{
+\alpha(z^{(\tau)},z^\star)
+=
+\min\left(
+1,
+\frac{\widetilde{p}(z^\star)}
+{\widetilde{p}(z^{(\tau)})}
+\right)
+}.
+\]
+
+The normalization constant \(Z_p\) cancels in this ratio,
+so it does not need to be computed.
+
+\subsection{Algorithm Steps}
+
+At iteration \(\tau\):
+
+\begin{enumerate}
+    \item Start from the current state \(z^{(\tau)}\).
+    \item Draw a candidate state
+    \[
+    z^\star\sim q(\,\cdot\mid z^{(\tau)}).
+    \]
+    \item Compute the acceptance probability
+    \[
+    \alpha =
+    \min\left(
+    1,
+    \frac{\widetilde{p}(z^\star)}
+    {\widetilde{p}(z^{(\tau)})}
+    \right).
+    \]
+    \item Draw a uniform random variable
+    \[
+    U\sim\operatorname{Uniform}(0,1).
+    \]
+    \item If \(U\leq\alpha\), accept the candidate:
+    \[
+    z^{(\tau+1)}=z^\star.
+    \]
+    Otherwise, reject the candidate and remain at the
+    current state:
+    \[
+    z^{(\tau+1)}=z^{(\tau)}.
+    \]
+\end{enumerate}
+
+The algorithm produces a Markov chain whose stationary
+distribution is the target distribution under the appropriate
+regularity and irreducibility conditions.
+
+\subsection{General Metropolis--Hastings Algorithm}
+
+For an asymmetric proposal distribution, the acceptance
+probability must account for the proposal probabilities:
+
+\[
+\boxed{
+\alpha(z^{(\tau)},z^\star)
+=
+\min\left(
+1,
+\frac{
+\widetilde{p}(z^\star)
+q(z^{(\tau)}\mid z^\star)
+}{
+\widetilde{p}(z^{(\tau)})
+q(z^\star\mid z^{(\tau)})
+}
+\right)
+}.
+\]
+
+This generalization is known as the Metropolis--Hastings
+algorithm.
+
+\section{Markov Chains}
+
+A stochastic process
+\(Z^{(1)},Z^{(2)},\ldots\) is a Markov chain if the
+conditional distribution of the next state depends only
+on the current state, given the entire history:
+
+\[
+\boxed{
+p\left(
+z^{(m+1)}
+\mid z^{(1)},z^{(2)},\ldots,z^{(m)}
+\right)
+=
+p\left(
+z^{(m+1)}
+\mid z^{(m)}
+\right)
+}.
+\]
+
+This property is called the Markov property.
+
+The transition probability or transition density is
+
+\[
+T\left(z^{(m)},z^{(m+1)}\right)
+=
+p\left(z^{(m+1)}\mid z^{(m)}\right).
+\]
+
+For a discrete state space, the transition probabilities
+satisfy
+
+\[
+\sum_{z'}T(z,z')=1
+\]
+
+for every state \(z\).
+
+A probability distribution \(\pi(z)\) is stationary if
+
+\[
+\pi(z')
+=
+\sum_z \pi(z)T(z,z')
+\]
+
+for a discrete state space, or the corresponding integral
+equation for a continuous state space.
+
+In MCMC methods, the transition mechanism is designed so
+that the target distribution \(p(z)\) is stationary. Under
+additional conditions, the chain converges to this
+distribution, allowing its samples to be used to estimate
+expectations.
+
+\end{document}
+
