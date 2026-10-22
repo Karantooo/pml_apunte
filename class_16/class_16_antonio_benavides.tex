@@ -1,0 +1,297 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=1in}
+
+\title{Statistical Analysis and Error Propagation}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Error Propagation}
+
+For a function $y=f(x)$, a small uncertainty in $x$ propagates
+to $y$ according to the first-order approximation
+
+\[
+\Delta y \approx \left|f'(x)\right|\Delta x.
+\]
+
+For independent uncertainties in multiple variables,
+the uncertainty in $y=f(x_1,\ldots,x_n)$ is
+
+\[
+\sigma_y^2 \approx
+\sum_{i=1}^{n}
+\left(\frac{\partial f}{\partial x_i}\right)^2
+\sigma_{x_i}^2.
+\]
+
+More generally, correlations between variables must also
+be taken into account.
+
+\section{Statistical Comparison of Measurements}
+
+To compare two independent measurements, $x_1$ and $x_2$,
+with standard uncertainties $\sigma_{x_1}$ and $\sigma_{x_2}$,
+we can use the normalized difference
+
+\[
+Z =
+\frac{|x_1-x_2|}
+{\sqrt{\sigma_{x_1}^2+\sigma_{x_2}^2}}.
+\]
+
+The value of $Z$ indicates the difference between the
+measurements relative to their combined uncertainty.
+
+For asymmetric uncertainties, the appropriate uncertainty
+must be selected according to the direction of the comparison.
+For example, if $x_3$ is compared with $x_2$ using the lower
+uncertainty of $x_2$, then
+
+\[
+Z =
+\frac{|x_3-x_2|}
+{\sqrt{\sigma_{x_3}^2+
+(\sigma_{x_2}^{\mathrm{lower}})^2}}.
+\]
+
+The uncertainty of $x_3$ must be used in the numerator's
+corresponding comparison formula, rather than that of an
+unrelated measurement.
+
+\subsection{The $t$-test}
+
+The Student's $t$-test is used to assess whether a difference
+between means is statistically significant. It is particularly
+useful when the population variance is unknown and must be
+estimated from the sample.
+
+\subsection{The $F$-test}
+
+The $F$-test can be used to compare two population variances
+under appropriate distributional assumptions. It is also used
+in analysis of variance (ANOVA) and in comparing nested models.
+
+\section{Uncertainty Relationships}
+
+A change in one variable can produce a change in another:
+
+\[
+\Delta x \longrightarrow \Delta y,
+\qquad
+\Delta y \longrightarrow \Delta x.
+\]
+
+For a differentiable function $y=f(x)$, the local relationship
+between small changes is
+
+\[
+\Delta y \approx f'(x)\Delta x.
+\]
+
+When $f'(x)\neq 0$, the inverse relationship is approximately
+
+\[
+\Delta x \approx \frac{\Delta y}{f'(x)}.
+\]
+
+\section{Bayes' Theorem}
+
+The joint probability distribution can be expressed using
+conditional probabilities:
+
+\[
+p(x,y)=p(x\mid y)p(y)=p(y\mid x)p(x).
+\]
+
+Therefore, Bayes' theorem is
+
+\[
+p(x\mid y)=\frac{p(y\mid x)p(x)}{p(y)},
+\]
+
+provided that $p(y)>0$.
+
+\section{Correlation Between Parameters}
+
+Parameter correlation describes the statistical relationship
+between two variables or estimated model parameters.
+
+\subsection{Pearson's Correlation Coefficient}
+
+Pearson's correlation coefficient measures the strength and
+direction of a linear relationship between two variables $x$
+and $y$.
+
+It is defined as
+
+\[
+r=\frac{\operatorname{cov}(x,y)}{\sigma_x\sigma_y}.
+\]
+
+For a sample of $n$ paired observations, it can be calculated
+as
+
+\[
+r =
+\frac{
+n\sum_{i=1}^{n}x_i y_i
+-\left(\sum_{i=1}^{n}x_i\right)
+ \left(\sum_{i=1}^{n}y_i\right)
+}{
+\sqrt{
+\left[n\sum_{i=1}^{n}x_i^2-
+\left(\sum_{i=1}^{n}x_i\right)^2\right]
+\left[n\sum_{i=1}^{n}y_i^2-
+\left(\sum_{i=1}^{n}y_i\right)^2\right]
+}
+}.
+\]
+
+The coefficient satisfies
+
+\[
+-1\leq r\leq 1.
+\]
+
+Its interpretation is as follows:
+
+\begin{itemize}
+    \item $r=-1$: perfect negative linear correlation.
+    \item $r=0$: no linear correlation.
+    \item $r=1$: perfect positive linear correlation.
+\end{itemize}
+
+A correlation coefficient alone does not establish statistical
+significance. A hypothesis test is required to determine whether
+the observed correlation is statistically distinguishable from
+zero.
+
+For Pearson's correlation coefficient, under the usual
+independent-observation assumptions, the test statistic is
+
+\[
+t=r\sqrt{\frac{n-2}{1-r^2}},
+\]
+
+which follows a Student's $t$-distribution with $n-2$ degrees
+of freedom under the null hypothesis of zero population
+correlation, assuming the standard bivariate normal model.
+
+For example, a correlation coefficient of $r=0.3$ may or may
+not be statistically significant, depending on the sample size
+and the chosen significance level.
+
+\subsection{Spearman's Rank Correlation Coefficient}
+
+Spearman's rank correlation coefficient measures the strength
+and direction of a monotonic relationship between two variables.
+It is calculated by applying Pearson's correlation coefficient
+to the ranks of the observations.
+
+Consider the sample
+
+\[
+x=(3.4,5,2.6,1,2).
+\]
+
+Its ranks, using ascending order and assigning rank $1$ to
+the smallest value, are
+
+\[
+R_x=(4,5,3,1,2).
+\]
+
+Similarly, let $R_y$ denote the ranks of the corresponding
+observations of $y$. Spearman's coefficient is
+
+\[
+\rho_s =
+\frac{\operatorname{cov}(R_x,R_y)}
+{\sigma_{R_x}\sigma_{R_y}}.
+\]
+
+When there are no tied ranks, it can also be calculated using
+
+\[
+\rho_s=1-\frac{6\sum_{i=1}^{n}d_i^2}{n(n^2-1)},
+\]
+
+where $d_i=R_{x_i}-R_{y_i}$ is the difference between the
+ranks of the $i$-th pair of observations.
+
+For tied observations, the rank-correlation definition is
+preferred over the simplified formula.
+
+\section{Nonlinear Model Fitting}
+
+Consider the following two-exponential model:
+
+\[
+G(\alpha,x)=
+A_1 e^{-k_1x}+A_2 e^{-k_2x},
+\]
+
+where the parameter vector is
+
+\[
+\alpha=(A_1,k_1,A_2,k_2).
+\]
+
+The partial derivatives with respect to the model parameters
+are
+
+\[
+\frac{\partial G}{\partial A_1}=e^{-k_1x},
+\qquad
+\frac{\partial G}{\partial k_1}
+=-A_1x e^{-k_1x},
+\]
+
+\[
+\frac{\partial G}{\partial A_2}=e^{-k_2x},
+\qquad
+\frac{\partial G}{\partial k_2}
+=-A_2x e^{-k_2x}.
+\]
+
+These derivatives can be used to construct the Jacobian
+matrix, which is useful for nonlinear least-squares fitting,
+uncertainty estimation, and the analysis of parameter
+correlations.
+
+\section{Observed Uncertainty}
+
+The total observed variance can be decomposed into statistical
+and intrinsic contributions when these components are
+independent:
+
+\[
+\sigma_{\mathrm{obs}}^2
+=
+\sigma_{\mathrm{statistical}}^2
++
+\sigma_{\mathrm{intrinsic}}^2.
+\]
+
+Here, $\sigma_{\mathrm{statistical}}$ represents measurement
+noise or statistical uncertainty, whereas
+$\sigma_{\mathrm{intrinsic}}$ represents the intrinsic
+variability of the underlying process.
+
+This decomposition assumes that both contributions are
+independent and that their variances are additive.
+
+\end{document}
+
