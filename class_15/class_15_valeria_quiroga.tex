@@ -1,0 +1,176 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+
+\definecolor{primary}{RGB}{31, 78, 121}
+\definecolor{secondary}{RGB}{89, 89, 89}
+\definecolor{lightbg}{RGB}{245, 247, 250}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{Probabilistic Machine Learning}}
+\rhead{\textbf{Class 15 | 16/10/26}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{Probabilistic Machine Learning -- Class 15}} \\[6pt]
+    {\large \textcolor{secondary}{Importance Sampling, Random Walks \& Introduction to Markov Chains}} \\[4pt]
+    \small \textbf{Date:} 16/10/26 \quad | \quad \textbf{Course Unit:} PML VI
+\end{center}
+
+\vspace{0.5cm}
+
+\section*{1. Importance Sampling}
+
+We want to draw samples from a target distribution $p(z) = \frac{\tilde{p}(z)}{Z_p}$, but we are unable to sample directly from it. the comp
+
+Instead, we propose a new distribution $q(z) = \frac{\tilde{q}(z)}{Z_q}$, called the \textbf{proposal distribution}.
+
+\subsection*{1.1 Approximating Expectations}
+
+When computing the expectation $\mathbb{E}[f]$:
+\[
+\mathbb{E}[f] = \int f(z) p(z) \, dz = \int f(z) \frac{p(z)}{q(z)} q(z) \, dz = \frac{Z_q}{Z_p} \int f(z) \frac{\tilde{p}(z)}{\tilde{q}(z)} q(z) \, dz
+\]
+\[
+\approx \frac{Z_q}{Z_p} \cdot \frac{1}{N} \sum_{i=1}^{N} f\left(z^{(i)}\right) \frac{\tilde{p}\left(z^{(i)}\right)}{\tilde{q}\left(z^{(i)}\right)}, \quad \text{where } z^{(i)} \sim q(z)
+\]
+
+Let $r_i = \frac{\tilde{p}\left(z^{(i)}\right)}{\tilde{q}\left(z^{(i)}\right)}$ denote the \textbf{importance weights} (or importance ratios).
+
+\[
+\mathbb{E}[f] \approx \frac{1}{N} \sum_{i=1}^{N} r_i f\left(z^{(i)}\right)
+\]
+
+Instead of knowing $p(z)$ explicitly, we often only know unnormalized density $\tilde{p}(z)$ up to a normalization constant ($Z_p = \int \tilde{p}(z) dz$).
+
+\subsection*{1.2 Calculating Normalization Constants Ratio}
+
+To compute $\frac{Z_p}{Z_q}$:
+\[
+\frac{Z_p}{Z_q} = \frac{1}{Z_q} \int \tilde{p}(z) \, dz = \int \frac{\tilde{p}(z)}{\tilde{q}(z)} q(z) \, dz \approx \frac{1}{N} \sum_{i=1}^{N} \frac{\tilde{p}\left(z^{(i)}\right)}{\tilde{q}\left(z^{(i)}\right)} = \frac{1}{N} \sum_{i=1}^{N} r_i
+\]
+
+Thus, the normalized expectation becomes:
+\[
+\mathbb{E}[f] = \frac{Z_q}{Z_p} \cdot \frac{1}{N} \sum_{i=1}^{N} r_i f\left(z^{(i)}\right) = \frac{\sum_{i=1}^{N} r_i f\left(z^{(i)}\right)}{\sum_{i=1}^{N} r_i} = \sum_{i=1}^{N} w_i f\left(z^{(i)}\right)
+\]
+where $w_i = \frac{r_i}{\sum_{j=1}^{N} r_j}$ are normalized weights.
+
+\begin{center}
+\begin{tabular}{c|c}
+\toprule
+$q(z)$ & $z$ \\
+\hline
+$q(z_1)$ & $z_1$ \\
+$q(z_2)$ & $z_2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Key Takeaway:} In importance sampling, \emph{no sample is rejected}, but each sample is weighted. If points coincide with high density regions of $p(z)$ relative to $q(z)$, the weight is larger.
+
+\vspace{0.5cm}
+
+\section*{2. Transitioning to Markov Chains}
+
+Consider a formal language setup:
+\begin{itemize}
+    \item Alphabet: $\Sigma = \{0, 1\}$
+    \item Language: $L = \{w \mid w \text{ has an even number of characters}\}$
+\end{itemize}
+
+What happens if we are in a state and our transition function is probabilistic?
+
+\subsection*{Markov Chains Definition}
+A Markov Chain is the probabilistic counterpart of a finite state machine.
+
+\vspace{0.3cm}
+
+\section*{3. Random Walks}
+
+A random walk is a stochastic process that describes paths which step randomly (like Brownian motion in physics).
+
+\subsection*{3.1 1D Random Walk Formulation}
+Consider a set of random variables $z_1, z_2, z_3, \dots, z_n$ where $z_i \in \{-1, 1\}$, with equal probability:
+\[
+P(z_i = -1) = P(z_i = 1) = 0.5
+\]
+The position $S_n$ after $n$ steps is given by:
+\[
+S_n = \sum_{i=1}^{n} z_i, \quad S_0 = 0
+\]
+
+\subsection*{3.2 Expectation and Variance}
+
+\textbf{Expectation:}
+\[
+\mathbb{E}[S_n] = \mathbb{E}\left[\sum_{j=1}^{n} z_j\right] = \sum_{j=1}^{n} \mathbb{E}[z_j] = \sum_{j=1}^{n} \left[(1)(0.5) + (-1)(0.5)\right] = 0
+\]
+*(Assuming $z_i$ are independent variables).*
+
+\textbf{Variance:}
+\[
+\mathbb{E}[S_n^2] = \sum_{j=1}^{n} \mathbb{E}[z_j^2] + 2 \sum_{0 < i < j \le n} \mathbb{E}[z_i z_j] = \sum_{j=1}^{n} 1 + 2 \cdot 0 = n
+\]
+
+\vspace{0.3cm}
+
+\section*{4. Metropolis Algorithm (1953)}
+
+Sampling in high dimensions is done by following a rule of probability across states in a chain.
+
+\subsection*{4.1 Algorithm Description}
+Based on the supposition that $q(z)$ is symmetric ($q(z_A | z_B) = q(z_B | z_A)$):
+
+1. Propose candidate state $z^*$ from proposal distribution.
+2. Calculate acceptance ratio:
+\[
+A(z^* | z^{(\tau)}) = \min\left(1, \, \frac{\tilde{p}(z^*)}{\tilde{p}(z^{(\tau)})}\right)
+\]
+3. Draw $u \sim \text{Uniform}(0, 1)$.
+4. If $A(z^* | z^{(\tau)}) > u$, accept the candidate:
+\[
+z^{(\tau+1)} = z^*
+\]
+Otherwise, reject and retain current state $z^{(\tau+1)} = z^{(\tau)}$.
+
+\begin{itemize}
+    \item If $\tilde{p}(z^*) > \tilde{p}(z^{(\tau)})$: $A = 1 \implies$ Always accepted.
+    \item Else: $A = \frac{\tilde{p}(z^*)}{\tilde{p}(z^{(\tau)})} \implies$ Accepted with probability $A$.
+\end{itemize}
+
+\textbf{Limitation / Challenge:} Susceptible to getting stuck in local minima or maxima.
+
+\vspace{0.5cm}
+
+\section*{5. Formal Definition of Markov Chains}
+
+A Markov Chain is a collection of random variables $\{z^{(1)}, z^{(2)}, \dots, z^{(m)}\}$ for which:
+\[
+p\left(z^{(m+1)} \mid z^{(1)}, z^{(2)}, \dots, z^{(m)}\right) = p\left(z^{(m+1)} \mid z^{(m)}\right)
+\]
+\textit{"The current state depends only on the previous state."}
+
+The transition probability is given by:
+\[
+p\left(z^{(m+1)} \mid z^{(m)}\right) = T_m\left(z^{(m)}, z^{(m+1)}\right)
+\]
+where $T_m$ is the \textbf{Transition function} $\delta(q_m, q_{m+1})$.
+
+If we impose $T_m$ to be identical for all steps $m$, the Markov Chain is called \textbf{homogeneous}.
+
+\end{document}

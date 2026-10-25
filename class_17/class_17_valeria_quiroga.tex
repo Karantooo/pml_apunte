@@ -1,0 +1,189 @@
+\documentclass[11pt, a4paper]{article}
+
+% Standard input and font encodings for pdflatex
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% Page geometry
+\usepackage[top=2cm, bottom=2.5cm, left=2cm, right=2cm]{geometry}
+
+% Math packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+
+% Formatting and aesthetics
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{mdframed}
+
+\definecolor{boxbg}{RGB}{245, 247, 250}
+\definecolor{headercolor}{RGB}{30, 40, 80}
+
+\titleformat{\section}{\large\bfseries\color{headercolor}}{}{0pt}{}[\titlerule]
+\titleformat{\subsection}{\bfseries\color{headercolor}}{}{0pt}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+% ==============================================================================
+% CLASS 17 NOTES
+% ==============================================================================
+\begin{center}
+    {\Large \textbf{Probabilistic Machine Learning --- Class 17}} \\
+    \vspace{2mm}
+    \small PML \quad | \quad Date: 23/10/26 \quad | \quad Unit: VI \quad | \quad Exam 4th Question
+\end{center}
+\vspace{4mm}
+
+\section*{1. Predictive Posterior and Markov Chains}
+
+\begin{itemize}
+    \item When you average the probability distribution of the variables of the model, the uncertainty gets bigger.
+    \item Predictor posterior: 
+    \begin{equation*}
+        \int p(x | \theta) p(\theta | k, x) d\theta
+    \end{equation*}
+    \item * Mathematically, a function of expected value.
+    \item If we get the error we will be confident in how much to rely in the prediction.
+\end{itemize}
+
+\textbf{Markov Chain Transition Function:}
+\begin{equation*}
+    T_m(\underline{z}^{(m)}, \underline{z}^{(m+1)}) = p(\underline{z}^{(m+1)} | \underline{z}^{(m)})
+\end{equation*}
+\begin{equation*}
+    p(\underline{z}^{(m+1)}) = \sum_{\underline{z}^{(m)}} p(\underline{z}^{(m+1)} | \underline{z}^{(m)}) p(\underline{z}^{(m)})
+\end{equation*}
+\begin{equation*}
+    p^*(\underline{z}) = \sum_{\underline{z}'} T(\underline{z}', \underline{z}) p^*(\underline{z}')
+\end{equation*}
+
+\begin{itemize}
+    \item If this Probability Distribution is invariant, it saves computing time.
+\end{itemize}
+
+\begin{equation*}
+    (p^*(\underline{z}) T(\underline{z}, \underline{z}') = p^*(\underline{z}') T(\underline{z}', \underline{z})) \implies p^*(\underline{z}) \text{ is invariant respect to the r.v.}
+\end{equation*}
+
+\begin{align*}
+    \sum_{\underline{z}'} p^*(\underline{z}') T(\underline{z}', \underline{z}) &= \sum_{\underline{z}'} p^*(\underline{z}) T(\underline{z}, \underline{z}') \\
+    &= p^*(\underline{z}) \sum_{\underline{z}'} T(\underline{z}, \underline{z}') \\
+    &= p^*(\underline{z}) \sum_{\underline{z}'} p(\underline{z}' | \underline{z}) = p^*(\underline{z})
+\end{align*}
+* \textit{Equal to 1 because of probability definition}.
+
+\vspace{3mm}
+\section*{2. Ergodicity and Metropolis-Hastings Algorithm}
+
+\begin{equation*}
+    \lim_{m \to \infty} p(\underline{z}^{(m)}) = p^*(\underline{z})
+\end{equation*}
+
+\begin{mdframed}[backgroundcolor=boxbg, hidealllines=true]
+\textbf{Markov Chain Definition:}
+Markov chains are a set of variables so:
+\begin{equation*}
+    p(\underline{z}^{(m+1)} | \underline{z}^{(1)}, \dots, \underline{z}^{(m)}) = p(\underline{z}^{(m+1)} | \underline{z}^{(m)})
+\end{equation*}
+\end{mdframed}
+
+\textbf{Metropolis-Hastings Algorithm:}
+Let $q(\underline{z})$ be proposal distribution (not necessarily symmetric) and $\underline{z}^{\tau}$.
+
+Lets draw a sample and calculate the probability:
+\begin{equation*}
+    \underline{z}^* \quad q(\underline{z} | \underline{z}^{(\tau)}), \qquad p(\underline{z}) = \frac{\tilde{p}(\underline{z})}{Z}
+\end{equation*}
+
+\begin{equation*}
+    A_*(\underline{z}, \underline{z}^\tau) = \min \left( 1, \frac{\tilde{p}(\underline{z}^*) q_k(\underline{z}^\tau / \underline{z}^*)}{\tilde{p}(\underline{z}^\tau) q_k(\underline{z}^* / \underline{z}^\tau)} \right)
+\end{equation*}
+
+To see if we accept or not the value we use a threshold value.
+\begin{equation*}
+    A(\underline{z}, \underline{z}') = \min \left[ 1, \frac{p(\underline{z}') q(\underline{z} | \underline{z}')}{p(\underline{z}) q(\underline{z}' | \underline{z})} \right]
+\end{equation*}
+
+\begin{align*}
+    p(\underline{z}) q(\underline{z}' | \underline{z}) A(\underline{z}, \underline{z}') &= \min [p(\underline{z}) q(\underline{z}' | \underline{z}), p(\underline{z}') q(\underline{z}' | \underline{z})] \\
+    &= \min [p(\underline{z}') q(\underline{z} | \underline{z}'), p(\underline{z}) q(\underline{z}' | \underline{z})]
+\end{align*}
+Since minimum function is symmetric:
+\begin{equation*}
+    = \underbrace{p(\underline{z}') q(\underline{z} | \underline{z}') A(\underline{z}, \underline{z}')}_{T(\underline{z}', \underline{z})}
+\end{equation*}
+
+\begin{equation*}
+    p(\underline{z}) T(\underline{z}, \underline{z}') = p(\underline{z}') T(\underline{z}', \underline{z})
+\end{equation*}
+
+\begin{itemize}
+    \item Whenever we sample using the MC we can be sure we are using the same distribution.
+    \item One of the problems with Metropolis-Hastings you have to be careful so the probability distribution doesn't change with the application of the transition function.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+    \hline
+    Find computationally good algorithm & That doesn't lower the quality of the sample. \\
+    \hline
+\end{tabular}
+\end{center}
+
+\vspace{3mm}
+\section*{3. Gibbs Sampling}
+
+\begin{equation*}
+    p(\underline{z}) = p(z_1, z_2, z_3)
+\end{equation*}
+We sample from the distribution one dimension at a time.
+$z_1^{(\tau)}, z_2^{(\tau)}, z_3^{(\tau)}$
+
+\begin{enumerate}
+    \item $z_1^{(\tau)} \to z_1^{(\tau+1)}$ first replace
+    \begin{equation*}
+        p(z_1 | z_1^{(\tau)}, z_3^{(\tau)})
+    \end{equation*}
+    \item $z_2^{(\tau)} \to z_2^{(\tau+1)}$
+    \begin{equation*}
+        p(z_2 | z_1^{(\tau+1)}, z_3^{(\tau)})
+    \end{equation*}
+\end{enumerate}
+
+\begin{equation*}
+    p(\underline{z}_i | \underline{z}_{\setminus i}), \quad \text{since } p(z_i, z_{\setminus i}) = p(z_i | z_{\setminus i}) p(z_{\setminus i}) = p(\underline{z})
+\end{equation*}
+
+Let's demonstrate GIBBS sampling is a case of the Metropolis-Hastings sampling.
+
+\begin{equation*}
+    p(z_k^* | z_{\setminus k}) = p(z^* | z), \qquad A(z^* | z) = \min \left[ 1, \frac{p(z^*) q(z | z^*)}{p(z) q(z^* | z)} \right]
+\end{equation*}
+$z$ represents the Multi-Dimentional parameter space.
+
+\begin{equation*}
+    = \min \left[ 1, \frac{p(z_k^* | z_{\setminus k}^*) p(z_{\setminus k}^*)}{p(z_k | z_{\setminus k}) p(z_{\setminus k})} \frac{p(z_k | z_{\setminus k})}{p(z_k^* | z_{\setminus k})} \right]
+\end{equation*}
+* They are the same cause we don't use them ($p(z_{\setminus k}^*)$ and $p(z_{\setminus k})$).
+
+\begin{equation*}
+    z_{\setminus k}^* = z_{\setminus k}
+\end{equation*}
+
+\begin{align*}
+    &= \min \left[ 1, \frac{p(z_k^* | z_{\setminus k}) p(z_k | z_{\setminus k}^*)}{p(z_k | z_{\setminus k}) p(z_k^* | z_{\setminus k})} \right] \\
+    &= \min \{1, 1\} = 1
+\end{align*}
+* \textit{We always accept the sample.}
+
+\begin{itemize}
+    \item While we sample from one dimension, the others remain unchanged.
+\end{itemize}
+
+\end{document}

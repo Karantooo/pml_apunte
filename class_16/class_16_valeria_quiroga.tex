@@ -1,0 +1,155 @@
+\documentclass[11pt, a4paper]{article}
+
+% Standard input and font encodings for pdflatex
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% Page geometry
+\usepackage[top=2cm, bottom=2.5cm, left=2cm, right=2cm]{geometry}
+
+% Math packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{bm}
+
+% Formatting and aesthetics
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{mdframed}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning}
+
+\definecolor{boxbg}{RGB}{245, 247, 250}
+\definecolor{headercolor}{RGB}{30, 40, 80}
+
+\titleformat{\section}{\large\bfseries\color{headercolor}}{}{0pt}{}[\titlerule]
+\titleformat{\subsection}{\bfseries\color{headercolor}}{}{0pt}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{Probabilistic Machine Learning --- Class 16}} \\
+    \vspace{2mm}
+    \small PML \quad | \quad Date: 19/10/26 \quad | \quad Author / Lecturer: LV
+\end{center}
+\vspace{4mm}
+
+\section*{1. Consistency (Statistical)}
+
+The difference between 2 results is in the expected range:
+\begin{align*}
+    X_1 &= 4 \pm 1 \\
+    X_2 &= 3 \pm 2
+\end{align*}
+
+The difference between $X_1$ \& $X_2$ is negligible if we take into account the error bars.
+
+\begin{equation*}
+    f(x) \implies df = f(x) dx
+\end{equation*}
+
+\textbf{Bootstrapping:} Technique to estimate the error.
+
+How to test the consistency?
+\begin{itemize}
+    \item Error bars might be asymmetric.
+\end{itemize}
+
+\textbf{Quadrature Sum:}
+\begin{equation*}
+    z = \frac{|x_1 - x_2|}{\sqrt{\sigma_{x_1}^2 + \sigma_{x_2}^2}} \quad \longrightarrow \quad \text{Works for symmetric error bars.}
+\end{equation*}
+* \textit{There is a trick to make it work with asymmetric bars.}
+
+Suppose you measure $x, y$:
+\begin{itemize}
+    \item With only this you might conclude they are related.
+    \item But with error bars you might say they are not statistically significant.
+\end{itemize}
+
+\textbf{$t$-TEST:}
+\begin{itemize}
+    \item Works with Gaussian distributed variables.
+    \item It can compare the average.
+    \item The test for comparing errors (std) is $F$-test.
+\end{itemize}
+
+If we compare two results, it cannot be done disregarding the errors.
+\begin{itemize}
+    \item If our random variables are far from Gaussian, instead of using the quadrature sum, use:
+    \begin{equation*}
+        \frac{|x_1 - x_2|}{\sigma_{x_1} + \sigma_{x_2}} \qquad \text{this provides an upper limit.}
+    \end{equation*}
+\end{itemize}
+
+\vspace{3mm}
+\section*{2. Correlation}
+
+If $x, y$ are random variables $\implies \Delta x \to \Delta y$, also might $\Delta y \to \Delta x$.
+If one varies, so does the other. They are not independent.
+
+\begin{equation*}
+    p(x, y) = p(x|y) d(y) = d(y|x) dx
+\end{equation*}
+
+\textbf{Pearson (linear) correlation coefficient:}
+\begin{align*}
+    r &= \frac{\text{cov}(x, y)}{\sigma_x \sigma_y}, \qquad r \in [-1, 1] \\
+    &= \frac{n \sum xy - \sum x \sum y}{\sqrt{[n \sum x^2 - (\sum x)^2][n \sum y^2 - (\sum y)^2]}}
+\end{align*}
+
+If $r = 0$, $x, y$ are not linearly correlated.
+We have to calculate the statistical significance of the coefficient ($p$-value).
+
+\begin{itemize}
+    \item Bulk correlation.
+    \item Spearman corr. coef. (non parametric).
+\end{itemize}
+
+\vspace{3mm}
+\section*{3. Spearman's Rank Correlation Coefficient}
+
+Example data:
+\begin{align*}
+    \underline{X} &= (3, 4, 5, 2, 6, 1, 7) \\
+    r &= (4, 3, 1, 2, 5)
+\end{align*}
+$r$ has the positions (indexes) of the smallest to greatest numbers in $X$.
+
+\begin{equation*}
+    g = \frac{\text{cov}[R[X], R[Y]]}{\sigma_{R[X]} \sigma_{R[Y]}}
+\end{equation*}
+
+\vspace{3mm}
+\section*{4. Parametric Correlations}
+
+Parameters and function are correlated:
+\begin{equation*}
+    G(\underline{\alpha}, X_i) = A_1 e^{-k_1 X_i} + A_2 e^{-k_2 X_i}, \qquad \alpha = (A_1, k_1, A_2, k_2)
+\end{equation*}
+\begin{equation*}
+    \frac{\partial G}{\partial A_1} = e^{-k_1 x}
+\end{equation*}
+
+If we fix $X_i$ in a data point and let all $\alpha$'s be free...
+When one parameter varies the other will also vary.
+If we want to fit data $\to$ study parameter correlation.
+
+\begin{equation*}
+    I(r) = I_0, \exp\left\{ -b_m \left[ \left(\frac{r}{r_0}\right)^{1/n} - 1 \right] \right\} \qquad I_0, r_0, n
+\end{equation*}
+
+\begin{itemize}
+    \item Also do analysis on bias and limitations.
+\end{itemize}
+
+\begin{equation*}
+    \sigma_{\text{OHS}}^2 = \sigma_{\text{stat}}^2 + \sigma_{\text{distr}}^2
+\end{equation*}
+
+\end{document}
