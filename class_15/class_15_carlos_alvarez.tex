@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261026_040825.jpg
+% 20261026_040831.jpg
+% 20261026_040834.jpg
+% 20261026_040840.jpg
+% 20261026_040843.jpg
+% 20261026_040848.jpg
+% 20261026_040851.jpg
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+\newcommand{\notecomment}[1]{\par\smallskip\noindent\textit{\textcolor{gray}{Comment from notes: #1}}\par\smallskip}
+\newcommand{\unclear}[1]{\par\smallskip\noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}\par\smallskip}
+\begin{document}
+\section*{Class 15}
+% Source image: 20261026_040825.jpg
+We know \(p(z_1),p(z_2),\ldots\), but we are unable to draw samples from it.
+Let \(q(z)\) be a proposal distribution.
+\subsection*{Importance sampling}
+For \(z^{(i)}\sim q\), define \(r_i=p(z^{(i)})/q(z^{(i)})\). Then
+\begin{align*}
+\mathbb E_p[f]
+ &=\int f(z)p(z)\,dz
+ =\int f(z)\frac{p(z)}{q(z)}q(z)\,dz\\
+ &\approx\frac1N\sum_{i=1}^N f(z^{(i)})\frac{p(z^{(i)})}{q(z^{(i)})}
+ =\frac1N\sum_{i=1}^N r_i f(z^{(i)}).
+\end{align*}
+Clarification: \(q(z)>0\) wherever \(f(z)p(z)\ne0\).
+We cannot always calculate \(p(z)\). Instead,
+\[
+p(z)=\frac{\widetilde p(z)}{Z_p},
+\]
+where \(\widetilde p(z)\) is known and \(Z_p\) is unknown.
+
+% Source image: 20261026_040831.jpg
+Likewise \(q(z)=\widetilde q(z)/Z_q\). Hence
+\begin{align*}
+\mathbb E_p[f]
+ &=\int f(z)p(z)\,dz
+ =\int f(z)\frac{p(z)}{q(z)}q(z)\,dz\\
+ &=\frac{Z_q}{Z_p}\int f(z)\frac{\widetilde p(z)}{\widetilde q(z)}q(z)\,dz\\
+ &\approx\frac{Z_q}{Z_p}\frac1N
+ \sum_{i=1}^N f(z^{(i)})\frac{\widetilde p(z^{(i)})}{\widetilde q(z^{(i)})}\\
+ &=\frac{Z_q}{Z_p}\frac1N\sum_{i=1}^N f(z^{(i)})r_i,
+ \qquad r_i=\frac{\widetilde p(z^{(i)})}{\widetilde q(z^{(i)})}.
+\end{align*}
+
+% Source image: 20261026_040834.jpg
+The normalizing constant ratio satisfies
+\begin{align*}
+\frac{Z_p}{Z_q}
+ &=\frac1{Z_q}\int\widetilde p(z)\,dz
+ =\int\frac{\widetilde p(z)}{\widetilde q(z)}q(z)\,dz\\
+ &\approx\frac1N\sum_{i=1}^N
+ \frac{\widetilde p(z^{(i)})}{\widetilde q(z^{(i)})}
+ =\frac1N\sum_{i=1}^N r_i.
+\end{align*}
+Thus
+\begin{align*}
+\mathbb E_p[f]
+ &\approx
+ \frac{\frac1N\sum_{i=1}^N r_i f(z^{(i)})}
+      {\frac1N\sum_{\ell=1}^N r_\ell}
+ =\frac{\sum_{i=1}^N r_i f(z^{(i)})}{\sum_{\ell=1}^N r_\ell}\\
+ &=\sum_{i=1}^N w_i f(z^{(i)}),
+ \qquad w_i=\frac{r_i}{\sum_{\ell=1}^N r_\ell}.
+\end{align*}
+Clarification: the denominator must be nonzero; the finite-sample ratio is an approximation.
+
+% Source image: 20261026_040840.jpg
+Let \(\Sigma=\{0,1\}\) and
+\[
+L=\{w:\text{\(w\) has the same number of \(0\)'s and \(1\)'s}\}.
+\]
+A Markov chain can be viewed as a \emph{probabilistic} version of a finite state machine.
+\subsection*{Random walks}
+The sketch shows a short path that rises, stays level, falls, then rises:
+\[
+\begin{array}{c|ccccc}
+\text{step}&0&1&2&3&4\\\hline
+\text{schematic height}&0&1&1&0&1
+\end{array}
+\]
+Clarification: the level segment is schematic; the following model permits only \(+1\) and \(-1\) increments.
+For independent \(z_1,z_2,\ldots,z_n\),
+\[
+z_i\in\{-1,1\},\qquad P(z_i=-1)=P(z_i=1)=0.5,
+\qquad S_n=\sum_{j=1}^n z_j,\quad S_0=0.
+\]
+
+% Source image: 20261026_040843.jpg
+\begin{align*}
+\mathbb E[S_n]
+ &=\mathbb E\left[\sum_{j=1}^n z_j\right]
+ =\sum_{j=1}^n\mathbb E[z_j]\\
+ &=\sum_{j=1}^n\bigl(1\cdot0.5+(-1)\cdot0.5\bigr)=0,\\
+\mathbb E[S_n^2]
+ &=\sum_{j=1}^n\mathbb E[z_j^2]
+ +2\sum_{1\le k<j\le n}\mathbb E[z_kz_j]\\
+ &=\sum_{j=1}^n1+2\cdot0=n.
+\end{align*}
+% Clarification (040843): zero cross terms require independent, zero-mean increments.
+\notecomment{We have to remark that this is the second order moment but is equivalent to Var because \(\mathbb E[S_n]=0\).}
+Indeed \(\operatorname{Var}(S_n)=\mathbb E[S_n^2]-(\mathbb E[S_n])^2=n\).
+Also
+\[
+p(z)=\frac{\widetilde p(z)}{Z_p},\qquad
+Z_p=\int\widetilde p(z)\,dz.
+\]
+
+% Source image: 20261026_040848.jpg
+\subsection*{Metropolis algorithm (1953)}
+The proposal is symmetric:
+\[
+q(z_A\mid z_B)=q(z_B\mid z_A).
+\]
+For a proposal \(z^*\) from current \(z^{(\tau)}\), accept with probability
+\[
+A(z^*,z^{(\tau)})
+ =\min\left(1,\frac{\widetilde p(z^*)}{\widetilde p(z^{(\tau)})}\right).
+\]
+Draw \(u\) uniformly on \((0,1)\). If \(A(z^*,z^{(\tau)})>u\), set
+\(z^{(\tau+1)}=z^*\); otherwise keep \(z^{(\tau+1)}=z^{(\tau)}\).
+% Clarification (040848): the rejection branch was implicit in the notes.
+\subsection*{Markov chain}
+\[
+p(z^{(m+1)}\mid z^{(1)},z^{(2)},\ldots,z^{(m)})
+ =p(z^{(m+1)}\mid z^{(m)}).
+\]
+% Source image: 20261026_040851.jpg
+The transition probability is
+\[
+p(z^{(m+1)}\mid z^{(m)})
+ =T_m(z^{(m)},z^{(m+1)}).
+\]
+\end{document}
+

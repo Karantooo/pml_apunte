@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261026_040858.jpg
+% 20261026_040901.jpg
+% 20261026_040905.jpg
+% 20261026_040908.jpg
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+\newcommand{\notecomment}[1]{\par\smallskip\noindent\textit{\textcolor{gray}{Comment from notes: #1}}\par\smallskip}
+\newcommand{\unclear}[1]{\par\smallskip\noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}\par\smallskip}
+\begin{document}
+\section*{Class 17}
+% Source image: 20261026_040858.jpg
+Write the transition probability of a Markov chain as
+\[
+T(z^{(m)},z^{(m+1)})
+ =p(z^{(m+1)}\mid z^{(m)}).
+\]
+Let us derive the marginal distribution at the next step:
+\[
+p(z^{(m+1)})
+ =\sum_{z^{(m)}}p(z^{(m+1)}\mid z^{(m)})p(z^{(m)}).
+\]
+A target distribution \(p^*(z)\) is invariant under \(T\) when
+\[
+p^*(z')=\sum_z T(z,z')p^*(z).
+\]
+A sufficient condition is detailed balance:
+\[
+p^*(z)T(z,z')=p^*(z')T(z',z).
+\]
+Proof:
+\begin{align*}
+\sum_{z'}p^*(z')T(z',z)
+ &=\sum_{z'}p^*(z)T(z,z')\\
+ &=p^*(z)\sum_{z'}T(z,z')
+ =p^*(z).
+\end{align*}
+% Correction (040858, last proof line): summation is over the next state z'
+% so that transition probabilities from current z sum to one.
+
+% Source image: 20261026_040901.jpg
+\subsection*{Ergodicity and the Metropolis--Hastings algorithm}
+Under suitable ergodicity conditions, the chain approaches its invariant distribution:
+\[
+\lim_{m\to\infty}p(z^{(m)})=p^*(z).
+\]
+The Markov property is
+\[
+p(z^{(m+1)}\mid z^{(1)},\ldots,z^{(m)})
+ =p(z^{(m+1)}\mid z^{(m)}).
+\]
+The proposal need not be symmetric. Here \(p\) is the target density and \(q\) is the proposal kernel.
+
+At iteration \(\tau\), \(z^{(\tau)}\) is the current state and a candidate
+\(z^*\) is drawn from \(q(z^*\mid z^{(\tau)})\). With unnormalized target
+\(\widetilde p\), accept it with probability
+\[
+A(z^*,z^{(\tau)})
+ =\min\left\{1,\,
+ \frac{\widetilde p(z^*)q(z^{(\tau)}\mid z^*)}
+      {\widetilde p(z^{(\tau)})q(z^*\mid z^{(\tau)})}\right\}.
+\]
+Equivalently, for states \(z,z'\),
+\[
+A(z,z')
+ =\min\left\{1,\,
+ \frac{p(z)q(z'\mid z)}
+      {p(z')q(z\mid z')}\right\}.
+\]
+The normalizing constant of \(p\) cancels in this ratio.
+
+% Source image: 20261026_040905.jpg
+For a move from \(z\) to \(z'\), the accepted part of the transition is
+\begin{align*}
+p(z)q(z'\mid z)A(z,z')
+ &=\min\{p(z)q(z'\mid z),\,p(z')q(z\mid z')\}\\
+ &=p(z')q(z\mid z')A(z',z).
+\end{align*}
+Thus the accepted moves satisfy detailed balance; rejection leaves the state
+unchanged and supplies the remaining self-transition probability.
+
+\subsection*{Gibbs sampling}
+For a joint distribution of three components,
+\[
+p(\mathbf z)=p(z_1,z_2,z_3),\qquad \mathbf z=(z_1,z_2,z_3),
+\]
+update one component from its conditional distribution while keeping the
+others fixed:
+\begin{enumerate}[label=\arabic*)]
+\item \(z_1^{(\tau+1)}\sim p(z_1\mid z_2^{(\tau)},z_3^{(\tau)})\).
+\item \(z_2^{(\tau+1)}\sim p(z_2\mid z_1^{(\tau+1)},z_3^{(\tau)})\).
+\item The page begins a third conditional, \(p(z_3\mid\cdots)\), but cuts off before its arguments are shown.
+\end{enumerate}
+\unclear{20261026\_040905.jpg, bottom: the conditioning arguments of item 3 are cut off.}
+
+% Source image: 20261026_040908.jpg
+In general, write \(\mathbf z_{\setminus i}\) for all components except \(z_i\).
+The full conditional is \(p(z_i\mid\mathbf z_{\setminus i})\), and
+\[
+p(z_i,\mathbf z_{\setminus i})
+ =p(z_i\mid\mathbf z_{\setminus i})p(\mathbf z_{\setminus i}).
+\]
+For a Gibbs proposal, \(\mathbf z^*\) and \(\mathbf z\) differ only at
+coordinate \(i\):
+\[
+q(\mathbf z^*\mid\mathbf z)
+ =p(z_i^*\mid\mathbf z_{\setminus i}),\qquad
+q(\mathbf z\mid\mathbf z^*)
+ =p(z_i\mid\mathbf z_{\setminus i}).
+\]
+The Metropolis--Hastings acceptance ratio becomes
+\begin{align*}
+A(\mathbf z^*,\mathbf z)
+ &=\min\left\{1,\,
+ \frac{p(\mathbf z^*)q(\mathbf z\mid\mathbf z^*)}
+      {p(\mathbf z)q(\mathbf z^*\mid\mathbf z)}\right\}\\
+ &=\min\left\{1,\,
+ \frac{p(z_i^*\mid\mathbf z_{\setminus i})p(\mathbf z_{\setminus i})
+       p(z_i\mid\mathbf z_{\setminus i})}
+      {p(z_i\mid\mathbf z_{\setminus i})p(\mathbf z_{\setminus i})
+       p(z_i^*\mid\mathbf z_{\setminus i})}\right\}\\
+ &=\min\{1,1\}=1.
+\end{align*}
+Clarification: the conditional probabilities in the ratio must be defined
+and positive for this cancellation. Gibbs proposals are always accepted.
+\end{document}
+
+
+

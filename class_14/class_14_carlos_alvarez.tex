@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261026_035314.jpg
+% 20261026_035317.jpg
+% 20261026_035322.jpg
+% 20261026_035325.jpg
+% 20261026_035329.jpg
+% 20261026_035332.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\geometry{margin=2.5cm}
+\newcommand{\notecomment}[1]{%
+  \par\smallskip\noindent\textit{\textcolor{gray}{Comment from notes: #1}}\par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip\noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}\par\smallskip
+}
+
+\begin{document}
+\begin{center}
+{\LARGE Class 14: Sampling}\\[2mm]
+{\large Chapter 10, Bishop}
+\end{center}
+
+% Source image: 20261026_035314.jpg
+\section{Sampling}
+
+Let $X$ be a random variable uniformly distributed on $[a,b]$, where $a<b$:
+\begin{equation}
+p_X(x)=\frac{1}{b-a}\,\mathbf{1}_{[a,b]}(x).
+\end{equation}
+To draw a sample, take independent $\varepsilon_i\sim\mathcal U[0,1]$ and set
+\begin{equation}
+x_i=a+\varepsilon_i(b-a),\qquad 0\leq\varepsilon_i\leq 1.
+\end{equation}
+
+The notes consider the Monte Carlo estimator
+\begin{equation}
+F_N=\frac{b-a}{N}\sum_{i=0}^{N-1} f(x_i).
+\end{equation}
+By linearity of expectation,
+\begin{align}
+\mathbb E[F_N]
+&=\mathbb E\!\left[\frac{b-a}{N}\sum_{i=0}^{N-1}f(x_i)\right]\\
+&=\frac{b-a}{N}\sum_{i=0}^{N-1}\mathbb E[f(x_i)]\\
+&=\frac{b-a}{N}\sum_{i=0}^{N-1}
+  \int_a^b f(x)p_X(x)\,dx\\
+&=\frac{b-a}{N}\sum_{i=0}^{N-1}
+  \int_a^b f(x)\frac{1}{b-a}\,dx.
+\end{align}
+
+% Source image: 20261026_035317.jpg
+Thus
+\begin{align}
+\mathbb E[F_N]
+&=\frac{1}{N}\sum_{i=0}^{N-1}\int_a^b f(x)\,dx
+ =\int_a^b f(x)\,dx
+ =F,
+\end{align}
+where $F$ denotes the integral. Hence $F_N$ is an unbiased estimate of $F$.
+% Correction (20261026_035317.jpg, middle): the handwritten estimator changes its denominator to N-1 although the sum has N terms. Restored N to retain the stated unbiasedness.
+\begin{equation}
+F_N=\frac{b-a}{N}\sum_{i=0}^{N-1}f(x_i).
+\end{equation}
+
+\notecomment{Let's call $z$ a random variable that is uniformly distributed.}
+Suppose $Z\sim\mathcal U(0,1)$ and $Y=g(Z)$. We ask whether $Y$ has a desired distribution. For a differentiable, one-to-one transformation $y=g(z)$, probability is conserved:
+\begin{equation}
+p_Y(y)\,dy=p_Z(z)\,dz.
+\end{equation}
+For a decreasing transformation, the Jacobian must be taken in absolute value:
+\begin{equation}
+p_Y(y)=p_Z(g^{-1}(y))
+\left|\frac{d\,g^{-1}(y)}{dy}\right|.
+\end{equation}
+% Correction (20261026_035317.jpg, lower): the handwritten change-of-variables formula lacks an absolute value; it is required for a decreasing map.
+Since $p_Z(z)=1$ for $0<z<1$, the cumulative probability gives
+\begin{equation}
+\int_{-\infty}^{y}p_Y(y')\,dy'
+=\int_0^z p_Z(z')\,dz'
+=\int_0^z 1\,dz'=z,\qquad 0<z<1,
+\end{equation}
+provided $g$ is increasing.
+
+% Source image: 20261026_035322.jpg
+Writing $h(y)=\int_{-\infty}^{y}p_Y(t)\,dt$ for the cumulative distribution function,
+\begin{equation}
+h(y)=z,\qquad y=h^{-1}(z).
+\end{equation}
+The inverse is understood on the range where the CDF is strictly increasing.
+
+\subsection*{Exponential example}
+For $\lambda>0$, let
+\begin{equation}
+p_Y(y)=\lambda e^{-\lambda y},\qquad 0\leq y<\infty.
+\end{equation}
+Then
+\begin{align}
+h(y)=z
+&=\int_{-\infty}^{y}p_Y(y')\,dy'
+ =\int_0^y \lambda e^{-\lambda y'}\,dy'\\
+&=\left[-e^{-\lambda y'}\right]_{0}^{y}
+ =1-e^{-\lambda y}.
+\end{align}
+Therefore
+\begin{align}
+z-1&=-e^{-\lambda y},&
+e^{-\lambda y}&=1-z,\\
+e^{-\lambda y}&=e^{\ln(1-z)},&
+-\lambda y&=\ln(1-z),\\
+y&=-\frac{1}{\lambda}\ln(1-z).
+\end{align}
+For $Z\sim\mathcal U(0,1)$, this expression generates an exponential sample.
+
+\subsection*{Cauchy example}
+The notes also give the standard Cauchy density and its inverse-CDF sample:
+\begin{equation}
+p_Y(y)=\frac{1}{\pi(1+y^2)},
+\qquad
+y=\tan\!\left[\pi\left(z-\frac12\right)\right],\quad 0<z<1.
+\end{equation}
+
+% Source image: 20261026_035325.jpg
+\section{Rejection sampling}
+
+The target density $p(z)$ may be a distribution from which direct sampling is impossible even though we can evaluate an unnormalized form $\widetilde p(z)$. The handwritten note states that the integral
+$\int_{-\infty}^{\infty}p(z)\,dz$ cannot be calculated; for a normalized density that integral is one. The difficult integral is instead the normalizing constant
+\begin{equation}
+Z_p=\int_{-\infty}^{\infty}\widetilde p(z)\,dz,\qquad
+p(z)=\frac{\widetilde p(z)}{Z_p}.
+\end{equation}
+% Correction (20261026_035325.jpg, opening): distinguished the unknown integral of the unnormalized density from the integral of p, which equals one.
+
+Choose a proposal density $q(z)$ that is easy to sample, and a constant $k>0$ such that
+\begin{equation}
+kq(z)\geq \widetilde p(z)\qquad\text{for all }z.
+\end{equation}
+A proposal $z_0\sim q$ is tested under the envelope $kq(z_0)$.
+The notes write $u_0\sim 1/[kq(z_0)]$; interpreted as a uniform density on the interval under the envelope, this is
+\begin{equation}
+u_0\mid z_0\sim\mathcal U(0,kq(z_0)),
+\qquad
+\text{accept }z_0\text{ if }u_0\leq\widetilde p(z_0).
+\end{equation}
+Equivalently, for $U\sim\mathcal U(0,1)$, accept if
+$U\leq\widetilde p(z_0)/[kq(z_0)]$.
+% Correction (20261026_035325.jpg, bottom): made the support of the handwritten 1/[kq(z_0)] uniform density explicit; the reciprocal alone is not a random-variable distribution.
+
+% Source image: 20261026_035329.jpg
+The sketch shows an envelope $kq$ above the irregular curve $\widetilde p$; a vertical line marks a proposal $z_0$.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+\draw[->] (0,0)--(8,0) node[right] {$z$};
+\draw[->] (.3,0)--(.3,3.1);
+\draw[thick,blue] plot[smooth] coordinates {(.5,.25) (1.5,.65) (2.5,1.45) (3.5,2.15) (4.4,2.5) (5.3,2.25) (6.3,1.5) (7.4,.5)};
+\draw[thick,blue!65!black] plot[smooth] coordinates {(.5,.15) (1.5,.3) (2.4,1.1) (3.2,1.35) (3.8,.85) (4.5,1.65) (5.1,.95) (5.7,1.1) (6.5,.35) (7.4,.3)};
+\draw[dashed] (4.25,0)--(4.25,2.65);
+\node[below] at (4.25,0) {$z_0$};
+\node at (6.3,2.25) {$kq$};
+\node at (6.2,.85) {$\widetilde p$};
+\end{tikzpicture}
+\end{center}
+
+At a fixed proposal $z$, the fraction of the vertical envelope that lies below $\widetilde p(z)$ is
+\begin{equation}
+P(\mathrm{accept}\mid z)
+=\frac{\widetilde p(z)}{kq(z)}.
+\end{equation}
+The joint density for a proposal at $z$ and acceptance is
+\begin{equation}
+p(\mathrm{accept},z)
+=q(z)P(\mathrm{accept}\mid z)
+=q(z)\frac{\widetilde p(z)}{kq(z)}
+=\frac{\widetilde p(z)}{k}.
+\end{equation}
+Integrating over the proposal location,
+\begin{align}
+P(\mathrm{accept})
+&=\int_{-\infty}^{\infty}p(\mathrm{accept},z)\,dz\\
+&=\int_{-\infty}^{\infty}\frac{\widetilde p(z)}{k}\,dz
+=\frac{Z_p}{k}.
+\end{align}
+% Correction (20261026_035329.jpg, lower): replaced the handwritten upper limit z by the full domain when computing the total acceptance probability.
+
+% Source image: 20261026_035332.jpg
+Consequently,
+\begin{equation}
+k=\frac{Z_p}{P(\mathrm{accept})},
+\qquad
+P(\mathrm{accept})=\frac{Z_p}{k}.
+\end{equation}
+Conditioning on acceptance gives
+\begin{equation}
+p(z\mid\mathrm{accept})
+=\frac{p(\mathrm{accept},z)}{P(\mathrm{accept})}
+=\frac{\widetilde p(z)/k}{Z_p/k}
+=\frac{\widetilde p(z)}{Z_p}
+=p(z).
+\end{equation}
+\end{document}
+
