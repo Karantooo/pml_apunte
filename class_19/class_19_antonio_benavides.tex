@@ -1,0 +1,482 @@
+\documentclass[12pt]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\geometry{margin=1in}
+
+\title{Gaussian Mixture Models (GMM)}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Gaussian Mixture Models (GMM)}
+
+A Gaussian Mixture Model (GMM) represents a probability
+distribution as a weighted sum of $K$ Gaussian distributions.
+
+The probability density function is defined as:
+
+\[
+p(\bm{x}) =
+\sum_{i=1}^{K}
+\pi_i
+\mathcal{N}(\bm{x}\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+\]
+
+where:
+\begin{itemize}
+    \item $K$ is the number of Gaussian components.
+    \item $\pi_i$ is the mixing coefficient of component $i$.
+    \item $\bm{\mu}_i$ is the mean vector of component $i$.
+    \item $\bm{\Sigma}_i$ is its covariance matrix.
+\end{itemize}
+
+The mixing coefficients must satisfy:
+
+\[
+\sum_{i=1}^{K}\pi_i=1,
+\qquad \pi_i\geq 0
+\]
+
+\subsection{Latent Variable Representation}
+
+We introduce a latent variable $\bm{z}$ to indicate
+which Gaussian component generated an observation $\bm{x}$.
+
+The latent variable is represented using a one-hot encoding:
+
+\[
+\bm{z}=(0,0,\ldots,1,\ldots,0)
+\]
+
+This means that exactly one component is responsible
+for generating each observation.
+
+Using the law of total probability:
+
+\[
+p(\bm{x}) =
+\sum_{\bm{z}}
+p(\bm{x}\mid\bm{z})p(\bm{z})
+\]
+
+The conditional probability can be expressed as:
+
+\[
+p(\bm{x}\mid\bm{z}) =
+\prod_{i=1}^{K}
+\left[
+\mathcal{N}(\bm{x}\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+\right]^{z_i}
+\]
+
+Similarly, the prior probability of the latent variable is:
+
+\[
+p(\bm{z}) =
+\prod_{i=1}^{K}\pi_i^{z_i}
+\]
+
+Combining both expressions:
+
+\[
+p(\bm{x}) =
+\sum_{\bm{z}}
+\prod_{i=1}^{K}
+\left[
+\pi_i
+\mathcal{N}(\bm{x}\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+\right]^{z_i}
+\]
+
+Since $\bm{z}$ is a one-hot vector, this simplifies to:
+
+\[
+\boxed{
+p(\bm{x}) =
+\sum_{i=1}^{K}
+\pi_i
+\mathcal{N}(\bm{x}\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+}
+\]
+
+\subsection{Posterior Probability and Responsibilities}
+
+Using Bayes' theorem, we can calculate the posterior
+probability that component $i$ generated observation $\bm{x}$:
+
+\[
+p(z_i=1\mid\bm{x}) =
+\frac{
+p(\bm{x}\mid z_i=1)p(z_i=1)
+}{
+p(\bm{x})
+}
+\]
+
+Substituting the Gaussian distribution and its mixing coefficient:
+
+\[
+p(z_i=1\mid\bm{x}) =
+\frac{
+\pi_i\mathcal{N}(\bm{x}\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+}{
+\sum_{j=1}^{K}
+\pi_j\mathcal{N}(\bm{x}\mid
+\bm{\mu}_j,\bm{\Sigma}_j)
+}
+\]
+
+This posterior probability is called the
+\textbf{responsibility} of component $i$ for observation $\bm{x}$.
+
+We denote it by:
+
+\[
+\boxed{
+\gamma(z_i)=p(z_i=1\mid\bm{x})
+}
+\]
+
+For a dataset containing $N$ observations:
+
+\[
+\gamma(z_{ni}) =
+p(z_{ni}=1\mid\bm{x}_n)
+\]
+
+\section{Dataset and Likelihood Function}
+
+Consider a dataset containing $N$ observations,
+each represented by a $D$-dimensional vector:
+
+\[
+\bm{X} =
+\begin{bmatrix}
+x_{11} & x_{12} & \cdots & x_{1D}\\
+x_{21} & x_{22} & \cdots & x_{2D}\\
+\vdots & \vdots & \ddots & \vdots\\
+x_{N1} & x_{N2} & \cdots & x_{ND}
+\end{bmatrix}
+\]
+
+Assuming that observations are independent and identically
+distributed, the likelihood function is:
+
+\[
+L =
+\prod_{n=1}^{N}p(\bm{x}_n)
+\]
+
+Substituting the GMM probability density:
+
+\[
+L =
+\prod_{n=1}^{N}
+\sum_{i=1}^{K}
+\pi_i
+\mathcal{N}(\bm{x}_n\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+\]
+
+Taking the natural logarithm gives the log-likelihood:
+
+\[
+\boxed{
+\ln L =
+\sum_{n=1}^{N}
+\ln\left[
+\sum_{i=1}^{K}
+\pi_i
+\mathcal{N}(\bm{x}_n\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+\right]
+}
+\]
+
+The objective is to find the parameters that maximize
+this log-likelihood.
+
+\subsection{Special Case: Isotropic Covariance}
+
+A particular case occurs when the covariance matrix
+of each component is proportional to the identity matrix:
+
+\[
+\bm{\Sigma}_i = \sigma_i^2\bm{I}
+\]
+
+The Gaussian density becomes:
+
+\[
+\mathcal{N}(\bm{x}\mid\bm{\mu}_i,
+\sigma_i^2\bm{I})
+=
+\frac{1}{(2\pi)^{D/2}\sigma_i^D}
+\exp\left(
+-\frac{\|\bm{x}-\bm{\mu}_i\|^2}
+{2\sigma_i^2}
+\right)
+\]
+
+This is an isotropic Gaussian distribution, meaning
+that the variance is equal in every dimension.
+
+\section{Expectation-Maximization (EM) Algorithm}
+
+The Expectation-Maximization (EM) algorithm is an iterative
+method used to estimate the parameters of a Gaussian Mixture Model.
+
+It alternates between two steps:
+
+\begin{enumerate}
+    \item \textbf{Expectation step (E-step):}
+    Estimate the posterior probabilities (responsibilities)
+    of the latent variables.
+
+    \item \textbf{Maximization step (M-step):}
+    Update the model parameters to maximize the expected
+    complete-data log-likelihood.
+\end{enumerate}
+
+\subsection{Maximizing the Log-Likelihood}
+
+Recall that the log-likelihood is:
+
+\[
+\ln L =
+\sum_{n=1}^{N}
+\ln\left[
+\sum_{i=1}^{K}
+\pi_i
+\mathcal{N}(\bm{x}_n\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+\right]
+\]
+
+Directly maximizing this expression is difficult because
+the logarithm contains a sum of Gaussian distributions.
+
+The EM algorithm addresses this problem by introducing
+latent variables and using their posterior probabilities.
+
+\subsection{E-step: Calculate Responsibilities}
+
+For each observation $n$ and Gaussian component $i$,
+calculate:
+
+\[
+\boxed{
+\gamma(z_{ni}) =
+\frac{
+\pi_i\mathcal{N}(\bm{x}_n\mid
+\bm{\mu}_i,\bm{\Sigma}_i)
+}{
+\sum_{j=1}^{K}
+\pi_j\mathcal{N}(\bm{x}_n\mid
+\bm{\mu}_j,\bm{\Sigma}_j)
+}
+}
+\]
+
+These responsibilities indicate how much each Gaussian
+component contributes to explaining each observation.
+
+\subsection{M-step: Update the Parameters}
+
+\subsubsection{Updating the Means}
+
+We start by differentiating the expected complete-data
+log-likelihood with respect to the mean vector
+$\bm{\mu}_i$.
+
+The relevant derivative is:
+
+\[
+\frac{\partial\ln L}{\partial\bm{\mu}_i}
+=
+\sum_{n=1}^{N}
+\gamma(z_{ni})
+\bm{\Sigma}_i^{-1}
+(\bm{x}_n-\bm{\mu}_i)
+\]
+
+Setting the derivative equal to zero:
+
+\[
+\sum_{n=1}^{N}
+\gamma(z_{ni})
+\bm{\Sigma}_i^{-1}
+(\bm{x}_n-\bm{\mu}_i)=0
+\]
+
+Since $\bm{\Sigma}_i^{-1}$ is constant with respect
+to the observations:
+
+\[
+\sum_{n=1}^{N}
+\gamma(z_{ni})
+(\bm{x}_n-\bm{\mu}_i)=0
+\]
+
+Expanding:
+
+\[
+\sum_{n=1}^{N}
+\gamma(z_{ni})\bm{x}_n
+=
+\sum_{n=1}^{N}
+\gamma(z_{ni})\bm{\mu}_i
+\]
+
+Define the effective number of observations assigned
+to component $i$:
+
+\[
+N_i =
+\sum_{n=1}^{N}\gamma(z_{ni})
+\]
+
+Therefore:
+
+\[
+\sum_{n=1}^{N}
+\gamma(z_{ni})\bm{x}_n
+=
+N_i\bm{\mu}_i
+\]
+
+Solving for the mean:
+
+\[
+\boxed{
+\bm{\mu}_i =
+\frac{1}{N_i}
+\sum_{n=1}^{N}
+\gamma(z_{ni})\bm{x}_n
+}
+\]
+
+Thus, the updated mean is a weighted average of the
+observations, where the weights are the responsibilities.
+
+\subsubsection{Updating the Covariance Matrices}
+
+To update the covariance matrices, we use the
+multivariate Gaussian density:
+
+\[
+\mathcal{N}(\bm{x}\mid\bm{\mu},\bm{\Sigma})
+=
+\frac{1}{
+(2\pi)^{D/2}|\bm{\Sigma}|^{1/2}
+}
+\exp\left(
+-\frac{1}{2}
+(\bm{x}-\bm{\mu})^T
+\bm{\Sigma}^{-1}
+(\bm{x}-\bm{\mu})
+\right)
+\]
+
+Taking its natural logarithm:
+
+\[
+\begin{aligned}
+\ln\mathcal{N}(\bm{x}\mid
+\bm{\mu},\bm{\Sigma})
+={}&
+-\frac{D}{2}\ln(2\pi)
+-\frac{1}{2}\ln|\bm{\Sigma}|\\
+&-\frac{1}{2}
+(\bm{x}-\bm{\mu})^T
+\bm{\Sigma}^{-1}
+(\bm{x}-\bm{\mu})
+\end{aligned}
+\]
+
+The covariance update is obtained by differentiating
+the expected complete-data log-likelihood with respect
+to $\bm{\Sigma}_i$, setting the derivative equal to zero,
+and solving for the covariance matrix.
+
+The resulting update is:
+
+\[
+\boxed{
+\bm{\Sigma}_i =
+\frac{1}{N_i}
+\sum_{n=1}^{N}
+\gamma(z_{ni})
+(\bm{x}_n-\bm{\mu}_i)
+(\bm{x}_n-\bm{\mu}_i)^T
+}
+\]
+
+The derivation of this expression will be completed
+in the next lecture.
+
+\subsubsection{Updating the Mixing Coefficients}
+
+The mixing coefficients are updated using the effective
+number of observations assigned to each component:
+
+\[
+\boxed{
+\pi_i = \frac{N_i}{N}
+}
+\]
+
+This ensures that:
+
+\[
+\sum_{i=1}^{K}\pi_i=1
+\]
+
+\section{EM Algorithm Summary}
+
+The complete EM algorithm for a Gaussian Mixture Model
+is described as follows:
+
+\begin{enumerate}
+    \item Initialize the parameters $\pi_i$,
+    $\bm{\mu}_i$, and $\bm{\Sigma}_i$.
+
+    \item \textbf{E-step:} Calculate the responsibilities
+    $\gamma(z_{ni})$.
+
+    \item \textbf{M-step:} Update the model parameters:
+    \begin{itemize}
+        \item Means: $\bm{\mu}_i$.
+        \item Covariance matrices: $\bm{\Sigma}_i$.
+        \item Mixing coefficients: $\pi_i$.
+    \end{itemize}
+
+    \item Evaluate the log-likelihood.
+
+    \item Repeat the E-step and M-step until convergence.
+\end{enumerate}
+
+\bigskip
+
+\noindent
+\textbf{Note:} We will continue and complete the
+mathematical derivation of the covariance matrix update
+in next Monday's lecture.
+
+\end{document}
+
