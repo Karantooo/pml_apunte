@@ -1,0 +1,84 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\begin{document}
+
+\title{Probabilistic Machine Learning Notes Class 18}
+\author{}
+\date{26/10/26}
+\maketitle
+% ==========================================
+
+Find 3 model for ancestral sample $T \rightarrow C \leftarrow \Psi$:
+\begin{itemize}
+    \item $T$: morphological type $(0, 1)$
+    \item $\Psi$: star formation rate
+    \item $C$: color
+\end{itemize}
+
+$$T \sim \binom{N}{k} \theta^k (1-\theta)^{N-k}$$
+We can assume $\theta$ is a certain number.
+
+$$\psi \sim \frac{1}{\Psi\sigma\sqrt{\pi}} e^{-\frac{(\ln\Psi - \mu)^2}{\sqrt{\sigma}}}$$
+
+$$p(c) = \pi+ \frac{1}{\sqrt{2\pi}\sigma_1} e^{-\frac{(c-\mu_1)^2}{2\sigma_1^2}} + \pi_2 \frac{1}{\sqrt{2\pi}\sigma_2} e^{-\frac{(c-\mu_2)^2}{2\sigma_2^2}}$$
+
+$$\boxed{\mu_c(T, \psi) = \alpha + \beta T + \gamma \psi} \quad \alpha, \beta, \gamma \text{ given or fitting parameters}$$
+
+\subsection*{Base Information Criterion -- Laplace Approximation}
+Find Gaussian approximation to:
+$$p(z) = \frac{1}{Z} f(z), \quad Z = \int f(z) \, dz$$
+
+\begin{enumerate}
+    \item \textbf{Find the mode of the PDF $f(z)$:}
+    $$\frac{dp}{dz} = \frac{d}{dz}(\frac{1}{z}f(z) = \frac{df}{dz} = 0$$
+
+    \item \textbf{Calc $\ln(z)$ and expand:}
+    \begin{align*}
+    \ln(f(z)) &= \ln f(z_0) - \frac{1}{2} A (z - z_0)^2 + O(z^3) \\
+    \ln(f(z)) &\approx \ln f(z_0) - \frac{1}{2} A (z - z_0)^2
+    \end{align*}
+
+    \item \textbf{Exponentiate:}
+    \begin{align*}
+    \exp[\ln(f(z))] &\approx \exp\left[\ln f(z) - \frac{1}{2} A (z - z_0)^2\right] \\
+    f(z) &\approx \exp[\ln f(z)] \exp\left\{-\frac{1}{2} A (z - z_0)^2\right\} = f(z_0) \\
+    &= f(z_0) \exp\left\{-\frac{1}{2} A (z - z_0)^2\right\}
+    \end{align*}
+\end{enumerate}
+
+$$\int_{-\infty}^{\infty} f(z_0) A \exp\left[-\frac{1}{2} A (z - z_0)^2\right] dz = \sqrt{2\pi}, \quad A > 0$$
+
+It's used in the derivative of Bayesian inference.
+
+\begin{itemize}
+    \item $D$: dataset
+    \item $\{M_i\}$: models
+    \item $\{\theta_i\}$: parameters
+    \item $p(\theta_i | M_i)$: prior
+    \item $p(D | M_i)$: evidence
+\end{itemize}
+
+\begin{align*}
+p(D | M_i) &= p(D) = \int p(D|\underline{\theta}) p(\underline{\theta}) d\underline{\theta} \\
+&= \int f(\underline{\theta}) d\underline{\theta} \approx f(\underline{\theta}_{\text{MAP}}) \frac{(2\pi)^{M/2}}{|A|^{1/2}} \\
+&= p(D | \underline{\theta}_{\text{MAP}}) p(\underline{\theta}_{\text{MAP}})
+\end{align*}
+
+$$Z = \int f(z) \, dz = f(z_0) \int \exp\left[-\frac{1}{2} A (z - z_0)^2\right] dz = f(z_0) \frac{\sqrt{2\pi}}{A^{1/2}} = p(D | \underline{\theta}_{\text{MAP}}) p(\underline{\theta}_{\text{MAP}}) \frac{(2\pi)^{M/2}}{A^{1/2}}$$
+
+\begin{align*}
+\ln(P(D)) &\approx \ln p(D | \underline{\theta}_{\text{MAP}}) + \ln p(\underline{\theta}_{\text{MAP}}) + \frac{M}{2} \ln(2\pi) - \frac{1}{2} \ln |A| \\
+\frac{1}{2} A (z - z_0)^2 &\rightarrow \frac{1}{2} (\underline{z} - \underline{z}_0)^T (A^{-1}) (\underline{z} - \underline{z}_0)
+\end{align*}
+
+As we wrote before:
+\begin{align*}
+A &= -\nabla\nabla \ln p(\underline{\theta}_{\text{MAP}}|D) = H - \nabla\nabla \ln p(\underline{\theta}_{\text{MAP}}) \\
+&= H - \nabla\nabla \left\{ -\frac{1}{2} (\underline{\theta} - m)^T V_0^{-1} (\underline{\theta}_{\text{MAP}} - m) \right\}
+\end{align*}
+
+
+\end{document}
