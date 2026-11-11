@@ -1,0 +1,108 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\usepackage{tikz}
+\geometry{margin=2.5cm}
+\title{PML --- Clase 18}
+\date{26 de octubre de 2026}
+\begin{document}
+\maketitle
+
+\section{Ejemplo de la tarea: modelo de tipo morfológico}
+En los apuntes se representa una red de dependencias entre las variables $T$, $\Psi$ y $C$:
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node[draw,circle] (t) at (0,1.3) {$T$};
+\node[draw,circle] (p) at (2.6,1.3) {$\Psi$};
+\node[draw,circle] (c) at (1.3,0) {$C$};
+\draw[->] (t)--(c); \draw[->] (p)--(c);
+\end{tikzpicture}
+\end{center}
+
+La probabilidad binomial para la variable $T$ se escribe como
+\[
+P(T=k)=\binom Nk\theta^k(1-\theta)^{N-k}.
+\]
+Para $\Psi$ se anota una densidad gaussiana:
+\[
+p(\psi)=\frac{1}{\sigma_\psi\sqrt{2\pi}}
+\exp\!\left[-\frac{(\ln\psi-\mu_\psi)^2}{2\sigma_\psi^2}\right].
+\]
+La distribución de $C$ es una mezcla de dos gaussianas:
+\[
+p(c)=\pi_1\frac{1}{\sqrt{2\pi}\sigma_1}
+\exp\!\left[-\frac{(c-\mu_1)^2}{2\sigma_1^2}\right]
++\pi_2\frac{1}{\sqrt{2\pi}\sigma_2}
+\exp\!\left[-\frac{(c-\mu_2)^2}{2\sigma_2^2}\right].
+\]
+La media se modela mediante
+\[
+\mu_2(T,\Psi)=\alpha+\beta T+\gamma\Psi.
+\]
+
+\section{Aproximación de Laplace}
+Sea una distribución no normalizada $f(z)$, con constante de normalización
+\[
+Z=\int f(z)\,dz,\qquad p(z)=\frac{f(z)}{Z}.
+\]
+Buscamos la moda $z_0$ de $f(z)$:
+\[
+\left.\frac{d}{dz}\ln f(z)\right|_{z=z_0}=0.
+\]
+La expansión de Taylor de segundo orden alrededor de $z_0$ es
+\[
+\ln f(z)\simeq \ln f(z_0)-\frac12 A(z-z_0)^2,
+\qquad A=-\left.\frac{d^2}{dz^2}\ln f(z)\right|_{z=z_0}.
+\]
+Al exponenciar:
+\[
+f(z)\simeq f(z_0)\exp\!\left[-\frac12 A(z-z_0)^2\right].
+\]
+Por lo tanto, la integral se aproxima por
+\[
+\boxed{Z\simeq f(z_0)\sqrt{\frac{2\pi}{A}}}.
+\]
+\emph{Nota:} En la última línea del apunte se reconoce la integral gaussiana; aquí se explicita su valor en función de $A$.
+
+\section{Aproximación de Laplace a la evidencia de un modelo}
+Sea $D$ un conjunto de datos, $M$ un modelo y $\boldsymbol\theta$ sus parámetros. Por Bayes,
+\[
+p(\boldsymbol\theta\mid D,M)
+=\frac{p(D\mid\boldsymbol\theta,M)p(\boldsymbol\theta\mid M)}{p(D\mid M)}.
+\]
+La evidencia es
+\[
+p(D\mid M)=\int p(D\mid\boldsymbol\theta,M)
+ p(\boldsymbol\theta\mid M)\,d\boldsymbol\theta.
+\]
+Al aproximar el integrando alrededor de su máximo a posteriori $\widehat{\boldsymbol\theta}_{\mathrm{MAP}}$, se obtiene
+\[
+\boxed{p(D\mid M)\simeq
+p(D\mid\widehat{\boldsymbol\theta}_{\mathrm{MAP}},M)
+ p(\widehat{\boldsymbol\theta}_{\mathrm{MAP}}\mid M)
+\frac{(2\pi)^{m/2}}{|A|^{1/2}}},
+\]
+donde $m$ es la dimensión de $\boldsymbol\theta$ y
+\[
+A=-\left.\nabla\nabla\ln\left[p(D\mid\boldsymbol\theta,M)
+ p(\boldsymbol\theta\mid M)\right]\right|_{\boldsymbol\theta=\widehat{\boldsymbol\theta}_{\mathrm{MAP}}}.
+\]
+Tomando logaritmos,
+\[
+\boxed{\begin{aligned}
+\ln p(D\mid M)\simeq{}&
+\ln p(D\mid\widehat{\boldsymbol\theta}_{\mathrm{MAP}},M)
++\ln p(\widehat{\boldsymbol\theta}_{\mathrm{MAP}}\mid M)\\
+&+\frac m2\ln(2\pi)-\frac12\ln|A|.
+\end{aligned}}
+\]
+En la parte final de los apuntes aparece la forma cuadrática
+\[
+\frac12(\boldsymbol\theta-\mathbf m)^\top
+\Lambda^{-1}(\boldsymbol\theta-\mathbf m),
+\]
+relacionada con la aproximación gaussiana y su matriz de precisión.
+
+\end{document}

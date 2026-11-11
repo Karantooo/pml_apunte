@@ -1,0 +1,116 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=2.5cm]{geometry}
+\title{PML --- Clase 22}
+\date{09 de noviembre de 2026}
+\begin{document}
+\maketitle
+
+\section{Normas y distribuciones posteriores}
+\[
+\|\vec a\|=\sqrt{\sum_{i=1}^{n}a_i^2},
+\qquad
+\|f\|=\left(\int |f(x)|^2\,dx\right)^{1/2}.
+\]
+
+Por el teorema de Bayes,
+\[
+p(z\mid x)=\frac{p(x\mid z)p(z)}{\int p(x\mid z)p(z)\,dz}
+=\frac{p(x\mid z)p(z)}{Z},
+\]
+con $Z=p(x)$. Para variables latentes y observaciones vectoriales:
+\[
+Z=(\vec z_1,\vec z_2,\ldots,\vec z_N),\qquad
+X=(\vec x_1,\vec x_2,\ldots,\vec x_N).
+\]
+La evidencia es
+\[
+p(X)=\int p(X\mid z)p(z)\,dz.
+\]
+
+\section{Cota inferior variacional y divergencia KL}
+Se introduce una distribución aproximante $q(z)$ y se escribe
+\[
+\log p(X)=\mathcal L(q)+\mathrm{KL}\bigl(q\|p(z\mid X)\bigr),
+\]
+donde $\mathcal L(q)$ es la cota inferior (\emph{lower bound}, LB) y $\mathrm{KL}$ es la divergencia de Kullback--Leibler.
+
+\begin{align*}
+\mathcal L(q)+\mathrm{KL}(q\|p)
+&=\int q(z)\log\frac{p(X,z)}{q(z)}\,dz
++\int q(z)\log\frac{q(z)}{p(z\mid X)}\,dz\\
+&=\int q(z)\log p(X,z)\,dz-\int q(z)\log q(z)\,dz\\
+&\quad+\int q(z)\log q(z)\,dz-\int q(z)\log p(z\mid X)\,dz\\
+&=\int q(z)\log p(X,z)\,dz-\int q(z)\log p(z\mid X)\,dz.
+\end{align*}
+Como $p(X,z)=p(z\mid X)p(X)$,
+\begin{align*}
+\mathcal L(q)+\mathrm{KL}(q\|p)
+&=\int q(z)\log p(z\mid X)\,dz
++\int q(z)\log p(X)\,dz\\
+&\quad-\int q(z)\log p(z\mid X)\,dz\\
+&=\log p(X)\int q(z)\,dz=\log p(X).
+\end{align*}
+
+Por otra parte,
+\begin{align*}
+\mathrm{KL}(q\|p)
+&=-\int q(z)\log\frac{p(z\mid X)}{q(z)}\,dz\\
+&=\int q(z)\log\frac{q(z)}{p(z\mid X)}\,dz.
+\end{align*}
+En el sentido inverso,
+\[
+\mathrm{KL}(p\|q)
+=-\int p(z)\log\frac{q(z)}{p(z)}\,dz
+=\int p(z)\log\frac{p(z)}{q(z)}\,dz.
+\]
+
+\section{Aproximación de campo medio (mean-field)}
+Sea $Z=(z_1,\ldots,z_M)$, con $M\leq N$. Se supone una factorización
+\[
+q(Z)=\prod_{i=1}^{M}q_i(z_i).
+\]
+La cota variacional se expresa como
+\begin{align*}
+\mathcal L(q)
+&=\int q(Z)\log\frac{p(X,Z)}{q(Z)}\,dZ\\
+&=\int\left[\prod_{i=1}^{M}q_i(z_i)\right]
+\log\frac{p(X,Z)}{\prod_{i=1}^{M}q_i(z_i)}\,dZ\\
+&=\int\left[\prod_{i=1}^{M}q_i(z_i)\right]\log p(X,Z)\,dZ\\
+&\quad-\int\left[\prod_{i=1}^{M}q_i(z_i)\right]
+\sum_{i=1}^{M}\log q_i(z_i)\,dZ.
+\end{align*}
+
+Para tres factores, el término entrópico toma la forma
+\[
+-\iiint q_1(z_1)q_2(z_2)q_3(z_3)
+\bigl[\log q_1(z_1)+\log q_2(z_2)+\log q_3(z_3)\bigr]
+\,dz_1\,dz_2\,dz_3.
+\]
+Al integrar las distribuciones normalizadas de los otros factores, queda una suma de términos de la forma
+\[
+-\int q_j(z_j)\log q_j(z_j)\,dz_j.
+\]
+
+Agrupando los términos que dependen de $q_j$:
+\begin{align*}
+\mathcal L(q)
+&=\int q_j(z_j)
+\left[\int \log p(X,Z)\prod_{i\ne j}q_i(z_i)\,dZ_{-j}\right]dz_j\\
+&\quad-\int q_j(z_j)\log q_j(z_j)\,dz_j+K\\
+&=\int q_j(z_j)\left[\mathbb E_{i\ne j}[\log p(X,Z)]\right]dz_j
+-\int q_j(z_j)\log q_j(z_j)\,dz_j+K.
+\end{align*}
+Definiendo
+\[
+\log\widetilde p(X,z_j)=\mathbb E_{i\ne j}[\log p(X,Z)],
+\]
+se obtiene
+\[
+\mathcal L(q)=\int q_j(z_j)\log\frac{\widetilde p(X,z_j)}{q_j(z_j)}\,dz_j+K.
+\]
+Aquí $K$ representa términos constantes respecto de $q_j$.
+\end{document}

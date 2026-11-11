@@ -1,0 +1,77 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{PML --- Clase 16}
+\date{19 de octubre de 2026}
+\begin{document}
+\maketitle
+
+\section{Consistencia estadística}
+En los apuntes se consideran dos mediciones:
+\[
+X_1=4\pm1,\qquad X_2=3\pm2.
+\]
+Sus intervalos son $[3,5]$ y $[1,5]$, respectivamente.
+Se anota el estadístico
+\[
+z=\frac{|X_1-X_2|}{\sqrt{\sigma_{X_1}^2+\sigma_{X_2}^2}}.
+\]
+También se recuerda la relación diferencial
+\[
+df=f'(x)\,dx.
+\]
+
+\section{Correlación}
+Para variables aleatorias $X$ e $Y$, la densidad conjunta se puede escribir como
+\[
+p(x,y)=p(x\mid y)p(y)=p(y\mid x)p(x).
+\]
+En los apuntes se indica la relación entre cambios de las variables:
+\[
+\Delta x\longrightarrow\Delta y,\qquad
+\Delta y\longrightarrow\Delta x.
+\]
+El coeficiente de correlación de Pearson es
+\[
+r=\frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}
+=\frac{n\sum_i x_i y_i-(\sum_i x_i)(\sum_i y_i)}
+{\sqrt{\left[n\sum_i x_i^2-(\sum_i x_i)^2\right]
+\left[n\sum_i y_i^2-(\sum_i y_i)^2\right]}}.
+\]
+Se cumple $r\in[-1,1]$.
+
+\subsection{Coeficiente de correlación por rangos de Spearman}
+En los apuntes aparece el ejemplo
+\[
+\mathbf{x}=(3,4,5,2,6,1,2),\qquad R=(4,3,1,2,5).
+\]
+El coeficiente de Spearman se calcula como la correlación de Pearson entre los rangos:
+\[
+\rho=\frac{\operatorname{Cov}(R[X],R[Y])}
+{\sigma_{R[X]}\sigma_{R[Y]}}.
+\]
+
+\section{Correlación entre parámetros}
+Se considera el modelo
+\[
+G(\boldsymbol\alpha,x_i)=A_1e^{-k_1x_i}+A_2e^{-k_2x_i},
+\qquad \boldsymbol\alpha=(A_1,k_1,A_2,k_2).
+\]
+Una derivada parcial anotada es
+\[
+\frac{\partial G}{\partial A_1}=e^{-k_1x}.
+\]
+
+\section{Modelo y combinación de incertidumbres}
+En la parte inferior de la página aparece una expresión del tipo
+\[
+I(r)=I_0\exp\!\left\{-b_n\left[\left(\frac{r}{r_e}\right)^{1/n}-1\right]\right\}.
+\]
+También se anota la combinación cuadrática de incertidumbres:
+\[
+\sigma_{\mathrm{obs}}^2=\sigma_{\mathrm{stat}}^2+\sigma_{\mathrm{intr}}^2.
+\]
+\end{document}

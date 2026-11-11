@@ -1,0 +1,75 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=2.5cm]{geometry}
+\title{PML --- Clase 19}
+\date{30 de octubre de 2026}
+\begin{document}
+\maketitle
+\section{Gaussian Mixture Models (GMM)}
+Una mezcla de $K$ distribuciones gaussianas se expresa como
+\[
+p(\mathbf{x})=\sum_{i=1}^{K}\pi_i\,\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i),
+\qquad 0\leq\pi_i\leq 1,\quad \sum_{i=1}^{K}\pi_i=1.
+\]
+Se introduce una variable latente indicadora $\mathbf{z}=(z_1,\ldots,z_K)$, con $z_i\in\{0,1\}$ y $\sum_i z_i=1$. Su distribución es
+\[
+p(\mathbf{z})=\prod_{i=1}^{K}\pi_i^{z_i},\qquad
+p(\mathbf{x}\mid\mathbf{z})=\prod_{i=1}^{K}\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i)^{z_i}.
+\]
+Marginalizando la variable latente:
+\[
+p(\mathbf{x})=\sum_{\mathbf{z}}p(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})
+=\sum_{i=1}^{K}\pi_i\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i).
+\]
+\subsection{Probabilidad posterior de pertenencia}
+Por Bayes,
+\[
+p(z_i=1\mid\mathbf{x})=\frac{p(\mathbf{x}\mid z_i=1)p(z_i=1)}{p(\mathbf{x})}
+=\frac{\pi_i\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i)}{\sum_{j=1}^{K}\pi_j\mathcal{N}(\mathbf{x}\mid\boldsymbol{\mu}_j,\boldsymbol{\Sigma}_j)}
+\equiv\gamma(z_i).
+\]
+\section{Estimación de parámetros: algoritmo EM}
+Sea el conjunto de datos $X=\{\mathbf{x}_1,\ldots,\mathbf{x}_N\}$. Su verosimilitud es
+\[
+p(X)=\prod_{n=1}^{N}p(\mathbf{x}_n)
+=\prod_{n=1}^{N}\sum_{i=1}^{K}\pi_i\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i).
+\]
+La log-verosimilitud queda
+\[
+\ell=\sum_{n=1}^{N}\ln\left[\sum_{i=1}^{K}\pi_i\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i)\right].
+\]
+En los apuntes se considera una covarianza diagonal, $\boldsymbol{\Sigma}_i=\sigma_i^2 I$, y se recuerda que
+\[
+\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_i,\sigma_i^2I)
+=\frac{1}{(2\pi\sigma_i^2)^{D/2}}
+\exp\left(-\frac{\|\mathbf{x}_n-\boldsymbol{\mu}_i\|^2}{2\sigma_i^2}\right).
+\]
+Derivando respecto de $\boldsymbol{\mu}_i$:
+\[
+\frac{\partial\ell}{\partial\boldsymbol{\mu}_i}
+=\sum_{n=1}^{N}
+\frac{\pi_i\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_i,\boldsymbol{\Sigma}_i)}
+{\sum_{j=1}^{K}\pi_j\mathcal{N}(\mathbf{x}_n\mid\boldsymbol{\mu}_j,\boldsymbol{\Sigma}_j)}
+\boldsymbol{\Sigma}_i^{-1}(\mathbf{x}_n-\boldsymbol{\mu}_i).
+\]
+Usando las responsabilidades $\gamma(z_{ni})$ y anulando la derivada:
+\[
+\sum_{n=1}^{N}\gamma(z_{ni})\boldsymbol{\Sigma}_i^{-1}\mathbf{x}_n
+=\sum_{n=1}^{N}\gamma(z_{ni})\boldsymbol{\Sigma}_i^{-1}\boldsymbol{\mu}_i.
+\]
+Multiplicando por $\boldsymbol{\Sigma}_i$:
+\[
+\sum_{n=1}^{N}\gamma(z_{ni})\mathbf{x}_n
+=\sum_{n=1}^{N}\gamma(z_{ni})\boldsymbol{\mu}_i.
+\]
+Definimos el número efectivo de observaciones asignadas a la componente $i$:
+\[
+N_i=\sum_{n=1}^{N}\gamma(z_{ni}).
+\]
+Finalmente, la actualización de la media es
+\[
+\boxed{\boldsymbol{\mu}_i^{\mathrm{nuevo}}=\frac{1}{N_i}\sum_{n=1}^{N}\gamma(z_{ni})\mathbf{x}_n.}
+\]
+\end{document}

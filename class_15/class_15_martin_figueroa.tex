@@ -1,0 +1,54 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{PML --- Clase 15}
+\date{11 de octubre de 2026}
+\begin{document}
+\maketitle
+\section{Importance Sampling}
+Queremos calcular
+\[\mathbb{E}[f]=\int f(z)p(z)\,dz.\]
+Introduciendo una distribución propuesta $q(z)$,
+\[\mathbb{E}[f]=\int f(z)\frac{p(z)}{q(z)}q(z)\,dz
+\approx \frac1N\sum_{i=1}^{N}f(z^{(i)})\frac{p(z^{(i)})}{q(z^{(i)})},\qquad z^{(i)}\sim q.\]
+\subsection{Distribuciones no normalizadas}
+Sean
+\[p(z)=\frac{\widetilde p(z)}{Z_p},\qquad q(z)=\frac{\widetilde q(z)}{Z_q}.\]
+Entonces
+\begin{align*}
+\mathbb E[f]&=\frac{Z_q}{Z_p}\int f(z)\frac{\widetilde p(z)}{\widetilde q(z)}q(z)\,dz\\
+&\approx\frac{Z_q}{Z_p}\frac1N\sum_{i=1}^{N}r_i f(z^{(i)}),\qquad
+r_i=\frac{\widetilde p(z^{(i)})}{\widetilde q(z^{(i)})}.
+\end{align*}
+Además,
+\[\frac{Z_p}{Z_q}=\int\frac{\widetilde p(z)}{\widetilde q(z)}q(z)\,dz\approx\frac1N\sum_{i=1}^{N}r_i.\]
+Por consiguiente,
+\[\boxed{\mathbb E[f]\approx\frac{\sum_{i=1}^{N}r_i f(z^{(i)})}{\sum_{i=1}^{N}r_i}
+=\sum_{i=1}^{N}w_i f(z^{(i)})},\qquad w_i=\frac{r_i}{\sum_{j=1}^{N}r_j}.\]
+\section{Variables aleatorias}
+Sean $Z_i\in\{0,1\}$ con $P(Z_i=0)=P(Z_i=1)=0.5$.
+\[\mathbb E[Z_i]=\sum_{z_i=0}^{1}z_iP(z_i)=0(0.5)+1(0.5)=0.5.\]
+Para $S_n=\sum_{i=1}^{n}Z_i$,
+\[\boxed{\mathbb E[S_n]=\sum_{i=1}^{n}\mathbb E[Z_i]=\frac n2}.\]
+Asimismo, como $Z_i^2=Z_i$,
+\[\mathbb E\left[\sum_{i=1}^{n}Z_i^2\right]=\frac n2.\]
+Recordatorio:
+\[p(z)=\frac{\widetilde p(z)}{Z_p},\qquad Z_p=\int\widetilde p(z)\,dz.\]
+\section{Metropolis Algorithm (1953)}
+Sea $q(z'\mid z)$ una distribución propuesta simétrica:
+\[q(z'\mid z)=q(z\mid z').\]
+La probabilidad de aceptación es
+\[\boxed{A(z',z)=\min\left(1,\frac{\widetilde p(z')}{\widetilde p(z)}\right)}.\]
+El siguiente estado es
+\[z^{(t+1)}=\begin{cases}z',&\text{si se acepta la propuesta},\\z^{(t)},&\text{si se rechaza.}\end{cases}\]
+\section{Markov Chains}
+La propiedad de Markov establece que
+\[\boxed{p(z^{(n+1)}\mid z^{(1)},\ldots,z^{(n)})=p(z^{(n+1)}\mid z^{(n)})}.\]
+La probabilidad de transición puede denotarse por
+\[p(z^{(n+1)}\mid z^{(n)})=T_n(z^{(n)},z^{(n+1)}).\]
+En consecuencia, la distribución conjunta se factoriza como
+\[p(z^{(1)},\ldots,z^{(n)})=p(z^{(1)})\prod_{t=1}^{n-1}T_t(z^{(t)},z^{(t+1)}).\]
+\end{document}

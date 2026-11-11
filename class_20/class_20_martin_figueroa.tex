@@ -1,0 +1,51 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=2.5cm]{geometry}
+\title{PML --- Clase 20}
+\date{2 de noviembre de 2026}
+\begin{document}
+\maketitle
+\section{Comparación de modelos (Model comparison)}
+Por el teorema de Bayes, la distribución posterior de los parámetros es
+\begin{equation}
+ p(\bar\theta\mid D)=\frac{p(D\mid\bar\theta)p(\bar\theta)}{\int p(D\mid\bar\theta)p(\bar\theta)\,d\bar\theta}.
+\end{equation}
+Si consideramos un modelo $M$:
+\begin{equation}
+ p(\bar\theta\mid D,M)=\frac{p(D\mid\bar\theta,M)p(\bar\theta\mid M)}{\underbrace{\int p(D\mid\bar\theta,M)p(\bar\theta\mid M)\,d\bar\theta}_{p(D\mid M)}}.
+\end{equation}
+La evidencia del modelo (o verosimilitud marginal) puede escribirse como
+\begin{equation}
+ p(x\mid M)=\int p(x\mid\bar\theta,M)\,\pi(\bar\theta\mid M)\,d\bar\theta.
+\end{equation}
+\subsection{Aproximación de Laplace a la evidencia}
+Al expandir el logaritmo de la verosimilitud alrededor de su máximo $\hat\theta$, los apuntes indican la aproximación cuadrática
+\begin{align}
+ \log p(x\mid\theta,M)&\simeq \log\hat L-\frac n2(\theta-\hat\theta)^\mathsf{T}H(\hat\theta)(\theta-\hat\theta),\\
+ &\simeq \log\hat L-\frac n2(\theta-\hat\theta)^\mathsf{T}I(\hat\theta)(\theta-\hat\theta).
+\end{align}
+La integración gaussiana conduce a la expresión aproximada
+\begin{equation}
+ p(x\mid M)\simeq \hat L\left(\frac{2\pi}{n}\right)^{k/2}\bigl|I(\hat\theta)\bigr|^{-1/2}\pi(\hat\theta).
+\end{equation}
+Por lo tanto, conservando los términos principales en $n$,
+\begin{equation}
+ \boxed{\ln p(x\mid M)\simeq\ln\hat L-\frac{k}{2}\log n.}
+\end{equation}
+\subsection{Ejemplo: distribución beta y binomial}
+En los apuntes se considera
+\begin{align}
+ \theta&\sim\operatorname{Beta}(\alpha,\beta),\\
+ y\mid\theta&\sim\operatorname{Binomial}(n,p=\theta).
+\end{align}
+La distribución posterior es proporcional a
+\begin{equation}
+ p(\theta\mid y)\propto\operatorname{Beta}(\alpha+h,\beta+n-h),
+\end{equation}
+donde $h$ representa el número de éxitos observados. La varianza de la distribución beta es
+\begin{equation}
+ \boxed{\operatorname{Var}(\theta)=\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}.}
+\end{equation}
+\end{document}

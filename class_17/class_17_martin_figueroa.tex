@@ -1,0 +1,31 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\title{PML --- Clase 17}
+\date{23 de octubre de 2026}
+\begin{document}
+\maketitle
+\section{Distribución invariante de una cadena de Markov}
+Sea $T(\vec z,\vec z')$ la probabilidad de transición desde $\vec z$ hasta $\vec z'$. Una distribución $p^*(\vec z)$ es invariante si satisface
+\begin{equation}
+ p^*(\vec z)T(\vec z,\vec z')=p^*(\vec z')T(\vec z',\vec z).
+\end{equation}
+Esta igualdad expresa la condición de \emph{balance detallado} y permite demostrar la invariancia de $p^*$.
+
+Sumando sobre todos los estados de origen $\vec z'$:
+\begin{align*}
+\sum_{\vec z'}p^*(\vec z')T(\vec z',\vec z)
+&=\sum_{\vec z'}p^*(\vec z)T(\vec z,\vec z')\\
+&=p^*(\vec z)\sum_{\vec z'}T(\vec z,\vec z')\\
+&=p^*(\vec z)\sum_{\vec z'}p(\vec z'\mid\vec z)\\
+&=p^*(\vec z).
+\end{align*}
+Por lo tanto,
+\begin{equation}
+\boxed{\sum_{\vec z'}p^*(\vec z')T(\vec z',\vec z)=p^*(\vec z).}
+\end{equation}
+\end{document}

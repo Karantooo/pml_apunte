@@ -1,0 +1,282 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\usepackage{graphicx}
+
+\geometry{margin=2.5cm}
+
+\title{PML — Clase 14}
+\date{05 de octubre de 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Integración mediante Monte Carlo}
+
+Sea
+\[
+X \sim \mathcal{U}(a,b),
+\qquad a,b \in \mathbb{R}.
+\]
+
+Consideramos la transformación
+\[
+X_i = a + \varepsilon_i(b-a),
+\qquad
+\varepsilon_i \in [0,1].
+\]
+
+Definimos
+\[
+F_N = \frac{b-a}{N}\sum_{i=0}^{N-1}f(X_i).
+\]
+
+Calculamos su esperanza:
+
+\begin{align*}
+\mathbb{E}[F_N]
+&=
+\mathbb{E}\left[
+\frac{b-a}{N}
+\sum_{i=0}^{N-1}f(X_i)
+\right]\\
+&=
+\frac{b-a}{N}
+\sum_{i=0}^{N-1}\mathbb{E}[f(X_i)].
+\end{align*}
+
+Como $X_i$ sigue una distribución uniforme en $[a,b]$,
+
+\[
+\mathbb{E}[f(X_i)]
+=
+\int_a^b f(x)p(x)\,dx,
+\]
+
+donde
+
+\[
+p(x)=\frac{1}{b-a}.
+\]
+
+Por lo tanto,
+
+\begin{align*}
+\mathbb{E}[F_N]
+&=
+\frac{b-a}{N}
+\sum_{i=0}^{N-1}
+\int_a^b f(x)\frac{1}{b-a}\,dx\\
+&=
+\frac{1}{N}
+\sum_{i=0}^{N-1}
+\int_a^b f(x)\,dx\\
+&=
+\int_a^b f(x)\,dx.
+\end{align*}
+
+Así, obtenemos
+
+\[
+\boxed{
+F=\int_a^b f(x)\,dx
+}
+\]
+
+y su aproximación mediante Monte Carlo es
+
+\[
+\boxed{
+F\approx
+\frac{b-a}{N}
+\sum_{i=0}^{N-1}f(X_i)
+}.
+\]
+
+\section{Transformación de variables aleatorias}
+
+Sea $Z$ una variable aleatoria uniformemente distribuida:
+
+\[
+Z\sim\mathcal{U}(0,1).
+\]
+
+Consideramos una transformación
+
+\[
+Y=g(Z).
+\]
+
+La relación entre sus densidades es
+
+\[
+p(y)\,dy=p(z)\,dz.
+\]
+
+Por lo tanto,
+
+\[
+p(y)=p(z)\frac{dz}{dy}.
+\]
+
+Como $Z\sim\mathcal{U}(0,1)$,
+
+\[
+p(z)=1,\qquad z\in[0,1].
+\]
+
+Entonces,
+
+\[
+p(y)\,dy=dz.
+\]
+
+Integrando,
+
+\[
+\int_0^y p(y')\,dy'
+=
+\int_0^z dz'.
+\]
+
+De esta manera,
+
+\[
+\int_0^y p(y')\,dy'=z.
+\]
+
+\subsection{Ejemplo: distribución exponencial}
+
+Consideremos
+
+\[
+p(y)=\lambda e^{-\lambda y},
+\qquad y\geq 0.
+\]
+
+Calculamos la función de distribución acumulada:
+
+\begin{align*}
+z
+&=
+\int_0^y \lambda e^{-\lambda y'}\,dy'\\
+&=
+\left[-e^{-\lambda y'}\right]_0^y\\
+&=
+1-e^{-\lambda y}.
+\end{align*}
+
+Despejando $y$,
+
+\begin{align*}
+e^{-\lambda y}&=1-z,\\
+-\lambda y&=\ln(1-z).
+\end{align*}
+
+Finalmente,
+
+\[
+\boxed{
+y=-\frac{1}{\lambda}\ln(1-z)
+}.
+\]
+
+\subsection{Ejemplo: distribución de Cauchy}
+
+Consideramos la densidad
+
+\[
+p(y)=\frac{1}{\pi}\frac{1}{1+y^2}.
+\]
+
+La transformación inversa correspondiente es
+
+\[
+\boxed{
+y=\tan\left[\pi\left(z-\frac{1}{2}\right)\right]
+}.
+\]
+
+\section{Rejection Sampling}
+
+Queremos generar muestras de una distribución objetivo
+$p(z)$ que puede conocerse solo hasta una constante de
+normalización.
+
+Definimos
+
+\[
+p(z)=\frac{1}{Z_p}\widetilde{p}(z),
+\]
+
+donde
+
+\[
+Z_p=\int \widetilde{p}(z)\,dz.
+\]
+
+Utilizamos una distribución propuesta $q(z)$:
+
+\[
+q(z)=\frac{1}{Z_q}\widetilde{q}(z).
+\]
+
+Buscamos una constante $k$ tal que
+
+\[
+kq(z)\geq \widetilde{p}(z),
+\qquad \forall z\in\mathbb{R}.
+\]
+
+El procedimiento consiste en generar muestras desde
+$q(z)$ y aceptarlas o rechazarlas según la relación
+entre la densidad objetivo y la propuesta.
+
+La probabilidad de aceptación es
+
+\[
+p(\text{accept}\mid z)
+=
+\frac{\widetilde{p}(z)}{kq(z)}.
+\]
+
+La densidad conjunta de aceptar una muestra $z$ es
+
+\begin{align*}
+p(\text{accept},z)
+&=
+q(z)p(\text{accept}\mid z)\\
+&=
+q(z)\frac{\widetilde{p}(z)}{kq(z)}\\
+&=
+\frac{\widetilde{p}(z)}{k}.
+\end{align*}
+
+Integrando respecto de $z$,
+
+\begin{align*}
+p(\text{accept})
+&=
+\int_{-\infty}^{+\infty}
+p(\text{accept},z)\,dz\\
+&=
+\frac{1}{k}
+\int_{-\infty}^{+\infty}
+\widetilde{p}(z)\,dz\\
+&=
+\frac{Z_p}{k}.
+\end{align*}
+
+Por lo tanto,
+
+\[
+\boxed{
+k=\frac{Z_p}{p(\text{accept})}
+}.
+\]
+
+\end{document}
