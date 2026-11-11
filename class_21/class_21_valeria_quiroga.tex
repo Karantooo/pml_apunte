@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\begin{document}
+
+\title{Probabilistic Machine Learning Notes Class 21}
+\author{}
+\date{06/11/26}
+\maketitle
+
+How to find $\pi$: maximizing the constraint and using Lagrange Multiplier.
+
+\begin{align*}
+G(\pi) &= \ln p(x|\mu, \Pi, \Sigma) + \lambda \left(\sum_{k=1}^{K} \pi_k - 1\right) \\
+&= \sum_{n=1}^N \log \left[ \sum_{k=1}^K \pi_k \mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k) \right] + \lambda \left(\sum_{k=1}^K \pi_k - 1\right)
+\end{align*}
+
+$$\implies \frac{\partial G}{\partial \pi_k} = \sum_{n=1}^N \frac{\mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k)}{\sum_{j=1}^K \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)} + \lambda = 0 \quad / \pi_k$$
+
+$$\pi_k \sum_{n=1}^N \frac{\mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k)}{\sum_{j=1}^K \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)} + \pi_k \lambda = 0$$
+
+$$\sum_{k=1}^K \left[ \pi_k \sum_{n=1}^N \frac{\mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k)}{\sum_{j=1}^K \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)} + \pi_k \lambda \right] = 0$$
+* If we sum over all $k$ is the same as saying sum $K$ times $0$.
+
+\noindent Change the order of summation:
+$$\sum_{n=1}^N \underbrace{\sum_{k=1}^K \frac{\pi_k \mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k)}{\sum_{j=1}^K \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)}}_{\text{Simplifies to 1}} + \underbrace{\sum_{k=1}^K \lambda \pi_k = 0}_{\text{Constant}}$$
+
+$$= N + \lambda \sum_{k=1}^K \pi_k = 0 \implies N + \lambda = 0 \implies \lambda = -N$$
+
+\newpage
+
+Now let's put the value of lambda in the previous equation:
+$$\pi_k \sum_{n=1}^N \frac{\mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k)}{\sum_{j=1}^K \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)} - N \pi_k = 0$$
+$$\sum_{n=1}^N \frac{\pi_k \mathcal{N}(x_n | \underline{\mu}_k, \Sigma_k)}{\sum_{j=1}^K \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)} - N=0 \implies \pi_k = \frac{N_k}{N}$$
+
+\begin{itemize}
+    \item $N$: number of datapoints in the measurement.
+    \item $N_k$: number of datapoints that belong to class $k$ (\text{Gaussian}).
+    \item $\pi_k$: fraction of datapoints that belong to class $k$ (\text{Gaussian}).
+\end{itemize}
+
+\end{document}

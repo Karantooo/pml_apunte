@@ -1,0 +1,66 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\begin{document}
+
+\title{Probabilistic Machine Learning Notes Class 19}
+\author{}
+\date{30/10/26}
+\maketitle
+
+
+\subsection*{Gaussian Mixtures}
+
+$$X = \begin{pmatrix} x_{11} & x_{12} & \dots & x_{1D} \\ 
+\vdots &        &       & \vdots  \\ 
+x_{N1} & x_{N2} & \dots & x_{ND} \end{pmatrix}$$
+
+$$\prod_{n=1} p(x) = \prod_{n=1}^{N} \sum_{i=1}^{K} \pi_i \mathcal{N}(x_n | \underline{\mu}_i, \Sigma_i)$$
+
+If we take the $\log(L)$:
+$$\ln(L) = \sum_{n=1}^{N} \ln \left[ \sum_{i=1}^{K} \pi_i \mathcal{N}(x_n | \underline{\mu}_i, \Sigma_i) \right]$$
+
+If the variance is narrow each data point approximates the mean.
+$$\Sigma_i = \sigma_i^2 I \quad (\text{covariance})$$
+$$\mathcal{N}(x_n | \mu_i, \sigma_i^2 I) = \frac{1}{(2\pi)^{D/2}} e^{-\frac{1}{\sigma_i^2}}$$
+
+\subsection*{Expectation-Maximization Algorithm}
+We start by maximizing the log likelihood:
+$$\ln L = \sum_{n=1}^{N} \ln \left[ \sum_{i=1}^{K} \pi_i \mathcal{N}(x_n | \underline{\mu}_i, \Sigma_i) \right]$$
+
+Calculate the Jacobian in respect to $\underline{\mu}_i$:
+\begin{align*}
+\frac{\partial \ln L}{\partial \underline{\mu}_i} &= \sum_{n=1}^{N} \frac{\pi_i \mathcal{N}(\underline{x}_n | \underline{\mu}_i, \Sigma_i)}{\sum_{j=1}^{K} \pi_j \mathcal{N}(\underline{x}_n | \underline{\mu}_j, \Sigma_j)} \cdot \Sigma_i^{-1} (\underline{x}_n - \underline{\mu}_i) = \gamma(z_{ni}) \Sigma_i^{-1} (\underline{x}_n - \underline{\mu}_i)
+\end{align*}
+
+$$ \gamma(z_{i}) = \frac{\pi_i \mathcal{N}(\underline{x}_n | \underline{\mu}_i, \Sigma_i)}{\sum_{j=1}^{K} \pi_j \mathcal{N}(\underline{x}_n | \underline{\mu}_j, \Sigma_j)}$$
+
+If we do the calculation:
+$$\frac{\partial}{\partial \underline{\mu}}=\Sigma_i^{-1} (\underline{x}_n - \underline{\mu}_i)$$
+
+\newpage
+
+Now estimate $\underline{\mu}$ that maximises likelihood:
+
+$$\sum_{n=1}^{N} \gamma(z_{ni}) \Sigma_i^{-1} \underline{x}_n = \sum_{n=1}^{N} \gamma(z_{ni}) \Sigma_i^{-1} \underline{\mu}_i$$
+$$\sum_{n=1}^{N} \sum_{i=1}^{K} \gamma(z_{ni}) \Sigma_i^{-1} \underline{x}_n = \Sigma_i \sum_{n=1}^{N} \gamma(z_{ni}) \Sigma_i^{-1} \underline{\mu}_i$$
+$$\sum_{n=1}^{N} \gamma(z_{ni}) \Sigma_i \Sigma_i^{-1} \underline{x}_n = \sum_{n=1}^{N} \gamma(z_{ni}) \Sigma_i \Sigma_i^{-1} \underline{\mu}_i$$
+$$\sum_{n=1}^{N} \gamma(z_{ni}) \underline{x}_n = \sum_{n=1}^{N} \gamma(z_{ni}) \underline{\mu}_i$$
+$$\sum_{n=1}^{N} \gamma(z_{ni}) \underline{x}_n = N_i \underline{\mu}_i \implies \underline{\mu}_i = \frac{\sum_{n=1}^{N} \gamma(z_{ni}) \underline{x}_n}{N_i}$$
+
+\hrule
+\vspace{0.5em}
+\noindent What happens with Sigma?
+\vspace{0.5em}
+
+$$\frac{\partial}{\partial \Sigma} \left[ \sum_{n=1}^{N} \ln \left[ \sum_{i} \pi_i \mathcal{N}(x_n | \underline{\mu}_i, \Sigma_i) \right] \right]$$
+$$= \sum_{n=1}^{N} \frac{\pi_i \mathcal{N}(x_n | \underline{\mu}_i, \Sigma_i)}{\sum_{j=1}^{K} \pi_j \mathcal{N}(x_n | \underline{\mu}_j, \Sigma_j)}$$
+* Sigma appears in the normaliz. term indirectly.
+
+If we take the derivate over $\Sigma_i$, we can consider only the $\log$ of the Gaussian:
+$$\ln \left\{ \frac{1}{(2\pi)^{D/2}} \frac{1}{|\Sigma|^{1/2}} \exp\left[-\frac{1}{2} (\underline{x} - \underline{\mu})^T \Sigma^{-1} (\underline{x} - \underline{\mu})\right] \right\}$$
+
+\end{document}
+\end{document}

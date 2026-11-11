@@ -1,0 +1,104 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\begin{document}
+
+\title{Probabilistic Machine Learning Notes Class 22 }
+\author{}
+\date{09/11//26}
+\maketitle
+
+$\mathcal{F}: \mathcal{F} \to \mathbb{R}$ \quad functional \quad $q: \mathbb{C} \to \mathbb{C}$ \\
+$\mathcal{F}(q) \in \mathbb{R}^M$ \\
+Famous example: $\delta(x - x_n)$ \hspace{2em} mathematical representation of impulse
+
+\noindent \textbf{Define norm:}
+$$\|a\| = \sqrt{\sum_{i=1}^{M} a_i^2} \quad \|f\| = \int |f(x)| dx$$
+The distance between 2 functions tells us how different they are.
+
+\noindent We are going to approximate the evidence ($z$) with a function (tractable integral).
+
+$$z = (z_1, \dots, z_N) \quad X = (x_1, x_2, \dots, x_N)$$
+
+$$\int p(x|z) p(z) dz = p(x)$$
+
+\noindent We want to demonstrate:
+$$p(x) = \mathcal{L}(q) + KL(q || p)$$
+
+\begin{center}
+    \hspace{4em} Lower bound \hspace{1em} Kullback Leibler divergence \\
+    \hspace{4em} $\uparrow$ \hspace{6em} $\uparrow$ \\
+    \hspace{4em} \textit{Neither of these functionals are distances, but they work}
+\end{center}
+
+$$\mathcal{L}(q) =\underbrace{ \int q(z) \cdot \ln \left(\frac{p(x, z)}{q(z)}\right) dz}_{\text{Lower Bound}} - \underbrace{\int q(z) \ln \left(\frac{p(z|x)}{q(z)}\right) dz}_{\text{Posterior distribution of latent variables}}$$
+
+\noindent We are assuming $X$ and $Z$ are continuous. \\
+We want to find $q$ to minimize distance of KL-D.
+
+\newpage
+
+\subsection*{Entropy}
+$$= \int q(z) \ln p(x, z) dz - \overbrace{\int q(z) \ln q(z) dz}^{\text{Entropy}} - \int q(z) \ln p(z|x) dz$$
+$$S = -k_B \log W$$
+The probability $D$ is a configuration of states.
+
+\begin{align*}
+&= \int q(z) \ln p(x, z) dz - \int q(z) \ln p(z|x) dz \\
+&= \int q(z) \ln p(z|x) dz + \int q(z) \ln p(x) dz - \int q(z) \ln (p(z|x)) dz \\
+&= \ln p(x) \int q(z) dz = \ln p(x)
+\end{align*}
+
+$$\ln p(x) = \mathcal{L}(q) + KL(q || p)$$
+
+
+$$KL(q || p) = - \int q(z) \ln \left(\frac{p(z|x)}{q(z)}\right) dz = \int q(z) \ln \frac{q(z)}{p(z|x)} dz$$
+
+\noindent To simplify notation:
+$$= \int q(z) \ln \frac{q(z)}{p(z)} dz$$
+
+$$KL(p || q) = - \int p(z) \ln \frac{q(z)}{p(z)} dz = \int p(z) \ln \left(\frac{p(z)}{q(z)}\right) dz$$
+
+\noindent We want the $\ln$ to approach $0$.\\
+We force $q$ to tend to $0$.
+
+\newpage
+
+We want $\frac{p(z)}{q(z)}$ to be $> 0$ and finite, $q(z)$ must "catch" $p$ be larger than $0$.
+
+\noindent We want to optimize $q$, but how to choose it? \\
+Assume we can partition the $z_i$ into smaller sizes.
+$$z_i, \, i = 1, \dots, M, \quad M \leq N$$
+
+If we factorize: $q(z) = \prod_{i=1}^{M} q_i(z_i)$
+
+\begin{align*}
+\mathcal{L}(q) &= \int q(z) \ln \frac{p(x, z)}{q(z)} dz = \int \prod_{i=1}^{M} q_i(z_i) \ln \frac{p(x, z)}{\prod_{i=1}^{M} q_i(z_i)} dz \\
+&= \int \prod_{i=1}^{M} q_i(z_i) \ln p(x, z) dz - \int \prod_{i=1}^{M} q_i(z_i) \ln \prod_{i=1}^{M} q_i(z_i) dz \\
+&= \int \prod_{i=1}^{M} q_i(z_i) \ln p(x, z) dz - \int \prod_{i=1}^{M} q_i(z_i) \sum_{i=1}^{M} \ln q_i(z_i) dz
+\end{align*}
+
+$$dz = dz_j \cdot \prod_{i \neq j} dz_i$$
+$$= \iint q_j(z_j) \prod_{i \neq j} q_i(z_i) \left( \ln p(x, z) \right) dz_j dz_i - \iint q_j(z_j) \prod_{i \neq j} q_i(z_i) \sum_{i=1}^{M} \ln q_i(z_i) dz_j dz_i$$
+
+\noindent \textbf{Example:} $M = 3, \, j = 1$
+$$= \iiint q_1(z_1) q_2(z_2) q_3(z_3) \left[ \ln q_1(z_1) + \ln q_2(z_2) + \ln q_3(z_3) \right] dz_1 dz_2 dz_3$$
+
+\newpage
+
+$$= \iiint q_1(z_1) \left( \ln q_3(z_1) \right) q_2(z_2) f_3(z_3) dz_1 dz_2 dz_3$$
+$$= \iiint q_1 q_2 q_3 \ln f_2 dz_1 dz_2 dz_3$$
+
+\begin{align*}
+&= \int q_j \left[ \int \ln p(x, z) \prod_{i \neq j} q_i(z_i) d(z_i) \right] dz_j - \int q_j(z_j) \ln q_j(z_j) + k \\
+&= \int q_j(z_j) \left\{ \mathbb{E}_{i \neq j} [\ln p(x, z)] + k' \right\} dz_j - \int q_j(z_j) \ln q_j(z_j) + k \\
+&= \int q_j(z_j) \ln \tilde{p}(x, z_j) dz_j - \int q_j(z_j) \ln q_j(z_j) + k \\
+&= \int q_j(z_j) \ln \frac{\tilde{p}(x, z_j)}{q_j(z_j)} dz_j + k
+\end{align*}
+
+$$\tilde{p} \to \text{expected value}$$
+
+
+\end{document}
