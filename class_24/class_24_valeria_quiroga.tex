@@ -1,0 +1,150 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{30, 64, 124}
+\definecolor{notegray}{RGB}{90, 95, 105}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+{\Large\bfseries\color{accent} Probabilistic Machine Learning (PML) --- Class 24} \hfill {\color{notegray} 26/11/26 \quad LU}
+\vspace{2pt}
+\hrule
+
+\[
+p(\mu, \tau \mid D) = \frac{p(D \mid \mu, \tau) p(\mu \mid \tau) p(\tau)}{\iint p(D \mid \mu, \tau) p(\mu \mid \tau) p(\tau) \, d\mu \, d\tau}
+\]
+
+\[
+\approx q_{\mu}(\mu) \cdot q_{\tau}(\tau)
+\]
+
+With $\lambda_0$ the hyperparameter of distribution.
+
+\begin{align*}
+\ln(q_{\mu}(\mu)) &= \mathbb{E}_{\tau}[\ln p(D, \mu, \tau)] + K = \mathbb{E}_{\tau}[\ln p(D \mid \mu, \tau) p(\mu \mid \tau) p(\tau)] + K \\
+&= \mathbb{E}_{\tau}[\ln p(D \mid \mu, \tau) + \ln p(\mu, \tau) + \ln p(\tau)] + K \\
+&= \mathbb{E}_{\tau}[\ln p(D \mid \mu, \tau) + \ln p(\mu \mid \tau)] + K \\
+&= \mathbb{E}_{\tau}\left[ \ln\left(\frac{\tau}{2\pi}\right)^{N/2} - \frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 + \ln\left(\frac{\lambda_0 \tau}{2\pi}\right)^{1/2} - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 \right] + K \\
+&= \mathbb{E}_{\tau}\left[ -\frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 \right] + K \\
+&= \mathbb{E}_{\tau}\left[ \underbrace{-\frac{\tau}{2}}_{\text{only term dependent on }\tau} \left\{ \lambda_0(\mu - \mu_0)^2 + \sum_{i=1}^{N}(x_i - \mu)^2 \right\} \right] \\
+&= \frac{-\mathbb{E}_{\tau}[\tau]}{2} \left\{ \sum_{i=1}^{N}(x_i - \mu)^2 + \lambda_0(\mu - \mu_0)^2 \right\} \\
+&= \frac{-\mathbb{E}_{\tau}[\tau]}{2} \left\{ \lambda_0 \mu^2 + \lambda_0 \mu_0^2 - 2\lambda_0 \mu \mu_0 + \sum_{i=1}^{N} x_i^2 - 2\sum_{i=1}^{N} x_i \mu + \sum_{i=1}^{N} \mu^2 \right\} + K \\
+&= \frac{-\mathbb{E}_{\tau}[\tau]}{2} \left\{ (\lambda_0 + N)\mu^2 - 2\lambda_0 \mu \mu_0 + \lambda_0 \mu_0^2 + \sum_{i=1}^{N} x_i^2 - 2\sum_{i=1}^{N} x_i \mu \right\} + K \\
+&= \frac{-\lambda_N}{2}(\mu - \mu_N)^2 = \frac{-\lambda_N}{2}\mu^2 + \lambda_N \mu_N \mu - \frac{\lambda_N \mu_N^2}{2}
+\end{align*}
+\vspace{10pt}
+
+\section*{1. Posterior Parameters for $\mu$: Finding $\lambda_N$ and $\mu_N$}
+
+To find $\lambda_N$, it is sufficient to find the terms that depend on $\mu^2$:
+\begin{equation*}
+    \lambda_N = \mathbb{E}_{\tau}[\tau] \cdot (\lambda_0 + N) \qquad \text{\color{notegray}(Precision of the posterior is a function of $\tau$)}
+\end{equation*}
+
+To find the second term ($\mu_N$), we have to look at all the parts that use $\mu$ (specifically linear terms in $\mu$):
+\begin{align*}
+    -\frac{\mathbb{E}_{\tau}[\tau]}{2} \left\{ -2\lambda_0 \mu \mu_0 - 2\sum_{i=1}^{N} x_i \mu \right\} &= \lambda_N \mu_N \mu \\
+    \mathbb{E}_{\tau}[\tau] \left\{ \lambda_0 \mu \mu_0 + \sum_{i=1}^{N} x_i \mu \right\} &= \lambda_N \mu_N \mu \\
+    \frac{\mathbb{E}_{\tau}[\tau]}{2} \left\{ \lambda_0 \mu_0 + \sum_{i=1}^{N} x_i \right\} &= \frac{1}{2} \lambda_N \mu_N
+\end{align*}
+
+Solving for $\mu_N$ by substituting $\lambda_N = (\lambda_0 + N)\cdot \mathbb{E}_{\tau}[\tau]$ and $\sum_{i=1}^{N} x_i = N\bar{x}$:
+\begin{equation*}
+    \mu_N = \frac{\mathbb{E}_{\tau}[\tau] \left\{ \lambda_0 \mu_0 + \sum_{i=1}^{N} x_i \right\}}{\lambda_N} = \frac{\mathbb{E}_{\tau}[\tau] \{ \lambda_0 \mu_0 + N\bar{x} \}}{(\lambda_0 + N)\cdot \mathbb{E}_{\tau}[\tau]} = \frac{\lambda_0 \mu_0 + N\bar{x}}{\lambda_0 + N}
+\end{equation*}
+
+\textbf{Asymptotic limit ($N \to \infty$):}
+\begin{quote}
+    \emph{For a very big sample, the mean of the sample is close to the real mean.}
+\end{quote}
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+\section*{2. Variational Posterior for Precision: $\ln q_{\tau}(\tau)$}
+
+Starting from the variational update expression for $\ln q_{\tau}(\tau)$:
+\begin{align*}
+    \ln q_{\tau}(\tau) &= \mathbb{E}_{\mu}\big[ \ln p(D \mid \mu, \tau) + \ln p(\mu \mid \tau) + \ln p(\tau) \big] + k \\
+    &= \mathbb{E}_{\mu}\left[ \ln\left(\frac{\tau}{2\pi}\right)^{N/2} - \frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 + \ln\left(\frac{\lambda_0 \tau}{2\pi}\right)^{1/2} - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 \right. \\
+    &\qquad\qquad \left. + \ln b_0^{a_0} + \ln \tau^{a_0 - 1} - b_0 \tau - \ln(\Gamma(a_0)) \right] + k
+\end{align*}
+where the Gamma prior on $\tau$ is given by:
+\begin{equation*}
+    p(\tau) = \frac{b_0^{a_0} \cdot \tau^{a_0 - 1} \cdot e^{-b_0 \tau}}{\Gamma(a_0)}
+\end{equation*}
+
+\textit{Note:} Check terms that do not depend on $\tau$ (such as $\ln b_0^{a_0}$ and $-\ln(\Gamma(a_0))$) and absorb them into the constant $k$.
+
+\subsection*{Expanding and Regrouping Terms}
+Dropping the $\tau$-independent constants into $k$ and combining the leading logarithm terms:
+\begin{align*}
+    \ln q_{\tau}(\tau)
+    &= \mathbb{E}_{\mu}\Biggl[
+        \ln\left(
+            \frac{\lambda_0^{1/2}\tau^{\frac{N+1}{2}}}{2\pi}
+        \right)
+        - \frac{\tau}{2}\sum_{i=1}^{N}(x_i-\mu)^2
+        - \frac{\lambda_0\tau}{2}(\mu-\mu_0)^2
+        + (a_0-1)\ln\tau - b_0\tau
+    \Biggr] + k \\[6pt]
+    &= \mathbb{E}_{\mu}\Biggl[
+        \ln\left(
+            \frac{\lambda_0^{1/2}\tau^{\frac{N+1}{2}}}{2\pi}
+        \right)
+        - \frac{\tau}{2}\sum_{i=1}^{N}x_i^2
+        + \tau\sum_{i=1}^{N}x_i\mu
+        - \frac{N\tau}{2}\mu^2
+        - \frac{\lambda_0\tau}{2}\mu^2 \\
+    &\qquad
+        + \lambda_0\tau\mu\mu_0
+        - \frac{\lambda_0\tau\mu_0^2}{2}
+        + (a_0-1)\ln\tau - b_0\tau
+    \Biggr] + k
+\end{align*}
+\textit{Goal:} Show you can put this expression as a logarithm of a Gamma distribution.
+
+Recall the Gamma distribution and its logarithm:
+\begin{align*}
+    \mathrm{Gam}(\tau \mid a_N, b_N) &= \frac{1}{\Gamma(a_N)} \cdot b_N^{a_N} \cdot \tau^{a_N - 1} \cdot e^{-b_N \tau} \\
+    \ln\big(\mathrm{Gam}(\tau \mid a_N, b_N)\big) &= \underbrace{a_N \ln b_N}_{\text{constant}} + \big[(a_N - 1)\ln\tau - b_N\tau\big] - \underbrace{\ln(\Gamma(a_N))}_{\text{constant}}
+\end{align*}
+\emph{Note on constants:} $a_N \ln b_N$ and $-\ln(\Gamma(a_N))$ are constants with respect to $\tau$, which we do not care about. We want to group the terms to identify $a_N$ and $b_N$.
+
+\subsection*{Scratch Work: Inspecting Terms by Variable}
+\begin{itemize}
+    \item \textbf{Terms involving $\mu$:}
+    \begin{equation*}
+        \sum_{i=1}^{N} x_i \mu - \frac{\tau}{2}\sum_{i=1}^{N} \mu^2 - \frac{\lambda_0 \tau}{2}\mu^2 \qquad \longrightarrow \qquad \mu^2\left( \sum_{i=1}^{N} x_i \frac{1}{\mu} - \frac{\tau}{2}N - \frac{\lambda_0 \tau}{2} \right)
+    \end{equation*}
+\end{itemize}
+
+\subsection*{Final Derivation of $a_N$ and $b_N$}
+First, pick terms with $\ln(\tau)$ and absorb constant terms ($\frac{1}{2}\ln\lambda_0$ and $-\ln 2\pi$) into $k$:
+\begin{align*}
+    \ln q_{\tau}(\tau) &= \mathbb{E}_{\mu}\left[ \underbrace{\frac{1}{2}\ln\lambda_0}_{\text{const.}} + \frac{N+1}{2}\ln\tau - \underbrace{\ln 2\pi}_{\text{const.}} - \frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 + (a_0 - 1)\ln\tau - b_0\tau \right] + k \\
+    &= \mathbb{E}_{\mu}\left[ \frac{N+1}{2}\ln\tau + a_0\ln\tau - \ln\tau - \frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 - b_0\tau \right] + k \\
+    &= \mathbb{E}_{\mu}\left[ \left(a_0 + \frac{N+1}{2} - 1\right)\ln\tau - \frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 - b_0\tau \right] + k
+\end{align*}
+
+Letting $a_N = a_0 + \frac{N+1}{2}$ (so the coefficient of $\ln\tau$ is $a_N - 1$, written in the notes as $a_N \ln\tau$):
+\begin{align*}
+    \ln q_{\tau}(\tau) &= \mathbb{E}_{\mu}\left[ \left(a_0 + \frac{N+1}{2} - 1\right)\ln\tau - \tau \left\{ \frac{1}{2}\sum_{i=1}^{N}(x_i - \mu)^2 + \frac{\lambda_0}{2}(\mu - \mu_0)^2 + b_0 \right\} \right] + k
+\end{align*}
+Identifying the term multiplying $-\tau$ as $-b_N \tau$:
+\begin{equation*}
+    b_N = b_0 + \frac{1}{2}\mathbb{E}_{\mu}\left[\sum_{i=1}^{N}(x_i - \mu)^2\right] + \frac{\lambda_0}{2}\mathbb{E}_{\mu}\big[(\mu - \mu_0)^2\big]
+\end{equation*}
+
+\end{document}

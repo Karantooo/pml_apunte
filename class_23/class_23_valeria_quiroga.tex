@@ -1,0 +1,114 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{30, 64, 124}
+\definecolor{notegray}{RGB}{90, 95, 105}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+{\Large\bfseries\color{accent} Probabilistic Machine Learning (PML) --- Class 23} \hfill {\color{notegray} 13/11/26}
+\vspace{2pt}
+\hrule
+\vspace{10pt}
+
+\section*{1. Variational Lower Bound $\mathcal{L}(q)$ and Optimal Factors $q_{j}^{*}(z_j)$}
+
+Starting from the variational lower bound $\mathcal{L}(q)$:
+\begin{align*}
+    \mathcal{L}(q) &= \int q_{j}(z_j) \, \mathbb{E}_{i \neq j}\big[\ln p(x, z)\big] \, dz_j - \int q_{j}(z_j) \ln q_{j}(z_j) \, dz_j + K \\
+    &= \int q_{j}(z_j) \ln \frac{\tilde{p}(x, z_j)}{q_{j}(z_j)} \, dz_j + K = -\mathrm{KL}(q \parallel \tilde{p}) + K
+\end{align*}
+where $\ln \tilde{p}(z_j) = \mathbb{E}_{i \neq j}[\ln p(x, z)] + \text{const}$, and the optimal factor is:
+\begin{equation*}
+    q_{j}^{*}(z_j) = \frac{\exp\big( \mathbb{E}_{i \neq j}[\ln p(x, z)] \big)}{\int \exp\big( \mathbb{E}_{i \neq j}[\ln p(x, z)] \big) \, dz_j}
+\end{equation*}
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+\section*{2. Case: Approximation of a Gaussian Distribution with a Factorized Distribution}
+
+The variables are correlated. Let's see an example. We have a Gaussian distribution:
+\begin{equation*}
+    p(\underline{z}) = \mathcal{N}(\underline{z} \mid \underline{\mu}, \Lambda^{-1}), \qquad \underline{z} = (z_1, z_2)
+\end{equation*}
+\begin{equation*}
+    \underline{\mu} = \begin{pmatrix} \mu_1 \\ \mu_2 \end{pmatrix}, \qquad \Lambda = \begin{pmatrix} \Lambda_{11} & \Lambda_{12} \\ \Lambda_{21} & \Lambda_{22} \end{pmatrix}
+\end{equation*}
+
+Approximating distribution: $q(\underline{z}) = q_1(z_1) q_2(z_2)$.
+
+Computing $\ln q_1^{*}(z_1)$:
+\begin{align*}
+    \ln q_1^{*}(z_1) &= \mathbb{E}_{z_2}\big[\ln p(\underline{z})\big] + K = \mathbb{E}_{z_2}\left[ -\frac{1}{2}(\underline{z} - \underline{\mu})^{\top} \Lambda (\underline{z} - \underline{\mu}) \right] + K \\
+    &= \mathbb{E}_{z_2}\left[ -\frac{1}{2}\Big( (z_1 - \mu_1)\Lambda_{11}(z_1 - \mu_1) + (z_2 - \mu_2)\Lambda_{12}(z_1 - \mu_1) \right. \\
+    &\qquad\qquad \left. + (z_1 - \mu_1)\Lambda_{12}(z_2 - \mu_2) + (z_2 - \mu_2)\Lambda_{22}(z_2 - \mu_2) \Big) \right] + K \\
+    &= \mathbb{E}_{z_2}\left[ -\frac{1}{2}(z_1 - \mu_1)^2 \Lambda_{11} - (z_1 - \mu_1)(z_2 - \mu_2)\Lambda_{12} - \frac{1}{2}(z_2 - \mu_2)^2 \Lambda_{22} \right] + K \\
+    &= -\frac{1}{2} z_1^2 \Lambda_{11} + z_1 \mu_1 \Lambda_{11} - z_1 \Lambda_{12} \mathbb{E}[z_2 - \mu_2] \underbrace{- \frac{1}{2}\mu_1^2 \Lambda_{11} + \mu_1 \Lambda_{12} \mathbb{E}[z_2 - \mu_2]}_{\text{absorbed into } K} + K \\
+    &= -\frac{1}{2} z_1^2 \Lambda_{11} + z_1 \mu_1 \Lambda_{11} - z_1 \Lambda_{12} \mathbb{E}[z_2 - \mu_2] + K
+\end{align*}
+
+Matching the quadratic form $-\frac{1}{2}(z_1 - m_1)^2 \Lambda$:
+\begin{equation*}
+    -\frac{1}{2} z_1^2 \Lambda_{11} + z_1 \mu_1 \Lambda_{11} - z_1 \Lambda_{12} \mathbb{E}[z_2 - \mu_2] + K = -\frac{1}{2}(z_1 - m_1)^2 \Lambda_{11} + K'
+\end{equation*}
+from which we identify the mean $m_1$ and variance $\Lambda^{-1}$:
+\begin{equation*}
+    m_1 = \mu_1 - \Lambda_{11}^{-1} \Lambda_{12} \mathbb{E}[z_1 - \mu_2], \qquad \Lambda^{-1} = \Lambda_{11}^{-1}
+\end{equation*}
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+\section*{3. Univariate Gaussian with Unknown Mean $\mu$ and Precision $\tau$}
+
+Given dataset $D = \{x_1, x_2, \dots, x_N\}$ and parameters $\mu, \tau$, the likelihood is:
+\begin{equation*}
+    p(D \mid \mu, \tau) = \left(\frac{\tau}{2\pi}\right)^{N/2} \cdot \exp\left( -\frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 \right)
+\end{equation*}
+
+Assume conjugate priors (with hyperparameters $\mu_0, \lambda_0, a_0, b_0$):
+\begin{equation*}
+    p(\mu \mid \tau) = \mathcal{N}\big(\mu \mid \mu_0, (\lambda_0 \tau)^{-1}\big), \qquad p(\tau) = \mathrm{Gam}(\tau \mid a_0, b_0)
+\end{equation*}
+
+Latent variables: $\mu$ and $\tau \implies \underline{z} = (\mu, \tau)$. We want to approximate the true joint distribution $p(\mu, \tau \mid D)$ using a factorized approximation:
+\begin{equation*}
+    p(\mu, \tau) = p(\mu \mid \tau) p(\tau), \qquad q(\mu, \tau) = q_{\mu}(\mu) q_{\tau}(\tau)
+\end{equation*}
+\emph{Note:} $q^{*}(\mu, \tau)$ means it minimizes the KL-divergence.
+
+\subsection*{Derivation of $\ln q_{\mu}^{*}(\mu)$}
+\begin{align*}
+    \ln q_{\mu}^{*}(\mu) &= \mathbb{E}_{\tau}\big[\ln p(D, \mu, \tau)\big] + K \\
+    &= \mathbb{E}_{\tau}\big[\ln\big( p(D \mid \mu, \tau) p(\mu \mid \tau) p(\tau) \big)\big] + K \\
+    &= \mathbb{E}_{\tau}\big[\ln p(D \mid \mu, \tau) + \ln p(\mu \mid \tau) + \underbrace{\ln p(\tau)}_{\text{constant, doesn't depend on }\mu}\big] + K \\
+    &= \mathbb{E}_{\tau}\big[\ln p(D \mid \mu, \tau) + \ln p(\mu \mid \tau)\big] + K \\
+    &= \mathbb{E}_{\tau}\left[ \ln\left(\frac{\tau}{2\pi}\right)^{N/2} - \frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 + \underbrace{\ln\left(\frac{\lambda_0 \tau}{2\pi}\right)^{1/2}}_{\text{constant}} - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 \right] + K \\
+    &= \mathbb{E}_{\tau}\left[ -\frac{\tau}{2}\sum_{i=1}^{N}(x_i - \mu)^2 - \frac{\lambda_0 \tau}{2}(\mu - \mu_0)^2 \right] + K \qquad \text{(*)} \\
+    &= \mathbb{E}_{\tau}\left[ -\frac{\tau}{2}\left\{ \lambda_0(\mu - \mu_0)^2 + \sum_{i=1}^{N}(x_i - \mu)^2 \right\} \right] + K \\
+    &= -\frac{1}{2}\mathbb{E}_{\tau}[\tau]\left\{ \lambda_0(\mu - \mu_0)^2 + \sum_{i=1}^{N}(x_i - \mu)^2 \right\} + K
+\end{align*}
+\emph{Note:} We can pull out $\mathbb{E}_{\tau}[\tau]$ because the only term that depends on $\tau$ in (*) is $\tau$.
+
+Expanding the quadratic terms inside the braces:
+\begin{align*}
+    \ln q_{\mu}^{*}(\mu) &= -\frac{1}{2}\mathbb{E}_{\tau}[\tau]\left\{ \lambda_0 \mu^2 - 2\lambda_0 \mu \mu_0 + \lambda_0 \mu_0^2 + \sum_{i=1}^{N} x_i^2 - 2\sum_{i=1}^{N} x_i \mu + \sum_{i=1}^{N} \mu^2 \right\} + K \\
+    &= -\frac{1}{2}\mathbb{E}_{\tau}[\tau]\left\{ (\lambda_0 + N)\mu^2 - 2\lambda_0 \mu \mu_0 + \lambda_0 \mu_0^2 + \sum_{i=1}^{N} x_i^2 - 2\sum_{i=1}^{N} x_i \mu \right\} + K
+\end{align*}
+
+\emph{Conclusion:} $\mathbb{E}_{\tau}[\tau]$ can be replaced by the expected value under the approximated posterior/prior of $\tau$.
+
+\end{document}

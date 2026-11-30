@@ -1,0 +1,134 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{RGB}{30, 64, 124}
+\definecolor{notegray}{RGB}{90, 95, 105}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+{\Large\bfseries\color{accent} Probabilistic Machine Learning (PML) --- Expectation Propagation} \hfill {\color{notegray} 27/11/26}
+\vspace{2pt}
+\hrule
+\vspace{10pt}
+
+\section*{1. Moment Matching via Minimizing $\mathrm{KL}(p \parallel q)$}
+
+Based on minimizing $\min \{\mathrm{KL}(p \parallel q)\}$ with natural parameters $\underline{\eta}$ (\emph{eta}), where $q(\underline{z})$ belongs to the exponential family:
+\begin{equation*}
+    q(\underline{z}) = h(\underline{z})\, g(\underline{\eta}) \exp\left[ \underline{\eta}^{\top} \underline{u}(\underline{z}) \right]
+\end{equation*}
+
+If we express the Kullback--Leibler divergence as a function of $\underline{\eta}$:
+\begin{align*}
+    \mathrm{KL}(p \parallel q) &= -\int p(\underline{z}) \ln \frac{q(\underline{z})}{p(\underline{z})} \, d\underline{z} \\
+    &= -\int p(\underline{z}) \left\{ \ln h(\underline{z}) + \ln g(\underline{\eta}) + \underline{\eta}^{\top} \underline{u}(\underline{z}) - \ln p(\underline{z}) \right\} d\underline{z} \\
+    &= \underbrace{-\int p(\underline{z}) \ln h(\underline{z}) \, d\underline{z}}_{\text{don't depend on }\underline{\eta}} - \ln g(\underline{\eta}) \int p(\underline{z}) \, d\underline{z} - \underline{\eta}^{\top} \int p(\underline{z}) \underline{u}(\underline{z}) \, d\underline{z} + \underbrace{\int p(\underline{z}) \ln p(\underline{z}) \, d\underline{z}}_{\text{don't depend on }\underline{\eta}} \\
+    &= -\ln g(\underline{\eta}) - \underline{\eta}^{\top} \underbrace{\int p(\underline{z}) \underline{u}(\underline{z}) \, d\underline{z}}_{\mathbb{E}_{p}[\underline{u}(\underline{z})]} + K \\
+    &= -\ln g(\underline{\eta}) - \underline{\eta}^{\top} \mathbb{E}_{p}[\underline{u}(\underline{z})] + K
+\end{align*}
+
+Calculate the gradient and set it equal to $0$. Taking the gradient of $\mathrm{KL}$ with respect to $\underline{\eta}$:
+\begin{equation*}
+    -\nabla \ln g(\underline{\eta}) - \nabla \underline{\eta}^{\top} \mathbb{E}_{p}[\underline{u}(\underline{z})] = 0 \implies -\nabla \ln g(\underline{\eta}) = \mathbb{E}_{p}[\underline{u}(\underline{z})]
+\end{equation*}
+
+One can demonstrate that:
+\begin{align*}
+    \int \underline{u}(\underline{z}) q(\underline{z}) \, d\underline{z} &= \int \underline{u}(\underline{z}) h(\underline{z})\, g(\underline{\eta}) \exp\left[ \underline{\eta}^{\top} \underline{u}(\underline{z}) \right] d\underline{z} \\
+    &= -\nabla \ln g(\underline{\eta})
+\end{align*}
+
+We can rewrite this identity as:
+\begin{equation*}
+    \mathbb{E}_{q}[\underline{u}(\underline{z})] = \mathbb{E}_{p}[\underline{u}(\underline{z})] \qquad \text{\color{notegray}(* Core of expectation propagation)}
+\end{equation*}
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+\section*{2. Factorized Distributions and Refining Factors}
+
+If we have independent, identically distributed data, the joint distribution factorizes:
+\begin{equation*}
+    p(D, \underline{\theta}) = \prod_{i} f_{i}(\underline{\theta})
+\end{equation*}
+If there is a factor for each data point and the prior factor is $f_{0}(\underline{\theta}) = p(\underline{\theta})$, then $f_{i}(\underline{\theta}) = p(\underline{x}_{i} \mid \underline{\theta})$ because of the i.i.d.\ assumption.
+
+From Bayes' formula:
+\begin{equation*}
+    p(\underline{\theta} \mid D) = \frac{1}{p(D)} \cdot p(D \mid \underline{\theta}) p(\underline{\theta}) = \frac{1}{p(D)} \cdot \prod_{i=0}^{N} f_{i}(\underline{\theta}) = \frac{\prod_{i=0}^{N} f_{i}(\underline{\theta})}{\int \prod_{i=0}^{N} f_{i}(\underline{\theta}) \, d\underline{\theta}}
+\end{equation*}
+
+We approximate this posterior by:
+\begin{equation*}
+    q(\underline{\theta}) = \frac{1}{Z} \cdot \prod_{i=0}^{N} \tilde{f}_{i}(\underline{\theta})
+\end{equation*}
+\begin{quote}
+    \emph{We assume each of $\tilde{f}_{i}$ are distributions of the exponential family. Then the product will also belong to it.}
+\end{quote}
+\emph{Note:} If $q$ blocks (leaves) the exponential family, we can approximate each factor.
+
+The minimization of $\mathrm{KL}$ is in general intractable. We can minimize the factors separately, but it could deliver a poor result for the whole expression.
+
+If we want to refine $\tilde{f}_{j}(\underline{\theta})$, we remove it from the product:
+\begin{equation*}
+    \prod_{i \neq j} \tilde{f}_{i}(\underline{\theta}) \cdot f_{j}(\underline{\theta}) \qquad \Bigg| \qquad q^{\mathrm{new}}(\underline{\theta}) \propto f_{j}(\underline{\theta}) \prod_{i \neq j} \tilde{f}_{i}(\underline{\theta}), \qquad q^{\setminus j}(\underline{\theta}) = \frac{q(\underline{\theta})}{\tilde{f}_{j}(\underline{\theta})}
+\end{equation*}
+We just update $\tilde{f}_{j}$ by keeping the other factors fixed; we make sure $\tilde{f}_{j}$ is tighter.
+
+We then define the unnormalized / tilted distribution $\longrightarrow$
+
+\vspace{6pt}
+\hrule
+\vspace{10pt}
+
+\section*{3. Cavity Distribution, Tilted Distribution, and Factor Update}
+
+Define the tilted distribution $q^{\mathrm{try}}(\underline{\theta})$ and its normalization constant $Z_{j}$:
+\begin{align*}
+    q^{\mathrm{try}}(\underline{\theta}) &= \frac{1}{Z_{j}} f_{j}(\underline{\theta}) q^{\setminus j}(\underline{\theta}) \\
+    Z_{j} &= \int f_{j}(\underline{\theta}) q^{\setminus j}(\underline{\theta}) \, d\underline{\theta}
+\end{align*}
+We minimize the divergence:
+\begin{equation*}
+    \mathrm{KL}\left( q^{\mathrm{try}}(\underline{\theta}) \,\|\, q^{\mathrm{new}}(\underline{\theta}) \right)
+\end{equation*}
+Each of the factors of the desired distribution belongs to the exponential family. Take one factor at a time and refine it by keeping the others fixed.
+
+Once we minimize the $\mathrm{KL}$, we can calculate the fixed (updated) factor:
+\begin{equation*}
+    \tilde{f}_{j}(\underline{\theta}) = \frac{K\, q^{\mathrm{new}}(\underline{\theta})}{\prod_{i \neq j} \tilde{f}_{i}(\underline{\theta})} = \frac{K\, q^{\mathrm{new}}(\underline{\theta})}{q^{\setminus j}(\underline{\theta})}
+\end{equation*}
+where:
+\begin{equation*}
+    q^{\mathrm{new}}(\underline{\theta}) \propto f_{j}(\underline{\theta}) \prod_{i \neq j} \tilde{f}_{i}(\underline{\theta}) = K\, \tilde{f}_{j}^{\mathrm{new}}(\underline{\theta}) \prod_{i \neq j} \tilde{f}_{i}(\underline{\theta})
+\end{equation*}
+
+Rearranging and integrating with respect to $\underline{\theta}$:
+\begin{align*}
+    \tilde{f}_{j}(\underline{\theta}) \cdot q^{\setminus j}(\underline{\theta}) &= K\, q^{\mathrm{new}}(\underline{\theta}) \\
+    \int \tilde{f}_{j}(\underline{\theta}) q^{\setminus j}(\underline{\theta}) \, d\underline{\theta} &= K \int q^{\mathrm{new}}(\underline{\theta}) \, d\underline{\theta} \\
+    K &= \int \tilde{f}_{j}(\underline{\theta}) q^{\setminus j}(\underline{\theta}) \, d\underline{\theta}
+\end{align*}
+
+We want $\tilde{f}_{j}$ to approach $g$:
+\begin{equation*}
+    \int \tilde{f}_{j}(\underline{\theta}) q^{\setminus j}(\underline{\theta}) \, d\underline{\theta} = \int f_{j}(\underline{\theta}) q^{\setminus j}(\underline{\theta}) \, d\underline{\theta}
+\end{equation*}
+Therefore:
+\begin{equation*}
+    K = Z_{j}
+\end{equation*}
+
+\end{document}
