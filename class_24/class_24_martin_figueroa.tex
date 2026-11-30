@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{margin=1in}
+
+\title{Class 24 -- Variational Gaussian Model}
+\date{November 16, 2026}
+\begin{document}
+\maketitle
+
+\section{Posterior and mean factor}
+\[
+p(\mu,\tau\mid D)=\frac{p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau)}{\iint p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau)\,d\mu\,d\tau}
+\approx q_\mu(\mu)q_\tau(\tau).
+\]
+\begin{align*}
+\ln q_\mu^*(\mu)&=\mathbb E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)+\ln p(\tau)]+k\\
+&=\mathbb E_\tau\left[\ln\left(\frac{\tau}{2\pi}\right)^{N/2}-\frac\tau2\sum_i(x_i-\mu)^2
++\ln\left(\frac{\lambda_0\tau}{2\pi}\right)^{1/2}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2\right]+k\\
+&=-\frac{\mathbb E[\tau]}2\left[\sum_i(x_i-\mu)^2+\lambda_0(\mu-\mu_0)^2\right]+k\\
+&=-\frac{\mathbb E[\tau]}2\left[(\lambda_0+N)\mu^2-2\mu(\lambda_0\mu_0+\sum_i x_i)\right]+k.
+\end{align*}
+Compare with $-\frac{\lambda_N}{2}(\mu-\mu_N)^2+k$:
+\begin{align*}
+\lambda_N&=(\lambda_0+N)\mathbb E[\tau],\\
+\lambda_N\mu_N&=\mathbb E[\tau](\lambda_0\mu_0+\sum_i x_i),\\
+\mu_N&=\frac{\lambda_0\mu_0+N\bar x}{\lambda_0+N}.
+\end{align*}
+\section{Precision factor}
+\begin{align*}
+\ln q_\tau^*(\tau)&=\mathbb E_\mu[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)+\ln p(\tau)]+k\\
+&=\mathbb E_\mu\left[\frac N2\ln\frac{\tau}{2\pi}-\frac\tau2\sum_i(x_i-\mu)^2
++\frac12\ln\frac{\lambda_0\tau}{2\pi}\right.\\
+&\qquad\left.-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2+a_0\ln b_0+(a_0-1)\ln\tau-b_0\tau-\ln\Gamma(a_0)\right]+k\\
+&=\left(a_0+\frac{N+1}{2}-1\right)\ln\tau
+-\tau\left[b_0+\frac12\mathbb E_\mu\left(\sum_i(x_i-\mu)^2+\lambda_0(\mu-\mu_0)^2\right)\right]+k.
+\end{align*}
+The notes compare this with the Gamma density (rate parametrization):
+\[
+\mathrm{Gam}(\tau\mid a_N,b_N)=\frac{b_N^{a_N}}{\Gamma(a_N)}\tau^{a_N-1}e^{-b_N\tau}.
+\]
+\[
+\ln\mathrm{Gam}(\tau\mid a_N,b_N)=a_N\ln b_N+(a_N-1)\ln\tau-b_N\tau-\ln\Gamma(a_N).
+\]
+\textit{Transcription note: the handwritten precision derivation ends at the comparison. The signs and the factor of two in the mean-factor comparison have been made consistent with the preceding expressions; the factorization is an approximation, not an exact equality in general.}
+
+\end{document}

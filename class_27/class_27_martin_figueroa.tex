@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\geometry{margin=1in}
+\title{Class 27 -- Expectation Propagation}
+\date{November 27, 2026}
+\begin{document}
+\maketitle
+\section{KL divergence and moment matching}
+Consider an exponential-family approximation
+\[
+q(\mathbf z)=h(\mathbf z)g(\boldsymbol\eta)
+\exp\{\boldsymbol\eta^T\mathbf u(\mathbf z)\}.
+\]
+The objective is to minimize $\mathrm{KL}(p\|q)$:
+\begin{align*}
+\mathrm{KL}(p\|q)
+&=-\int p(\mathbf z)\ln\frac{q(\mathbf z)}{p(\mathbf z)}\,d\mathbf z\\
+&=-\int p(\mathbf z)\bigl[\ln h(\mathbf z)+\ln g(\boldsymbol\eta)
++\boldsymbol\eta^T\mathbf u(\mathbf z)-\ln p(\mathbf z)\bigr]\,d\mathbf z\\
+&=-\int p(\mathbf z)\ln h(\mathbf z)\,d\mathbf z
+-\ln g(\boldsymbol\eta)\int p(\mathbf z)\,d\mathbf z\\
+&\quad-\boldsymbol\eta^T\int p(\mathbf z)\mathbf u(\mathbf z)\,d\mathbf z
++\int p(\mathbf z)\ln p(\mathbf z)\,d\mathbf z\\
+&=-\ln g(\boldsymbol\eta)-\boldsymbol\eta^T\mathbb E_p[\mathbf u(\mathbf z)]+k,
+\end{align*}
+where $k$ is independent of $\boldsymbol\eta$. Setting the gradient to zero gives
+\[
+-\nabla_{\boldsymbol\eta}\ln g(\boldsymbol\eta)-\mathbb E_p[\mathbf u(\mathbf z)]=0.
+\]
+Using the exponential-family identity
+\[
+-\nabla_{\boldsymbol\eta}\ln g(\boldsymbol\eta)=\mathbb E_q[\mathbf u(\mathbf z)],
+\]
+we obtain the moment-matching condition
+\[
+\boxed{\mathbb E_q[\mathbf u(\mathbf z)]=\mathbb E_p[\mathbf u(\mathbf z)].}
+\]
+\section{Factorization of the posterior}
+For independent observations $D=\{\mathbf x_1,\ldots,\mathbf x_N\}$,
+\[
+p(D,\boldsymbol\theta)=\prod_{i=0}^{N}f_i(\boldsymbol\theta),\qquad
+f_0(\boldsymbol\theta)=p(\boldsymbol\theta),\quad
+f_i(\boldsymbol\theta)=p(\mathbf x_i\mid\boldsymbol\theta)\quad(i\geq1).
+\]
+By Bayes' theorem,
+\begin{align*}
+p(\boldsymbol\theta\mid D)&=\frac{p(D\mid\boldsymbol\theta)p(\boldsymbol\theta)}{p(D)}\\
+&=\frac{1}{p(D)}\prod_{i=0}^N f_i(\boldsymbol\theta)\\
+&=\frac{\prod_{i=0}^N f_i(\boldsymbol\theta)}{\int\prod_{i=0}^N f_i(\boldsymbol\theta)\,d\boldsymbol\theta}.
+\end{align*}
+Approximate the posterior by
+\[
+q(\boldsymbol\theta)=\frac{1}{Z}\prod_{i=0}^N\widetilde f_i(\boldsymbol\theta).
+\]
+\section{Expectation propagation: update of factor $j$}
+Remove the current approximate factor to obtain the cavity distribution (up to normalization):
+\[
+q^{\setminus j}(\boldsymbol\theta)=\frac{q(\boldsymbol\theta)}{\widetilde f_j(\boldsymbol\theta)}
+\propto\prod_{i\ne j}\widetilde f_i(\boldsymbol\theta).
+\]
+Insert the exact factor to form the tilted distribution, denoted $q^{\mathrm{try}}$ in the notes:
+\[
+q^{\mathrm{try}}(\boldsymbol\theta)=\frac{1}{Z_j}f_j(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta),
+\qquad Z_j=\int f_j(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)\,d\boldsymbol\theta.
+\]
+Project onto the chosen exponential family by minimizing
+\[
+\mathrm{KL}(q^{\mathrm{try}}\|q^{\mathrm{new}}).
+\]
+The moment-matching condition from Section 1 applies with $p=q^{\mathrm{try}}$ and $q=q^{\mathrm{new}}$.
+The new approximate factor satisfies
+\begin{align*}
+q^{\mathrm{new}}(\boldsymbol\theta)&\propto\widetilde f_j^{\mathrm{new}}(\boldsymbol\theta)\prod_{i\ne j}\widetilde f_i(\boldsymbol\theta),\\
+\widetilde f_j^{\mathrm{new}}(\boldsymbol\theta)&=k\frac{q^{\mathrm{new}}(\boldsymbol\theta)}{q^{\setminus j}(\boldsymbol\theta)}.
+\end{align*}
+\section{Determining the scale of the updated factor}
+From the preceding expression,
+\[
+\widetilde f_j^{\mathrm{new}}(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)=kq^{\mathrm{new}}(\boldsymbol\theta).
+\]
+Integrating both sides and using normalization of $q^{\mathrm{new}}$,
+\begin{align*}
+\int\widetilde f_j^{\mathrm{new}}(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)\,d\boldsymbol\theta
+&=k\int q^{\mathrm{new}}(\boldsymbol\theta)\,d\boldsymbol\theta=k.
+\end{align*}
+Matching the integral to that of the exact factor times the cavity gives
+\[
+k=\int f_j(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)\,d\boldsymbol\theta=Z_j.
+\]
+Thus
+\[
+\boxed{\widetilde f_j^{\mathrm{new}}(\boldsymbol\theta)=Z_j\frac{q^{\mathrm{new}}(\boldsymbol\theta)}{q^{\setminus j}(\boldsymbol\theta)}.}
+\]
+\section{Gaussian mixture likelihood}
+The final expression in the handwritten notes is
+\[
+p(\mathbf x\mid\boldsymbol\theta)=(1-w)\mathcal N(\mathbf x\mid\boldsymbol\theta,I)+w\mathcal N(\mathbf x\mid\mathbf 0,aI).
+\]
+No further derivation or parameter values are provided on the supplied pages.
+\section*{Transcription notes}
+The handwritten derivation is retained in its original order. Vector notation and factor indices have been standardized. In the gradient line, the expectation is taken under $p$ before using the exponential-family identity involving $q$. The handwritten intermediate expressions appear to alternate between the exact factor $f_j$ and the approximate factor $\widetilde f_j$; these have been distinguished explicitly in the tilted distribution and projected approximation. The scale derivation uses the updated approximate factor throughout. These are notation and consistency clarifications, not additional lecture topics.
+\end{document}
