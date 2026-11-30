@@ -1,0 +1,376 @@
+
+\documentclass[12pt,a4paper]{article}
+
+%------------------------------------------------
+% Packages
+%------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+\title{\textbf{Expectation Propagation}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{General Formulation}
+
+Expectation Propagation (EP) is an approximate
+inference algorithm that approximates a complex
+probability distribution using a product of simpler
+distributions.
+
+The objective is to find an approximation
+$q(\theta)$ that minimizes the Kullback--Leibler
+(KL) divergence with respect to the target
+distribution:
+
+\[
+\min_q
+\operatorname{KL}
+\left(
+p(\theta\mid D)\,\|\,q(\theta)
+\right).
+\]
+
+Assume that the approximate distribution belongs
+to an exponential family:
+
+\[
+q(\theta;\eta)
+=
+h(\theta)
+\exp\left(
+\eta^\top u(\theta)-A(\eta)
+\right),
+\]
+
+where $\eta$ denotes the natural parameters,
+$u(\theta)$ is the sufficient-statistics vector,
+and $A(\eta)$ is the log-partition function.
+
+Differentiating the KL divergence with respect
+to $\eta$ and setting the gradient to zero gives:
+
+\[
+\nabla_\eta A(\eta)
+=
+\mathbb{E}_{p(\theta\mid D)}[u(\theta)].
+\]
+
+Since
+
+\[
+\nabla_\eta A(\eta)
+=
+\mathbb{E}_{q(\theta)}[u(\theta)],
+\]
+
+we obtain the moment-matching condition:
+
+\[
+\boxed{
+\mathbb{E}_{q(\theta)}[u(\theta)]
+=
+\mathbb{E}_{p(\theta\mid D)}[u(\theta)]
+}
+\]
+
+\section{Factorized Representation}
+
+Consider a dataset
+$D=\{x_1,\ldots,x_N\}$ and a parameter vector
+$\theta$. Assuming conditional independence of
+the observations given $\theta$, the joint
+distribution can be factorized as
+
+\[
+p(D,\theta)
+=
+p(\theta)\prod_{i=1}^{N}p(x_i\mid\theta).
+\]
+
+Defining the individual factors as
+
+\[
+f_0(\theta)=p(\theta),
+\qquad
+f_i(\theta)=p(x_i\mid\theta),
+\]
+
+the joint distribution becomes
+
+\[
+p(D,\theta)
+=
+\prod_{i=0}^{N}f_i(\theta).
+\]
+
+The posterior distribution is therefore
+
+\[
+p(\theta\mid D)
+=
+\frac{1}{p(D)}
+\prod_{i=0}^{N}f_i(\theta),
+\]
+
+where
+
+\[
+p(D)
+=
+\int
+\prod_{i=0}^{N}f_i(\theta)\,d\theta.
+\]
+
+Thus,
+
+\[
+\boxed{
+p(\theta\mid D)
+=
+\frac{
+\prod_{i=0}^{N}f_i(\theta)
+}{
+\displaystyle
+\int\prod_{i=0}^{N}f_i(\theta)\,d\theta
+}
+}
+\]
+
+\section{Approximate Factorization}
+
+EP approximates each potentially intractable
+factor $f_i(\theta)$ with a tractable factor
+$\tilde f_i(\theta)$, usually belonging to an
+exponential family.
+
+The resulting approximate posterior is
+
+\[
+\boxed{
+q(\theta)
+=
+\frac{1}{Z}
+\prod_{i=0}^{N}\tilde f_i(\theta)
+}
+\]
+
+where
+
+\[
+Z=
+\int
+\prod_{i=0}^{N}\tilde f_i(\theta)\,d\theta.
+\]
+
+\section{Expectation Propagation Update}
+
+Suppose that we want to update the approximate
+factor corresponding to $f_j(\theta)$.
+
+\subsection{Cavity Distribution}
+
+First, we remove the current approximation of
+the selected factor from the global approximation.
+This defines the cavity distribution:
+
+\[
+q^{\setminus j}(\theta)
+\propto
+\frac{q(\theta)}{\tilde f_j(\theta)}.
+\]
+
+Equivalently,
+
+\[
+q^{\setminus j}(\theta)
+=
+\frac{1}{Z^{\setminus j}}
+\prod_{i\neq j}\tilde f_i(\theta).
+\]
+
+\subsection{Tilted Distribution}
+
+Next, we replace the approximate factor
+$\tilde f_j(\theta)$ with the original factor
+$f_j(\theta)$.
+
+The resulting distribution is called the
+tilted distribution:
+
+\[
+\boxed{
+p_j^{\mathrm{tilt}}(\theta)
+=
+\frac{1}{Z_j}
+f_j(\theta)q^{\setminus j}(\theta)
+}
+\]
+
+where
+
+\[
+Z_j
+=
+\int
+f_j(\theta)q^{\setminus j}(\theta)\,d\theta.
+\]
+
+\subsection{Projection Step}
+
+The tilted distribution is generally not in the
+exponential family used by the approximation.
+Therefore, we project it onto that family by
+minimizing the reverse KL divergence:
+
+\[
+\boxed{
+q^{\mathrm{new}}(\theta)
+=
+\underset{q\in\mathcal Q}{\arg\min}
+\operatorname{KL}
+\left(
+p_j^{\mathrm{tilt}}(\theta)
+\,\|\,q(\theta)
+\right)
+}
+\]
+
+For an exponential-family approximation, this
+projection is equivalent to matching the
+sufficient-statistic moments:
+
+\[
+\mathbb E_{q^{\mathrm{new}}}
+[u(\theta)]
+=
+\mathbb E_{p_j^{\mathrm{tilt}}}
+[u(\theta)].
+\]
+
+\subsection{Factor Update}
+
+Finally, the updated approximation of the
+selected factor is obtained by dividing the
+projected distribution by the cavity distribution:
+
+\[
+\boxed{
+\tilde f_j^{\mathrm{new}}(\theta)
+\propto
+\frac{q^{\mathrm{new}}(\theta)}
+{q^{\setminus j}(\theta)}
+}
+\]
+
+The global approximation is then updated as
+
+\[
+q_{\mathrm{new}}(\theta)
+\propto
+\tilde f_j^{\mathrm{new}}(\theta)
+\prod_{i\neq j}\tilde f_i(\theta).
+\]
+
+Equivalently,
+
+\[
+\boxed{
+q_{\mathrm{new}}(\theta)
+\propto
+\tilde f_j^{\mathrm{new}}(\theta)
+q^{\setminus j}(\theta)
+}
+\]
+
+This completes one EP update. The procedure
+is repeated for each factor until convergence.
+
+\section{Example: Gaussian Mixture Likelihood}
+
+Consider the following likelihood function:
+
+\[
+\boxed{
+p(x\mid\theta)
+=
+(1-w)\mathcal N(x\mid\theta,I)
++
+w\mathcal N(x\mid 0,aI)
+}
+\]
+
+where $w\in[0,1]$ is the mixture weight,
+$\theta$ is the unknown parameter vector,
+$I$ is the identity covariance matrix, and
+$a>0$ controls the covariance of the second
+Gaussian component.
+
+The likelihood is a mixture of two Gaussian
+distributions:
+
+\begin{itemize}
+    \item The first component is centered at
+    $\theta$, with identity covariance.
+    \item The second component is centered at
+    zero, with covariance $aI$.
+\end{itemize}
+
+Because a Gaussian mixture is generally not
+itself Gaussian, it may not belong to the
+approximating exponential family. This motivates
+the use of Expectation Propagation to construct
+a tractable approximation.
+
+\subsection{Gaussian Components}
+
+For illustration, consider the one-dimensional
+case. The two Gaussian components can be
+visualized as follows:
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm,
+    height=7cm,
+    xlabel={$x$},
+    ylabel={Density},
+    axis lines=left,
+    domain=-5:7,
+    samples=200,
+    ymin=0,
+    legend pos=north east,
+    grid=major
+]
+
+% First Gaussian: centered at theta
+\addplot[blue,thick]
+{1/sqrt(2*pi)*exp(-(x-2)^2/2)};
+\addlegendentry{$\mathcal N(x\mid\theta,1)$}
+
+% Second Gaussian: centered at zero, wider
+\addplot[red,thick]
+{1/sqrt(2*pi*4)*exp(-x^2/8)};
+\addlegendentry{$\mathcal N(x\mid 0,4)$}
+
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\end{document}
+
