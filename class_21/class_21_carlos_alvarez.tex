@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_200431(1).jpg
+% 20261130_200437(1).jpg
+% 20261130_200441(1).jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\allowdisplaybreaks[2]
+\begin{document}
+\section*{Class 21}
+% Source image: 20261130_200431(1).jpg
+\subsection*{Gaussian mixture covariance}
+
+Let \(X=(\mathbf x_1,\ldots,\mathbf x_N)\) be the observations.
+Component \(k\) has weight \(\pi_k\), mean \(\boldsymbol\mu_k\),
+covariance \(\Sigma_k\), and precision \(\Lambda_k=\Sigma_k^{-1}\).
+Write \(\mathbf d_{nk}=\mathbf x_n-\boldsymbol\mu_k\) and
+\(\phi_{nk}=\mathcal N(\mathbf x_n\mid\boldsymbol\mu_k,\Lambda_k^{-1})\).
+% Correction: the denominator sums over the parameters of component j.
+% Clarification: the Gaussian's third argument is written as a covariance.
+\[
+\frac{\partial\ln p(X\mid\boldsymbol\pi,\boldsymbol\mu,\Lambda)}
+     {\partial\Lambda_k}
+ =\sum_{n=1}^N\frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+ \left[
+ \frac{\partial}{\partial\Lambda_k}\ln|\Lambda_k|^{1/2}
+ -\frac{\partial}{\partial\Lambda_k}
+    \left(\frac12\mathbf d_{nk}^{\mathsf T}\Lambda_k\mathbf d_{nk}\right)
+ \right].
+\]
+The bracket simplifies to
+\begin{align*}
+ &\frac12(\Lambda_k^{-1})^{\mathsf T}
+   -\frac12(\mathbf d_{nk}\mathbf d_{nk}^{\mathsf T})^{\mathsf T}\\
+ &\qquad=\frac12\Sigma_k-\frac12\mathbf d_{nk}\mathbf d_{nk}^{\mathsf T},
+\end{align*}
+using symmetry. The fraction is the responsibility
+\[
+\gamma(z_{nk})=\frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}},
+\]
+so
+\[
+\frac{\partial\ln p(X\mid\boldsymbol\pi,\boldsymbol\mu,\Lambda)}
+     {\partial\Lambda_k}
+ =\sum_{n=1}^N\gamma(z_{nk})
+   \left[\frac12\Sigma_k-\frac12\mathbf d_{nk}\mathbf d_{nk}^{\mathsf T}\right].
+\]
+
+% Source image: 20261130_200437(1).jpg
+Set the gradient equal to zero and define
+\(N_k=\sum_{n=1}^N\gamma(z_{nk})\). For \(N_k>0\),
+\begin{align*}
+\sum_{n=1}^N\gamma(z_{nk})
+   \left[\frac12\Sigma_k-\frac12\mathbf d_{nk}\mathbf d_{nk}^{\mathsf T}\right]
+ &=\mathbf 0,\\
+\Sigma_k
+ &=\frac{\sum_{n=1}^N\gamma(z_{nk})\,\mathbf d_{nk}\mathbf d_{nk}^{\mathsf T}}
+         {\sum_{n=1}^N\gamma(z_{nk})}\\
+ &=\frac1{N_k}\sum_{n=1}^N\gamma(z_{nk})\,
+     (\mathbf x_n-\boldsymbol\mu_k)(\mathbf x_n-\boldsymbol\mu_k)^{\mathsf T}.
+\end{align*}
+
+\subsection*{Mixture weights}
+
+For an interior solution, impose \(\sum_{k=1}^K\pi_k=1\) with a
+Lagrange multiplier \(\lambda\):
+\begin{align*}
+G(\boldsymbol\pi)
+ &=\ln p(X\mid\boldsymbol\mu,\boldsymbol\pi,\Sigma)
+     +\lambda\left(\sum_{k=1}^K\pi_k-1\right)\\
+ &=\sum_{n=1}^N\ln\left(\sum_{k=1}^K\pi_k\phi_{nk}\right)
+     +\lambda\left(\sum_{k=1}^K\pi_k-1\right).
+\end{align*}
+% Correction: differentiation removes pi_k from the numerator, but the
+% denominator remains the weighted mixture density (as on the next page).
+Set
+\[
+\frac{\partial G}{\partial\pi_k}
+ =\sum_{n=1}^N\frac{\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}+\lambda=0.
+\]
+
+% Source image: 20261130_200441(1).jpg
+Multiply by \(\pi_k\) and then sum over \(k\):
+\begin{align*}
+\pi_k\sum_{n=1}^N\frac{\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+ +\pi_k\lambda&=0,\\
+\sum_{k=1}^K\left[
+ \pi_k\sum_{n=1}^N\frac{\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+ +\pi_k\lambda\right]&=0,\\
+\sum_{n=1}^N
+ \frac{\sum_{k=1}^K\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+ +\lambda\sum_{k=1}^K\pi_k&=0.
+\end{align*}
+The fraction and the sum of the weights each equal one, giving
+\(N+\lambda=0\). Substituting \(\lambda=-N\) into the equation for \(k\),
+\begin{align*}
+\sum_{n=1}^N\frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+   -N\pi_k&=0,\\
+\sum_{n=1}^N\gamma(z_{nk})&=N\pi_k,\\
+N_k&=N\pi_k,
+&\pi_k&=\frac{N_k}{N}.
+\end{align*}
+\end{document}

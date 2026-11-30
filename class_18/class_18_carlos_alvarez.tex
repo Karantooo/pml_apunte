@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_191412.jpg
+% 20261130_191416.jpg
+% 20261130_191420.jpg
+% 20261130_191427.jpg
+% 20261130_191430.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\begin{document}
+\section*{Class 18}
+
+% Source image: 20261130_191412.jpg
+% Source image: 20261130_191416.jpg
+% These two photos show the same opening page, transcribed once.
+\notecomment{Bayes Theorem - Gaussian Processes + Class 16 is the homework.}
+
+\section*{Model comparison}
+\subsection*{Laplace approximation}
+
+\[
+p(z)=\frac{1}{Z}f(z),
+\qquad Z=\int f(z)\,\mathrm{d}z.
+\]
+
+Let's say our probability distribution has this shape.
+
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=1cm]
+  \draw[->] (-0.85,0) -- (3.35,0);
+  \draw[->] (0,-0.55) -- (0,2.02);
+  \draw[thick] (-0.85,0.12)
+    .. controls (-0.38,0.37) and (0.04,0.57) .. (0.47,0.84)
+    .. controls (0.78,1.05) and (1.18,1.43) .. (1.43,1.66)
+    .. controls (1.60,1.82) and (1.70,1.28) .. (1.91,1.01)
+    .. controls (2.22,0.62) and (2.87,0.51) .. (3.43,0.26);
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+\item Find the mode \(z_0\) of \(f(z)\). Since \(Z>0\) is constant,
+      \(f\) and \(p\) have the same mode.
+% Correction (opening page, bottom): retain the 1/Z factor in the derivative.
+\[
+\left.\frac{\mathrm{d}p}{\mathrm{d}z}\right|_{z=z_0}
+=\left.\frac{\mathrm{d}}{\mathrm{d}z}\left[\frac{1}{Z}f(z)\right]\right|_{z=z_0}
+=\frac{1}{Z}\left.\frac{\mathrm{d}f}{\mathrm{d}z}\right|_{z=z_0}
+=0.
+\]
+\end{enumerate}
+
+% Source image: 20261130_191420.jpg
+We make a Taylor expansion around \(z_0\).
+
+\emph{Clarification.} Assume \(z_0\) is an interior mode and \(\ln f\) is
+three times continuously differentiable near \(z_0\). The first derivative of
+\(\ln f\) vanishes there.
+% Correction (top): express the remainder in powers of the displacement from
+% z_0 and evaluate the left-hand side of the approximation at the variable z.
+\begin{align*}
+\ln f(z)
+ &= \ln f(z_0)-\frac{1}{2}A(z-z_0)^2+O\bigl(|z-z_0|^3\bigr),\\
+\ln f(z)
+ &\approx \ln f(z_0)-\frac{1}{2}A(z-z_0)^2,
+ \qquad A=-\left.\frac{\mathrm{d}^2}{\mathrm{d}z^2}\ln f(z)\right|_{z=z_0}.
+\end{align*}
+
+Exponentiating gives
+\begin{align*}
+\exp\bigl[\ln f(z)\bigr]
+ &\approx \exp\left[\ln f(z_0)-\frac{1}{2}A(z-z_0)^2\right],\\
+f(z)
+ &\approx \exp\bigl[\ln f(z_0)\bigr]
+            \exp\left[-\frac{1}{2}A(z-z_0)^2\right]\\
+ &= f(z_0)\exp\left[-\frac{1}{2}A(z-z_0)^2\right].
+\end{align*}
+
+% Correction (bottom): the handwritten integral includes an extra factor A
+% and ends at sqrt(2 pi). Substitute u = sqrt(A)(z-z_0) to integrate.
+Integrating the Gaussian approximation for \(A>0\) gives
+\[
+Z\approx \int_{-\infty}^{\infty} f(z_0)
+ \exp\left[-\frac{1}{2}A(z-z_0)^2\right]\,\mathrm{d}z
+= f(z_0)\sqrt{\frac{2\pi}{A}}.
+\]
+
+% Source image: 20261130_191427.jpg
+\subsection*{Model evidence}
+
+Let \(D\) be the dataset and \(\{M_i\}\) the models. Each model \(M_i\)
+is represented by its parameter vector \(\boldsymbol{\theta}_i\).
+\begin{align*}
+p(\boldsymbol{\theta}_i\mid M_i) &\qquad \text{prior},\\
+p(D\mid M_i) &\qquad \text{evidence}.
+\end{align*}
+
+For a fixed \(M_i\), write \(p(D)\) for \(p(D\mid M_i)\) and
+\(\boldsymbol{\theta}\) for \(\boldsymbol{\theta}_i\).
+% Correction (evidence integral): multiply the likelihood by the prior.
+\begin{align*}
+p(D\mid M_i)=p(D)
+ &= \int p(D\mid\boldsymbol{\theta},M_i)
+          p(\boldsymbol{\theta}\mid M_i)\,\mathrm{d}\boldsymbol{\theta}\\
+ &= \int f(\boldsymbol{\theta})\,\mathrm{d}\boldsymbol{\theta},
+\end{align*}
+where \(f(\boldsymbol{\theta})=
+p(D\mid\boldsymbol{\theta},M_i)p(\boldsymbol{\theta}\mid M_i)\).
+
+\emph{Clarification.} Here \(M\) is the dimension of
+\(\boldsymbol{\theta}\), \(\boldsymbol{\theta}_{\mathrm{MAP}}\) is its
+posterior mode, and \(A\) is the negative Hessian of \(\ln f\) at the mode.
+The approximation assumes \(A\) is positive definite. Write \(|A|\) for
+its determinant.
+
+% Correction (evidence expansion): evaluate both likelihood and prior at
+% the mode. The determinant factor is |A|^{-1/2}.
+\begin{align*}
+p(D)
+ &\approx f(\boldsymbol{\theta}_{\mathrm{MAP}})
+           \frac{(2\pi)^{M/2}}{|A|^{1/2}}\\
+ &= p(D\mid\boldsymbol{\theta}_{\mathrm{MAP}},M_i)
+    p(\boldsymbol{\theta}_{\mathrm{MAP}}\mid M_i)
+    \frac{(\sqrt{2\pi})^M}{|A|^{1/2}}.
+\end{align*}
+
+% Correction (bottom): take the log of the prior density evaluated at the
+% mode. The handwritten log-prior term omits the density symbol p.
+\begin{align*}
+\ln p(D)
+ &\approx \ln p(D\mid\boldsymbol{\theta}_{\mathrm{MAP}},M_i)
+          +\ln p(\boldsymbol{\theta}_{\mathrm{MAP}}\mid M_i)\\
+ &\quad +\frac{M}{2}\ln(2\pi)-\frac{1}{2}\ln |A|.
+\end{align*}
+
+% Source image: 20261130_191430.jpg
+\emph{Clarification.} In the following equations the model is held fixed.
+\(H\) denotes the negative Hessian of the log likelihood at
+\(\boldsymbol{\theta}_{\mathrm{MAP}}\), and the prior is Gaussian with mean
+\(\mathbf{m}\) and covariance \(V_0\).
+% Notation (top): differentiate with respect to theta before evaluating at the
+% MAP estimate. The additive constant in the Gaussian log prior drops out.
+\begin{align*}
+A
+ &= -\left.\nabla_{\boldsymbol{\theta}}^2
+      \ln p(\boldsymbol{\theta}\mid D)\right|_{\boldsymbol{\theta}
+      =\boldsymbol{\theta}_{\mathrm{MAP}}}\\
+ &= H-\left.\nabla_{\boldsymbol{\theta}}^2
+      \ln p(\boldsymbol{\theta})\right|_{\boldsymbol{\theta}
+      =\boldsymbol{\theta}_{\mathrm{MAP}}}\\
+ &= H-\left.\nabla_{\boldsymbol{\theta}}^2
+    \left[-\frac{1}{2}(\boldsymbol{\theta}-\mathbf{m})^{\mathsf T}
+                 V_0^{-1}(\boldsymbol{\theta}-\mathbf{m})\right]
+        \right|_{\boldsymbol{\theta}=\boldsymbol{\theta}_{\mathrm{MAP}}}.
+\end{align*}
+\end{document}

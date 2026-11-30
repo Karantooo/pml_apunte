@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_194946.jpg
+% 20261130_194949.jpg
+% 20261130_194955.jpg
+% 20261130_194959.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\usepackage{tikz}
+\tikzset{every picture/.style={>=stealth, every node/.style={draw,circle,minimum size=7mm,inner sep=1pt}}}
+\allowdisplaybreaks[2]
+\begin{document}
+\section*{Class 25}
+
+% Integration status: INCOMPLETE.
+% The note-taker arrived late. The opening part of Class 25 is missing.
+% For later integration, use other Class 25 sources to recover the opening.
+% The transcription begins with the first surviving equation below.
+\noindent\textbf{Coverage.} The opening of Class 25 is missing from these
+notes. Use another Class 25 source to fill that gap when integrating them.
+\notecomment{I arrived late so my notes are incomplete}
+
+% Source image: 20261130_194946.jpg
+\subsection*{Interventions and truncated factorization}
+
+\[
+p(x,y,z)=p(y\mid x,z)p(x\mid z)p(z).
+\]
+% Correction: the intervention formula has a separate left-hand side.
+% The denominator p(x|z) belongs inside the sum because it depends on z.
+When \(Z\) is a valid adjustment set for the effect of \(X\) on \(Y\),
+\[
+p(y\mid\operatorname{do}(X=x))
+ =\sum_z p(y\mid x,z)p(z)
+ =\sum_z \frac{p(x,y,z)}{p(x\mid z)}.
+\]
+\notecomment{Product rule [tentative reading]}
+\unclear{20261130\_194946.jpg, margin beside the fraction. The handwritten
+label appears to refer to the product rule.}
+For adjustment by the parents of \(X\), write \(\mathrm{Pa}_X\) for their
+joint value:
+\[
+p(y\mid\operatorname{do}(X=x))
+ =\sum_z p(y\mid x,\mathrm{Pa}_X=z)p(\mathrm{Pa}_X=z)
+ =\sum_z \frac{p(x,y,\mathrm{Pa}_X=z)}{p(x\mid\mathrm{Pa}_X=z)}.
+\]
+The fractions apply where the required conditional probabilities are
+positive.
+
+% Correction: omit the factor for each intervened node. The following
+% formula describes the distribution of the remaining nodes.
+With \(X_j\) set to \(x_j\), the truncated factorization is
+\[
+p(x_{-j}\mid\operatorname{do}(X_j=x_j))
+ =\left.\prod_{i\ne j}p(x_i\mid\mathrm{pa}_i)\right|_{X_j=x_j},
+\]
+where \(x_{-j}\) denotes the remaining variables and \(\mathrm{pa}_i\)
+denotes the values of the parents of \(X_i\).
+
+\begin{center}
+\begin{tikzpicture}
+\node (z1) at (0,1.6) {\(z_1\)};
+\node (z3) at (2,0.95) {\(z_3\)};
+\node (z2) at (4,1.6) {\(z_2\)};
+\node (x) at (0,0) {\(x\)};
+\node (w) at (2,0) {\(w\)};
+\node (y) at (4,0) {\(y\)};
+\draw[->] (z1)--(x);
+\draw[->] (z1)--(z3);
+\draw[->] (z2)--(z3);
+\draw[->] (z2)--(y);
+\draw[->] (x)--(w);
+\draw[->] (w)--(y);
+\end{tikzpicture}
+\end{center}
+
+% Source image: 20261130_194949.jpg
+The next page gives the following factorization under a joint intervention:
+\[
+\begin{aligned}
+&p(z_1,z_2,w,y\mid\operatorname{do}(X=x,Z_3=z_3))\\
+&\qquad =p(z_1)p(z_2)p(w\mid x)p(y\mid w,z_2,z_3).
+\end{aligned}
+\]
+\noindent\textbf{Graph discrepancy.} The written factor for \(y\)
+includes \(z_3\) as a parent. The preceding drawing has no clear
+\(z_3\to y\) arrow. With the visible edges alone, the last factor is
+\(p(y\mid w,z_2)\).
+
+\subsection*{Backdoor criterion}
+
+\begin{center}
+\begin{tikzpicture}
+\node (z) at (0,1.35) {\(z\)};
+\node (w) at (3,1.35) {\(w\)};
+\node (x) at (0,0) {\(x\)};
+\node (y) at (3,0) {\(y\)};
+\draw[->] (z)--(w);
+\draw[->] (z)--(x);
+\draw[->] (w)--(y);
+\draw[->] (x)--(y);
+\end{tikzpicture}
+\end{center}
+\begin{description}
+\item[\(z\)] Socioeconomic status
+\item[\(x\)] New drug
+\item[\(w\)] Weight
+\item[\(y\)] Recovery
+\end{description}
+
+% Source image: 20261130_194955.jpg
+% Clarification: a backdoor path begins with an arrow into X.
+An adjustment set \(Z\) satisfies the backdoor criterion for \(X\) and
+\(Y\) if
+\begin{itemize}
+\item no node in \(Z\) is a descendant of \(X\)
+\item \(Z\) blocks every path between \(X\) and \(Y\) that starts with an
+      arrow pointing into \(X\).
+\end{itemize}
+The direct path is \(x\to y\). The backdoor path is
+\(x\leftarrow z\to w\to y\). In this graph \(w\) also blocks that path
+and is not a descendant of \(x\), so adjustment by \(w\) gives
+\[
+p(y\mid\operatorname{do}(X=x))=\sum_w p(y\mid x,w)p(w).
+\]
+
+\begin{center}
+\begin{tikzpicture}
+\node (t) at (0,2.0) {\(T\)};
+\node (z) at (-1.4,1.05) {\(z\)};
+\node (x) at (1.65,0.65) {\(x\)};
+\node (y) at (3.2,0.8) {\(y\)};
+\node (w) at (0,-0.2) {\(w\)};
+\node (u) at (0,-1.45) {\(U\)};
+\draw[->] (t)--(z);
+\draw[->] (t)--(y);
+\draw[->] (z)--(w);
+\draw[->] (x)--(w);
+\draw[->] (x)--(y);
+\draw[->] (w)--(u);
+\end{tikzpicture}
+\end{center}
+The path marked in the notes is \(x\to w\leftarrow z\leftarrow T\to y\).
+The collider \(w\) blocks it unless conditioning on \(w\) or a
+descendant such as \(U\).
+
+% Source image: 20261130_194959.jpg
+\subsection*{Linear structural equations}
+
+\begin{center}
+\begin{tikzpicture}
+\node (x) at (0,1.35) {\(x\)};
+\node (w) at (-1.6,0) {\(w\)};
+\node (z) at (1.6,0) {\(z\)};
+\node (y) at (0,-1.35) {\(y\)};
+\draw[->] (x)--(w);
+\draw[->] (x)--(z);
+\draw[->] (z)--(w);
+\draw[->] (w)--(y);
+\draw[->] (z)--(y);
+\end{tikzpicture}
+\end{center}
+The intervention question is \(\mathbb E[Y\mid\operatorname{do}(Z=1)]\).
+The structural equations are
+\[
+\begin{aligned}
+X&=U_x, & Z&=aX+U_z,\\
+W&=bX+cZ+U_w, & Y&=kZ+eW+U_y .
+\end{aligned}
+\]
+% Correction: putting U_w in both the equation and the conditional mean
+% double counts the noise if the variance is meant to come from U_w.
+If \(U_w\) is centered Gaussian noise of variance \(\sigma_w^2\)
+independent of \(X,Z\), the corresponding conditional distribution is
+\[
+W\mid X=x,Z=z\sim\mathcal N(bx+cz,\sigma_w^2).
+\]
+\unclear{20261130\_194959.jpg, Gaussian line. The variance notation is
+unclear, and the notes put \(U_w\) in the mean. The formula above assumes
+the stated Gaussian noise model.}
+
+Compare \(Z=z'\) with \(Z=z'+1\).
+% Correction: W also changes when Z is intervened on. The notebook's
+% circled k is the direct effect with W held fixed. The total effect
+% includes the path Z -> W -> Y with coefficient c*e.
+\begin{align*}
+\mathbb E[Y\mid\operatorname{do}(Z=z'+1)]
+ &=k(z'+1)+e\,\mathbb E[W\mid\operatorname{do}(Z=z'+1)]
+      +\mathbb E[U_y],\\
+\mathbb E[Y\mid\operatorname{do}(Z=z')]
+ &=kz'+e\,\mathbb E[W\mid\operatorname{do}(Z=z')]
+      +\mathbb E[U_y],\\
+\mathrm{ATE}
+ &=\mathbb E[Y\mid\operatorname{do}(Z=z'+1)]
+      -\mathbb E[Y\mid\operatorname{do}(Z=z')]\\
+ &=k+ec .
+\end{align*}
+The difference in the two interventional means of \(W\) is \(c\) by its
+structural equation. Holding \(W\) fixed gives the direct effect \(k\)
+circled in the handwritten notes.
+\end{document}

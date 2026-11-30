@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_193646.jpg
+% 20261130_193651.jpg
+% 20261130_193654.jpg
+% 20261130_193700.jpg
+% 20261130_193703.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\allowdisplaybreaks[2]
+\begin{document}
+\section*{Class 24}
+
+% Source image: 20261130_193646.jpg
+\subsection*{Mean-field approximation for a Gaussian model}
+
+Let \(D=\{x_1,\ldots,x_N\}\), with Gaussian observations of mean \(\mu\)
+and precision \(\tau\). The prior is \(p(\mu\mid\tau)p(\tau)\), where
+\(\mu\mid\tau\) is Gaussian with mean \(\mu_0\) and precision
+\(\lambda_0\tau\), and \(\tau\) has a Gamma prior with shape \(a_0\)
+and rate \(b_0\).
+% Correction (top): the factorized density approximates the exact posterior.
+\begin{align*}
+p(\mu,\tau\mid D)
+ &=\frac{p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau)}
+ {\displaystyle\int_0^\infty\int_{-\infty}^{\infty}
+ p(D\mid u,t)p(u\mid t)p(t)\,\mathrm du\,\mathrm dt}\\
+ &\approx q_\mu(\mu)q_\tau(\tau).
+\end{align*}
+Expectations \(\mathbb E_\tau\) and \(\mathbb E_\mu\) are taken under the
+current factors \(q_\tau\) and \(q_\mu\), respectively. Additive constants
+may change as terms independent of the updated variable are absorbed.
+
+\subsection*{Updating the mean factor}
+
+% Correction: take the logarithm of the Gaussian likelihood normalizer.
+\begin{align*}
+\ln q_\mu^*(\mu)
+ &=\mathbb E_\tau[\ln p(D,\mu,\tau)]+c_1\\
+ &=\mathbb E_\tau[\ln(p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau))]+c_1\\
+ &=\mathbb E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)+\ln p(\tau)]+c_1\\
+ &=\mathbb E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)]+c_2\\
+ &=\mathbb E_\tau\biggl[
+ \frac N2\ln\frac{\tau}{2\pi}
+ -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+ +\frac12\ln\frac{\lambda_0\tau}{2\pi}\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2\biggr]+c_2\\
+ &=\mathbb E_\tau\left[-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+             -\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2\right]+c_3 .
+\end{align*}
+
+% Source image: 20261130_193651.jpg
+% Correction: factor -tau/2 once and restore the -2 in the cross term.
+\begin{align*}
+\ln q_\mu^*(\mu)
+ &=\mathbb E_\tau\left[-\frac{\tau}{2}
+       \left(\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right)\right]+c_3\\
+ &=-\frac{\mathbb E_\tau[\tau]}{2}
+       \left(\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right)+c_3\\
+ &=-\frac{\mathbb E_\tau[\tau]}{2}\biggl[
+       \lambda_0\mu^2+\lambda_0\mu_0^2-2\lambda_0\mu\mu_0
+       +\sum_{i=1}^N x_i^2\\
+ &\hspace{8em}-2\sum_{i=1}^N x_i\mu+\sum_{i=1}^N\mu^2\biggr]+c_3\\
+ &=-\frac{\mathbb E_\tau[\tau]}{2}\biggl[
+       (\lambda_0+N)\mu^2-2\lambda_0\mu\mu_0+\lambda_0\mu_0^2
+       +\sum_{i=1}^N x_i^2-2\sum_{i=1}^N x_i\mu\biggr]+c_3.
+\end{align*}
+
+% Correction (bottom): the log Gaussian has a negative quadratic, and the
+% factor 1/2 occurs on both sides when matching the coefficient of mu^2.
+Match the quadratic and linear terms to the Gaussian log-density.
+\begin{align*}
+-\frac{\lambda_N}{2}(\mu-\mu_N)^2
+ &=-\frac{\lambda_N}{2}\mu^2+\lambda_N\mu_N\mu
+     -\frac{\lambda_N}{2}\mu_N^2,\\
+\lambda_N
+ &=\mathbb E_\tau[\tau](\lambda_0+N),\\
+-\frac{\mathbb E_\tau[\tau]}{2}
+   \left[-2\lambda_0\mu\mu_0-2\sum_{i=1}^N x_i\mu\right]
+ &=\lambda_N\mu_N\mu .
+\end{align*}
+
+% Source image: 20261130_193654.jpg
+\begin{align*}
+\mathbb E_\tau[\tau]\left[\lambda_0\mu\mu_0+\sum_{i=1}^N x_i\mu\right]
+ &=\lambda_N\mu_N\mu,\\
+\mathbb E_\tau[\tau]\left(\lambda_0\mu_0+\sum_{i=1}^N x_i\right)
+ &=\lambda_N\mu_N,\\
+\mu_N
+ &=\frac{\mathbb E_\tau[\tau]\left(\lambda_0\mu_0+\sum_{i=1}^N x_i\right)}
+         {\lambda_N}\\
+ &=\frac{\mathbb E_\tau[\tau](\lambda_0\mu_0+N\bar x)}
+         {(\lambda_0+N)\mathbb E_\tau[\tau]}
+ =\frac{\lambda_0\mu_0+N\bar x}{\lambda_0+N}.
+\end{align*}
+Here \(\bar x=N^{-1}\sum_{i=1}^N x_i\) and
+\(q_\mu^*(\mu)=\mathcal N(\mu\mid\mu_N,\lambda_N^{-1})\).
+
+\subsection*{Updating the precision factor}
+
+\begin{align*}
+\ln q_\tau^*(\tau)
+ &=\mathbb E_\mu[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)+\ln p(\tau)]+d_1\\
+ &=\mathbb E_\mu\biggl[
+ \frac N2\ln\frac{\tau}{2\pi}-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+ +\frac12\ln\frac{\lambda_0\tau}{2\pi}\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2+\ln p(\tau)\biggr]+d_1 .
+\end{align*}
+
+% Source image: 20261130_193700.jpg
+The Gamma prior contributes
+\[
+\ln p(\tau)=\ln(b_0^{a_0})+\ln(\tau^{a_0-1})-b_0\tau-\ln\Gamma(a_0).
+\]
+% Correction: combine both Gaussian normalizers inside the logarithm.
+% The denominator is (2*pi)^((N+1)/2). In the expanded squares, the
+% likelihood cross term carries tau and the prior's mu_0^2 term is negative.
+\begin{align*}
+\ln q_\tau^*(\tau)
+ &=\mathbb E_\mu\biggl[
+ \ln\left(\left(\frac{\tau}{2\pi}\right)^{N/2}
+          \left(\frac{\lambda_0\tau}{2\pi}\right)^{1/2}\right)
+ -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2
+ +(a_0-1)\ln\tau-b_0\tau\biggr]+d_2\\
+ &=\mathbb E_\mu\biggl[
+ \ln\frac{\lambda_0^{1/2}\tau^{(N+1)/2}}{(2\pi)^{(N+1)/2}}
+ -\frac{\tau}{2}\sum_{i=1}^N x_i^2+\tau\sum_{i=1}^N x_i\mu
+ -\frac{\tau}{2}\sum_{i=1}^N\mu^2\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}\mu^2+\lambda_0\tau\mu\mu_0
+ -\frac{\lambda_0\tau}{2}\mu_0^2+(a_0-1)\ln\tau-b_0\tau\biggr]+d_2 .
+\end{align*}
+
+\notecomment{Exercise don't transcribe:}
+% The notebook marks the intervening rearrangement as an exercise to skip.
+\notecomment{transcribe the following}
+
+\begin{align*}
+\ln q_\tau^*(\tau)
+ &=\mathbb E_\mu\biggl[
+ \frac12\ln\lambda_0+\frac{N+1}{2}\ln\tau
+ -\frac{N+1}{2}\ln(2\pi)-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2
+ +(a_0-1)\ln\tau-b_0\tau\biggr]+d_2.
+\end{align*}
+
+% Source image: 20261130_193703.jpg
+% Correction: retain lambda_0*tau/2 on the prior quadratic and keep the
+% likelihood sum positive inside the rate bracket after factoring -tau.
+% Use a_N-1 for the log coefficient, so a_N is the Gamma shape.
+\begin{align*}
+\ln q_\tau^*(\tau)
+ &=\mathbb E_\mu\biggl[
+   \frac{N+1}{2}\ln\tau+a_0\ln\tau-\ln\tau
+   -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2-b_0\tau\biggr]+d_3\\
+ &=\mathbb E_\mu\biggl[
+   \left(a_0+\frac{N+1}{2}-1\right)\ln\tau
+   -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\\
+ &\hspace{5em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2-b_0\tau\biggr]+d_3\\
+ &=\mathbb E_\mu\left[(a_N-1)\ln\tau-\tau
+   \left\{\frac12\sum_{i=1}^N(x_i-\mu)^2+
+          \frac{\lambda_0}{2}(\mu-\mu_0)^2+b_0\right\}\right]+d_3\\
+ &=(a_N-1)\ln\tau-\tau\left[
+   \mathbb E_\mu\left[\frac12\sum_{i=1}^N(x_i-\mu)^2+
+          \frac{\lambda_0}{2}(\mu-\mu_0)^2\right]+b_0\right]+d_3 .
+\end{align*}
+
+\emph{Clarification.} This is the kernel of a Gamma density with shape
+\(a_N=a_0+(N+1)/2\) and rate given by the bracket multiplying \(-\tau\).
+\end{document}

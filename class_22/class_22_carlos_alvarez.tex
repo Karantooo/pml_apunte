@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_195418.jpg
+% 20261130_195424.jpg
+% 20261130_195427.jpg
+% 20261130_195434.jpg
+% 20261130_195438.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\allowdisplaybreaks[2]
+\begin{document}
+\section*{Class 22}
+
+% Source image: 20261130_195418.jpg
+\subsection*{Functionals and norms}
+
+\[
+\mathcal F:F\longrightarrow\mathbb R^m,
+\qquad \mathcal F(q)\in\mathbb R^m,
+\qquad q:\mathbb C\longrightarrow\mathbb C,
+\qquad \delta(x-x_0).
+\]
+\unclear{20261130\_195418.jpg, top right. The domain and codomain of \(q\)
+are tentatively read as \(\mathbb C\). The relationship to
+\(\delta(x-x_0)\) is unspecified in the photo.}
+
+Normally the vector norm is
+\[
+\|\mathbf a\|=\sqrt{\sum_{i=1}^{n}a_i^2}.
+\]
+In the function example, the integral gives the \(L^1\) norm for an
+integrable \(f\):
+\[
+\|f\|_1=\int |f(x)|\,\mathrm dx.
+\]
+\unclear{20261130\_195418.jpg, function norm. The small superscript
+beside the absolute value is tentatively read as \(1\).}
+
+\subsection*{Bayesian evidence and the lower bound}
+
+In Bayes' theorem, the evidence can be hard to calculate. Write
+\[
+\mathbf z=(z_1,z_2,\ldots,z_N),
+\qquad \mathbf x=(x_1,x_2,\ldots,x_n),
+\qquad Z=\int p(\mathbf x\mid\mathbf z)p(\mathbf z)\,\mathrm d\mathbf z
+          =p(\mathbf x).
+\]
+
+% Source image: 20261130_195424.jpg
+% Correction: the decomposition is for log evidence, and the logarithm
+% acts on the full ratio p(x,z)/q(z).
+\[
+\ln p(\mathbf x)
+ =\underbrace{\mathcal L(q)}_{\text{Lower bound}}
+  +\underbrace{\mathrm{KL}\bigl(q\Vert p(\cdot\mid\mathbf x)\bigr)}
+               _{\text{Kullback--Leibler divergence}}.
+\]
+\begin{align*}
+\mathcal L(q)
+ &=\int q(\mathbf z)\ln\frac{p(\mathbf x,\mathbf z)}{q(\mathbf z)}
+                 \,\mathrm d\mathbf z,\\
+\mathrm{KL}\bigl(q\Vert p(\cdot\mid\mathbf x)\bigr)
+ &=-\int q(\mathbf z)\ln\frac{p(\mathbf z\mid\mathbf x)}{q(\mathbf z)}
+                 \,\mathrm d\mathbf z.
+\end{align*}
+Expanding both logarithms gives
+\begin{align*}
+\mathcal L(q)+\mathrm{KL}\bigl(q\Vert p(\cdot\mid\mathbf x)\bigr)
+ &= \int q(\mathbf z)\ln p(\mathbf x,\mathbf z)\,\mathrm d\mathbf z
+    -\int q(\mathbf z)\ln q(\mathbf z)\,\mathrm d\mathbf z\\
+ &\quad-\int q(\mathbf z)\ln p(\mathbf z\mid\mathbf x)\,\mathrm d\mathbf z
+    +\int q(\mathbf z)\ln q(\mathbf z)\,\mathrm d\mathbf z .
+\end{align*}
+
+% Correction: Boltzmann's entropy has a positive sign for W equiprobable
+% microstates. The negative q log q term appears separately in the ELBO.
+Boltzmann's formulation of entropy for \(W\) equiprobable microstates is
+\(S=k_{\mathrm B}\ln W\).
+
+Cancel the terms containing \(\ln q\) and use
+\(p(\mathbf x,\mathbf z)=p(\mathbf z\mid\mathbf x)p(\mathbf x)\):
+\begin{align*}
+\mathcal L(q)+\mathrm{KL}\bigl(q\Vert p(\cdot\mid\mathbf x)\bigr)
+ &=\int q(\mathbf z)\ln p(\mathbf x,\mathbf z)\,\mathrm d\mathbf z
+   -\int q(\mathbf z)\ln p(\mathbf z\mid\mathbf x)\,\mathrm d\mathbf z\\
+ &=\int q(\mathbf z)\ln p(\mathbf z\mid\mathbf x)\,\mathrm d\mathbf z
+   +\int q(\mathbf z)\ln p(\mathbf x)\,\mathrm d\mathbf z\\
+% Source image: 20261130_195427.jpg
+ &\quad-\int q(\mathbf z)\ln p(\mathbf z\mid\mathbf x)\,\mathrm d\mathbf z\\
+ &=\ln p(\mathbf x)\int q(\mathbf z)\,\mathrm d\mathbf z
+ =\ln p(\mathbf x).
+\end{align*}
+
+\subsection*{The two directions of KL divergence}
+
+% Notation: p denotes the posterior target in this comparison, not the prior.
+For these two formulas, abbreviate the target \(p(\mathbf z\mid\mathbf x)\)
+as \(p(\mathbf z)\).
+\begin{align*}
+\mathrm{KL}(q\Vert p)
+ &=-\int q(\mathbf z)\ln\frac{p(\mathbf z\mid\mathbf x)}{q(\mathbf z)}
+               \,\mathrm d\mathbf z\\
+ &=\int q(\mathbf z)\ln\frac{q(\mathbf z)}{p(\mathbf z\mid\mathbf x)}
+               \,\mathrm d\mathbf z
+  =\int q(\mathbf z)\ln\frac{q(\mathbf z)}{p(\mathbf z)}
+               \,\mathrm d\mathbf z,\\
+\mathrm{KL}(p\Vert q)
+ &=-\int p(\mathbf z)\ln\frac{q(\mathbf z)}{p(\mathbf z)}
+               \,\mathrm d\mathbf z
+  =\int p(\mathbf z)\ln\frac{p(\mathbf z)}{q(\mathbf z)}
+               \,\mathrm d\mathbf z.
+\end{align*}
+
+\subsection*{Mean-field factorization}
+
+Partition the \(N\) latent coordinates into \(M\le N\) blocks and write
+\[
+q(\mathbf z)=\prod_{i=1}^M q_i(\mathbf z_i),
+\qquad i=1,\ldots,M.
+\]
+% Correction: the denominator of the ELBO ratio is q, as in the following
+% product form. Use a separate index inside the logarithm.
+\begin{align*}
+\mathcal L(q)
+ &=\int q(\mathbf z)\ln\frac{p(\mathbf x,\mathbf z)}{q(\mathbf z)}
+                \,\mathrm d\mathbf z\\
+ &=\int \prod_{i=1}^M q_i(\mathbf z_i)
+       \ln\frac{p(\mathbf x,\mathbf z)}{\prod_{i=1}^M q_i(\mathbf z_i)}
+                \,\mathrm d\mathbf z\\
+% Source image: 20261130_195434.jpg
+ &=\int q(\mathbf z)\ln p(\mathbf x,\mathbf z)\,\mathrm d\mathbf z
+   -\int q(\mathbf z)\ln\left(\prod_{i=1}^M q_i(\mathbf z_i)\right)
+                \,\mathrm d\mathbf z\\
+ &=\int q(\mathbf z)\ln p(\mathbf x,\mathbf z)\,\mathrm d\mathbf z
+   -\int q(\mathbf z)\sum_{i=1}^M\ln q_i(\mathbf z_i)
+                \,\mathrm d\mathbf z.
+\end{align*}
+To update one factor \(q_j\), use
+\[
+\mathrm d\mathbf z
+ =\prod_{i=1}^{M}\mathrm d\mathbf z_i
+ =\mathrm d\mathbf z_j\,\mathrm d\mathbf z_{-j},
+\qquad
+\mathrm d\mathbf z_{-j}=\prod_{i\ne j}\mathrm d\mathbf z_i .
+\]
+\begin{align*}
+\mathcal L(q)
+ &=\iint q_j(\mathbf z_j)\prod_{i\ne j}q_i(\mathbf z_i)
+          \ln p(\mathbf x,\mathbf z)\,\mathrm d\mathbf z_{-j}\,\mathrm d\mathbf z_j\\
+ &\quad-\iint q_j(\mathbf z_j)\prod_{i\ne j}q_i(\mathbf z_i)
+          \sum_{i=1}^M\ln q_i(\mathbf z_i)
+            \,\mathrm d\mathbf z_{-j}\,\mathrm d\mathbf z_j\\
+ &=\int q_j(\mathbf z_j)
+       \left[\int\ln p(\mathbf x,\mathbf z)\prod_{i\ne j}q_i(\mathbf z_i)
+                             \,\mathrm d\mathbf z_{-j}\right]\mathrm d\mathbf z_j\\
+ &\quad-\int q_j(\mathbf z_j)\ln q_j(\mathbf z_j)\,\mathrm d\mathbf z_j+k_0 .
+\end{align*}
+The terms for \(i\ne j\) in the entropy contribution are independent of
+\(q_j\) after integrating \(q_j\) to one, so they are included in \(k_0\).
+
+% Source image: 20261130_195438.jpg
+% Correction: q_j weights the integral, and the final ratio has q_j in
+% the denominator. Any log-normalization constant is absorbed into k_1.
+Let \(\mathbb E_{-j}\) denote expectation under \(\prod_{i\ne j}q_i\).
+Write
+\[
+\ln\widetilde p(\mathbf x,\mathbf z_j)
+ =\mathbb E_{-j}[\ln p(\mathbf x,\mathbf z)]+c,
+\]
+where \(c\) is constant with respect to \(\mathbf z_j\) and \(q_j\).
+Then
+\begin{align*}
+\mathcal L(q)
+ &=\int q_j(\mathbf z_j)\mathbb E_{-j}[\ln p(\mathbf x,\mathbf z)]
+                         \,\mathrm d\mathbf z_j\\
+ &\quad-\int q_j(\mathbf z_j)\ln q_j(\mathbf z_j)\,\mathrm d\mathbf z_j+k_0\\
+ &=\int q_j(\mathbf z_j)\ln\widetilde p(\mathbf x,\mathbf z_j)
+                         \,\mathrm d\mathbf z_j\\
+ &\quad-\int q_j(\mathbf z_j)\ln q_j(\mathbf z_j)\,\mathrm d\mathbf z_j+k_1\\
+ &=\int q_j(\mathbf z_j)\ln
+      \frac{\widetilde p(\mathbf x,\mathbf z_j)}{q_j(\mathbf z_j)}
+                        \,\mathrm d\mathbf z_j+k_1.
+\end{align*}
+\end{document}

@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_194359.jpg
+% 20261130_194404.jpg
+% 20261130_194407.jpg
+% 20261130_194412.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\allowdisplaybreaks[2]
+\begin{document}
+\section*{Class 26}
+
+% Source image: 20261130_194359.jpg
+\subsection*{Expectation propagation}
+
+Consider \(\mathrm{KL}(p\Vert q)\) with \(q\) in an exponential family:
+\[
+q(\mathbf z)=h(\mathbf z)\,g(\boldsymbol\eta)
+   \exp\bigl[\boldsymbol\eta^{\mathsf T}\mathbf u(\mathbf z)\bigr].
+\]
+Here \(\boldsymbol\eta\) is the natural parameter, \(\mathbf u\) is the
+vector of sufficient statistics, and \(g\) normalizes the density.
+\begin{align*}
+\mathrm{KL}(p\Vert q)
+ &=-\int p(\mathbf z)\ln\frac{q(\mathbf z)}{p(\mathbf z)}
+                     \,\mathrm d\mathbf z\\
+ &=-\int p(\mathbf z)\bigl[
+   \ln h(\mathbf z)+\ln g(\boldsymbol\eta)
+   +\boldsymbol\eta^{\mathsf T}\mathbf u(\mathbf z)-\ln p(\mathbf z)
+   \bigr]\,\mathrm d\mathbf z\\
+ &=-\int p(\mathbf z)\ln h(\mathbf z)\,\mathrm d\mathbf z
+   -\ln g(\boldsymbol\eta)\int p(\mathbf z)\,\mathrm d\mathbf z\\
+ &\quad-\boldsymbol\eta^{\mathsf T}
+        \int p(\mathbf z)\mathbf u(\mathbf z)\,\mathrm d\mathbf z
+   +\int p(\mathbf z)\ln p(\mathbf z)\,\mathrm d\mathbf z\\
+ &=-\ln g(\boldsymbol\eta)
+   -\boldsymbol\eta^{\mathsf T}\mathbb E_p[\mathbf u(\mathbf z)]+k .
+\end{align*}
+The constant \(k\) is independent of \(\boldsymbol\eta\). At an interior
+optimum the gradient vanishes:
+\[
+-\nabla_{\boldsymbol\eta}\ln g(\boldsymbol\eta)
+-\mathbb E_p[\mathbf u(\mathbf z)]=\mathbf 0.
+\]
+
+% Source image: 20261130_194404.jpg
+Differentiating the normalization of \(q\) gives
+\[
+-\nabla_{\boldsymbol\eta}\ln g(\boldsymbol\eta)
+  =\mathbb E_q[\mathbf u(\mathbf z)].
+\]
+Consequently the sufficient-statistic moments match:
+\[
+\mathbb E_q[\mathbf u(\mathbf z)]=\mathbb E_p[\mathbf u(\mathbf z)].
+\]
+
+\subsection*{Factorization of the posterior}
+
+For observations \(\mathbf x_i\) that are conditionally independent given
+\(\boldsymbol\theta\), write
+\[
+p(D,\boldsymbol\theta)=\prod_{i=0}^N f_i(\boldsymbol\theta),
+\qquad f_0(\boldsymbol\theta)=p(\boldsymbol\theta),
+\qquad f_i(\boldsymbol\theta)=p(\mathbf x_i\mid\boldsymbol\theta)
+\quad (i\ge 1).
+\]
+Bayes' theorem gives
+\begin{align*}
+p(\boldsymbol\theta\mid D)
+ &=\frac{p(D\mid\boldsymbol\theta)p(\boldsymbol\theta)}{p(D)}\\
+ &=\frac{1}{p(D)}\prod_{i=0}^N f_i(\boldsymbol\theta)
+ =\frac{\prod_{i=0}^N f_i(\boldsymbol\theta)}
+        {\displaystyle\int\prod_{i=0}^N f_i(\boldsymbol\theta')
+                              \,\mathrm d\boldsymbol\theta'} .
+\end{align*}
+Using approximate factors \(\widetilde f_i\), write
+\[
+q(\boldsymbol\theta)=\frac{1}{Z}\prod_{i=0}^N
+  \widetilde f_i(\boldsymbol\theta).
+\]
+
+% Source image: 20261130_194407.jpg
+\subsection*{Updating one factor}
+
+Remove the current approximate factor \(\widetilde f_j\), leaving
+\(\prod_{i\ne j}\widetilde f_i\), and insert the exact factor \(f_j\).
+% Correction: the first proportionality in the notes labels the tilted
+% density q^{new}. The subsequent KL line distinguishes q^{try} from
+% q^{new}, so q^{try} is used for the tilted density throughout.
+\begin{align*}
+q^{\mathrm{try}}(\boldsymbol\theta)
+ &\propto f_j(\boldsymbol\theta)\prod_{i\ne j}\widetilde f_i(\boldsymbol\theta),\\
+q^{\setminus j}(\boldsymbol\theta)
+ &=\frac{q(\boldsymbol\theta)}{\widetilde f_j(\boldsymbol\theta)}
+   \propto\prod_{i\ne j}\widetilde f_i(\boldsymbol\theta),\\
+q^{\mathrm{try}}(\boldsymbol\theta)
+ &=\frac{1}{Z_j}f_j(\boldsymbol\theta)\,q^{\setminus j}(\boldsymbol\theta),
+ & Z_j&=\int f_j(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)
+                       \,\mathrm d\boldsymbol\theta .
+\end{align*}
+
+Minimize \(\mathrm{KL}(q^{\mathrm{try}}\Vert q^{\mathrm{new}})\) over the
+chosen exponential family to obtain the new approximation. Holding the
+other factors fixed gives the site update up to scale:
+\[
+\widetilde f_j^{\,\mathrm{new}}(\boldsymbol\theta)
+   \propto \frac{q^{\mathrm{new}}(\boldsymbol\theta)}
+                  {\prod_{i\ne j}\widetilde f_i(\boldsymbol\theta)} .
+\]
+
+% Source image: 20261130_194412.jpg
+% Correction: the approximate site times the cavity is proportional to
+% the projected density. Match their mass to that of the unnormalized
+% tilted density using the same cavity scale on both sides.
+Using the same cavity scale as above, the unnormalized tilted density
+and the scaled projection satisfy
+\begin{align*}
+f_j(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)
+ &= Z_jq^{\mathrm{try}}(\boldsymbol\theta),\\
+\widetilde f_j^{\,\mathrm{new}}(\boldsymbol\theta)
+     q^{\setminus j}(\boldsymbol\theta)
+ &= k q^{\mathrm{new}}(\boldsymbol\theta).
+\end{align*}
+Integrating the second equation yields
+\[
+k=\int \widetilde f_j^{\,\mathrm{new}}(\boldsymbol\theta)
+          q^{\setminus j}(\boldsymbol\theta)\,\mathrm d\boldsymbol\theta,
+\]
+because \(q^{\mathrm{new}}\) integrates to one. Choose the site scale so that
+\begin{align*}
+\int \widetilde f_j^{\,\mathrm{new}}(\boldsymbol\theta)
+          q^{\setminus j}(\boldsymbol\theta)\,\mathrm d\boldsymbol\theta
+ &=\int f_j(\boldsymbol\theta)q^{\setminus j}(\boldsymbol\theta)
+                            \,\mathrm d\boldsymbol\theta,\\
+k&=Z_j .
+\end{align*}
+
+\subsection*{Gaussian mixture likelihood}
+\[
+p(\mathbf x\mid\boldsymbol\theta)
+  =(1-w)\mathcal N(\mathbf x\mid\boldsymbol\theta,I)
+     +w\,\mathcal N(\mathbf x\mid\mathbf 0,\alpha I).
+\]
+\unclear{20261130\_194412.jpg, final equation. The multiplier of \(I\) in
+the second covariance is tentatively read as \(\alpha\).}
+\end{document}

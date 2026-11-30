@@ -1,0 +1,202 @@
+\documentclass[11pt]{article}
+% Images sorted lexicographically:
+% 20261130_193423.jpg
+% 20261130_193430.jpg
+% 20261130_193434.jpg
+% 20261130_193439.jpg
+% 20261130_193444.jpg
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\geometry{margin=2.5cm}
+
+\newcommand{\notecomment}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{Comment from notes: #1}}
+  \par\smallskip
+}
+\newcommand{\unclear}[1]{%
+  \par\smallskip
+  \noindent\textit{\textcolor{gray}{[Unclear handwriting: #1]}}
+  \par\smallskip
+}
+
+\begin{document}
+\section*{Class 23}
+
+% Source image: 20261130_193423.jpg
+\notecomment{Class 22}
+% The notebook heading above differs from the requested class number.
+% An abandoned, crossed-out opening line is followed by the ELBO below.
+\subsection*{Mean-field variational inference}
+
+Hold the other factors in \(q(\mathbf z)=\prod_i q_i(z_i)\) fixed while
+updating \(q_j\). Write \(\mathbb E_{i\ne j}\) for expectation over
+\(\prod_{i\ne j}q_i(z_i)\), and put
+\(g_j(z_j)=\mathbb E_{i\ne j}[\ln p(X,\mathbf z)]\).
+% Correction (upper half): the ELBO subtracts the q_j log-density term.
+% Keep the additive constant when expressing the ELBO as a negative KL.
+\begin{align*}
+\mathcal L(q)
+ &= \int q_j(z_j)[g_j(z_j)+k]\,\mathrm dz_j
+    -\int q_j(z_j)\ln q_j(z_j)\,\mathrm dz_j+k'\\
+ &= \int q_j(z_j)\ln\frac{\widetilde p(z_j)}{q_j(z_j)}
+          \,\mathrm dz_j+k'\\
+ &= -\mathrm{KL}(q_j\Vert\widetilde p)+k',
+ \qquad \ln\widetilde p(z_j)=g_j(z_j)+k.
+\end{align*}
+Here \(k\) normalizes \(\widetilde p\), assuming the normalization integral
+is finite and positive, and \(k'\) is independent of \(q_j\).
+Since \(q_j\) integrates to one,
+\begin{align*}
+\int q_j(z_j)[g_j(z_j)+k]\,\mathrm dz_j
+ &= \int q_j(z_j)g_j(z_j)\,\mathrm dz_j
+    +\int q_j(z_j)k\,\mathrm dz_j\\
+ &= \int q_j(z_j)g_j(z_j)\,\mathrm dz_j+k.
+\end{align*}
+The optimal factor makes the KL divergence zero.
+\[
+q_j^*(z_j)=
+ \frac{\exp\!\bigl(\mathbb E_{i\ne j}[\ln p(X,\mathbf z)]\bigr)}
+      {\int \exp\!\bigl(\mathbb E_{i\ne j}[\ln p(X,\mathbf z)]\bigr)
+          \,\mathrm dz_j}.
+\]
+
+% Source image: 20261130_193430.jpg
+\subsection*{Factorized approximation to a bivariate Gaussian}
+
+\begin{align*}
+p(\mathbf z)&=\mathcal N(\mathbf z\mid\boldsymbol\mu,\Lambda^{-1}),
+ &\mathbf z&=\begin{pmatrix}z_1\\z_2\end{pmatrix},\\
+q(\mathbf z)&=q_1(z_1)q_2(z_2),
+ &\boldsymbol\mu&=\begin{pmatrix}\mu_1\\\mu_2\end{pmatrix},
+ &\Lambda&=\begin{pmatrix}\Lambda_{11}&\Lambda_{12}\\
+                            \Lambda_{21}&\Lambda_{22}\end{pmatrix}.
+\end{align*}
+
+Write \(\mathbb E_2\) for expectation under \(q_2(z_2)\).
+% Correction (middle and bottom): take the expectation over z_2 for the q_1
+% update. Keep the factor -1/2 on the quadratic and use symmetry of Lambda.
+\begin{align*}
+\ln q_1^*(z_1)
+ &= \mathbb E_2[\ln p(\mathbf z)]+k_1\\
+ &= \mathbb E_2\!\left[-\frac12
+    (\mathbf z-\boldsymbol\mu)^{\mathsf T}\Lambda
+    (\mathbf z-\boldsymbol\mu)\right]+k_2\\
+ &= -\frac12\mathbb E_2\bigl[
+       (z_1-\mu_1)\Lambda_{11}(z_1-\mu_1)
+      +(z_2-\mu_2)\Lambda_{21}(z_1-\mu_1)\\
+ &\hspace{6em} +(z_1-\mu_1)\Lambda_{12}(z_2-\mu_2)
+      +(z_2-\mu_2)\Lambda_{22}(z_2-\mu_2)\bigr]+k_2\\
+ &= \mathbb E_2\bigl[
+    -\tfrac12\Lambda_{11}(z_1-\mu_1)^2
+    -\Lambda_{12}(z_1-\mu_1)(z_2-\mu_2)
+    -\tfrac12\Lambda_{22}(z_2-\mu_2)^2\bigr]+k_2\\
+ &= \mathbb E_2\bigl[
+    -\tfrac12\Lambda_{11}z_1^2+\Lambda_{11}z_1\mu_1
+    -\tfrac12\Lambda_{11}\mu_1^2\\
+ &\hspace{6em}-\Lambda_{12}(z_1-\mu_1)(z_2-\mu_2)
+    -\tfrac12\Lambda_{22}(z_2-\mu_2)^2\bigr]+k_2.
+\end{align*}
+
+% Source image: 20261130_193434.jpg
+\notecomment{El pierluigi borró xD}
+
+% Correction (top): the cross-term uses z_2 under the expectation.
+% Expanding -(z_1-mu_1) gives the positive constant term in mu_1.
+% Absorb terms independent of z_1 into a new constant at each step.
+\begin{align*}
+\ln q_1^*(z_1)
+ &= -\tfrac12\Lambda_{11}z_1^2+\Lambda_{11}z_1\mu_1
+    -z_1\Lambda_{12}\mathbb E_2[z_2-\mu_2]\\
+ &\quad-\tfrac12\Lambda_{11}\mu_1^2
+    +\mu_1\Lambda_{12}\mathbb E_2[z_2-\mu_2]+k_3\\
+ &= -\tfrac12\Lambda_{11}z_1^2+\Lambda_{11}z_1\mu_1
+    -z_1\Lambda_{12}\mathbb E_2[z_2-\mu_2]+k_4 .
+\end{align*}
+
+\subsection*{Gaussian observations with unknown mean and precision}
+\[
+D=\{x_1,x_2,\dots,x_N\},
+\qquad \mu\text{ is the mean},
+\qquad \tau=\frac{1}{\sigma^2}.
+\]
+\begin{align*}
+p(D\mid\mu,\tau)
+ &=\left(\frac{\tau}{2\pi}\right)^{N/2}
+   \exp\left[-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\right],\\
+p(\mu\mid\tau)
+ &=\mathcal N\!\left(\mu\mid\mu_0,(\lambda_0\tau)^{-1}\right),
+ &p(\tau)&=\operatorname{Gam}(\tau\mid a_0,b_0).
+\end{align*}
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  \node (m0) at (-1.5,0.8) {\(\mu_0\)};
+  \node (l0) at (0,1.25) {\(\lambda_0\)};
+  \node[draw,circle,inner sep=3pt] (m) at (0,0) {\(\mu\)};
+  \draw[->] (m0) -- (m);
+  \draw[->] (l0) -- (m);
+\end{tikzpicture}
+\end{center}
+
+% Source image: 20261130_193439.jpg
+\begin{align*}
+\mathbf z &= (\mu,\tau),
+ &p(\mu,\tau)&=p(\mu\mid\tau)p(\tau),\\
+q(\mu,\tau)&=q_\mu(\mu)q_\tau(\tau).
+\end{align*}
+
+Write \(\mathbb E_\tau\) for expectation under the current \(q_\tau(\tau)\).
+% Correction (upper half): the log of the joint includes ln p(tau),
+% not ln tau. Its expectation is independent of mu.
+\begin{align*}
+\ln q_\mu^*(\mu)
+ &= \mathbb E_\tau[\ln p(D,\mu,\tau)]+c_1\\
+ &= \mathbb E_\tau[\ln(p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau))]+c_1\\
+ &= \mathbb E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)
+                         +\ln p(\tau)]+c_1\\
+ &= \mathbb E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)]+c_2\\
+ &= \mathbb E_\tau\biggl[\frac N2\ln\frac{\tau}{2\pi}
+       -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+       +\frac12\ln\frac{\lambda_0\tau}{2\pi}\\
+ &\hspace{6em}-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2\biggr]+c_2.
+\end{align*}
+% The line before the handwritten remark stops after the prior's log
+% normalizer. Its quadratic term is visible in the continuation below.
+\notecomment{GRACIAS PIERLUIGI NO alcance a anotar}
+
+Absorb the expected log normalizers into \(c_3\).
+\begin{align*}
+\ln q_\mu^*(\mu)
+ &= \mathbb E_\tau\left[-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+                  -\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2\right]+c_3\\
+ &= \mathbb E_\tau\left[-\frac{\tau}{2}
+       \left\{\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right\}\right]+c_3.
+\end{align*}
+
+% Source image: 20261130_193444.jpg
+% The opening line repeats the last expression from the preceding photo.
+% Correction (polynomial expansion): keep the additive constant and write
+% the likelihood cross-term with its factor -2.
+\begin{align*}
+\ln q_\mu^*(\mu)
+ &= -\frac12\mathbb E_\tau[\tau]
+     \left[\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right]+c_3\\
+ &= -\frac12\mathbb E_\tau[\tau]\biggl[
+     \lambda_0\mu^2-2\lambda_0\mu\mu_0+\lambda_0\mu_0^2
+     +\sum_{i=1}^N x_i^2\\
+ &\hspace{7em} -2\sum_{i=1}^N x_i\mu+\sum_{i=1}^N\mu^2\biggr]+c_3\\
+ &= -\frac12\mathbb E_\tau[\tau]\biggl[
+     (\lambda_0+N)\mu^2-2\lambda_0\mu\mu_0
+     +\lambda_0\mu_0^2+\sum_{i=1}^N x_i^2
+     -2\mu\sum_{i=1}^N x_i\biggr]+c_3 .
+\end{align*}
+\end{document}
