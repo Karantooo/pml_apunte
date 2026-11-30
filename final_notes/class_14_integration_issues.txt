@@ -1,0 +1,67 @@
+CLASS 14 INTEGRATION ISSUES
+Output: class_14_integrated_notes.tex
+
+Sources
+- class_14_antonio_benavides.tex: Monte Carlo expectation and almost-sure
+  convergence, inverse-transform algorithm and explicit Cauchy CDF,
+  exponential variants, rejection-sampling proof and geometric cost.
+- class_14_carlos_alvarez.tex: affine uniform sampling, unbiasedness
+  derivation, Jacobian, exponential and Cauchy samples, vertical-height
+  form of rejection sampling, envelope sketch, accepted density, and
+  transcription corrections.
+- class_14_martin_figueroa.tex: date, Monte Carlo derivation, inverse
+  transforms, normalized proposal notation, and acceptance-rate derivation.
+- class_14_valeria_quiroga.tex: f(X) as a random variable, prior-sampling
+  motivation, inverse-transform examples, posterior as a rejection target,
+  vertical-height rule and acceptance integral, and the opening statement
+  on importance sampling.
+- No class transcript was located among the class materials.
+
+Reconciliation
+1. Monte Carlo divisor. Valeria gives 1/N in the initial definition and
+   derivation, then writes 1/(N-1) for the same sum of N terms. Carlos
+   already flags the same handwritten inconsistency. Antonio, Martin,
+   and the derivation support 1/N. The integrated notes flag the correction.
+2. Expectation and finite samples. Valeria's parenthetical about p(x) and
+   f(x) having the same distribution is malformed. The density in the
+   integral is that of X. Her assertion of being close enough when
+   sampling a prior has no sample size, error tolerance, or assumptions
+   for such a guarantee. The original motivation is preserved and a blue
+   clarification distinguishes unbiasedness, convergence, and finite
+   sample variability.
+3. Change of variables. The signed derivative in Martin and Valeria
+   applies to the increasing map used for CDF inversion. Carlos records
+   the absolute-value correction for a general monotone map. The isolated
+   substitution involving p(f(z)) on both sides in Valeria has no clear
+   density interpretation. Its intended density relation is covered by
+   the Jacobian formula from the other versions.
+4. Cumulative limits. Martin writes 0 as the lower limit for the
+   general target, which is suitable for the exponential but would miss
+   the negative tail of the Cauchy. Valeria's intermediate uniform
+   integral ends at infinity, which would give total probability 1. The
+   integrated derivation uses -infinity to y for the target and 0 to z
+   for the uniform input, in agreement with Carlos.
+5. Normalization versus CDF. Carlos records a handwritten claim about
+   not being able to calculate the integral of the normalized target.
+   Valeria's rejection-sampling opening puts z as the upper limit of
+   the denominator. The unknown normalization is the full-domain
+   integral of the unnormalized target. Valeria's Bayes expression
+   and the other versions support that interpretation. D is used for
+   the data in the posterior example to distinguish prior and posterior.
+6. Rejection rule. The reciprocal 1/[kq(z_0)] written as a distribution
+   in some versions is the density of the uniform height on
+   (0, kq(z_0)). The height integral is over u at a fixed z, correcting
+   Valeria's dz. Antonio's unit-uniform rule and the height rule are
+   equivalent by scaling. Valeria's informal reference to keeping
+   points that are close enough is interpreted through this randomized
+   acceptance test.
+7. Overall acceptance. Valeria and the original handwriting flagged
+   by Carlos give z as the upper limit in the acceptance integral.
+   That would give a joint cumulative probability up to z. Antonio,
+   Martin, and the corrected Carlos version support integration over
+   the full domain for the overall acceptance probability Z_p/k.
+8. Book reference and importance sampling. The Bishop chapter number is
+   preserved as a reference from the sources, which do not specify an
+   edition. Valeria's closing fragment supplies only the purpose of
+   importance sampling. The normalized weighting identity is marked
+   blue as study support. No further lecture derivation is reconstructed.

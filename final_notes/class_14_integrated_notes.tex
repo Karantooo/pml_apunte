@@ -1,0 +1,399 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Unif}{\mathcal{U}}
+
+\title{Class 14: Sampling}
+\author{}
+\date{5 October 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was added for study after the lecture and is
+separate from the lecturer's and original note-takers' material.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Monte Carlo integration}
+
+\subsection{Turning an integral into an expectation}
+
+If \(X\) is a random variable, then the value \(f(X)\) obtained by applying a
+(measurable) function \(f\) is also a random variable. When \(X\) has density
+\(p_X\) on \([a,b]\), its transformed value has expectation
+\[
+  \E[f(X)] = \int_a^b f(x)p_X(x)\,dx.
+\]
+For \(a<b\) and \(X\sim\Unif(a,b)\), the density is
+\[
+  p_X(x)=\frac{1}{b-a}\,\mathbf{1}_{[a,b]}(x).
+\]
+It follows that
+\begin{align*}
+  \E[f(X)]
+    &= \int_a^b f(x)\frac{1}{b-a}\,dx\\
+    &= \frac{1}{b-a}\int_a^b f(x)\,dx.
+\end{align*}
+Thus the integral of interest can be written as
+\[
+  \boxed{F=\int_a^b f(x)\,dx=(b-a)\E[f(X)].}
+\]
+
+\subsection{Generating the points and forming the estimator}
+
+Draw \(N\) independent values \(\varepsilon_i\sim\Unif(0,1)\) and set
+\[
+  X_i = a+\varepsilon_i(b-a),\qquad i=0,\ldots,N-1.
+\]
+The scaled and shifted draws \(X_i\) are independent and uniformly distributed
+on \([a,b]\). Evaluating \(f\) at these points gives the sample-mean
+approximation
+\[
+  \E[f(X)]\approx \frac1N\sum_{i=0}^{N-1} f(X_i).
+\]
+The corresponding Monte Carlo estimator of the integral is
+\[
+  \boxed{F_N = \frac{b-a}{N}\sum_{i=0}^{N-1} f(X_i).}
+\]
+
+\subsection{Unbiasedness and convergence}
+
+Taking expectations term by term gives
+\begin{align*}
+  \E[F_N]
+    &= \E\!\left[\frac{b-a}{N}\sum_{i=0}^{N-1} f(X_i)\right]\\
+    &= \frac{b-a}{N}\sum_{i=0}^{N-1}\E[f(X_i)]\\
+    &= \frac{b-a}{N}\sum_{i=0}^{N-1}\int_a^b f(x)p_X(x)\,dx\\
+    &= \frac{b-a}{N}\sum_{i=0}^{N-1}\int_a^b f(x)\frac{1}{b-a}\,dx\\
+    &= \frac{1}{N}\sum_{i=0}^{N-1}\int_a^b f(x)\,dx\\
+    &= \int_a^b f(x)\,dx = F.
+\end{align*}
+Hence \(F_N\) is unbiased. The sum contains \(N\) terms, so the derivation uses
+\(1/N\) throughout. This corrects the \(1/(N-1)\) denominator recorded in one
+version and flagged in another.
+
+Under the integrability condition \(\E[|f(X)|]<\infty\), the law of large
+numbers for the independent draws gives
+\[
+  F_N \longrightarrow F
+  \qquad\text{almost surely as }N\to\infty.
+\]
+This lets us approximate an integral when an analytic evaluation is
+unavailable. The notes mention sampling a prior as an application of the
+same idea.
+
+\begin{studybox}
+\textbf{Averages over a prior.}
+For draws \(X_i\) from a normalized prior \(\pi\), the average of \(f(X_i)\)
+estimates \(\int f(x)\pi(x)\,dx\). The factor \(b-a\) above converts the
+expectation under a uniform density to the unweighted integral on
+\([a,b]\). Unbiasedness concerns the average over repeated runs, while
+almost-sure convergence concerns the limit as the sample grows. Accuracy
+for a particular finite sample depends on its sampling variability.
+\end{studybox}
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+To estimate \(\int_1^3 x^2\,dx\), consider three possible uniform draws
+\(1.5,2,2.5\). They yield \(F_3=2(2.25+4+6.25)/3=25/3\). The exact
+integral is \(26/3\), so this run falls short by \(1/3\).
+\end{examplebox}
+
+\section{Sampling by transforming a uniform random variable}
+
+\subsection{Change of variables}
+
+Start with \(Z\sim\Unif(0,1)\). A transformation \(Y=g(Z)\) can be chosen so
+that the resulting variable has a specified density \(p_Y\). For an increasing
+differentiable one-to-one map, corresponding intervals carry the same
+probability, expressed in differential form as
+\[
+  p_Y(y)\,dy=p_Z(z)\,dz,\qquad y=g(z).
+\]
+The density relation for a differentiable change of variables with
+differentiable inverse is
+\[
+  p_Y(y)=p_Z(g^{-1}(y))
+          \left|\frac{d\,g^{-1}(y)}{dy}\right|.
+\]
+Equivalently, \(p_Z(z)=p_Y(g(z))\,|g'(z)|\).
+The absolute value corrects the signed expression in the sources where
+it was omitted for decreasing transformations.
+
+\subsection{Inverse transform method}
+
+Write the target CDF as
+\[
+  H(y)=P(Y\le y)=\int_{-\infty}^{y}p_Y(t)\,dt.
+\]
+With \(g\) increasing, \(y=g(z)\), and \(p_Z(z)=1\) for \(0<z<1\) and zero
+elsewhere, the cumulative probabilities satisfy
+\[
+  H(y)=\int_{-\infty}^{y}p_Y(t)\,dt
+      =\int_0^z p_Z(s)\,ds
+      =\int_0^z 1\,ds=z.
+\]
+The general CDF uses the full lower tail. A lower limit of zero is valid
+for the exponential example because its density vanishes below zero.
+The uniform integral ends at the corresponding value \(z\).
+
+If \(H\) is continuous and strictly increasing on the range of \(y\) where
+\(0<H(y)<1\), we can invert it on that range:
+\[
+  \boxed{Y=H^{-1}(Z),\qquad Z\sim\Unif(0,1).}
+\]
+To generate a sample, draw a fresh \(z\), compute \(H^{-1}(z)\), and return
+that value. In the density argument, setting \(z=H(y)\) gives
+\(dz/dy=H'(y)=p_Y(y)\) wherever the density equals the CDF derivative.
+The uniform density on \((0,1)\) then gives the desired \(p_Y(y)\) through
+the change-of-variables formula. The notes refer to Bishop, Chapter 10,
+for the sampling material.
+
+\begin{studybox}
+\textbf{Verification using events.}
+Monotonicity gives
+\[
+  P(H^{-1}(Z)\le y)=P(Z\le H(y))=H(y),
+\]
+where the last identity uses the uniform CDF. This verifies that the
+output has the target CDF. Outside the range where \(0<H(y)<1\), both sides
+are zero or one as appropriate.
+\end{studybox}
+
+\subsection{Exponential distribution}
+
+The exponential distribution with rate \(\lambda>0\) is a special case
+of the gamma distribution. Its density is
+\[
+  p_Y(y)=
+  \begin{cases}
+    \lambda e^{-\lambda y}, & y\ge 0,\\
+    0, & y<0.
+  \end{cases}
+\]
+The CDF is zero for \(y<0\). For \(y\ge0\),
+\begin{align*}
+  H(y)
+    &= \int_{-\infty}^{y}p_Y(t)\,dt
+     = \int_0^y \lambda e^{-\lambda t}\,dt\\
+    &= \left[-e^{-\lambda t}\right]_0^y
+     = 1-e^{-\lambda y}.
+\end{align*}
+Set \(H(y)=z\) and solve:
+\begin{align*}
+  z &= 1-e^{-\lambda y},\\
+  e^{-\lambda y} &= 1-z,\\
+  -\lambda y &= \ln(1-z),\\
+  y &= -\frac{\ln(1-z)}{\lambda}.
+\end{align*}
+Thus a draw \(Z\sim\Unif(0,1)\) gives an exponential sample
+\(Y=-\ln(1-Z)/\lambda\). Since \(1-Z\) is also uniform on \((0,1)\),
+\(Y=-\ln Z/\lambda\) gives the same distribution.
+
+\subsection{Standard Cauchy distribution}
+
+The standard Cauchy (also called Lorentzian) density and its CDF are
+\[
+  p_Y(y)=\frac{1}{\pi(1+y^2)},\qquad
+  H(y)=\frac12+\frac{1}{\pi}\arctan(y),
+  \qquad y\in\mathbb R.
+\]
+Equating the CDF to a uniform draw gives
+\begin{align*}
+  z &= \frac12+\frac{1}{\pi}\arctan(y),\\
+  \arctan(y) &= \pi\left(z-\frac12\right).
+\end{align*}
+Applying the tangent on the range of the arctangent yields
+\[
+  \boxed{Y=\tan\!\left(\pi\left(Z-\frac12\right)\right),
+         \qquad Z\sim\Unif(0,1).}
+\]
+
+\section{Rejection sampling}\label{sec:rejection}
+
+\subsection{Target, proposal, and envelope}
+
+Rejection sampling generates draws from a target when direct sampling
+is difficult. We draw candidate values from a distribution we can
+sample easily, then use a randomized rule to decide which candidates to
+keep.
+
+Suppose we can evaluate a nonnegative, unnormalized function
+\(\widetilde p(z)\) whose integral is finite and positive. Then the target
+density is
+\[
+  p(z)=\frac{\widetilde p(z)}{Z_p},
+  \qquad
+  Z_p=\int_{\mathbb R}\widetilde p(z)\,dz.
+\]
+The algorithm can be used when \(Z_p\) is unknown. For example, a
+posterior given data \(D\) has this form:
+\[
+  p(z\mid D)=\frac{p(D\mid z)p(z)}
+                   {\int_{\mathbb R}p(D\mid t)p(t)\,dt}
+            =\frac{\widetilde p(z)}{Z_p},
+  \qquad \widetilde p(z)=p(D\mid z)p(z).
+\]
+Here \(p(z)\) on the right-hand side denotes the prior.
+The denominator is the integral of the unnormalized posterior numerator
+over the full domain. This corrects the versions that write it as an
+integral of the normalized target or as a cumulative integral ending at \(z\).
+
+Choose a proposal density \(q(z)\) that is easy to sample.
+If written in unnormalized form, \(q(z)=\widetilde q(z)/Z_q\), where
+\(Z_q=\int_{\mathbb R}\widetilde q(z)\,dz\).
+We need a constant \(k>0\) such that
+\[
+  \boxed{\widetilde p(z)\le kq(z)\qquad\text{for all }z\in\mathbb R.}
+\]
+The scaled proposal \(kq\) is an envelope above the target curve.
+In particular, \(q(z)\) must be positive wherever \(\widetilde p(z)>0\).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \draw[->] (0,0) -- (8,0) node[right] {\(z\)};
+    \draw[->] (0,0) -- (0,3.1);
+    \draw[thick] plot coordinates {
+      (0.3,0.1) (1.2,0.6) (2.2,1.35) (3.2,2.15) (4.2,2.5)
+      (5.2,2.25) (6.2,1.6) (7.2,0.6) (7.7,0.1)};
+    \draw[thick,densely dotted] plot coordinates {
+      (0.3,0.05) (1.2,0.3) (2.2,1) (3.2,1.3) (3.7,0.85)
+      (4.2,1.65) (5.2,0.95) (6.2,1.05) (7.2,0.25) (7.7,0.05)};
+    \draw[dashed] (4.2,0) -- (4.2,2.5);
+    \node[below] at (4.2,0) {\(z_0\)};
+    \node[above] at (6.2,1.6) {\(kq\)};
+    \node[below] at (6.2,1.05) {\(\widetilde p\)};
+  \end{tikzpicture}
+  \caption{The envelope and unnormalized target in the original sketch.
+  At the proposed value \(z_0\), the two heights determine the acceptance
+  probability.}
+\end{figure}
+
+\subsection{Two equivalent acceptance rules}
+
+\begin{enumerate}
+  \item Draw a candidate \(Z_0\sim q\).
+  \item For the realized candidate \(z_0\), draw a height
+        \(U_0\mid Z_0=z_0\sim\Unif(0,kq(z_0))\). Its conditional density
+        on this interval is \(1/[kq(z_0)]\).
+  \item Accept \(z_0\) if \(U_0\le \widetilde p(z_0)\). If
+        \(U_0>\widetilde p(z_0)\), discard the candidate and repeat
+        with fresh draws.
+\end{enumerate}
+Equivalently, generate \(V\sim\Unif(0,1)\) independently of \(Z_0\)
+and use \(U_0=kq(z_0)V\). The acceptance test becomes
+\[
+  \boxed{V\le \frac{\widetilde p(z_0)}{kq(z_0)}.}
+\]
+The ratio is between zero and one by the envelope condition. It only needs
+to be evaluated at candidates drawn from \(q\), where \(q>0\) almost surely.
+
+\subsection{Why the accepted samples have the target distribution}
+
+Write \(A\) for the event that the current candidate is accepted. Given
+\(Z_0=z\), the accepted region is a fraction of the vertical envelope:
+\[
+  P(A\mid Z_0=z)
+    =\int_0^{\widetilde p(z)}\frac{1}{kq(z)}\,du
+    =\frac{\widetilde p(z)}{kq(z)}.
+\]
+This integral is over the sampled height \(u\) at fixed \(z\).
+The joint density for a proposal at \(z\) and acceptance is
+\begin{align*}
+  p_{Z_0,A}(z,A)
+    &=q(z)P(A\mid Z_0=z)\\
+    &=q(z)\frac{\widetilde p(z)}{kq(z)}
+      =\frac{\widetilde p(z)}{k}.
+\end{align*}
+The density is zero where \(q=0\), since \(\widetilde p\) is also zero
+there. Integrating over the entire proposal domain gives
+\begin{align*}
+  P(A)
+    &= \int_{\mathbb R} p_{Z_0,A}(z,A)\,dz\\
+    &= \int_{\mathbb R}\frac{\widetilde p(z)}{k}\,dz
+     = \frac{1}{k}\int_{\mathbb R}\widetilde p(z)\,dz
+     = \frac{Z_p}{k}.
+\end{align*}
+Hence \(k=Z_p/P(A)\). Conditioning on acceptance and substituting the
+two expressions above gives
+\[
+  \boxed{p_{Z_0\mid A}(z\mid A)
+    =\frac{p_{Z_0,A}(z,A)}{P(A)}
+    =\frac{\widetilde p(z)/k}{Z_p/k}
+    =\frac{\widetilde p(z)}{Z_p}
+    =p(z).}
+\]
+The normalization constant enters the proof, while the sampling test itself
+uses only \(\widetilde p\), \(q\), and \(k\).
+
+\subsection{Sampling efficiency}
+
+With independent proposals and height draws on each trial, the number of
+proposals until the first acceptance follows a geometric distribution with
+success probability \(Z_p/k\). Therefore
+\[
+  \E[N_{\mathrm{proposals}}]=\frac{1}{P(A)}=\frac{k}{Z_p}.
+\]
+A tighter envelope allows a smaller \(k\), increasing the acceptance
+probability and lowering the expected number of proposals.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+Take \(\widetilde p(z)=z\,\mathbf{1}_{[0,1]}(z)\) and
+\(q(z)=\mathbf{1}_{[0,1]}(z)\). The envelope works with \(k=1\). A proposal
+at \(z_0=0.7\) is accepted with probability \(0.7\). Since \(Z_p=1/2\), the overall
+acceptance probability is \(1/2\) and the accepted density on
+\([0,1]\) is \(2z\).
+\end{examplebox}
+
+\section{Introduction to importance sampling}
+
+One version of the notes introduces importance sampling as a way to
+estimate an expectation such as \(\E_p[X]\) when direct evaluation
+under the target density is difficult.
+
+\begin{studybox}
+\textbf{Expectation under a proposal.}
+For a normalized target \(p\), a function \(f\) with finite absolute
+expectation under \(p\), and a proposal \(q\) positive wherever
+\(|f(z)|p(z)>0\), the identity is
+\[
+  \E_p[f(X)]
+    =\int f(z)\frac{p(z)}{q(z)}\,q(z)\,dz
+    =\E_q\!\left[f(Z)\frac{p(Z)}{q(Z)}\right].
+\]
+Independent draws from \(q\) let us estimate this expectation by averaging
+the weighted values \(f(Z_i)p(Z_i)/q(Z_i)\). The result is an estimate of an
+expectation. Section~\ref{sec:rejection} uses proposed values to generate draws from the
+target itself.
+\end{studybox}
+
+\end{document}
