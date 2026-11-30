@@ -1,0 +1,880 @@
+\documentclass[12pt,a4paper]{article}
+
+%------------------------------------------------
+% Packages
+%------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+\title{Causal Inference and Structural Causal Models}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%================================================
+\section{Introduction to Causal Inference}
+%================================================
+
+Causal inference is the study of cause-and-effect
+relationships between variables.
+
+Unlike traditional statistical inference, which
+focuses on identifying associations between
+variables, causal inference attempts to understand
+what happens when we actively intervene in a system.
+
+For two random variables $X$ and $Y$, the joint
+probability distribution can be factorized using
+the chain rule:
+
+\[
+p(x,y)=p(x\mid y)p(y)
+\]
+
+or equivalently:
+
+\[
+p(x,y)=p(y\mid x)p(x)
+\]
+
+However, observing a conditional probability does
+not necessarily reveal a causal relationship.
+
+In particular:
+
+\[
+p(y\mid x) \neq p(y\mid do(x))
+\]
+
+in general.
+
+The first expression describes an observation,
+while the second describes the effect of an
+intervention.
+
+%================================================
+\section{The Do Operator}
+%================================================
+
+The $do$ operator, introduced in causal inference
+by Judea Pearl, represents an intervention that
+forces a variable to take a specific value.
+
+The causal effect of setting $X=x$ on $Y$ is
+represented as:
+
+\[
+\boxed{
+p(Y=y\mid do(X=x))
+}
+\]
+
+This differs from the observational conditional
+probability:
+
+\[
+p(Y=y\mid X=x)
+\]
+
+The observational probability considers individuals
+for whom $X=x$ was observed, whereas the
+interventional probability considers a hypothetical
+scenario in which $X$ is externally fixed to $x$.
+
+%------------------------------------------------
+\subsection{Example: Temperature and Ice Cream Sales}
+%------------------------------------------------
+
+Consider three variables:
+
+\begin{itemize}
+    \item $A$: High temperature.
+    \item $B$: Ice cream sales.
+    \item $C$: High crime rate.
+\end{itemize}
+
+The causal graph is:
+
+\[
+A \rightarrow B
+\]
+
+\[
+A \rightarrow C
+\]
+
+High temperature may increase both ice cream
+sales and crime rates.
+
+Therefore, $B$ and $C$ may be statistically
+associated even if there is no direct causal
+relationship between them.
+
+The variable $A$ is a common cause of $B$ and $C$.
+This is an example of confounding.
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=2cm,
+    vertex/.style={circle,draw,minimum size=10mm},
+    arrow/.style={-{Stealth},thick}
+]
+\node[vertex] (a) {$A$};
+\node[vertex,below left=of a] (b) {$B$};
+\node[vertex,below right=of a] (c) {$C$};
+
+\draw[arrow] (a) -- (b);
+\draw[arrow] (a) -- (c);
+\end{tikzpicture}
+\end{center}
+
+%================================================
+\section{Structural Causal Models (SCMs)}
+%================================================
+
+A Structural Causal Model (SCM) represents the
+causal relationships between variables using
+structural equations and a directed acyclic graph
+(DAG).
+
+Consider the following variables:
+
+\begin{itemize}
+    \item $X$: Drug usage.
+    \item $Y$: Recovery.
+    \item $Z$: Gender.
+\end{itemize}
+
+Assume the following causal relationships:
+
+\[
+Z \rightarrow X
+\]
+
+\[
+X \rightarrow Y
+\]
+
+\[
+Z \rightarrow Y
+\]
+
+The corresponding graph is:
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=2.5cm,
+    vertex/.style={circle,draw,minimum size=10mm},
+    arrow/.style={-{Stealth},thick}
+]
+\node[vertex] (z) {$Z$};
+\node[vertex,right=of z] (x) {$X$};
+\node[vertex,right=of x] (y) {$Y$};
+
+\draw[arrow] (z) -- (x);
+\draw[arrow] (x) -- (y);
+\draw[arrow,bend right=35] (z) to (y);
+\end{tikzpicture}
+\end{center}
+
+Each variable may also depend on an exogenous
+variable representing unobserved factors:
+
+\[
+U_Z \rightarrow Z
+\]
+
+\[
+U_X \rightarrow X
+\]
+
+\[
+U_Y \rightarrow Y
+\]
+
+A possible structural representation is:
+
+\[
+Z=f_Z(U_Z)
+\]
+
+\[
+X=f_X(Z,U_X)
+\]
+
+\[
+Y=f_Y(X,Z,U_Y)
+\]
+
+The exogenous variables represent factors that
+are not explicitly modeled.
+
+%================================================
+\section{Average Treatment Effect}
+%================================================
+
+Consider the causal effect of drug usage on
+recovery.
+
+Let:
+
+\[
+X\in\{0,1\}
+\]
+
+where:
+
+\begin{itemize}
+    \item $X=1$: The individual receives the drug.
+    \item $X=0$: The individual does not receive the drug.
+\end{itemize}
+
+The causal effect on the probability of recovery
+can be expressed as:
+
+\[
+\boxed{
+ATE =
+p(Y=1\mid do(X=1))
+-
+p(Y=1\mid do(X=0))
+}
+\]
+
+This quantity measures the difference in recovery
+probability under two alternative interventions.
+
+It is important to distinguish this causal effect
+from the observational difference:
+
+\[
+p(Y=1\mid X=1)-p(Y=1\mid X=0)
+\]
+
+The observational difference may be biased by
+confounding variables.
+
+%================================================
+\section{Interventional Distributions}
+%================================================
+
+An intervention modifies the original causal model
+by replacing the structural equation of the
+intervened variable.
+
+Suppose we intervene on $X$.
+
+The resulting model is denoted by $M_x$.
+
+The interventional distribution is:
+
+\[
+p(y\mid do(x))=p_{M_x}(y)
+\]
+
+If $Z$ is a confounding variable that is not
+affected by the intervention, we can calculate
+the interventional distribution by marginalizing
+over $Z$:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_z p_{M_x}(y\mid z)p_{M_x}(z)
+}
+\]
+
+Since the intervention only changes the
+structural equation for $X$, the distribution
+of $Z$ remains unchanged:
+
+\[
+p_{M_x}(z)=p(z)
+\]
+
+Furthermore:
+
+\[
+p_{M_x}(y\mid z)=p(y\mid x,z)
+\]
+
+Therefore:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_z p(y\mid x,z)p(z)
+}
+\]
+
+This is known as the backdoor adjustment formula
+for a single discrete confounder.
+
+%================================================
+\section{Backdoor Adjustment}
+%================================================
+
+Consider again the variables:
+
+\begin{itemize}
+    \item $X$: Drug usage.
+    \item $Y$: Recovery.
+    \item $Z$: Gender.
+\end{itemize}
+
+The causal graph contains:
+
+\[
+Z\rightarrow X
+\]
+
+\[
+X\rightarrow Y
+\]
+
+\[
+Z\rightarrow Y
+\]
+
+Since $Z$ affects both treatment assignment
+and the outcome, it is a confounding variable.
+
+To estimate the causal effect of $X$ on $Y$,
+we adjust for $Z$.
+
+The adjustment formula is:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_z p(y\mid x,z)p(z)
+}
+\]
+
+For binary $Z$, the expression becomes:
+
+\[
+\begin{aligned}
+p(Y=1\mid do(X=1))
+={}&
+p(Y=1\mid X=1,Z=0)p(Z=0)\\
+&+
+p(Y=1\mid X=1,Z=1)p(Z=1)
+\end{aligned}
+\]
+
+Similarly:
+
+\[
+\begin{aligned}
+p(Y=1\mid do(X=0))
+={}&
+p(Y=1\mid X=0,Z=0)p(Z=0)\\
+&+
+p(Y=1\mid X=0,Z=1)p(Z=1)
+\end{aligned}
+\]
+
+This procedure removes the confounding effect
+of $Z$ by comparing individuals within the same
+values of the confounding variable and then
+averaging over its population distribution.
+
+%------------------------------------------------
+\subsection{Joint Distribution Factorization}
+%------------------------------------------------
+
+Using the causal graph:
+
+\[
+Z\rightarrow X\rightarrow Y
+\]
+
+\[
+Z\rightarrow Y
+\]
+
+the joint distribution can be factorized as:
+
+\[
+\boxed{
+p(x,y,z)=p(y\mid x,z)p(x\mid z)p(z)
+}
+\]
+
+Rearranging:
+
+\[
+p(y\mid x,z)
+=
+\frac{p(x,y,z)}{p(x\mid z)p(z)}
+\]
+
+Substituting into the adjustment formula:
+
+\[
+p(y\mid do(x))
+=
+\sum_z
+\frac{p(x,y,z)}{p(x\mid z)}
+\]
+
+Therefore:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_z
+\frac{p(x,y,z)}{p(x\mid z)}
+}
+\]
+
+This expression assumes that the relevant
+conditional probabilities are well-defined.
+
+%================================================
+\section{Propensity Scores}
+%================================================
+
+The propensity score is the conditional probability
+of receiving a treatment given the observed
+covariates.
+
+It is defined as:
+
+\[
+\boxed{
+e(z)=p(X=1\mid Z=z)
+}
+\]
+
+More generally, for a treatment variable $X$:
+
+\[
+p(x\mid z)
+\]
+
+is the treatment assignment probability given
+the confounding variables.
+
+The propensity score is useful for causal inference
+because it helps control for observed confounding.
+
+Under appropriate assumptions, it can be used
+for matching, stratification, weighting, and
+adjustment.
+
+The backdoor adjustment formula can also be
+expressed using the parent variables of $X$.
+
+Let $Pa_X$ denote the parents of $X$ in the
+causal graph.
+
+Then:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_{pa_x}
+p(y\mid x,pa_x)p(pa_x)
+}
+\]
+
+Using the joint distribution factorization:
+
+\[
+p(y\mid x,pa_x)
+=
+\frac{p(x,y,pa_x)}
+{p(x\mid pa_x)p(pa_x)}
+\]
+
+we obtain:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_{pa_x}
+\frac{p(x,y,pa_x)}
+{p(x\mid pa_x)}
+}
+\]
+
+For continuous covariates, the summation is
+replaced by an integral.
+
+%================================================
+\section{The Backdoor Criterion}
+%================================================
+
+The Backdoor Criterion provides a graphical
+condition for determining whether a set of
+variables can be used to identify a causal effect
+through adjustment.
+
+A set of variables $W$ satisfies the Backdoor
+Criterion relative to an ordered pair $(X,Y)$
+if:
+
+\begin{enumerate}
+    \item No variable in $W$ is a descendant of $X$.
+
+    \item $W$ blocks every path between $X$ and $Y$
+    that contains an arrow pointing into $X$.
+\end{enumerate}
+
+In other words, the selected adjustment variables
+must block all backdoor paths from $X$ to $Y$.
+
+%------------------------------------------------
+\subsection{Example: Socioeconomic Status}
+%------------------------------------------------
+
+Consider the following variables:
+
+\begin{itemize}
+    \item $Z$: Socioeconomic status.
+    \item $X$: New drug treatment.
+    \item $W$: Weight.
+    \item $Y$: Recovery.
+\end{itemize}
+
+Assume the following causal graph:
+
+\[
+Z\rightarrow X
+\]
+
+\[
+Z\rightarrow W
+\]
+
+\[
+X\rightarrow Y
+\]
+
+\[
+W\rightarrow Y
+\]
+
+The graph contains two relevant paths:
+
+\[
+X\rightarrow Y
+\]
+
+and:
+
+\[
+X\leftarrow Z\rightarrow W\rightarrow Y
+\]
+
+The second path is a backdoor path because
+it contains an arrow pointing into $X$.
+
+Adjusting for $Z$ blocks this path.
+
+Alternatively, adjusting for $W$ also blocks
+this particular path because $W$ is a
+non-collider on the path.
+
+Since $W$ is not a descendant of $X$, it satisfies
+the Backdoor Criterion in this graph.
+
+Therefore, the causal effect can be identified
+through adjustment for $W$:
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_w p(y\mid x,w)p(w)
+}
+\]
+
+This formula assumes that the graph correctly
+represents the causal relationships and that
+the required positivity conditions hold.
+
+%================================================
+\section{Interventions in Structural Equations}
+%================================================
+
+Structural Causal Models allow us to represent
+interventions directly through modifications
+to structural equations.
+
+Consider the following causal graph:
+
+\[
+X\rightarrow Z
+\]
+
+\[
+X\rightarrow W
+\]
+
+\[
+Z\rightarrow W
+\]
+
+\[
+Z\rightarrow Y
+\]
+
+\[
+W\rightarrow Y
+\]
+
+A possible structural model is:
+
+\[
+X=U_X
+\]
+
+\[
+Z=aX+U_Z
+\]
+
+\[
+W=bX+eZ+U_W
+\]
+
+\[
+Y=kZ+e_W W+U_Y
+\]
+
+where $U_X,U_Z,U_W,U_Y$ represent exogenous
+variables.
+
+The coefficients determine the strength of the
+causal relationships.
+
+%------------------------------------------------
+\subsection{Intervening on Z}
+%------------------------------------------------
+
+Suppose we want to estimate the effect of
+increasing $Z$ by one unit.
+
+We consider two interventions:
+
+\[
+do(Z=z')
+\]
+
+and:
+
+\[
+do(Z=z'+1)
+\]
+
+Under the intervention $do(Z=z')$, the structural
+equation for $Z$ is replaced by:
+
+\[
+Z=z'
+\]
+
+Similarly, under $do(Z=z'+1)$:
+
+\[
+Z=z'+1
+\]
+
+The structural equation for $W$ becomes:
+
+\[
+W=bX+e z'+U_W
+\]
+
+under the first intervention, and:
+
+\[
+W=bX+e(z'+1)+U_W
+\]
+
+under the second intervention.
+
+The outcome equation remains:
+
+\[
+Y=kZ+e_W W+U_Y
+\]
+
+Therefore, the expected outcome under the
+first intervention is:
+
+\[
+\mathbb{E}[Y\mid do(Z=z')]
+=
+kz'+e_W\mathbb{E}[W\mid do(Z=z')]
++\mathbb{E}[U_Y]
+\]
+
+Under the second intervention:
+
+\[
+\begin{aligned}
+\mathbb{E}[Y\mid do(Z=z'+1)]
+={}&k(z'+1)\\
+&+e_W\mathbb{E}[W\mid do(Z=z'+1)]\\
+&+\mathbb{E}[U_Y]
+\end{aligned}
+\]
+
+Assuming the exogenous variables have zero mean:
+
+\[
+\mathbb{E}[U_Y]=0
+\]
+
+and:
+
+\[
+\mathbb{E}[W\mid do(Z=z')]
+=
+b\mathbb{E}[X]+ez'
+\]
+
+we obtain:
+
+\[
+\mathbb{E}[Y\mid do(Z=z')]
+=
+kz'+e_W(b\mathbb{E}[X]+ez')
+\]
+
+Likewise:
+
+\[
+\begin{aligned}
+\mathbb{E}[Y\mid do(Z=z'+1)]
+={}&k(z'+1)\\
+&+e_W(b\mathbb{E}[X]+e(z'+1))
+\end{aligned}
+\]
+
+Subtracting the two expressions:
+
+\[
+\begin{aligned}
+ATE
+={}&
+\mathbb{E}[Y\mid do(Z=z'+1)]\\
+&-
+\mathbb{E}[Y\mid do(Z=z')]
+\end{aligned}
+\]
+
+Therefore:
+
+\[
+\boxed{
+ATE=k+e_W e
+}
+\]
+
+This result includes both:
+
+\begin{itemize}
+    \item The direct effect of $Z$ on $Y$, represented
+    by $k$.
+    \item The indirect effect through $W$, represented
+    by $e_W e$.
+\end{itemize}
+
+The total causal effect is the sum of the direct
+and indirect effects.
+
+%================================================
+\section{Summary}
+%================================================
+
+The main concepts of causal inference can be
+summarized as follows:
+
+\begin{enumerate}
+    \item Observational distributions describe
+    associations between variables.
+
+    \item Interventional distributions describe
+    the effects of actively setting variables
+    to specific values.
+
+    \item The $do$ operator represents interventions
+    in a causal model.
+
+    \item Structural Causal Models represent
+    causal relationships through structural
+    equations and directed acyclic graphs.
+
+    \item Confounding occurs when a common cause
+    influences both treatment assignment and
+    the outcome.
+
+    \item The Backdoor Criterion identifies
+    valid adjustment sets for estimating
+    causal effects.
+
+    \item The Average Treatment Effect measures
+    the expected difference between two
+    alternative interventions.
+\end{enumerate}
+
+The fundamental equations are:
+
+\textbf{Observational probability:}
+
+\[
+p(y\mid x)
+\]
+
+\textbf{Interventional probability:}
+
+\[
+p(y\mid do(x))
+\]
+
+\textbf{Backdoor adjustment:}
+
+\[
+\boxed{
+p(y\mid do(x))
+=
+\sum_z p(y\mid x,z)p(z)
+}
+\]
+
+\textbf{Average Treatment Effect:}
+
+\[
+\boxed{
+ATE=
+\mathbb{E}[Y\mid do(X=1)]
+-
+\mathbb{E}[Y\mid do(X=0)]
+}
+\]
+
+\end{document}
+
