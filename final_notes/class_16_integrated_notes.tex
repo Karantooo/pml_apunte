@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{Probabilistic Machine Learning -- Class 16\\
+  \large Statistical Consistency, Uncertainty, and Correlation}
+\author{}
+\date{19 October 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was absent from the original notes and was
+added afterward for study. It should not be attributed to the lecturer or
+the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Propagation and estimation of uncertainty}
+
+For a differentiable function \(y=f(x)\), the differential is
+\[
+  dy=df=f'(x)\,dx.
+\]
+The derivative \(f'(x)\) corrects the \(f(x)\) written in one version.
+The corresponding first-order signed change is
+\(\Delta y\approx f'(x)\Delta x\). For the magnitude of a small
+uncertainty, use \(\Delta y\approx |f'(x)|\Delta x\).
+The notes record changes in both directions,
+\(\Delta x\longrightarrow\Delta y\) and
+\(\Delta y\longrightarrow\Delta x\).
+The local inverse relation for signed changes is
+\(\Delta x\approx\Delta y/f'(x)\) when \(f'(x)\ne0\).
+
+For \(y=f(x_1,\ldots,x_n)\) with independent input uncertainties,
+the first-order variance is
+\[
+  \sigma_y^2\approx
+  \sum_{i=1}^n
+  \left(\frac{\partial f}{\partial x_i}\right)^2\sigma_{x_i}^2.
+\]
+Correlated inputs require their covariances to be taken into account.
+\begin{studybox}
+\textbf{Covariance terms in the linear approximation.}
+Write \(g_i=\partial f/\partial x_i\), evaluated at the input estimates.
+Linearizing \(f\) and taking the variance gives
+\[
+  \sigma_y^2\approx
+  \sum_i g_i^2\sigma_{x_i}^2
+  +2\sum_{i<j}g_i g_j\,\Cov(X_i,X_j).
+\]
+The signs of the derivatives and covariances determine whether the
+cross terms increase or decrease the propagated variance.
+\end{studybox}
+
+The notes mention \emph{bootstrapping} as a way to estimate uncertainty.
+\begin{studybox}
+\textbf{Bootstrap standard error.}
+For independent, identically distributed observations, one basic bootstrap
+draws samples of the original size with replacement from the observed data.
+Recompute the statistic on each resample and use the standard deviation of
+those estimates to estimate its standard error.
+\end{studybox}
+
+\section{Statistical consistency of measurements}
+
+\subsection{Symmetric error bars and the quadrature comparison}
+
+The original example gives \(X_1=4\pm1\) and \(X_2=3\pm2\),
+with displayed intervals \([3,5]\) and \([1,5]\), respectively.
+The notes describe the difference as small relative to the error bars.
+For independent results \(x_1,x_2\) with symmetric standard
+uncertainties, compare the difference with the quadrature sum,
+\[
+  z=\frac{|x_1-x_2|}{\sqrt{\sigma_{x_1}^2+\sigma_{x_2}^2}}.
+\]
+Here \(z=1/\sqrt{5}\approx0.45\), less than one combined standard
+uncertainty. More generally, central measurements of \(x\) and \(y\)
+can suggest an apparent relationship whose statistical significance
+needs to be assessed in light of their uncertainties.
+
+\subsection{Asymmetric error bars}
+
+For asymmetric errors, the notes select the side of the uncertainty
+bar toward the other result. For example, when \(x_3<x_2\) and the
+uncertainty of \(x_3\) is symmetric, use the lower uncertainty of \(x_2\):
+\[
+  z=\frac{|x_3-x_2|}
+          {\sqrt{\sigma_{x_3}^2+(\sigma_{x_2}^{\mathrm{lower}})^2}}.
+\]
+The numerator contains the two central values. The denominator uses
+the uncertainties of those same measurements. This resolves an
+ambiguous reference to the numerator in one version.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+Suppose \(x_2=10^{+2}_{-1}\) and \(x_3=8\pm0.5\). The center of
+\(x_3\) lies below \(x_2\), so the directional comparison uses \(1\)
+and gives \(z=2/\sqrt{1^2+0.5^2}\approx1.79\).
+\end{examplebox}
+
+\subsection{A linear sum of uncertainties}
+
+For measurements far from Gaussian, one version suggests comparing
+\[
+  z_{\mathrm{sum}}
+    =\frac{|x_1-x_2|}{\sigma_{x_1}+\sigma_{x_2}}
+\]
+and calls it an \emph{upper limit}. The sum in the denominator can
+bound the standard deviation of the difference from above. For
+positive denominators the resulting ratio is at most the quadrature ratio.
+
+\begin{studybox}
+\textbf{Standard deviation and tail probability.}
+For finite variances,
+\[
+  \Var(X_1-X_2)=
+  \sigma_{X_1}^2+\sigma_{X_2}^2-2\Cov(X_1,X_2).
+\]
+The covariance is zero for independent measurements, so quadrature is
+then exact for the standard deviation of the difference even without
+Gaussianity. The covariance bound
+\(\lvert\Cov(X_1,X_2)\rvert\le\sigma_{X_1}\sigma_{X_2}\)
+gives \(\operatorname{sd}(X_1-X_2)\le\sigma_{X_1}+\sigma_{X_2}\).
+A tail probability needs a suitable sampling distribution. The
+asymmetric-side rule is a directional comparison of uncertainties.
+\end{studybox}
+
+\subsection{Tests for means and variances}
+
+Student's \(t\)-test is used to assess differences between means,
+especially when the population variance is unknown and is estimated
+from the data. The notes mention a Gaussian setting for the test.
+The \(F\)-test compares population variances under appropriate
+distributional assumptions, addressing the comparison of standard
+deviations through their squares. Other applications in the notes are
+analysis of variance (ANOVA) and comparisons of nested models.
+
+\section{Joint distributions and correlation}
+
+\subsection{Conditioning in either direction}
+
+For dependent variables, conditioning on one can change the distribution
+of the other. The joint density can be factored in either direction:
+\[
+  p(x,y)=p(x\mid y)p(y)=p(y\mid x)p(x).
+\]
+The marginal densities \(p(y)\) and \(p(x)\) correct the
+differential-like symbols written in one version. Dividing by \(p(y)>0\)
+gives Bayes' theorem,
+\[
+  p(x\mid y)=\frac{p(y\mid x)p(x)}{p(y)}.
+\]
+
+\begin{studybox}
+\textbf{Interpreting the arrows between changes.}
+For \(y=f(x)\), the arrows can describe a local calculation with
+differentials. For two random variables, changes in conditional
+distributions describe statistical dependence. The joint density can
+factor in both directions regardless of the direction of any causal effect.
+\end{studybox}
+
+\subsection{Pearson's linear correlation coefficient}
+
+Pearson's coefficient measures the strength and direction of a linear
+relationship:
+\[
+  r=\frac{\Cov(X,Y)}{\sigma_X\sigma_Y},\qquad -1\le r\le1.
+\]
+Both standard deviations must be positive. For \(n\) paired observations,
+the sample coefficient can be calculated as
+\[
+  r=
+  \frac{n\sum_{i=1}^n x_i y_i-
+          \left(\sum_{i=1}^n x_i\right)\left(\sum_{i=1}^n y_i\right)}
+  {\sqrt{
+      \left[n\sum_{i=1}^n x_i^2-\left(\sum_{i=1}^n x_i\right)^2\right]
+      \left[n\sum_{i=1}^n y_i^2-\left(\sum_{i=1}^n y_i\right)^2\right]
+  }}.
+\]
+The values \(r=-1\) and \(r=1\) indicate perfect negative and positive
+linear relationships, respectively. The value \(r=0\) indicates zero
+linear correlation.
+
+\subsection{Statistical significance of Pearson's coefficient}
+
+The coefficient by itself does not determine the \(p\)-value.
+With independent pairs from a bivariate normal population, under the
+null hypothesis of zero population correlation,
+\[
+  t=r\sqrt{\frac{n-2}{1-r^2}}
+\]
+has a Student \(t\)-distribution with \(n-2\) degrees of freedom
+for \(n>2\), with the formula written for \(|r|<1\).
+In the original example \(r=0.3\) may or may not be significant,
+depending on the sample size and significance level.
+
+One version lists the term \emph{bulk correlation} without defining it.
+The next measure developed in the notes is Spearman's nonparametric
+rank correlation.
+
+\subsection{Spearman's rank correlation coefficient}
+
+Spearman's coefficient measures the strength and direction of a monotonic
+relationship. Rank each variable while retaining the pairing of
+observations, then compute Pearson correlation between the rank vectors:
+\[
+  \rho_s=\frac{\Cov(R_X,R_Y)}{\sigma_{R_X}\sigma_{R_Y}}.
+\]
+Under ascending ranks, the smallest value has rank \(1\).
+One original example gives
+\[
+  x=(3.4,5,2.6,1,2),\qquad R_x=(4,5,3,1,2).
+\]
+Two other readings give the following inputs:
+\[
+  (3,4,5,2,6,1,2)
+  \qquad\text{and}\qquad
+  (3,4,5,2,6,1,7).
+\]
+Both are accompanied by the five numbers \((4,3,1,2,5)\), which
+cannot give a complete rank assignment for seven observations.
+One version describes them as observation indices ordered by value.
+Sorting observation indices and assigning ranks in observation order are
+different operations.
+
+\begin{studybox}
+\textbf{Ranks for both seven-value readings.}
+The first vector has two occurrences of \(2\) occupying positions
+\(2\) and \(3\) in sorted order. Each receives average rank \(2.5\).
+Its ranks in observation order are \((4,5,6,2.5,7,1,2.5)\).
+The second vector has ranks \((3,4,5,2,6,1,7)\) in observation
+order. Its observation indices ordered by increasing value are
+\((6,4,1,2,3,5,7)\).
+\end{studybox}
+
+Without tied ranks, an equivalent formula is
+\[
+  \rho_s=1-\frac{6\sum_{i=1}^n d_i^2}{n(n^2-1)},
+  \qquad d_i=R_{x_i}-R_{y_i}.
+\]
+For tied observations use the correlation of the rank vectors.
+The examples show only \(x\), so they illustrate the ranking step.
+Computing a numerical \(\rho_s\) requires the paired \(y\) values.
+
+\section{Parameter correlations in nonlinear fitting}
+
+\subsection{Two-exponential model and its Jacobian}
+
+Consider the model evaluated at a data point \(x_i\):
+\[
+  G(\bm{\alpha},x_i)=A_1e^{-k_1x_i}+A_2e^{-k_2x_i},
+  \qquad \bm{\alpha}=(A_1,k_1,A_2,k_2).
+\]
+The notes motivate studying parameter correlation by fixing \(x_i\)
+and allowing the fitted parameters to vary. Each parameter affects
+the fitted value according to its partial derivative, and a change
+in one parameter can be accompanied by a change in another.
+For a generic input \(x\), the four derivatives are
+\begin{align*}
+  \frac{\partial G}{\partial A_1}&=e^{-k_1x},
+  &\frac{\partial G}{\partial k_1}&=-A_1xe^{-k_1x},\\
+  \frac{\partial G}{\partial A_2}&=e^{-k_2x},
+  &\frac{\partial G}{\partial k_2}&=-A_2xe^{-k_2x}.
+\end{align*}
+They form a Jacobian with one row per input \(x_i\) and one column per
+parameter, \(J_{ij}=\partial G(\bm{\alpha},x_i)/\partial\alpha_j\).
+The Jacobian is useful for nonlinear least squares, uncertainty
+estimation, and analysis of parameter correlations.
+
+\begin{studybox}
+\textbf{Compensating changes at fixed input.}
+At \(x_i\) the first exponential changes by approximately
+\(e^{-k_1x_i}(\Delta A_1-A_1x_i\Delta k_1)\).
+A change in \(k_1\) can therefore be offset locally by a change in
+\(A_1\) at that point. Data at other inputs can help distinguish the
+effects because the compensation depends on \(x_i\).
+\end{studybox}
+
+\subsection{Radial intensity profile}
+
+The notes record two forms of a radial profile:
+\begin{align*}
+  I(r)&=I_0\exp\!\left\{-b_n
+          \left[\left(\frac{r}{r_e}\right)^{1/n}-1\right]\right\},\\
+  I(r)&=I_0\exp\!\left\{-b_m
+          \left[\left(\frac{r}{r_0}\right)^{1/n}-1\right]\right\}.
+\end{align*}
+One version singles out \(I_0,r_0,n\). Its coefficient has subscript
+\(m\) while its exponent uses \(n\), and the relation between the two
+indices is unspecified. The notes also flag bias and limitations
+as part of analyzing a fit.
+
+\section{Statistical and intrinsic contributions to observed variance}
+
+Measurement noise and the intrinsic variability of the underlying
+process both contribute to observed scatter. For independent
+contributions the notes give
+\[
+  \sigma_{\mathrm{obs}}^2
+  =\sigma_{\mathrm{stat}}^2+\sigma_{\mathrm{intr}}^2.
+\]
+Here \(\sigma_{\mathrm{stat}}\) is the standard deviation associated with
+measurement or statistical uncertainty, and \(\sigma_{\mathrm{intr}}\)
+is the standard deviation associated with underlying variability.
+One version uses \(\mathrm{OHS}\) and \(\mathrm{distr}\) for the left-hand
+side and second right-hand term, respectively. The formula above
+uses the more explicit labels from the other two versions.
+
+\end{document}
+

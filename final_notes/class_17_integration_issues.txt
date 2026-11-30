@@ -1,0 +1,81 @@
+CLASS 17 INTEGRATION ISSUES
+Output: class_17_integrated_notes.tex
+
+Sources
+- class_17_antonio_benavides.tex
+- class_17_carlos_alvarez.tex
+- class_17_martin_figueroa.tex
+- class_17_valeria_quiroga.tex
+No class 17 transcript was located. Both dated versions give 23 October
+2026. Valeria's Unit VI label is retained. Her "Exam 4th Question" label
+is uncorroborated metadata and is recorded here.
+
+Coverage of the original written notes
+24 of 24 identified substantive units are represented (100%).
+The units are the distinct concepts, derivations, comments and caveats in
+the union of the four written sources. Repetitions count once. Corrected
+or clarified items count when the integrated text retains their content
+and the reconciliation records the change. Metadata, LaTeX boilerplate
+and newly added study material are outside the count.
+
+Section 1 (4 units)
+ 1. Future observation, observed outcomes and inputs.
+ 2. Predictive integral and posterior-expectation interpretation.
+ 3. Propagation of parameter uncertainty and the increased-uncertainty comment.
+ 4. Using predictive error or uncertainty to gauge reliance on predictions.
+Section 2 (8 units)
+ 5. Conditional Markov property given the full history.
+ 6. Indexed transition T_m and homogeneous T.
+ 7. Marginal evolution by summing over current states.
+ 8. Stationarity equation and preservation of the marginal law.
+ 9. Computational motivation for invariance.
+10. Detailed balance as a sufficient condition for stationarity.
+11. Summation proof, including outgoing normalization and the conditional form.
+12. Ergodicity, convergence, finite-state conditions and use for expectations.
+Section 3 (6 units)
+13. Current state, proposal draw and possible asymmetry.
+14. Unnormalized target, normalizing constant and its cancellation.
+15. Acceptance probability and threshold test.
+16. Acceptance, rejection and the self-transition.
+17. Accepted-move kernel, symmetric-minimum proof and invariant target.
+18. Preserving the target while managing computational cost and sample quality.
+Section 4 (6 units)
+19. Three-coordinate joint target and initial state.
+20. Complete sequential sweep with current conditioning values and repeated sweeps.
+21. General full conditional and joint factorization.
+22. Single-coordinate move, unchanged complement and both proposal factors.
+23. Cancellation, acceptance one and the support qualification.
+24. Full-conditional sampling cost, avoidance of rejection and slow mixing.
+
+Reconciliation and editorial decisions
+1. Posterior predictive notation. Valeria uses x inside both the predictive
+   factor and the data conditioning. Antonio uses a distinct future outcome
+   k_star. The integrated notation follows Antonio and records Valeria's
+   version. The uncertainty statement has no baseline in the source. The
+   blue variance decomposition clarifies what averaging propagates.
+2. Stationarity. Martin introduces invariance with the detailed-balance
+   identity and proves the marginal identity separately. The integration
+   states the marginal identity as the definition and detailed balance as
+   sufficient. Carlos's existing correction about summing over outgoing
+   possibilities is retained. Valeria's claim about using the same
+   distribution is qualified by stationarity. Her computational motivation
+   is retained as a motivation, with no universal speed claim.
+3. Metropolis--Hastings. Carlos first uses candidate-first notation and later
+   uses the same symbol in a current-first proof. In current-first notation,
+   the candidate's target and reverse proposal go in the numerator. In
+   Valeria's proof, the first displayed minimum mistakenly repeats the
+   forward proposal, and the reverse product uses forward acceptance and
+   labels a target-weighted expression as T. The derivation uses the
+   correct reverse factors, consistent with Antonio. Valeria's threshold
+   is made explicit with an independent uniform draw.
+4. Gibbs sweep. Valeria's first conditional includes the previous value
+   of z_1 where the other coordinate z_2 is required. Carlos and Antonio
+   agree on the corrected first step. Carlos's third update is cut off;
+   Antonio supplies its conditioning arguments and the full sweep.
+5. Gibbs proposal. Valeria writes p(z* | z) for a proposal factor. The
+   integration uses q for the proposal and p for the target and full
+   conditionals. The forward and reverse equalities are understood on
+   the coordinate slice with the unchanged complement. This also covers
+   continuous coordinates, for which the other coordinates are held fixed.
+   The cancellation uses the shared complement and well-defined positive
+   factors, as qualified in Carlos's version.

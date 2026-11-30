@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\mapmode}{\boldsymbol{\theta}_{\mathrm{MAP}}}
+
+\title{Probabilistic Machine Learning -- Class 18\\
+  \large Ancestral Sampling and the Laplace Approximation to Model Evidence}
+\author{}
+\date{26 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes, with corrections and
+ambiguities marked where they arise.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was added afterward for study, was absent from
+the original notes, and should not be attributed to the lecturer or the
+original note-takers.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Homework example: a model of galaxy morphology and color}
+
+An opening note lists Bayes' theorem, Gaussian processes, and Class 16 in
+connection with the homework. The example asks for three local
+distributions to enable ancestral sampling. The variables are morphological
+type \(T\), coded as \(0\) or \(1\), star formation rate \(\Psi\), and color
+\(C\). The source graph is
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={draw,circle,minimum size=8mm}]
+  \node (t) at (0,1.3) {\(T\)};
+  \node (psi) at (2.6,1.3) {\(\Psi\)};
+  \node (c) at (1.3,0) {\(C\)};
+  \draw[->] (t) -- (c);
+  \draw[->] (psi) -- (c);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Morphological type and star formation rate}
+
+The notes give the binomial mass function
+\[
+  P(T=k)=\binom{N}{k}\theta^k(1-\theta)^{N-k},
+  \qquad k=0,\ldots,N.
+\]
+The parameter \(\theta\) can be taken as a fixed number. For the binary
+coding in this example, take \(N=1\), giving \(P(T=1)=\theta\) and
+\(P(T=0)=1-\theta\).
+
+Both versions describe the star formation rate using a squared deviation
+in \(\ln\psi-\mu_\psi\). One version labels its expression \(p(\psi)\).
+Its right-hand side has the Gaussian form on the log scale,
+\[
+  p_Y(y)=\frac{1}{\sigma_\psi\sqrt{2\pi}}
+      \exp\!\left[-\frac{(y-\mu_\psi)^2}{2\sigma_\psi^2}\right],
+  \qquad y=\ln\psi .
+\]
+The other version includes a factor \(1/\psi\) in the prefactor but
+writes a different scale in the exponent. The exact lecture formula
+is uncertain.
+
+\begin{studybox}
+\textbf{Normalized reconstruction.}
+Reading the two expressions as a Gaussian model for \(Y=\ln\Psi\)
+gives a lognormal density on the original scale
+\[
+  p_\Psi(\psi)
+  =\frac{1}{\psi\,\sigma_\psi\sqrt{2\pi}}
+    \exp\!\left[-\frac{(\ln\psi-\mu_\psi)^2}{2\sigma_\psi^2}\right],
+  \qquad \psi>0,\quad \sigma_\psi>0 .
+\]
+The change of variables uses \(\dd y/\dd\psi=1/\psi\).
+\end{studybox}
+
+\subsection{Color as a conditional Gaussian mixture}
+
+The notes write \(p(c)\) as a two-component Gaussian mixture. The graph
+and the dependence of the second mean on \(T\) and \(\Psi\) identify it
+as the conditional density of \(C\) for given parent values:
+\begin{align*}
+ p(c\mid T=t,\Psi=\psi)
+ &= \pi_1\frac{1}{\sigma_1\sqrt{2\pi}}
+       \exp\!\left[-\frac{(c-\mu_1)^2}{2\sigma_1^2}\right]\\
+ &\quad+\pi_2\frac{1}{\sigma_2\sqrt{2\pi}}
+       \exp\!\left[-\frac{(c-\mu_2(t,\psi))^2}{2\sigma_2^2}\right],\\
+ \mu_2(t,\psi)&=\alpha+\beta t+\gamma\psi .
+\end{align*}
+The weights satisfy \(\pi_1,\pi_2\ge0\) and \(\pi_1+\pi_2=1\), with
+\(\sigma_1,\sigma_2>0\). The corrected first weight is \(\pi_1\), as
+given in one version. One source calls the regression mean \(\mu_c\).
+The other identifies it as the second component mean \(\mu_2\), the
+convention used here. The coefficients \(\alpha,\beta,\gamma\) can be
+given or fitted.
+
+\begin{studybox}
+\textbf{Ancestral sampling.}
+The graph gives the factorization
+\(p(t,\psi,c)=p(t)p(\psi)p(c\mid t,\psi)\). Draw the two roots first.
+Then draw the mixture component with probabilities \(\pi_1,\pi_2\)
+and sample its Gaussian using the realized values of \(T\) and \(\Psi\).
+The conditional mean of the full mixture is
+\(\pi_1\mu_1+\pi_2\mu_2(t,\psi)\).
+\end{studybox}
+
+\section{Model comparison: Laplace approximation}
+
+One version places this material under the heading
+\emph{Base Information Criterion -- Laplace Approximation}.
+The derivation approximates a density and its normalizing constant
+for use in computing Bayesian model evidence.
+
+\subsection{Unnormalized density and mode}
+
+Let \(f(z)\) be an unnormalized density with \(0<Z<\infty\):
+\[
+  p(z)=\frac{f(z)}{Z},\qquad Z=\int f(z)\,\dd z .
+\]
+The opening sketch shows a density with one peak and different shapes
+on either side.
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=1cm]
+  \draw[->] (-0.85,0) -- (3.35,0);
+  \draw[->] (0,-0.55) -- (0,2.02);
+  \draw[thick] (-0.85,0.12)
+    .. controls (-0.38,0.37) and (0.04,0.57) .. (0.47,0.84)
+    .. controls (0.78,1.05) and (1.18,1.43) .. (1.43,1.66)
+    .. controls (1.60,1.82) and (1.70,1.28) .. (1.91,1.01)
+    .. controls (2.22,0.62) and (2.87,0.51) .. (3.43,0.26);
+\end{tikzpicture}
+\end{center}
+Since \(Z\) is a positive constant, \(p\) and \(f\) share the mode
+\(z_0\). At a differentiable interior mode with \(f(z_0)>0\),
+\begin{align*}
+ \left.\frac{\dd p}{\dd z}\right|_{z_0}
+ &=\left.\frac{\dd}{\dd z}\left[\frac{1}{Z}f(z)\right]\right|_{z_0}
+   =\frac{1}{Z}f'(z_0)=0,\\
+ \left.\frac{\dd}{\dd z}\ln f(z)\right|_{z_0}
+ &=\frac{f'(z_0)}{f(z_0)}=0 .
+\end{align*}
+The derivative retains \(1/Z\), correcting the variable denominator
+and dropped constant recorded in one version.
+
+\subsection{Taylor expansion, exponentiation, and normalization}
+
+Assume \(\ln f\) is three times continuously differentiable near \(z_0\).
+The first-order term vanishes, leaving
+\begin{align*}
+ A&=-\left.\frac{\dd^2}{\dd z^2}\ln f(z)\right|_{z_0},\\
+ \ln f(z)
+ &=\ln f(z_0)-\frac12 A(z-z_0)^2+O\bigl(|z-z_0|^3\bigr)\\
+ &\approx \ln f(z_0)-\frac12 A(z-z_0)^2 .
+\end{align*}
+The remainder uses the displacement from the expansion point, correcting
+the recorded \(O(z^3)\). Exponentiating the quadratic gives
+\begin{align*}
+ f(z)=\exp[\ln f(z)]
+ &\approx \exp\!\left[\ln f(z_0)-\tfrac12 A(z-z_0)^2\right]\\
+ &= \exp[\ln f(z_0)]\exp\!\left[-\tfrac12 A(z-z_0)^2\right]\\
+ &= f(z_0)\exp\!\left[-\tfrac12 A(z-z_0)^2\right].
+\end{align*}
+The constant term in the exponent is evaluated at \(z_0\). For \(A>0\),
+the Gaussian approximation can be integrated over the real line. With
+\(u=\sqrt A(z-z_0)\), one obtains
+\begin{align*}
+ Z &\approx \int_{-\infty}^{\infty}
+    f(z_0)\exp\!\left[-\tfrac12 A(z-z_0)^2\right]\,\dd z\\
+   &= \frac{f(z_0)}{\sqrt A}\int_{-\infty}^{\infty}
+                       \exp(-u^2/2)\,\dd u
+    = f(z_0)\sqrt{\frac{2\pi}{A}} .
+\end{align*}
+The substitution gives the factor \(A^{-1/2}\) and corrects the extra
+factor \(A\) recorded in the integrand. Dividing the approximate \(f\)
+by the approximate \(Z\) gives the density of \(\Normal(z_0,A^{-1})\):
+\[
+ p(z)\approx \sqrt{\frac{A}{2\pi}}
+      \exp\!\left[-\frac12 A(z-z_0)^2\right].
+\]
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+For \(f(z)=3e^{-2(z-1)^2}\) on \(\mathbb R\), the mode is \(z_0=1\),
+\(A=4\), and the log is exactly quadratic. The formula gives
+\(Z=3\sqrt{\pi/2}\) and the normalized distribution is
+\(\Normal(1,1/4)\).
+\end{examplebox}
+
+\section{Laplace approximation to Bayesian model evidence}
+
+\subsection{Bayes' theorem and the evidence integral}
+
+Let \(D\) denote the data and \(\{M_i\}\) a set of candidate models.
+Model \(M_i\) has a parameter vector \(\boldsymbol{\theta}_i\) and prior
+density \(p(\boldsymbol{\theta}_i\mid M_i)\).
+Fix \(M_i\), abbreviate \(\boldsymbol{\theta}_i\) to
+\(\boldsymbol{\theta}\), and let \(m\) denote its dimension. Bayes' theorem
+gives
+\begin{align*}
+ p(\boldsymbol{\theta}\mid D,M_i)
+ &=\frac{p(D\mid\boldsymbol{\theta},M_i)
+             p(\boldsymbol{\theta}\mid M_i)}{p(D\mid M_i)}
+   =\frac{f(\boldsymbol{\theta})}{p(D\mid M_i)},\\
+ f(\boldsymbol{\theta})
+ &=p(D\mid\boldsymbol{\theta},M_i)p(\boldsymbol{\theta}\mid M_i),\\
+ p(D\mid M_i)
+ &=\int p(D\mid\boldsymbol{\theta},M_i)
+          p(\boldsymbol{\theta}\mid M_i)\,\dd\boldsymbol{\theta}
+   =\int f(\boldsymbol{\theta})\,\dd\boldsymbol{\theta}.
+\end{align*}
+The evidence \(p(D\mid M_i)\) plays the role of \(Z\). Some derivations
+write it as \(p(D)\) after fixing \(M_i\). The integrand uses the
+product of likelihood and prior. The posterior mode \(\mapmode\)
+also maximizes \(f\).
+
+\subsection{Multivariate curvature and log evidence}
+
+Define the negative Hessian at the mode by
+\[
+ A=-\left.\nabla^2_{\boldsymbol{\theta}}
+        \ln f(\boldsymbol{\theta})\right|_{\boldsymbol{\theta}=\mapmode},
+ \qquad
+ \boldsymbol{\delta}=\boldsymbol{\theta}-\mapmode .
+\]
+When \(A\) is positive definite, the scalar term
+\(\frac12 A(z-z_0)^2\) generalizes to
+\(\frac12\boldsymbol{\delta}^{\mathsf T}A\boldsymbol{\delta}\).
+One source places \(A^{-1}\) in the quadratic. With the negative-Hessian
+definition, \(A\) is the precision in the exponent and \(A^{-1}\)
+is the covariance. The quadratic yields
+\begin{align*}
+ \ln f(\boldsymbol{\theta})
+ &\approx \ln f(\mapmode)-\tfrac12\boldsymbol{\delta}^{\mathsf T}
+                                              A\boldsymbol{\delta},\\
+ f(\boldsymbol{\theta})
+ &\approx f(\mapmode)e^{-\boldsymbol{\delta}^{\mathsf T}A\boldsymbol{\delta}/2}.
+\end{align*}
+Integrating the Gaussian kernel over \(\mathbb R^m\) gives
+\begin{align*}
+ p(D\mid M_i)
+ &\approx f(\mapmode)\frac{(2\pi)^{m/2}}{|A|^{1/2}}\\
+ &=p(D\mid\mapmode,M_i)\,p(\mapmode\mid M_i)
+       \frac{(2\pi)^{m/2}}{|A|^{1/2}}.
+\end{align*}
+Here \(|A|\) is the determinant. The volume factor multiplies both
+densities evaluated at the MAP. Taking the logarithm gives
+\begin{align*}
+ \ln p(D\mid M_i)
+ &\approx \ln p(D\mid\mapmode,M_i)+\ln p(\mapmode\mid M_i)\\
+ &\quad+\frac{m}{2}\ln(2\pi)-\frac12\ln|A|.
+\end{align*}
+
+\begin{studybox}
+\textbf{Origin of the determinant.}
+With \(\mathbf u=A^{1/2}\boldsymbol{\delta}\), the exponent becomes
+\(-\mathbf u^{\mathsf T}\mathbf u/2\). The change of variables
+contributes \(|A|^{-1/2}\), and the remaining integral is the product
+of \(m\) standard Gaussian integrals. The evidence approximation
+therefore depends on both the height at the mode and the width of the peak.
+\end{studybox}
+
+\subsection{Posterior curvature under a Gaussian prior}
+
+Write the prior as
+\(p(\boldsymbol{\theta}\mid M_i)
+  =\Normal(\boldsymbol{\theta}\mid\mathbf m,V_0)\), with
+mean \(\mathbf m\) and covariance \(V_0\). Define the negative
+log-likelihood Hessian at the mode as
+\[
+ H=-\left.\nabla^2_{\boldsymbol{\theta}}
+            \ln p(D\mid\boldsymbol{\theta},M_i)
+       \right|_{\boldsymbol{\theta}=\mapmode}.
+\]
+By Bayes' theorem, \(\ln p(D\mid M_i)\) is constant with respect to
+\(\boldsymbol{\theta}\), as is the Gaussian prior's log normalization.
+Thus
+\begin{align*}
+ A
+ &= -\left.\nabla^2_{\boldsymbol{\theta}}
+       \ln p(\boldsymbol{\theta}\mid D,M_i)\right|_{\boldsymbol{\theta}=\mapmode}\\
+ &= H-\left.\nabla^2_{\boldsymbol{\theta}}
+           \ln p(\boldsymbol{\theta}\mid M_i)\right|_{\boldsymbol{\theta}=\mapmode}\\
+ &= H-\left.\nabla^2_{\boldsymbol{\theta}}
+       \left[-\frac12(\boldsymbol{\theta}-\mathbf m)^{\mathsf T}
+                      V_0^{-1}(\boldsymbol{\theta}-\mathbf m)\right]
+        \right|_{\boldsymbol{\theta}=\mapmode}.
+\end{align*}
+Both factors in the quadratic contain the variable
+\(\boldsymbol{\theta}\) until after differentiation. The prior quadratic
+also appears in one version with a matrix written as \(\Lambda^{-1}\).
+Here \(V_0^{-1}\) explicitly denotes the prior precision.
+
+\begin{studybox}
+\textbf{Evaluating the remaining Hessian.}
+The gradient of the prior's log quadratic is
+\(-V_0^{-1}(\boldsymbol{\theta}-\mathbf m)\), since \(V_0^{-1}\)
+is symmetric. Its Hessian is \(-V_0^{-1}\), so \(A=H+V_0^{-1}\).
+The prior adds its precision to the local likelihood curvature.
+\end{studybox}
+
+\end{document}
+

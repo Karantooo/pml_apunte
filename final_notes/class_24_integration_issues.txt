@@ -1,0 +1,75 @@
+CLASS 24 INTEGRATION ISSUES
+Output: class_24_integrated_notes.tex
+
+Sources
+- class_24_carlos_alvarez.tex
+- class_24_valeria_quiroga.tex
+No class 24 transcript was located in the project.
+
+Coverage of the original written notes
+20 of 20 identified substantive units are represented (100%).
+The count uses distinct concepts, equations, derivation stages, and substantive
+comments across both sources. Repetitions count once. Corrections count when
+the underlying step is preserved and the change is recorded. Metadata,
+formatting, and new study material are excluded.
+
+Section 1
+ 1. Data model, mean, and precision.
+ 2. Conditional Gaussian prior, its precision multiplier, and Gamma prior.
+ 3. Bayes numerator, evidence integral, and product approximation.
+ 4. Expectations under the current factors and variable-specific constants.
+Section 2
+ 5. Mean coordinate update as an expected log-joint density.
+ 6. Log-joint factorization, dropping the Gamma prior term, and discarding
+    the Gaussian log-normalizers for the mean update.
+ 7. Factoring the common precision, taking its expectation, and expanding
+    both squared differences.
+ 8. Negative Gaussian log-quadratic and matching the quadratic coefficient.
+ 9. Matching the linear coefficient and canceling the expected precision.
+10. Variational Gaussian factor and the formula with N times the sample mean.
+11. Large-sample behavior of the sample mean and prior weight.
+Section 3
+12. Precision coordinate update as an expected log-joint density.
+13. Gamma prior density and logarithm, with terms constant in precision.
+14. Product of Gaussian normalizers and the coefficient of log(tau).
+15. Expanded squared terms, including the two cross terms.
+16. Grouping terms in mu and the intervening exercise note.
+17. Refactoring the precision-dependent terms and moving the expectation
+    onto the squared distances.
+18. Normalized shape--rate Gamma density, log kernel and constants.
+19. Matching the log(tau) coefficient and identifying the Gamma shape.
+20. Matching the rate from expected squared distances and identifying
+    the final Gamma factor.
+
+Reconciliation
+1. Model and date. The normalized posterior and the product approximation
+   are shown separately. The conditional prior precision is lambda_0*tau.
+   The integrated note uses 26 November 2026, recorded by Valeria.
+2. Mean update. One Valeria line expands the prior part with both
+   log p(mu,tau) and log p(tau). The correct expansion uses log p(mu|tau)
+   and log p(tau). The notes use the logarithm of the likelihood
+   normalizer, factor the common -tau/2 once, and preserve both factors
+   of -2 in expanding squared differences. Coefficient matching uses the
+   negative log-Gaussian quadratic with a factor of 1/2 on both sides.
+   The large-sample remark is stated under the Gaussian sampling model
+   with fixed prior hyperparameters.
+3. Precision update. In Valeria's intermediate normalizer, 2*pi lacks
+   the power (N+1)/2. Carlos explicitly supplies that power. The log
+   contribution is -(N+1)/2 log(2*pi), which is independent of tau.
+   The expanded likelihood cross term keeps tau and the prior's mu_0^2
+   term keeps its negative sign. The rate bracket keeps both expected
+   squared distances positive after factoring -tau.
+4. Scratch work and exercise. Valeria's isolated group is missing tau
+   in the likelihood cross term and omits the prior's linear term. Its
+   factorization introduces division by mu. The integrated polynomial
+   preserves the grouping idea, uses both corrected cross terms, and
+   covers mu = 0. Carlos marks an intervening rearrangement as an
+   exercise to skip in transcription. The note preserves that remark
+   and integrates the rearrangement supported by the available equations.
+5. Gamma convention. The log coefficient is a_N-1, as required by the
+   shape--rate density. The integrated result makes the rate and factor
+   explicit using the final rate formula in Valeria and the kernel
+   identification in Carlos. Evaluating the squared-distance expectations
+   and feeding the Gamma mean into the next update are marked as study
+   support.
+

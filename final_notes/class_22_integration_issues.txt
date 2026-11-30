@@ -1,0 +1,87 @@
+CLASS 22 INTEGRATION ISSUES
+Output: class_22_integrated_notes.tex
+
+Sources
+- class_22_antonio_benavides.tex
+- class_22_carlos_alvarez.tex
+- class_22_martin_figueroa.tex
+- class_22_valeria_quiroga.tex
+No class 22 transcript was located. Martin and Valeria give 9 November 2026.
+
+Coverage of the original written notes
+28 of 28 identifiable substantive units are represented (100%).
+The denominator counts distinct concepts, equations, derivation steps
+grouped by result, and examples from the union of the written versions.
+Repetitions count once. Corrections count when the result is preserved
+and the issue is documented. Unresolved fragments without an identifiable
+claim, new study material and metadata are outside the denominator.
+
+Section 1 (5 units)
+ 1. Functional on a space of functions, with scalar and vector-valued outputs.
+ 2. Tentative complex-domain notation and the Dirac impulse.
+ 3. Euclidean vector norm.
+ 4. L1 and L2 function norms.
+ 5. Function magnitude and norm-based distance.
+Section 2 (9 units)
+ 6. Observed and latent vectors, continuous setting and notation.
+ 7. Bayes' theorem, prior, likelihood, posterior and joint.
+ 8. Evidence integral, normalizer and computational motivation.
+ 9. Tractable variational density and KL minimization.
+10. Both KL directions and their integral formulas.
+11. KL nonnegativity, equality, ratio and support remarks.
+12. ELBO definition, full log ratio and distinction from a distance.
+13. Log-evidence identity, expanded cancellation and normalization.
+14. Lower bound and equivalence of ELBO maximization and KL minimization.
+Section 3 (2 units)
+15. Expected log joint, differential entropy and their interpretations.
+16. Boltzmann entropy and accessible microstate count.
+Section 4 (5 units)
+17. Partition into M blocks with M <= N and singleton special case.
+18. Factorized q, independence under q and tractability.
+19. Product measure and normalized factors.
+20. ELBO expansion, log of the product and sum of marginal entropies.
+21. Original three-factor entropy integral and normalization of unused factors.
+Section 5 (7 units)
+22. Fixing other factors while updating q_j.
+23. Splitting the measure and ELBO into a double integral.
+24. Isolating q_j entropy and absorbing other entropies into a constant.
+25. Expected log joint over the other factors.
+26. Unnormalized coordinate factor, log ratio and shift of constants.
+27. Optimal factor in log and exponential forms, and repeated updates.
+28. Original three-factor example for updating q_1 and then the other factors.
+
+Reconciliation and editorial decisions
+1. Functional notation. Valeria gives both a scalar codomain and a
+   vector-valued output. Carlos records the vector-valued mapping and
+   marks the complex domain/codomain as tentative. The relation to the
+   Dirac impulse is unspecified. The impulse subscript is x_0 or x_n.
+   Carlos tentatively reads the function norm exponent as 1, matching
+   Valeria's integral. Antonio and Martin use the L2 norm. Both appear.
+2. Vector notation. Some versions reuse Z for both a latent vector and
+   the normalizer, and two use N for both vector lengths. The text uses
+   Z for the normalizer, n data entries and N latent coordinates.
+3. ELBO notation. An early line in Valeria omits the logarithm on p(x)
+   and another labels the full ELBO-plus-KL sum as the ELBO. The full
+   ratio, signs, denominator and decomposition follow the expanded proof
+   and the other notes. Carlos's transcription already flags related
+   corrections.
+4. KL support. The requirement that q cover the posterior applies to
+   KL(p||q). The other direction has the opposite support requirement.
+   The blue box makes the distinction using r for the posterior. The
+   source phrase about forcing q toward zero leaves the region and the
+   KL direction unspecified.
+5. Entropy. Valeria writes S=-k_B log W. Antonio and Carlos record the
+   positive sign for W equiprobable states, which is used in the text.
+   The minus sign in differential entropy is preserved. The sentence
+   "The probability D is a configuration of states" leaves D undefined.
+   The independently supported link between entropy and configurations
+   remains in the notes.
+6. Three-factor entropy. Valeria omits the leading minus and then shows
+   log q_3(z_1) and undefined f_2 and f_3. Martin and the general
+   factorized expansion support the signed example and the reduction.
+   The isolated symbols have no uniquely recoverable interpretation.
+7. Coordinate update. Valeria omits differentials and some arguments.
+   Carlos, Martin and Antonio supply the complete formula; Carlos also
+   records the optional log-scale constant c. Antonio supplies the
+   optimal-factor formula and the three-coordinate iteration. The
+   normalized-factor KL proof and Gaussian example are study additions.

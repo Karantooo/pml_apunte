@@ -1,0 +1,401 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\tikzset{causal/.style={>={Stealth},thick},
+         variable/.style={draw,circle,minimum size=8mm,inner sep=1pt}}
+\DeclareMathOperator{\doo}{do}
+\DeclareMathOperator{\Pa}{Pa}
+\newcommand{\E}{\mathbb E}
+
+\title{Probabilistic Machine Learning -- Class 25\\
+       \large Causal Inference and Structural Causal Models}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes, with corrections and
+uncertainties marked where they arise.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was added afterward for study. It was
+absent from the original notes and should not be attributed to the
+lecturer or the original note-takers.
+\end{legendbox}
+
+\emph{Source note.} One note-taker recorded arriving late and missing
+the opening. The other version supplies the opening material.
+
+\tableofcontents
+
+\section{Observation, intervention, and confounding}
+
+Causal inference studies cause-and-effect relationships by asking what
+happens under an intervention. The chain rule gives two equivalent
+factorizations of the same observational joint distribution:
+\[
+ p(x,y)=p(x\mid y)p(y)=p(y\mid x)p(x).
+\]
+Either factorization describes associations in the observed data.
+The direction of a causal effect requires a causal model.
+
+Judea Pearl's \(\doo\) operator denotes an intervention that externally
+sets a variable. The observational conditional probability \(p(y\mid x)\)
+describes the outcome among individuals observed with \(X=x\).
+The interventional probability \(p(y\mid\doo(X=x))\) describes the
+outcome under external assignment to \(X=x\). In general,
+\[
+ p(y\mid X=x)\ne p(y\mid\doo(X=x)).
+\]
+
+\paragraph{Original example.}
+Let \(A\) denote high temperature, \(B\) ice cream sales, and \(C\) a
+high crime rate. In the proposed graph, high temperature can increase
+both sales and crime. The common cause \(A\) can induce an association
+between \(B\) and \(C\), even in the absence of a direct arrow between
+them. This is confounding.
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (a) at (0,1.3) {\(A\)};
+  \node[variable] (b) at (-1.3,0) {\(B\)};
+  \node[variable] (c) at (1.3,0) {\(C\)};
+  \draw[->] (a) -- (b);
+  \draw[->] (a) -- (c);
+\end{tikzpicture}
+\end{center}
+
+\section{Structural causal models and treatment effects}
+
+\subsection{The drug and recovery example}
+
+A structural causal model (SCM) specifies structural equations and
+represents causal dependencies with a directed acyclic graph (DAG).
+In this example, \(Z\) is gender, \(X\) is drug usage, and \(Y\) is
+recovery. The graph includes \(Z\to X\), \(X\to Y\), and \(Z\to Y\).
+The exogenous variables \(U_Z,U_X,U_Y\) represent factors outside the
+modeled system, with each pointing to its corresponding variable.
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (z) at (0,0) {\(Z\)};
+  \node[variable] (x) at (2.1,0) {\(X\)};
+  \node[variable] (y) at (4.2,0) {\(Y\)};
+  \node[variable] (uz) at (0,1.25) {\(U_Z\)};
+  \node[variable] (ux) at (2.1,1.25) {\(U_X\)};
+  \node[variable] (uy) at (4.2,1.25) {\(U_Y\)};
+  \draw[->] (z) -- (x);
+  \draw[->] (x) -- (y);
+  \draw[->,bend right=25] (z) to (y);
+  \draw[->] (uz) -- (z);
+  \draw[->] (ux) -- (x);
+  \draw[->] (uy) -- (y);
+\end{tikzpicture}
+\end{center}
+A compatible set of equations is
+\[
+ Z=f_Z(U_Z),\qquad X=f_X(Z,U_X),\qquad
+ Y=f_Y(X,Z,U_Y).
+\]
+Here \(X=1\) means the individual receives the drug and \(X=0\) means
+the individual does not receive it. The average treatment effect
+(ATE) on an outcome \(Y\) is the difference of interventional means:
+\[
+ \mathrm{ATE}
+ =\E[Y\mid\doo(X=1)]-\E[Y\mid\doo(X=0)].
+\]
+For binary recovery, \(\E[Y\mid\doo(X=x)]=p(Y=1\mid\doo(X=x))\), so
+\[
+ \mathrm{ATE}
+ =p(Y=1\mid\doo(X=1))-p(Y=1\mid\doo(X=0)).
+\]
+The observational difference \(p(Y=1\mid X=1)-p(Y=1\mid X=0)\) can be
+biased by the common cause \(Z\), which affects both treatment assignment
+and recovery.
+
+\subsection{Intervening and standardizing over the confounder}
+
+Fixing \(X=x\) replaces the structural equation for \(X\) with \(X=x\).
+Let \(M_x\) denote the modified model. Then
+\[
+ p(y\mid\doo(X=x))=p_{M_x}(y)
+                  =\sum_z p_{M_x}(y\mid z)p_{M_x}(z).
+\]
+In the drug example, the graph leaves the equation for \(Z\) untouched
+and specifies the same outcome mechanism in the intervention and
+observational regimes. Thus \(p_{M_x}(z)=p(z)\) and, for strata where
+the observational conditional is defined, \(p_{M_x}(y\mid z)=p(y\mid x,z)\).
+This gives the backdoor adjustment formula for a single discrete
+confounder:
+\[
+ \boxed{p(y\mid\doo(X=x))=\sum_z p(y\mid x,z)p(z)}.
+\]
+For binary \(Z\), the notes expand both treatment arms:
+\begin{align*}
+ p(Y=1\mid\doo(X=1))
+ &=p(Y=1\mid X=1,Z=0)p(Z=0)\\
+ &\quad+p(Y=1\mid X=1,Z=1)p(Z=1),\\
+ p(Y=1\mid\doo(X=0))
+ &=p(Y=1\mid X=0,Z=0)p(Z=0)\\
+ &\quad+p(Y=1\mid X=0,Z=1)p(Z=1).
+\end{align*}
+This compares the treated and untreated conditionals at each common
+value of \(Z\), followed by an average over the population distribution
+of \(Z\).
+
+\begin{studybox}
+\textbf{Which population is averaged?}
+The observed conditional uses
+\(p(y\mid x)=\sum_z p(y\mid x,z)p(z\mid x)\).
+Adjustment uses \(p(z)\) for both treatment levels. This difference in
+weights explains why the observational and interventional probabilities
+can differ even when they use the same stratum-specific outcome model.
+\end{studybox}
+
+\section{Factorization, propensity scores, and joint interventions}
+
+\subsection{Product rule and propensity scores}
+
+The joint distribution for the drug graph is
+\[
+ p(x,y,z)=p(y\mid x,z)p(x\mid z)p(z).
+\]
+On strata with \(p(z)>0\) and \(p(x\mid z)>0\), rearrange and substitute:
+\begin{align*}
+ p(y\mid x,z)&=\frac{p(x,y,z)}{p(x\mid z)p(z)},\\
+ p(y\mid\doo(X=x))
+ &=\sum_z p(y\mid x,z)p(z)
+ =\sum_z\frac{p(x,y,z)}{p(x\mid z)} .
+\end{align*}
+The denominator depends on \(z\) and stays inside the sum. A handwritten
+margin label beside the fraction appears to say \emph{Product rule}.
+The required positivity is treatment support in the strata being averaged.
+
+The propensity score for binary treatment is
+\(e(z)=p(X=1\mid Z=z)\). More generally, \(p(x\mid z)\) is the
+assignment probability for the level \(x\) in stratum \(z\).
+Under the appropriate causal and support assumptions, propensity
+scores can be used for matching, stratification, weighting, and
+adjustment for observed confounding.
+
+Write \(\Pa_X\) for the parent variables of \(X\) and
+\(\mathrm{pa}_x\) for an assignment of their values. When the parents
+are a valid adjustment set, the notes give
+\begin{align*}
+ p(y\mid\doo(X=x))
+ &=\sum_{\mathrm{pa}_x}p(y\mid x,\mathrm{pa}_x)p(\mathrm{pa}_x)
+ =\sum_{\mathrm{pa}_x}\frac{p(x,y,\mathrm{pa}_x)}{p(x\mid\mathrm{pa}_x)},\\
+ p(y\mid x,\mathrm{pa}_x)
+ &=\frac{p(x,y,\mathrm{pa}_x)}
+         {p(x\mid\mathrm{pa}_x)p(\mathrm{pa}_x)}.
+\end{align*}
+For continuous adjustment variables replace the sum by an integral and
+use the corresponding densities.
+
+\subsection{The truncated factorization}
+
+For a causal DAG with \(p(\mathbf x)=\prod_i p(x_i\mid\mathrm{pa}_i)\),
+an intervention setting \(X_j=x_j\) omits the factor for \(X_j\).
+The other factors use the assigned value when \(X_j\) is a parent:
+\[
+ \boxed{\displaystyle
+ p(x_{-j}\mid\doo(X_j=x_j))
+   =\left.\prod_{i\ne j}p(x_i\mid\mathrm{pa}_i)\right|_{X_j=x_j}
+ } .
+\]
+Here \(x_{-j}\) denotes the remaining values and \(\mathrm{pa}_i\)
+denotes the values of the parents of \(X_i\). A joint intervention
+omits the factor for each variable that is set.
+
+\paragraph{Original joint-intervention example.}
+The solid arrows below reproduce the visible graph. The dashed arrow
+marks the additional dependency implied by the written factorization,
+whose presence in the drawing is uncertain.
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (z1) at (0,2) {\(Z_1\)};
+  \node[variable] (z2) at (4,2) {\(Z_2\)};
+  \node[variable] (z3) at (2,1.35) {\(Z_3\)};
+  \node[variable] (x) at (0,0) {\(X\)};
+  \node[variable] (w) at (2,0) {\(W\)};
+  \node[variable] (y) at (4,0) {\(Y\)};
+  \draw[->] (z1) -- (x);
+  \draw[->] (z1) -- (z3);
+  \draw[->] (z2) -- (z3);
+  \draw[->] (z2) -- (y);
+  \draw[->] (x) -- (w);
+  \draw[->] (w) -- (y);
+  \draw[->,dashed] (z3) -- (y);
+\end{tikzpicture}
+\end{center}
+The written expression under intervention on both \(X\) and \(Z_3\) is
+\[
+ p(z_1,z_2,w,y\mid\doo(X=x,Z_3=z_3))
+   =p(z_1)p(z_2)p(w\mid x)p(y\mid w,z_2,z_3).
+\]
+This requires the arrow \(Z_3\to Y\) to be consistent with that parent
+list. With only the visible solid arrows, the last factor is
+\(p(y\mid w,z_2)\). Both expressions omit the factors for \(X\) and \(Z_3\).
+
+\section{The backdoor criterion and conditioning on paths}
+
+A set \(S\) satisfies the backdoor criterion relative to the ordered
+pair \((X,Y)\) if it contains no descendants of \(X\) and blocks every
+path between \(X\) and \(Y\) that starts with an arrow into \(X\).
+With a correct causal graph and adequate positivity, a set satisfying
+the criterion can identify the causal effect through adjustment.
+
+\subsection{Socioeconomic status, weight, and recovery}
+
+Let \(Z\) be socioeconomic status, \(X\) a new drug treatment, \(W\)
+weight, and \(Y\) recovery. The graph has edges \(Z\to W\),
+\(Z\to X\), \(W\to Y\), and \(X\to Y\).
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (z) at (0,1.45) {\(Z\)};
+  \node[variable] (w) at (3,1.45) {\(W\)};
+  \node[variable] (x) at (0,0) {\(X\)};
+  \node[variable] (y) at (3,0) {\(Y\)};
+  \draw[->] (z) -- (w);
+  \draw[->] (z) -- (x);
+  \draw[->] (w) -- (y);
+  \draw[->] (x) -- (y);
+\end{tikzpicture}
+\end{center}
+The direct path is \(X\to Y\). The backdoor path is
+\(X\leftarrow Z\to W\to Y\). Conditioning on \(Z\) blocks it.
+Conditioning on \(W\) also blocks it, since \(W\) is a non-collider
+on the path and is not a descendant of \(X\) in this graph. Thus \(W\)
+alone is an alternative valid adjustment set, giving
+\[
+ p(y\mid\doo(X=x))=\sum_w p(y\mid x,w)p(w).
+\]
+
+\subsection{The collider example}
+
+In a different source graph, the edges are \(T\to Z\), \(T\to Y\),
+\(Z\to W\), \(X\to W\), \(X\to Y\), and \(W\to U\).
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (t) at (0,2.1) {\(T\)};
+  \node[variable] (z) at (-1.4,1.05) {\(Z\)};
+  \node[variable] (x) at (1.65,0.65) {\(X\)};
+  \node[variable] (y) at (3.2,0.8) {\(Y\)};
+  \node[variable] (w) at (0,-0.2) {\(W\)};
+  \node[variable] (u) at (0,-1.45) {\(U\)};
+  \draw[->] (t) -- (z);
+  \draw[->] (t) -- (y);
+  \draw[->] (z) -- (w);
+  \draw[->] (x) -- (w);
+  \draw[->] (x) -- (y);
+  \draw[->] (w) -- (u);
+\end{tikzpicture}
+\end{center}
+The marked path is \(X\to W\leftarrow Z\leftarrow T\to Y\).
+The collider \(W\) blocks this path when neither \(W\) nor a
+descendant of \(W\) is conditioned on. Conditioning on \(W\) or on
+its descendant \(U\) opens the path if no other conditioned node
+blocks it.
+
+\begin{studybox}
+\textbf{Reading the arrows along a path.}
+The collider example's marked path leaves \(X\) on an outgoing arrow.
+It illustrates collider blocking and opening. The socioeconomic
+example's marked path enters \(X\) and illustrates backdoor adjustment.
+\end{studybox}
+
+\section{A unit intervention in a linear structural model}
+
+The structural equations and the graph are
+\[
+ \begin{aligned}
+ X&=U_X,          & Z&=aX+U_Z,\\
+ W&=bX+cZ+U_W,    & Y&=kZ+eW+U_Y .
+ \end{aligned}
+\]
+The \(U\)'s are exogenous terms and the coefficients determine the
+effects entering each equation. This uses \(c,e\) for the coefficients
+of \(Z\) in the \(W\) equation and of \(W\) in the \(Y\) equation.
+The other source uses \(e,e_W\) for the same two coefficients.
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (x) at (0,1.45) {\(X\)};
+  \node[variable] (w) at (-1.7,0) {\(W\)};
+  \node[variable] (z) at (1.7,0) {\(Z\)};
+  \node[variable] (y) at (0,-1.45) {\(Y\)};
+  \draw[->] (x) -- (w);
+  \draw[->] (x) -- (z);
+  \draw[->] (z) -- (w);
+  \draw[->] (w) -- (y);
+  \draw[->] (z) -- (y);
+\end{tikzpicture}
+\end{center}
+The notes record a Gaussian conditional for \(W\), with unclear
+variance notation and a noise term in the mean. Under the stated
+interpretation that \(U_W\) is independent of \(X,Z\) and is centered
+Gaussian noise with variance \(\sigma_W^2\), the corresponding
+conditional is
+\[
+ W\mid X=x,Z=z\sim\mathcal N(bx+cz,\sigma_W^2).
+\]
+The noise is represented by the conditional variance in this
+reconstruction. The causal mean contrast below follows directly from
+the linear equations.
+
+\subsection{Interventional means and the total effect}
+
+The notes ask for \(\E[Y\mid\doo(Z=1)]\) and compare interventions at
+\(z'\) and \(z'+1\). For a generic intervention \(\doo(Z=z)\), replace
+\(Z=aX+U_Z\) by \(Z=z\). The \(X\) and \(Y\) equations retain their
+mechanisms and \(W=bX+cz+U_W\) in the modified model. In particular,
+the two \(W\) equations are \(W=bX+cz'+U_W\) and
+\(W=bX+c(z'+1)+U_W\). Therefore
+\begin{align*}
+ \E[W\mid\doo(Z=z)] &= b\E[X]+cz+\E[U_W],\\
+ \E[Y\mid\doo(Z=z)] &= kz+e\,\E[W\mid\doo(Z=z)]+\E[U_Y].
+\end{align*}
+With centered exogenous terms, \(\E[U_W]=\E[U_Y]=0\). The resulting
+outcome means are
+\begin{align*}
+ \E[Y\mid\doo(Z=z')] &= kz'+e(b\E[X]+cz'),\\
+ \E[Y\mid\doo(Z=z'+1)] &= k(z'+1)+e(b\E[X]+c(z'+1)),\\
+ \E[Y\mid\doo(Z=1)] &= k+e(b\E[X]+c).
+\end{align*}
+If \(U_X\) is centered as well, \(X=U_X\) gives \(\E[X]=0\). The
+difference of the two \(W\) means is \(c\). The unchanged mean terms
+cancel in the contrast of the outcome means, yielding
+\[
+ \boxed{\E[Y\mid\doo(Z=z'+1)]-\E[Y\mid\doo(Z=z')]=k+ec}.
+\]
+This is the unit-increase causal contrast called ATE in the notes.
+It is \(k+e_We\) in the other coefficient convention. The direct path
+\(Z\to Y\) contributes \(k\), the effect obtained if \(W\) is held fixed.
+The indirect path \(Z\to W\to Y\) contributes \(ec\). The handwritten
+circled \(k\) corresponds to the direct-only calculation.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+If \(k=1\), \(c=2\), and \(e=3\), a unit increase in \(Z\) raises
+the mean of \(W\) by \(2\). The path through \(W\) adds \(6\) to the
+mean of \(Y\), and the direct path adds \(1\), giving a total of \(7\).
+\end{examplebox}
+
+\end{document}
+

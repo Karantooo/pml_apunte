@@ -1,0 +1,375 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{Probabilistic Machine Learning -- Class 15\\
+  \large Importance Sampling, Random Walks, and Markov Chains}
+\author{}
+\date{PML VI}
+
+\begin{document}
+\maketitle
+
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was added afterward for study, was absent from
+the original notes, and should not be attributed to the lecturer or the
+original note-takers.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Importance sampling}
+
+\subsection{Estimating a target expectation with a proposal}
+
+Suppose we can evaluate a target density \(p(z)\) at given points but cannot
+draw directly from it. Introduce a proposal density \(q(z)\) from which we can
+sample. The quantity of interest is
+\begin{align*}
+  \E_p[f(Z)]
+  &= \int f(z)p(z)\,dz\\
+  &= \int f(z)\frac{p(z)}{q(z)}q(z)\,dz
+   = \E_q[f(Z)r(Z)],
+  & r(z)&=\frac{p(z)}{q(z)}.
+\end{align*}
+For this identity, \(q(z)>0\) wherever \(f(z)p(z)\ne0\), up to sets of
+measure zero. With independent draws \(Z^{(1)},\ldots,Z^{(N)}\) from \(q\),
+the ordinary importance sampling estimator is
+\[
+  \widehat I_N
+   = \frac{1}{N}\sum_{i=1}^N
+       f(Z^{(i)})\frac{p(Z^{(i)})}{q(Z^{(i)})}
+   = \frac{1}{N}\sum_{i=1}^N r_i f(Z^{(i)}),
+  \qquad r_i=r(Z^{(i)}).
+\]
+The original notes illustrate evaluations of the proposal at two points.
+\begin{center}
+\begin{tabular}{cc}
+  \toprule
+  Proposal density \(q(z)\) & Point \(z\)\\
+  \midrule
+  \(q(z_1)\) & \(z_1\)\\
+  \(q(z_2)\) & \(z_2\)\\
+  \bottomrule
+\end{tabular}
+\end{center}
+Every draw enters the weighting procedure. Points where the target density is
+large relative to the proposal density receive larger weights.
+
+\subsection{Unknown normalizing constants}
+
+Often only the shapes \(\widetilde p\) and \(\widetilde q\) can be evaluated.
+Write
+\[
+  p(z)=\frac{\widetilde p(z)}{Z_p},\qquad
+  q(z)=\frac{\widetilde q(z)}{Z_q},\qquad
+  Z_p=\int\widetilde p(z)\,dz,\qquad
+  Z_q=\int\widetilde q(z)\,dz.
+\]
+The constants make the corresponding densities integrate to one. The
+proposal must still be one from which draws can be generated. Substitution gives
+\begin{align*}
+  \E_p[f(Z)]
+  &= \frac{Z_q}{Z_p}\int f(z)
+             \frac{\widetilde p(z)}{\widetilde q(z)}q(z)\,dz\\
+  &\approx \frac{Z_q}{Z_p}\frac{1}{N}
+            \sum_{i=1}^N \widetilde r_i f(Z^{(i)}),
+  & \widetilde r_i&=\frac{\widetilde p(Z^{(i)})}{\widetilde q(Z^{(i)})}.
+\end{align*}
+The factor \(Z_q/Z_p\) belongs in this intermediate approximation when
+the weights are defined using unnormalized densities. This restores a factor
+dropped in one version of the notes.
+
+Estimate the inverse factor using the same proposal draws.
+\begin{align*}
+  \frac{Z_p}{Z_q}
+  &= \frac{1}{Z_q}\int\widetilde p(z)\,dz\\
+  &= \int \frac{\widetilde p(z)}{\widetilde q(z)}q(z)\,dz
+   = \E_q[\widetilde r(Z)]
+  \approx \frac{1}{N}\sum_{i=1}^N\widetilde r_i.
+\end{align*}
+This identity applies the ordinary support requirement to the constant
+function \(1\), so \(q\) must cover the support of \(p\) up to sets of
+measure zero. Substituting the estimate gives
+\begin{align*}
+  \widehat I_N^{\mathrm{SN}}
+  &= \frac{N^{-1}\sum_{i=1}^N \widetilde r_i f(Z^{(i)})}
+          {N^{-1}\sum_{j=1}^N \widetilde r_j}
+   = \frac{\sum_{i=1}^N \widetilde r_i f(Z^{(i)})}
+          {\sum_{j=1}^N \widetilde r_j}
+   = \sum_{i=1}^N w_i f(Z^{(i)}),\\
+  w_i &= \frac{\widetilde r_i}{\sum_{j=1}^N \widetilde r_j},
+  \qquad \sum_{i=1}^N w_i=1.
+\end{align*}
+The denominator must be nonzero. This is the \emph{self-normalized}
+importance sampling estimator. It can be evaluated without either
+normalizing constant and is generally biased at finite \(N\). The equalities
+above connect forms of the estimator. Its relationship to the target
+expectation is a finite-sample approximation, correcting the exact
+equalities used for that relationship in one version.
+
+\begin{studybox}
+\textbf{Why the constant cancels.}
+Multiplying all the unnormalized weights by the same positive factor
+leaves each \(w_i\) unchanged. The numerator and denominator are both
+estimated from the sample, so taking the expectation of their ratio
+generally gives a different result from taking the ratio of their
+expectations.
+\end{studybox}
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+With two draws, suppose the unnormalized weights are \(1\) and \(3\)
+and the corresponding function values are \(2\) and \(6\).
+The normalized weights are \(1/4\) and \(3/4\), giving
+\(\widehat I_2^{\mathrm{SN}}=(1/4)2+(3/4)6=5\).
+\end{examplebox}
+
+\section{From finite automata to probabilistic transitions}
+
+An alphabet is a finite, nonempty set of symbols. Take the binary alphabet
+\(\Sigma=\{0,1\}\) and let \(\Sigma^*\) denote all finite strings over it. One
+example is the language of even-length strings,
+\[
+  L_{\mathrm{even}}=\{w\in\Sigma^*: |w|\text{ is even}\},
+\]
+where \(|w|\) is the length of \(w\). A deterministic finite automaton
+recognizes this language using two states.
+\begin{itemize}
+  \item \(q_{\mathrm{even}}\) means the number of symbols read is even.
+        This is the initial state and the only accepting state.
+  \item \(q_{\mathrm{odd}}\) means the number of symbols read is odd.
+  \item Reading either \(0\) or \(1\) switches to the other state.
+\end{itemize}
+A different version of the notes records the language
+\[
+  L_{\mathrm{balanced}}=
+    \{w\in\Sigma^*: w\text{ contains equally many }0\text{s and }1\text{s}\}.
+\]
+These are distinct examples. The two-state automaton above recognizes
+\(L_{\mathrm{even}}\).
+
+The transition question is what happens when, from a given state, the next
+state is chosen probabilistically. A finite-state Markov chain can be viewed
+as a probabilistic counterpart of a finite state machine.
+
+\begin{studybox}
+\textbf{Length parity and symbol balance.}
+An even length fixes the parity of the total symbol count. Equal counts
+also constrain the difference between the number of zeros and ones.
+The parity states carry only the first piece of information.
+\end{studybox}
+
+\section{Random walks}
+
+A random walk describes a path formed by random steps. The notes use
+Brownian motion from physics as an analogy. The original path sketch shows
+a rise, a level segment, a fall, and another rise.
+\[
+\begin{array}{c|ccccc}
+  \text{step}             & 0 & 1 & 2 & 3 & 4\\ \hline
+  \text{schematic height} & 0 & 1 & 1 & 0 & 1
+\end{array}
+\]
+The level segment is schematic. The model below allows steps of \(+1\)
+or \(-1\) only.
+
+\subsection{Symmetric one-dimensional walk}
+
+Let \(Z_1,\ldots,Z_n\) be independent, with \(Z_i\in\{-1,1\}\) and
+\(\Pr(Z_i=-1)=\Pr(Z_i=1)=1/2\). The position after \(n\) steps is
+\[
+  S_n=\sum_{j=1}^n Z_j,\qquad S_0=0.
+\]
+By linearity of expectation,
+\begin{align*}
+  \E[S_n]
+  &= \E\!\left[\sum_{j=1}^n Z_j\right]
+   = \sum_{j=1}^n \E[Z_j]\\
+  &= \sum_{j=1}^n \left(1\cdot\tfrac12+(-1)\cdot\tfrac12\right)=0.
+\end{align*}
+To compute the second moment, first expand
+\[
+  S_n^2=\left(\sum_{j=1}^n Z_j\right)^2
+   =\sum_{j=1}^n Z_j^2+2\sum_{1\le i<j\le n} Z_i Z_j.
+\]
+Since \(Z_j^2=1\), the first sum has expectation \(n\). Independence and
+zero mean give \(\E[Z_iZ_j]=\E[Z_i]\E[Z_j]=0\) whenever \(i\ne j\).
+Consequently,
+\[
+  \E[S_n^2]=\sum_{j=1}^n 1+2\cdot 0=n,\qquad
+  \Var(S_n)=\E[S_n^2]-(\E[S_n])^2=n.
+\]
+The notes emphasize that \(\E[S_n^2]\) is the second moment. It
+equals the variance here because the mean is zero.
+
+\subsection{Binary increments recorded in one version}
+
+In this separate calculation, let \(B_j\in\{0,1\}\) with
+\(\Pr(B_j=0)=\Pr(B_j=1)=1/2\). Write \(C_n=\sum_{j=1}^n B_j\)
+for the number of ones. Then
+\begin{align*}
+  \E[B_j] &= \sum_{b=0}^1 b\Pr(B_j=b)
+             =0\cdot\tfrac12+1\cdot\tfrac12=\tfrac12,\\
+  \E[C_n] &= \sum_{j=1}^n \E[B_j]=\frac{n}{2},\\
+  \E\!\left[\sum_{j=1}^n B_j^2\right]
+           &= \sum_{j=1}^n \E[B_j]=\frac{n}{2},
+           \qquad B_j^2=B_j.
+\end{align*}
+
+\begin{studybox}
+\textbf{Connecting the two increment conventions.}
+Coding fair binary increments as \(Z_j=2B_j-1\) gives \(S_n=2C_n-n\).
+This centers and rescales the position. Squaring \(C_n\) also produces
+cross terms, so the displayed sum of squared increments gives only the
+diagonal terms of that expansion.
+\end{studybox}
+
+\section{The Metropolis algorithm (1953)}
+
+Metropolis is a Markov chain Monte Carlo (MCMC) method for sampling a
+target \(p(z)=\widetilde p(z)/Z_p\). It is introduced as a way to sample in
+high-dimensional spaces by moving through a chain of states. At iteration
+\(\tau\), the current state is \(z^{(\tau)}\), and the candidate is drawn
+from \(q(\,\cdot\mid z^{(\tau)})\).
+
+\subsection{Symmetric proposals and the acceptance rule}
+
+The original algorithm uses a symmetric conditional proposal,
+\[
+  q(z_A\mid z_B)=q(z_B\mid z_A).
+\]
+The acceptance probability for a candidate \(z^\star\) is
+\[
+  \boxed{
+  A(z^\star,z^{(\tau)})
+  =\min\left(1,\frac{p(z^\star)}{p(z^{(\tau)})}\right)
+  =\min\left(1,\frac{\widetilde p(z^\star)}
+                       {\widetilde p(z^{(\tau)})}\right).
+  }
+\]
+The target normalizing constant \(Z_p\) cancels in the density ratio.
+Starting from the current state, take the following steps.
+\begin{enumerate}
+  \item Draw \(z^\star\sim q(\,\cdot\mid z^{(\tau)})\).
+  \item Evaluate \(A(z^\star,z^{(\tau)})\) using the target density ratio.
+  \item Draw \(U\sim\operatorname{Uniform}(0,1)\).
+  \item Set the next state according to the acceptance test.
+  \[
+    z^{(\tau+1)}=
+      \begin{cases}
+        z^\star, & U<A(z^\star,z^{(\tau)}),\\
+        z^{(\tau)}, & U\ge A(z^\star,z^{(\tau)}).
+      \end{cases}
+  \]
+\end{enumerate}
+A candidate of greater or equal target density is accepted with probability
+one. A candidate of lower density is accepted with probability equal to
+the density ratio. In the rejection branch, the next state repeats the
+current one.
+
+The notes flag that the chain can get stuck around local extrema.
+\begin{studybox}
+\textbf{Slow movement between modes.}
+With local proposals, a chain can spend a long time near one
+high-density mode when routes to another mode pass through a
+low-density region. The terminology about local minima depends on
+whether one describes the density or the negative log-density.
+\end{studybox}
+
+\subsection{Asymmetric proposals and Metropolis--Hastings}
+
+The Metropolis--Hastings generalization accounts for both directions of the
+proposal. Its acceptance probability is
+\[
+  A(z^\star,z^{(\tau)})
+   =\min\left(
+       1,
+       \frac{\widetilde p(z^\star)\,q(z^{(\tau)}\mid z^\star)}
+            {\widetilde p(z^{(\tau)})\,q(z^\star\mid z^{(\tau)})}
+     \right).
+\]
+With a symmetric proposal the forward and reverse factors cancel,
+recovering the original Metropolis rule.
+
+\section{Markov chains}
+
+\subsection{The Markov property and transition law}
+
+The sequence \(Z^{(1)},Z^{(2)},\ldots\) has the Markov property when the
+conditional law of the next state given the full history depends only on
+the current state.
+\[
+  p(z^{(m+1)}\mid z^{(1)},\ldots,z^{(m)})
+  =p(z^{(m+1)}\mid z^{(m)}).
+\]
+Write
+\[
+  T_m(z^{(m)},z^{(m+1)})=p(z^{(m+1)}\mid z^{(m)}).
+\]
+The first argument is the current state \(z^{(m)}\), and the second is the
+next state \(z^{(m+1)}\). The notation plays the role of the automata
+transition notation \(\delta(q_m,q_{m+1})\) used in the notes, with
+\(T_m\) specifying a probability or density for the destination.
+For discrete states, \(\sum_{z'}T_m(z,z')=1\) for each \(z\).
+If \(T_m=T\) at every step, the chain is \emph{time-homogeneous}.
+
+Applying the chain rule and then the Markov property gives the joint law.
+\begin{align*}
+  p(z^{(1)},\ldots,z^{(n)})
+  &= p(z^{(1)})\prod_{m=1}^{n-1}
+         p(z^{(m+1)}\mid z^{(1)},\ldots,z^{(m)})\\
+  &= p(z^{(1)})\prod_{m=1}^{n-1}T_m(z^{(m)},z^{(m+1)}).
+\end{align*}
+
+\subsection{Stationarity and its role in MCMC}
+
+A distribution \(\pi\) is stationary for a homogeneous chain if one step
+leaves it invariant. For a discrete state space and for a continuous state
+space with a transition density, respectively, this is expressed as
+\[
+  \pi(z')=\sum_z \pi(z)T(z,z'),\qquad
+  \pi(z')=\int \pi(z)T(z,z')\,dz.
+\]
+MCMC designs the transition mechanism so that \(p\) is stationary. Under
+additional conditions, the law of the chain converges to \(p\), and the
+states can be used to estimate expectations.
+
+\begin{studybox}
+\textbf{Invariance and convergence from an initial state.}
+The stationarity equation says what happens if the chain starts with
+law \(p\). Convergence from other starting laws requires additional
+properties of the transition mechanism. For a finite chain, irreducibility
+and aperiodicity suffice. In a continuous-state Metropolis chain the
+rejection branch can place a point mass at the current state. In that
+setting the general stationarity equation is
+\( \pi(B)=\int T(z,B)\,\pi(dz) \) for each measurable set \(B\),
+where \(T(z,B)\) is the probability of moving into \(B\) from \(z\).
+\end{studybox}
+
+\end{document}
+

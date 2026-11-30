@@ -1,0 +1,79 @@
+CLASS 16 INTEGRATION ISSUES
+Output: class_16_integrated_notes.tex
+
+Sources
+- class_16_antonio_benavides.tex
+- class_16_martin_figueroa.tex
+- class_16_valeria_quiroga.tex
+No class 16 transcript was located in the project.
+
+Coverage of the original written notes
+24 of 24 identified substantive units are represented (100%).
+The count covers distinct concepts, formulas, examples, and technical caveats
+across the three versions. Repeated content counts once. Ambiguous items count
+when preserved and marked as such. Metadata, formatting, and supplementary
+study material are excluded.
+
+Section 1
+ 1. Differential, signed variation, and one-variable uncertainty magnitude.
+ 2. Two-way change notation and local inverse relation.
+ 3. Independent multivariable propagation and correlation caveat.
+ 4. Bootstrap for estimating uncertainty.
+Section 2
+ 5. The 4 +/- 1 and 3 +/- 2 measurements, intervals, and interpretation.
+ 6. Normalized difference for symmetric, independent errors.
+ 7. Directional asymmetric uncertainties for x_3 versus x_2.
+ 8. Apparent relationships and the role of uncertainty in evaluating them.
+ 9. Linear sum of uncertainties, non-Gaussian motivation, and bound wording.
+10. Student's t-test for means and unknown population variance.
+11. F-test for variance comparisons, ANOVA, and nested models.
+Section 3
+12. Both factorizations of the joint density and Bayes' theorem.
+13. Dependence and the interpretation of conditioning in either direction.
+14. Pearson covariance ratio and expanded formula for paired observations.
+15. Pearson's range and interpretation at -1, 0, and 1.
+16. The p-value, Student statistic, its assumptions, degrees of freedom,
+    and the r = 0.3 example.
+17. "Bulk correlation" fragment and nonparametric rank correlation.
+18. Spearman as Pearson correlation on paired ranks and monotonic interpretation.
+19. The five-value rank example and both disputed seven-value readings.
+20. No-ties shortcut, rank differences, and handling of ties.
+Section 4
+21. Two-exponential model, its four parameters, and possible compensation.
+22. All four derivatives and the Jacobian's uses in fitting and uncertainty.
+23. Both radial profile formulas, parameter list, bias, and limitations.
+Section 5
+24. Additive observed variance, both components, independence, and alternate labels.
+
+Reconciliation
+1. Differential and joint density. Valeria writes df = f(x) dx and uses
+   differential-like symbols in the joint density. The derivative and
+   probability notation follow Martin and Antonio. A blue explanation
+   distinguishes local change in a differentiable function from a change
+   in a conditional distribution.
+2. Statistical consistency. Antonio's prose refers to the uncertainty of
+   x_3 in connection with the numerator. His equation puts x_3 itself in
+   the numerator and its uncertainty in the denominator. The equation is
+   preserved and the asymmetric method is treated as a directional rule.
+3. Non-Gaussian errors. Valeria calls the result of dividing by the sum
+   of standard uncertainties an upper limit. The sum bounds the standard
+   deviation of the difference. The ratio with that denominator is no
+   larger than the quadrature ratio. Independence plus finite variances
+   is enough for quadrature to give the standard deviation. Distributional
+   assumptions concern how the statistic is used to calculate probabilities.
+4. Spearman example. Antonio's decimal input produces a coherent rank
+   vector. Martin's seven entries end in 2 and Valeria's end in 7. Both
+   give (4,3,1,2,5), which cannot assign all seven ranks. Valeria describes
+   the numbers as sorted indices. The inputs and inconsistent sequence
+   are retained, and valid ranks are computed in blue for both readings.
+   No paired y values are given.
+5. "Bulk correlation." Valeria gives the phrase without a definition.
+   The integration retains the phrase as an undefined fragment.
+6. Model and uncertainty notation. Both radial forms are preserved,
+   with no identification of the undefined m in Valeria's b_m term.
+   The variance formula uses obs and intr, following Antonio and Martin,
+   and records Valeria's alternate OHS and distr labels.
+7. Date and attribution. Martin and Valeria agree on 19 October 2026.
+   Valeria gives "Author / Lecturer: LV" without distinguishing the roles.
+   No author or lecturer attribution was inferred from that label.
+

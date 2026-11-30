@@ -1,0 +1,299 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Gam}{Gam}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+
+\title{Probabilistic Machine Learning -- Class 23\\
+       \large Mean-Field Variational Inference for Gaussian Models}
+\author{}
+\date{13 November 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes, with corrections and
+uncertainties marked where they arise.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was added afterward for study. It was
+absent from the original notes and should not be attributed to the
+lecturer or the original note-takers.
+\end{legendbox}
+
+\emph{Source note.} One notebook page is headed \emph{Class 22}. Both
+transcriptions are filed under Class 23 and agree on the sequence of
+derivations below. The date follows the dated version.
+
+\tableofcontents
+
+\section{Variational lower bound and optimal factors}
+
+Let \(X\) be fixed observed data and let \(\mathbf z\) denote the latent
+variables. The mean-field approximation is \(q(\mathbf z)=\prod_i q_i(z_i)\).
+The variational lower bound is
+\[
+ \mathcal L(q)=\int q(\mathbf z)
+     \bigl[\ln p(X,\mathbf z)-\ln q(\mathbf z)\bigr]\,\dd\mathbf z .
+\]
+To update \(q_j\), fix all the other factors. Write \(\E_{i\ne j}\) for
+expectation with respect to \(\prod_{i\ne j}q_i(z_i)\), and set
+\(g_j(z_j)=\E_{i\ne j}[\ln p(X,\mathbf z)]\).
+Expanding \(\ln q(\mathbf z)=\sum_i\ln q_i(z_i)\) gives
+\[
+ \mathcal L(q)=\int q_j(z_j)g_j(z_j)\,\dd z_j
+              -\int q_j(z_j)\ln q_j(z_j)\,\dd z_j+K_j ,
+\]
+where \(K_j\) is independent of \(q_j\). The minus sign in front of the
+expected log factor gives the entropy contribution of \(q_j\).
+
+Let \(Z_j=\int e^{g_j(z_j)}\,\dd z_j\) and assume \(0<Z_j<\infty\).
+Define the normalized density \(\widetilde p_j\) by
+\(\ln\widetilde p_j(z_j)=g_j(z_j)+k_j\), with \(k_j=-\ln Z_j\).
+Since \(q_j\) is normalized,
+\begin{align*}
+ \int q_j(z_j)[g_j(z_j)+k_j]\,\dd z_j
+ &=\int q_j(z_j)g_j(z_j)\,\dd z_j
+      +k_j\int q_j(z_j)\,\dd z_j\\
+ &=\int q_j(z_j)g_j(z_j)\,\dd z_j+k_j .
+\end{align*}
+It follows that
+\begin{align*}
+ \mathcal L(q)
+ &=\int q_j(z_j)\ln\frac{\widetilde p_j(z_j)}{q_j(z_j)}
+                                  \,\dd z_j+K_j-k_j\\
+ &=-\KL(q_j\Vert\widetilde p_j)+K_j-k_j .
+\end{align*}
+The KL in this calculation is between densities of \(z_j\). This
+corrects the whole-product argument \(q\) used on one line of the notes.
+Maximizing over \(q_j\) sets the divergence to zero at
+\(q_j=\widetilde p_j\), giving
+\[
+ \boxed{
+ q_j^*(z_j)=
+ \frac{\exp\!\bigl(\E_{i\ne j}[\ln p(X,\mathbf z)]\bigr)}
+      {\int\exp\!\bigl(\E_{i\ne j}[\ln p(X,\mathbf z)]\bigr)\,\dd z_j}
+ } .
+\]
+
+\begin{studybox}
+\textbf{The fixed factors.}
+The normalized target \(\widetilde p_j\) changes when another coordinate
+factor changes. The zero divergence in the derivation applies to the
+coordinate problem. The full product can still have positive
+\(\KL(q(\mathbf z)\Vert p(\mathbf z\mid X))\).
+\end{studybox}
+
+\section{A factorized approximation to a bivariate Gaussian}
+
+\subsection{Target and first coordinate update}
+
+The original example uses a correlated Gaussian target and approximates
+it by independent factors:
+\begin{align*}
+ p(\mathbf z)&=\Normal(\mathbf z\mid\boldsymbol\mu,\Lambda^{-1}),
+ & q(\mathbf z)&=q_1(z_1)q_2(z_2),\\
+ \mathbf z&=\begin{pmatrix}z_1\\z_2\end{pmatrix},
+ &\boldsymbol\mu&=\begin{pmatrix}\mu_1\\\mu_2\end{pmatrix},
+ &\Lambda&=\begin{pmatrix}\Lambda_{11}&\Lambda_{12}\\
+                           \Lambda_{21}&\Lambda_{22}\end{pmatrix}.
+\end{align*}
+Here \(\Lambda\) is the symmetric positive-definite precision matrix and
+\(\Lambda^{-1}\) is the target covariance. Let \(\E_2\) denote expectation
+under the current \(q_2(z_2)\). For the \(q_1\) update, absorb terms
+independent of \(z_1\) into additive constants \(c_1,c_2,\ldots\):
+\begin{align*}
+ \ln q_1^*(z_1)
+ &=\E_2[\ln p(\mathbf z)]+c_1\\
+ &=\E_2\!\left[-\tfrac12(\mathbf z-\boldsymbol\mu)^{\mathsf T}
+                 \Lambda(\mathbf z-\boldsymbol\mu)\right]+c_2\\
+ &=-\tfrac12\E_2\bigl[
+    (z_1-\mu_1)\Lambda_{11}(z_1-\mu_1)
+   +(z_2-\mu_2)\Lambda_{21}(z_1-\mu_1)\\
+ &\hspace{5em} +(z_1-\mu_1)\Lambda_{12}(z_2-\mu_2)
+   +(z_2-\mu_2)\Lambda_{22}(z_2-\mu_2)\bigr]+c_2\\
+ &=\E_2\bigl[
+     -\tfrac12\Lambda_{11}(z_1-\mu_1)^2
+     -\Lambda_{12}(z_1-\mu_1)(z_2-\mu_2)
+     -\tfrac12\Lambda_{22}(z_2-\mu_2)^2\bigr]+c_2 .
+\end{align*}
+The off-diagonal terms combine by symmetry
+\(\Lambda_{12}=\Lambda_{21}\). Expanding the square in \(z_1\) gives
+\begin{align*}
+ \ln q_1^*(z_1)
+ &=\E_2\bigl[-\tfrac12\Lambda_{11}z_1^2+\Lambda_{11}z_1\mu_1
+        -\tfrac12\Lambda_{11}\mu_1^2\\
+ &\hspace{5em}-\Lambda_{12}(z_1-\mu_1)(z_2-\mu_2)
+        -\tfrac12\Lambda_{22}(z_2-\mu_2)^2\bigr]+c_2\\
+ &=-\tfrac12\Lambda_{11}z_1^2+\Lambda_{11}z_1\mu_1
+       -z_1\Lambda_{12}\E_2[z_2-\mu_2]\\
+ &\quad-\tfrac12\Lambda_{11}\mu_1^2
+       +\mu_1\Lambda_{12}\E_2[z_2-\mu_2]+c_3\\
+ &=-\tfrac12\Lambda_{11}z_1^2
+       +z_1\bigl(\Lambda_{11}\mu_1-\Lambda_{12}\E_2[z_2-\mu_2]\bigr)
+       +c_4 .
+\end{align*}
+Here \(c_3\) absorbs the expected \(z_2\)-only quadratic. The two
+displayed terms that contain \(\mu_1\) but no \(z_1\) go into \(c_4\).
+A handwritten margin remark reads \emph{Pierluigi erased it, lol.}
+
+\subsection{Matching the Gaussian quadratic}
+
+Matching the last expression to
+\(-\tfrac12\Lambda_{11}(z_1-m_1)^2+c_5\) gives
+\[
+ \Lambda_{11}m_1=\Lambda_{11}\mu_1-\Lambda_{12}\E_2[z_2-\mu_2],
+ \qquad
+ m_1=\mu_1-\Lambda_{11}^{-1}\Lambda_{12}\E_2[z_2-\mu_2].
+\]
+Thus
+\[
+ \boxed{q_1^*(z_1)=\Normal(z_1\mid m_1,\Lambda_{11}^{-1})}.
+\]
+The expectation in the final mean formula uses \(z_2\), correcting
+the \(z_1\) in one source's last line. The factor variance is the
+reciprocal of the scalar precision \(\Lambda_{11}\). One source also
+uses \(\Lambda^{-1}\) for that scalar, while the symbol already
+denotes the full target covariance.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+Take \(\boldsymbol\mu=(0,0)^{\mathsf T}\),
+\(\Lambda=\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)\),
+and a current factor with \(\E_2[z_2]=1\). The next \(q_1\) has mean
+\(-1/2\) and variance \(1/2\). The target marginal variance
+\((\Lambda^{-1})_{11}\) is \(2/3\), illustrating the distinction between
+the reciprocal diagonal precision and the diagonal of the inverse matrix.
+\end{examplebox}
+
+\section{Gaussian observations with unknown mean and precision}
+
+\subsection{Likelihood, prior, and factorized posterior approximation}
+
+Let \(D=\{x_1,x_2,\ldots,x_N\}\) contain independent Gaussian observations
+with unknown mean \(\mu\) and precision \(\tau=1/\sigma^2\). The
+likelihood and conjugate prior are
+\begin{align*}
+ p(D\mid\mu,\tau)
+   &=\left(\frac{\tau}{2\pi}\right)^{N/2}
+       \exp\!\left[-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\right],\\
+ p(\mu\mid\tau)
+   &=\Normal\!\left(\mu\mid\mu_0,(\lambda_0\tau)^{-1}\right),
+ & p(\tau)&=\Gam(\tau\mid a_0,b_0).
+\end{align*}
+The hyperparameters are \(\mu_0,\lambda_0,a_0,b_0\). The notes include
+the following partial sketch of the prior for \(\mu\). The dependence
+on \(\tau\) is explicit in the conditional variance above.
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+  \node (m0) at (-1.5,0.8) {\(\mu_0\)};
+  \node (l0) at (0,1.25) {\(\lambda_0\)};
+  \node[draw,circle,inner sep=3pt] (m) at (0,0) {\(\mu\)};
+  \draw[->] (m0) -- (m);
+  \draw[->] (l0) -- (m);
+\end{tikzpicture}
+\end{center}
+For \(\mathbf z=(\mu,\tau)\), the prior joint is
+\(p(\mu,\tau)=p(\mu\mid\tau)p(\tau)\). The posterior
+\(p(\mu,\tau\mid D)\) is approximated by
+\(q(\mu,\tau)=q_\mu(\mu)q_\tau(\tau)\).
+The variational objective minimizes
+\(\KL(q(\mu,\tau)\Vert p(\mu,\tau\mid D))\) in the factorized family.
+In the following update, \(q_\tau\) is held fixed.
+
+\subsection{Derivation of the mean factor}
+
+Let \(\E_\tau\) denote expectation under the current \(q_\tau(\tau)\).
+The update starts by decomposing the joint density:
+\begin{align*}
+ \ln q_\mu^*(\mu)
+ &=\E_\tau[\ln p(D,\mu,\tau)]+c_1\\
+ &=\E_\tau\bigl[\ln\bigl(p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau)\bigr)\bigr]+c_1\\
+ &=\E_\tau\bigl[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)
+                         +\ln p(\tau)\bigr]+c_1\\
+ &=\E_\tau\bigl[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)\bigr]+c_2 .
+\end{align*}
+The term absorbed into \(c_2\) is \(\E_\tau[\ln p(\tau)]\), which
+is constant with respect to \(\mu\). The log joint uses \(\ln p(\tau)\),
+correcting the handwritten \(\ln\tau\) at this step. The remaining
+terms are
+\begin{align*}
+ \ln q_\mu^*(\mu)
+ &=\E_\tau\biggl[
+       \frac N2\ln\frac{\tau}{2\pi}
+       -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+       +\frac12\ln\frac{\lambda_0\tau}{2\pi}
+       -\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2
+       \biggr]+c_2 .
+\end{align*}
+A handwritten remark here reads
+\emph{Thanks, Pierluigi, I didn't get to write it down.}
+The continuation supplies the prior quadratic. Absorbing the
+expectations of both log normalizers into \(c_3\) gives
+\begin{align*}
+ \ln q_\mu^*(\mu)
+ &=\E_\tau\left[-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+                   -\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2\right]+c_3\\
+ &=\E_\tau\left[-\frac{\tau}{2}
+     \left\{\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right\}\right]+c_3\\
+ &=-\frac12\E_\tau[\tau]
+       \left\{\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right\}
+       +c_3 .
+\end{align*}
+Only the multiplicative \(\tau\) in the remaining expression is
+random under this expectation. Expanding the squares and collecting
+terms gives
+\begin{align*}
+ \ln q_\mu^*(\mu)
+ &=-\frac12\E_\tau[\tau]\biggl[
+     \lambda_0\mu^2-2\lambda_0\mu\mu_0+\lambda_0\mu_0^2
+     +\sum_{i=1}^N x_i^2-2\mu\sum_{i=1}^N x_i+\sum_{i=1}^N\mu^2
+     \biggr]+c_3\\
+ &=-\frac12\E_\tau[\tau]\biggl[
+     (\lambda_0+N)\mu^2-2\lambda_0\mu\mu_0
+     +\lambda_0\mu_0^2+\sum_{i=1}^N x_i^2-2\mu\sum_{i=1}^N x_i
+     \biggr]+c_3 .
+\end{align*}
+The likelihood cross-term retains its factor \(-2\). One source calls
+the law for \(\E_\tau[\tau]\) the \emph{approximated posterior/prior} of
+\(\tau\). The coordinate update specifies the current factor \(q_\tau\).
+
+\begin{studybox}
+\textbf{Completing the square in the recorded expression.}
+Absorb terms independent of \(\mu\), then match the quadratic to
+\(-\tfrac12(\lambda_0+N)\E_\tau[\tau](\mu-m_\mu)^2\). When
+\(0<\E_\tau[\tau]<\infty\), this gives
+\[
+ m_\mu=\frac{\lambda_0\mu_0+\sum_{i=1}^N x_i}{\lambda_0+N},
+ \qquad
+ q_\mu^*(\mu)=\Normal\!\left(
+   \mu\mid m_\mu,\bigl[(\lambda_0+N)\E_\tau[\tau]\bigr]^{-1}
+ \right).
+\]
+For \(N>0\) the center is the weighted average of the prior and sample
+means, with weights proportional to \(\lambda_0\) and \(N\).
+The expected precision controls the width of this factor.
+\end{studybox}
+
+\end{document}
+

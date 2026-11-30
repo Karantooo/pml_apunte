@@ -1,0 +1,78 @@
+CLASS 23 INTEGRATION ISSUES
+Output: class_23_integrated_notes.tex
+
+Sources
+- class_23_carlos_alvarez.tex
+- class_23_valeria_quiroga.tex
+No class 23 transcript was located.
+
+Coverage of the original written notes
+20 of 20 identified substantive units are represented (100%).
+The count uses the union of the two written sources. Each distinct
+concept, example, group of derivation steps, or technical qualification
+counts once. An item represented with an explicitly documented correction
+also counts. Layout, repeated lines, crossed-out material, source labels,
+and new study material are outside the denominator. Both personal margin
+remarks are translated and retained outside the count.
+
+Section 1 (6 units)
+ 1. Mean-field product, fixed factors, and expectation over other coordinates.
+ 2. Isolating the ELBO terms for q_j and the entropy sign.
+ 3. Normalized coordinate target and its normalization assumptions.
+ 4. Integrating the additive constant against normalized q_j.
+ 5. Negative coordinate KL and the additive constant independent of q_j.
+ 6. Zero coordinate KL and the normalized optimal-factor update.
+
+Section 2 (6 units)
+ 7. Correlated bivariate Gaussian, column vectors, and precision matrix.
+ 8. Factorized approximation and expected log target for q_1 under q_2.
+ 9. Four-term quadratic expansion and combination of the cross-terms.
+10. Expansion in z_1, explicit constants, and their absorption.
+11. Completion of the square and corrected mean of the first factor.
+12. Scalar variance of the first factor and the target-covariance notation.
+
+Section 3 (8 units)
+13. Dataset, unknown mean, precision, and Gaussian likelihood.
+14. Conjugate Gaussian and Gamma priors, hyperparameters, and original sketch.
+15. Prior factorization, posterior target, mean-field factors, and KL objective.
+16. Expected log joint for q_mu and removal of the expected log prior on tau.
+17. Both log normalizers and both quadratic terms.
+18. Removal of normalizers, factorization of tau, and extraction of its mean.
+19. Full polynomial expansion and collection of the prior and data terms.
+20. Identification of the distribution used for the expected precision.
+
+Reconciliation and editorial decisions
+1. Class label and date. Carlos's source has a handwritten "Class 22"
+   heading but the transcription and folder say Class 23. Valeria's
+   independently labelled Class 23 covers the same sequence and gives
+   13 November 2026. The integration uses Class 23 and that date, with
+   a note preserving the mismatch.
+2. Coordinate ELBO. The handwritten entropy term requires a minus sign,
+   already restored in Carlos's transcription. Valeria's final KL
+   arguments abbreviate q_j as q and inconsistently include x in the
+   normalized target's argument. The integration uses q_j and a density
+   of z_j with data held fixed. K_j and K_j-k_j distinguish the constants
+   before and after normalizing that density.
+3. Bivariate Gaussian. The update fixes q_2, keeps -1/2 in the
+   precision quadratic, and uses Lambda_21 and Lambda_12 before
+   invoking symmetry. Expansion gives a positive constant term
+   mu_1 Lambda_12 E_2[z_2-mu_2]. Valeria's last line uses z_1 inside
+   that expectation and equates the full inverse matrix symbol to the
+   scalar reciprocal. The quadratic yields E_2[z_2-mu_2] in the
+   mean and 1/Lambda_11 as the factor variance. The numeric example
+   illustrating the variance distinction is supplementary.
+4. Gaussian observations. The original sketch is partial: mu_0 and
+   lambda_0 point to mu, with tau dependence supplied by the conditional
+   prior formula. At the interruption in Carlos's notes, the next page
+   and Valeria's derivation supply the missing prior quadratic. The log
+   joint uses ln p(tau). Both log normalizers are absorbed after taking
+   expectations. The expanded likelihood retains -2 in its linear term.
+5. Expected precision. Valeria's "approximated posterior/prior" is
+   ambiguous. The coordinate update specifies the current q_tau as the
+   expectation law.
+6. Scope of the final derivation. Both versions end the Gaussian-
+   observations algebra at the collected polynomial in mu. Completing
+   its square is supplementary. The sources give the Gamma prior as
+   Gam(tau | a_0,b_0) without using a rate/scale convention in this
+   derivation or giving the q_tau update.
+

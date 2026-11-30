@@ -1,0 +1,84 @@
+CLASS 15 INTEGRATION ISSUES
+Output: class_15_integrated_notes.tex
+
+Sources
+- class_15_antonio_benavides.tex
+- class_15_carlos_alvarez.tex
+- class_15_martin_figueroa.tex
+- class_15_valeria_quiroga.tex
+No class 15 transcript was located in the project.
+
+Coverage of the original written notes
+25 of 25 identified substantive units are represented (100%).
+The denominator counts distinct concepts, examples, derivation steps grouped
+by result, and technical caveats in the union of the four sources. Repeated
+material counts once. Corrected or contextualized content counts as represented
+when the integrated note preserves the result or example and the reconciliation
+below records the issue. Metadata, incomplete prose, LaTeX boilerplate, and
+new study material are outside the count.
+
+Section 1 (9 units)
+ 1. Target expectation and proposal weighting identity.
+ 2. Proposal support condition for the ordinary identity.
+ 3. Independent sampling and ordinary estimator with importance weights.
+ 4. Original two-point table of proposal evaluations.
+ 5. Weighted use of all draws and interpretation of relative density.
+ 6. Unnormalized target and proposal, their integrals, and the prefactor.
+ 7. Normalizing-constant ratio derivation and Monte Carlo estimate.
+ 8. Self-normalized ratio, normalized weights, unit sum, and nonzero denominator.
+ 9. Finite-sample approximation and generally biased estimator.
+Section 2 (4 units)
+10. Alphabet, binary strings, and the even-length language.
+11. Two-state automaton, start and accepting state, and both transitions.
+12. Equal-count language appearing in Carlos's version.
+13. Probabilistic transition as the bridge to Markov chains.
+Section 3 (5 units)
+14. Random-path interpretation, Brownian motion analogy, and path sketch.
+15. Independent symmetric increments and the position starting from zero.
+16. Expected-position derivation.
+17. Square expansion, vanishing cross terms, second moment, and variance.
+18. Binary-increment mean, sum mean, and sum of squared increments.
+Section 4 (4 units)
+19. Metropolis (1953) as MCMC, with high-dimensional sampling motivation.
+20. Symmetric proposal, acceptance probability, and cancellation of Z_p.
+21. Uniform test, both state updates, density cases, and trapping caveat.
+22. Asymmetric proposal and the Metropolis--Hastings acceptance rule.
+Section 5 (3 units)
+23. Markov property, transition notation, discrete normalization, homogeneity.
+24. Factorization of the joint law over a path.
+25. Stationarity, discrete and continuous forms, and convergence for MCMC.
+
+Reconciliation and editorial decisions
+1. Lecture date. Martin lists 11 October 2026 and Valeria lists
+   16 October 2026. Neither is selected. Valeria's PML VI label is retained.
+2. Importance ratios. Some originals reuse r_i for normalized-density and
+   unnormalized-density ratios. The integration uses r_i for p/q and
+   tilde r_i for tilde p/tilde q. Valeria drops Z_q/Z_p from the intermediate
+   estimator after defining r_i with unnormalized densities and later
+   equates the expectation with the realized ratio. The notes flag the
+   missing prefactor and use equality only between forms of the estimator.
+   Estimating Z_p/Z_q requires q to cover p even where f vanishes.
+   Valeria's unfinished fragment "the comp" has no recoverable claim.
+3. Binary languages. Antonio and Valeria describe even length, while Carlos
+   records equal counts of zeros and ones. Both appear in the integrated
+   notes. The two-state automaton is attached to the even-length language.
+4. Random walks. Carlos's sketch includes a flat segment, which he already
+   flags as schematic. It is preserved along with that qualification.
+   Martin's binary increments are retained as a separate calculation with
+   distinct variable names. His expression is the expectation of a sum
+   of squares. The blue box explains the relation between the two increment
+   conventions and the role of cross terms. Independence is used in the
+   symmetric walk to factor cross terms. Linearity gives the mean.
+5. Metropolis. The sources use both strict and non-strict uniform tests.
+   With a continuous uniform draw these give the same acceptance
+   probability. The integrated notes use the strict version. Valeria's
+   wording about local minima or maxima is preserved as a caveat about
+   local extrema, with a blue clarification on modes and negative
+   log-density.
+6. Markov chains. The indexed transition T_m is retained from Carlos,
+   Martin, and Valeria. Antonio's stationarity formulas use the homogeneous
+   case. The automaton notation is presented as an analogy. Stationarity
+   and convergence are distinguished, with the general kernel version
+   in blue for transitions that can include a point mass at the current
+   state.
+

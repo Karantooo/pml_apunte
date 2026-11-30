@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Beta}{\operatorname{Beta}}
+\newcommand{\Binomial}{\operatorname{Binomial}}
+
+\title{Probabilistic Machine Learning -- Class 20\\
+  \large Model Evidence and the Laplace Approximation}
+\author{}
+\date{2 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was added afterward for study, was absent from
+the original notes, and should not be attributed to the lecturer or the
+original note-taker.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Bayesian model comparison}
+
+\subsection{Parameter posterior under a model}
+
+Let \(D\) denote the observed data and \(\theta\) the parameter vector
+(written \(\bar\theta\) in the source). Bayes' theorem gives
+\[
+  p(\theta\mid D)
+    = \frac{p(D\mid\theta)p(\theta)}
+            {\int p(D\mid\vartheta)p(\vartheta)\,d\vartheta}.
+\]
+Making the model \(M\) explicit gives
+\[
+  p(\theta\mid D,M)
+    = \frac{p(D\mid\theta,M)p(\theta\mid M)}
+            {\underbrace{\int p(D\mid\vartheta,M)
+                               p(\vartheta\mid M)\,d\vartheta}
+                        _{p(D\mid M)}}.
+\]
+The denominator \(p(D\mid M)\) is the \emph{model evidence}, also called
+the \emph{marginal likelihood}. Writing \(x\) for the observed data and
+\(\pi(\theta\mid M)=p(\theta\mid M)\) for the prior density, the same
+quantity is
+\[
+  p(x\mid M)=\int p(x\mid\theta,M)\pi(\theta\mid M)\,d\theta.
+\]
+
+\begin{studybox}
+\textbf{Comparing two models.}
+The evidence averages the likelihood under the model's prior. For two
+models \(M_1\) and \(M_2\) with prior probabilities \(p(M_1)\) and
+\(p(M_2)\), another application of Bayes' theorem gives
+\[
+  \frac{p(M_1\mid x)}{p(M_2\mid x)}
+    = \frac{p(x\mid M_1)}{p(x\mid M_2)}
+      \frac{p(M_1)}{p(M_2)}.
+\]
+The first ratio is the Bayes factor. With equal prior model probabilities,
+the Bayes factor is the posterior odds.
+\end{studybox}
+
+\section{Laplace approximation to the evidence}
+
+\subsection{Quadratic expansion at the likelihood maximum}
+
+Let \(n\) be the sample size, \(k\) the number of free parameters of \(M\),
+\(\hat\theta\) the maximum likelihood estimate, and
+\(\hat L=p(x\mid\hat\theta,M)\) the maximized likelihood. The notes expand
+the log likelihood about \(\hat\theta\) and use
+\begin{align*}
+  \log p(x\mid\theta,M)
+  &\simeq \log\hat L
+    -\frac n2(\theta-\hat\theta)^\mathsf{T}
+       H(\hat\theta)(\theta-\hat\theta)\\
+  &\simeq \log\hat L
+    -\frac n2(\theta-\hat\theta)^\mathsf{T}
+       I(\hat\theta)(\theta-\hat\theta).
+\end{align*}
+The source gives both curvature matrices without defining their signs or
+scaling. The quadratic form here uses \(H\) for the observed
+negative curvature per observation and \(I\) for its Fisher-information
+approximation.
+
+\begin{studybox}
+\textbf{Curvature convention.}
+At a regular interior maximum, the gradient of the log likelihood
+vanishes. In the first quadratic line the scaling is
+\[
+  H(\hat\theta)
+    = -\frac{1}{n}
+      \left.\nabla_\theta^2\log p(x\mid\theta,M)\right|_{\theta=\hat\theta}.
+\]
+For a regular i.i.d.\ model with a consistent MLE, the observed curvature
+per observation can be replaced asymptotically by the per-observation
+Fisher information \(I(\hat\theta)\). The Gaussian approximation uses
+positive-definite curvature and a prior density that is continuous and
+positive near the dominant interior maximum.
+\end{studybox}
+
+\subsection{Gaussian integration and the leading log evidence}
+
+The Gaussian integral gives the following approximation, with \(M\)
+displayed explicitly in the prior factor:
+\[
+  p(x\mid M)\simeq
+     \hat L\left(\frac{2\pi}{n}\right)^{k/2}
+     \lvert I(\hat\theta)\rvert^{-1/2}\pi(\hat\theta\mid M).
+\]
+Keeping the leading terms in \(n\), the notes obtain
+\[
+  \boxed{\log p(x\mid M)\simeq\log\hat L-\frac{k}{2}\log n.}
+\]
+
+\begin{studybox}
+\textbf{Where the determinant and the penalty come from.}
+Near \(\hat\theta\), replace the prior by \(\pi(\hat\theta\mid M)\) and
+set \(u=\theta-\hat\theta\). Extending the local Gaussian integral to
+\(\mathbb R^k\) gives
+\[
+  \int_{\mathbb R^k}
+      \exp\!\left(-\tfrac12 u^\mathsf{T}[nI(\hat\theta)]u\right)du
+     =(2\pi)^{k/2}\lvert nI(\hat\theta)\rvert^{-1/2}.
+\]
+Since \(\lvert nI\rvert=n^k\lvert I\rvert\), the Gaussian volume
+contributes the factor \(n^{-k/2}\). Taking logs of the full approximation
+yields
+\begin{align*}
+  \log p(x\mid M)\simeq{}&
+    \log\hat L-\frac{k}{2}\log n+\frac{k}{2}\log(2\pi)\\
+    &-\frac12\log\lvert I(\hat\theta)\rvert
+      +\log\pi(\hat\theta\mid M).
+\end{align*}
+In the regular large-sample setting with fixed \(k\), fixed smooth prior,
+and nondegenerate limiting information, the last three terms stay
+bounded. The leading approximation corresponds to
+\(\mathrm{BIC}=-2\log\hat L+k\log n\). The bounded terms can still affect
+comparisons at finite sample sizes.
+\end{studybox}
+
+\section{Original example: beta prior and binomial observations}
+
+Take the prior and sampling model
+\[
+  \theta\sim\Beta(\alpha,\beta),\qquad
+  Y\mid\theta\sim\Binomial(n,p=\theta).
+\]
+If the observed count is \(Y=h\), then \(h\) is the number of successes
+and \(n-h\) is the number of failures. The source writes the posterior
+density as proportional to the beta density with updated parameters.
+The normalized distribution is
+\[
+  \theta\mid Y=h\sim\Beta(\alpha+h,\beta+n-h).
+\]
+For a variable with distribution \(\Beta(\alpha,\beta)\), the beta
+variance recorded in the notes is
+\[
+  \boxed{\Var(\theta)=
+     \frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}.}
+\]
+
+\begin{studybox}
+\textbf{Posterior kernel and exact evidence.}
+Multiplying the likelihood and prior kernels gives
+\[
+  \theta^h(1-\theta)^{n-h}
+     \theta^{\alpha-1}(1-\theta)^{\beta-1}
+   =\theta^{\alpha+h-1}(1-\theta)^{\beta+n-h-1}.
+\]
+This is the beta kernel with the posterior parameters above. With
+\(B(a,b)\) the beta function, integrating the likelihood times the
+normalized prior gives the exact evidence for the observed count:
+\[
+  p(Y=h\mid M)=\binom{n}{h}
+                \frac{B(\alpha+h,\beta+n-h)}{B(\alpha,\beta)}.
+\]
+The posterior variance follows by substituting the updated parameters in
+the general beta variance formula:
+\[
+  \Var(\theta\mid Y=h)=
+    \frac{(\alpha+h)(\beta+n-h)}
+         {(\alpha+\beta+n)^2(\alpha+\beta+n+1)}.
+\]
+\end{studybox}
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+With a uniform \(\Beta(1,1)\) prior and \(h=3\) successes in \(n=4\)
+trials, the posterior is \(\Beta(4,2)\). The exact evidence for the count
+is \(4B(4,2)=1/5\), and the posterior variance is \(2/63\).
+\end{examplebox}
+
+\end{document}

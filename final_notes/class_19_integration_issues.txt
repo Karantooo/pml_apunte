@@ -1,0 +1,75 @@
+CLASS 19 INTEGRATION ISSUES
+Output: class_19_integrated_notes.tex
+
+Sources
+- class_19_antonio_benavides.tex
+- class_19_martin_figueroa.tex
+- class_19_valeria_quiroga.tex
+No class 19 transcript was located in the project.
+
+Coverage of the original written notes
+22 of 22 identified substantive units are represented (100%).
+The count uses distinct concepts, equations, derivation stages, and caveats
+in the union of the three sources. Repeated material counts once. Corrected
+or ambiguous items count if the integrated notes preserve their substantive content
+and records the issue. Metadata, formatting, and new study material are
+excluded.
+
+Section 1
+ 1. K-component mixture density and interpretation of the parameters.
+ 2. Nonnegative mixing coefficients that sum to one.
+ 3. One-hot latent component label.
+ 4. Assignment prior and conditional density in product form.
+ 5. Marginalization over one-hot assignments back to the mixture.
+ 6. Bayes formula, interpretation of responsibilities, and indexing by sample.
+Section 2
+ 7. N-by-D dataset and independence assumption.
+ 8. Product of mixture densities and the sum of log-mixtures.
+ 9. Maximum likelihood objective and difficulty of the log of a sum.
+10. Isotropic covariance and its normalized density.
+11. Qualitative remark on narrow covariance and proximity to the mean.
+Section 3
+12. E-step and evaluation of responsibilities using current parameters.
+13. M-step and maximization of the expected complete-data log-likelihood.
+14. Gaussian mean derivative and observed likelihood gradient.
+15. Rearrangement of the fixed-component mean equation and covariance
+    cancellation.
+16. Effective count and responsibility-weighted mean update.
+17. Multivariate Gaussian density and explicit log-density.
+18. Covariance differentiation setup and normalization dependence.
+19. Weighted covariance update and the deferred derivation.
+20. Mixing coefficient update and preservation of total mass one.
+Section 4
+21. Initialization and the E-step/M-step cycle for all three parameter types.
+22. Evaluation of the observed log-likelihood and repetition until convergence.
+
+Reconciliation
+1. Isotropic Gaussian. Valeria's displayed formula omits the power of
+   sigma in the normalization and omits the squared distance and factor
+   of two in the exponent. Antonio and Martin agree on the full density.
+   Martin calls sigma_i^2 I diagonal. The integrated notes specify that
+   it is the isotropic special case of a diagonal covariance. Valeria's
+   narrow-variance remark is retained as ambiguous and clarified in blue.
+2. Mean derivative. Martin differentiates the observed-data likelihood,
+   while Antonio introduces the fixed-weight M-step but labels the
+   derivative ln L. The integration displays both uses of responsibilities:
+   weights depend on the evaluation point for the observed gradient, and
+   are held fixed in Q. The explicit Q expression is assembled from the
+   recorded one-hot products and the expected complete-data objective.
+3. Indices in the mean calculation. Valeria drops the sum over observations
+   when replacing the mixture ratio with the responsibility, leaves the
+   differentiated expression implicit in another line, and introduces an
+   extraneous sum over components in the rearrangement for a fixed i.
+   The integrated derivation uses the log-Gaussian derivative and retains
+   the sum over observations throughout, in agreement with Martin and
+   Antonio.
+4. Covariance differentiation. Valeria's first line of the covariance
+   derivative retains the responsibility factor alone. The chain rule also
+   supplies the derivative of the log-Gaussian, whose determinant term is
+   a direct dependence through the normalization. Both this setup and
+   Antonio's weighted scatter update are included. The full matrix
+   derivative is deferred to the following Monday as recorded by Antonio.
+   The full-covariance update is distinguished from the isotropic example,
+   and the scatter is centered at the updated mean.
+5. Date. Martin and Valeria both give 30 October 2026.
+

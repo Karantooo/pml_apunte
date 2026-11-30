@@ -1,0 +1,75 @@
+CLASS 26 INTEGRATION ISSUES
+Output: class_26_integrated_notes.tex
+
+Sources
+- class_26_antonio_benavides.tex
+- class_26_carlos_alvarez.tex
+- class_26_valeria_quiroga.tex
+No class 26 transcript was located in the project.
+
+Coverage of the original written notes
+24 of 24 identified substantive units are represented (100%).
+The count uses distinct concepts, formulas, derivation stages, and caveats
+across the three sources. Repeated material counts once. A corrected or
+ambiguous step counts when its mathematical content is represented and the
+issue is recorded. Formatting, metadata, and added study material are excluded.
+
+Section 1
+ 1. Direct KL(p||q) projection as motivation.
+ 2. The g and log-partition forms of the exponential-family density.
+ 3. Full KL integral and substitution of the log-density.
+ 4. Terms constant in the natural parameter and the normalized target integral.
+ 5. Interior stationarity of the KL objective.
+ 6. Derivative of the normalizer and sufficient-statistic moment matching.
+Section 2
+ 7. Conditional independence and the prior plus one factor per observation.
+ 8. Bayes' formula and the evidence integral.
+ 9. Approximate factors and normalized product.
+10. Closure claim for suitable exponential-family factors.
+11. Direct projection intractability and weakness of isolated factor fits.
+Section 3
+12. Removing one site while keeping the others fixed.
+13. Cavity quotient, product representation, and normalization.
+14. Reinserting the exact factor to obtain the tilted kernel.
+15. Tilted density and its mass Z_j.
+16. Local KL projection into the approximating family.
+17. Moment matching for the tilted distribution.
+18. Isolating the new site by division up to scale.
+19. Integrating the scaled projection against the chosen cavity convention.
+20. Matching the mass of the exact and approximate products, C_j = Z_j.
+21. Rebuilding the global approximation and repeating through the factors.
+Section 4
+22. Gaussian mixture likelihood and both component parameters.
+23. Single-Gaussian tractability motivation and uncertain covariance letter.
+24. Original one-dimensional plot with centers 2 and 0 and variances 1 and 4.
+
+Reconciliation
+1. KL terminology and scope. Antonio calls KL(tilted||q) reverse KL.
+   The integration uses the explicit argument order, which all relevant
+   equations agree on. His global objective is presented as a motivating
+   direct projection. The EP algorithm as recorded performs local tilted
+   projections and is not claimed to solve the global objective.
+2. Factor closure and tractability. Valeria says products of exponential-
+   family distributions stay in the family and has a fragment about q
+   leaving the family. The integration retains the factor-wise motivation,
+   qualifies closure by compatible kernels and finite mass, and preserves
+   the warning that isolated fits can give a poor global approximation.
+3. Tilted versus projected density. Carlos and Valeria initially use
+   q_new for an exact factor times the cavity, then distinguish q_try
+   in the KL line. The integration reserves q_try (Antonio's tilted
+   density) for the normalized exact-factor/cavity product and q_new
+   for the projection. The unnormalized kernel is displayed separately.
+4. Cavity and site scale. Carlos and Valeria write the cavity as the
+   quotient, while Antonio also uses a separately normalized product.
+   These are equal up to scale. Valeria uses the same constant with the
+   quotient and the bare product. The integration uses proportionality
+   when changing conventions, and uses a single fixed cavity for both
+   integrals in the mass match. The constant C_j is called K or k in the
+   source derivations. Valeria's isolated wording about approaching g
+   is interpreted through the following integral, which uses f_j.
+5. Mixture example and date. Carlos tentatively reads alpha as the
+   covariance multiplier. Antonio explicitly defines a with the same
+   role. The integration retains that uncertainty, uses a, and preserves
+   Antonio's plotted parameter choices and curves with black line styles.
+   The class date follows Valeria's 27 November 2026.
+

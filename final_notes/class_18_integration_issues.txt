@@ -1,0 +1,81 @@
+CLASS 18 INTEGRATION ISSUES
+Output: class_18_integrated_notes.tex
+
+Sources
+- class_18_carlos_alvarez.tex
+- class_18_martin_figueroa.tex
+- class_18_valeria_quiroga.tex
+No class 18 transcript was located.
+
+Coverage of the original written notes
+19 of 19 identified substantive units are represented (100%).
+The denominator counts distinct original concepts, examples, groups of
+derivation steps, and technical caveats across the three sources. Duplicate
+material counts once. A corrected or reconstructed item counts when its
+underlying content is present and the discrepancy is recorded here. This
+is coverage of the written notes only.
+
+Section 1 (6 units)
+ 1. Homework reference to Bayes' theorem, Gaussian processes, and Class 16.
+ 2. Three local distributions for ancestral sampling, variable meanings,
+    and the collider graph.
+ 3. Binomial mass function, binary coding, and fixed theta.
+ 4. Star formation rate with a Gaussian expression on the log scale and
+    the source discrepancy over the Jacobian and scale.
+ 5. Conditional two-Gaussian mixture with both weights and densities.
+ 6. Linear regression for the component mean and given or fitted coefficients.
+
+Section 2 (7 units)
+ 7. Model comparison motivation and the information-criterion heading.
+ 8. Unnormalized f, normalized p, and normalizing integral Z.
+ 9. Original asymmetric, single-peak density sketch.
+10. Shared mode, derivative with the constant 1/Z, and stationarity of log f.
+11. Taylor expansion, regularity, remainder, and scalar negative curvature.
+12. Exponentiation and extraction of the value at the mode.
+13. Scalar Gaussian integral, A > 0, and the resulting Gaussian approximation.
+
+Section 3 (6 units)
+14. Dataset, candidate models, parameter vectors, and prior densities.
+15. Bayes' theorem, evidence integral, and MAP as the mode of the integrand.
+16. Multivariate quadratic, Hessian, dimension, and precision/covariance.
+17. Determinant factor and evidence as likelihood times prior times volume.
+18. Log-evidence expansion.
+19. Posterior curvature as likelihood plus Gaussian-prior curvature, with
+    the original quadratic form and evaluation at the MAP.
+
+Reconciliation and editorial decisions
+1. Star formation rate. Martin labels the expression p(psi) but gives the
+   normal-density formula at log(psi), without the 1/psi Jacobian. Valeria
+   includes 1/psi but writes sqrt(pi) in the prefactor and sqrt(sigma) in
+   the exponent denominator. The document keeps the log-scale formula and
+   shows the normalized lognormal as an explicit reconstruction. The
+   precise parametrization used during the lecture is unverified.
+2. Galaxy example. The notes use a general binomial expression along with
+   binary labels; setting N=1 reconciles the two. Martin records pi_1
+   where Valeria's first weight is malformed as pi+. The graph justifies
+   writing the mixture conditionally. Martin's mu_2 specifies the component
+   whose mean depends on the parents. Valeria writes mu_c without stating
+   whether it is a component mean or the full mixture mean.
+3. Scalar approximation. The derivative uses 1/Z as already corrected
+   in Carlos's transcription. The log expansion uses a remainder in
+   |z-z_0| and the constant log f(z_0); Valeria's transcription has O(z^3)
+   and uses log f(z) in an intermediate exponent. The extra A multiplying
+   the integrand is removed and the substitution gives A^(-1/2).
+4. Evidence. Likelihood and prior multiply under the integral. Valeria
+   drops the determinant and dimension factor on one intermediate line
+   and uses a scalar A in another denominator. The integrated formula
+   retains the determinant throughout and keeps the prior density inside
+   the logarithm. It uses m for dimension to distinguish it from M_i.
+5. Precision and prior. Valeria places A^(-1) inside the multivariate
+   exponent despite defining A as the negative Hessian. The corrected
+   exponent uses A, with A^(-1) as covariance. Martin's quadratic with
+   Lambda^(-1) is kept as a notation variant near the Gaussian prior.
+   The derivative is taken before substitution of the MAP in either
+   factor. The resulting A = H + V_0^(-1) is supplementary algebra.
+6. Unresolved wording. Valeria's heading reads "Base Information
+   Criterion -- Laplace Approximation" and is retained as transcribed.
+   The sources do not supply a BIC formula or derivation. The sentence
+   "It's used in the derivative of Bayesian inference" is too vague to
+   support a separate mathematical claim. The concrete use in Bayesian
+   inference, the approximation of evidence, is integrated in Section 3.
+

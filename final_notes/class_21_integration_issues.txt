@@ -1,0 +1,65 @@
+CLASS 21 INTEGRATION ISSUES
+Output: class_21_integrated_notes.tex
+
+Sources
+- class_21_carlos_alvarez.tex
+- class_21_valeria_quiroga.tex
+No class 21 transcript was located in the project.
+
+Coverage of the original written notes
+16 of 16 identified substantive units are represented (100%).
+The count uses distinct concepts, equations, and derivation stages across
+the two source versions. Repeated content counts once. Corrected lines count
+when their substantive step is preserved and the correction is documented.
+Metadata, formatting, and supplementary study material are outside the count.
+
+Section 1
+ 1. Dataset, component weights, means, covariances, precisions, and residuals.
+ 2. Component density with a covariance as its third argument.
+ 3. Full observed-data log-mixture likelihood.
+ 4. Responsibility with the component-indexed denominator and effective count.
+Section 2
+ 5. Differentiation of the observed log-likelihood for one precision matrix.
+ 6. Determinant and quadratic-form terms in the Gaussian derivative.
+ 7. Both transpose derivatives and their simplification by symmetry.
+ 8. Responsibility-weighted matrix gradient.
+ 9. Zero-gradient equation, positive effective count, and weighted covariance.
+Section 3
+10. Interior constrained objective and weight normalization.
+11. Individual weight derivative and unchanged weighted denominator.
+12. Multiplication by pi_k and summation of the K zero equations.
+13. Exchange of summations and simplification of the two normalized sums.
+14. Solution lambda = -N and its substitution into the component equation.
+15. Weight update pi_k = N_k/N, with the pi_k factor retained in N*pi_k.
+16. Interpretation of N, N_k, and pi_k using effective component assignments.
+
+Reconciliation
+1. Source emphasis. Carlos records the precision/covariance derivation
+   and the weight derivation. Valeria records the weight derivation
+   and the interpretation of its quantities. The integration keeps
+   the covariance derivation in full and merges the two overlapping
+   weight derivations. The date is 6 November 2026 as given by Valeria.
+2. Precision and density notation. Carlos's transcription explicitly
+   identifies the Gaussian's third argument as a covariance and flags
+   the component index in the mixture denominator. Both decisions
+   are retained. The precision derivative uses symmetry to drop the
+   transposes, and the positive-count condition is carried into the
+   covariance equation.
+3. Weight derivative. The derivative removes the numerator weight but
+   keeps the whole weighted mixture in the denominator. Valeria's
+   marginal notation near the individual derivative could be read as
+   division, while the next displayed line and Carlos explicitly
+   multiply by pi_k. The change in order of summation yields the
+   sum over n of 1 and the separate term lambda times the sum of weights.
+4. Final substitution. Valeria's last display drops pi_k from N*pi_k,
+   although the previous line has it. Carlos retains it through the
+   final relation. The integrated version flags the correction in
+   the text and follows the consistent derivation. N_k is an effective
+   count because weights are responsibilities rather than hard labels.
+5. Observed likelihood and EM. The lecture derivations apply to the
+   observed log-likelihood. The supplementary blue boxes explain the
+   fixed-point interpretation and how freezing responsibilities makes
+   the corresponding EM updates explicit. The covariance box also
+   identifies the updated mean and the invertibility condition for
+   using a precision.
+

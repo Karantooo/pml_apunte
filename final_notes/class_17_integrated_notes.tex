@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\zv}{\mathbf{z}}
+
+\title{Probabilistic Machine Learning -- Class 17\\
+  \large Stationarity, Metropolis--Hastings, and Gibbs Sampling}
+\author{}
+\date{23 October 2026 \quad | \quad Unit VI}
+
+\begin{document}
+\maketitle
+
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was added afterward for study, was absent from
+the original notes, and should not be attributed to the lecturer or the
+original note-takers.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Posterior prediction}
+
+Let \(k\) denote the observed outcomes, \(x\) the corresponding inputs, and
+\(k_\star\) a future observation. Averaging over the parameter posterior gives
+the posterior predictive distribution
+\begin{align*}
+  p(k_\star\mid k,x)
+    &= \int p(k_\star\mid\theta)\,p(\theta\mid k,x)\,d\theta\\
+    &= \E_{\theta\mid k,x}\!\left[p(k_\star\mid\theta)\right].
+\end{align*}
+This expectation is a function of \(k_\star\). The averaging propagates
+uncertainty in \(\theta\) into the prediction. Assessing predictive error or
+uncertainty helps determine how much to rely on the prediction.
+
+\emph{Source notation.} One version writes \(p(x\mid\theta)\) as the
+predictive factor while also using \(x\) in the conditioning data. The
+formula above uses \(k_\star\) to distinguish the future observation.
+That version also says averaging increases uncertainty, without specifying
+a comparison baseline.
+
+\begin{studybox}
+\textbf{Predictive variance.}
+When the second moments exist, the law of total variance separates the two
+sources of uncertainty:
+\[
+  \Var(k_\star\mid k,x)
+  = \E_{\theta\mid k,x}\!\left[\Var(k_\star\mid\theta)\right]
+    + \Var_{\theta\mid k,x}\!\left(\E[k_\star\mid\theta]\right).
+\]
+The second term measures variation in the conditional mean across plausible
+parameter values. The first term is the posterior average of conditional
+variances. A variance evaluated at a particular plug-in parameter can
+differ from that average.
+\end{studybox}
+
+\section{Markov chains and invariant distributions}
+
+\subsection{The Markov property and one-step evolution}
+
+The conditional law of the next state given the history depends only on the
+current state:
+\[
+  p(z^{(m+1)}\mid z^{(1)},\ldots,z^{(m)})
+  = p(z^{(m+1)}\mid z^{(m)}).
+\]
+A state \(z\) may itself be a vector. Define the transition probability
+\(T_m(z,z')=p(z^{(m+1)}=z'\mid z^{(m)}=z)\) and write \(p_m(z)\)
+for the marginal probability of occupying \(z\) at iteration \(m\).
+For discrete states, marginalizing over the current state gives
+\[
+  p_{m+1}(z')=\sum_z p_m(z)T_m(z,z'),
+  \qquad \sum_{z'}T_m(z,z')=1.
+\]
+When the same transition rule is used at each step, write \(T_m=T\).
+
+\subsection{Stationarity and detailed balance}
+
+A probability distribution \(p^*\), also denoted \(\pi\), is invariant
+or stationary for \(T\) if
+\[
+  p^*(z)=\sum_{z'}p^*(z')T(z',z)
+  \qquad\text{for every }z.
+\]
+If the chain starts with this law, each subsequent state has the same
+marginal law. Once the chain has that law, further transitions leave the
+marginal distribution unchanged. Using this property to design a sampler
+was identified in the notes as a way to save computation.
+
+Detailed balance is the pairwise condition
+\[
+  p^*(z)T(z,z')=p^*(z')T(z',z).
+\]
+To see why it suffices for stationarity, fix \(z\) and sum the incoming
+probability flow over all origins \(z'\):
+\begin{align*}
+  \sum_{z'}p^*(z')T(z',z)
+    &= \sum_{z'}p^*(z)T(z,z')\\
+    &= p^*(z)\sum_{z'}T(z,z')\\
+    &= p^*(z)\sum_{z'}p(z'\mid z)\\
+    &= p^*(z).
+\end{align*}
+The last sum is over the possible destinations from the fixed state \(z\),
+so it equals one.
+
+\subsection{Ergodicity and Monte Carlo}
+
+Under suitable ergodicity conditions, the marginal law of the chain
+converges to its invariant law:
+\[
+  \lim_{m\to\infty}p_m(z)=p^*(z).
+\]
+For a finite-state chain, irreducibility and aperiodicity are sufficient.
+Ergodicity is what allows MCMC draws to be used to approximate
+expectations under the target distribution.
+
+\begin{studybox}
+\textbf{Stationarity, convergence, and averaging.}
+Stationarity describes what happens when the chain already has the target
+law. Convergence describes how marginals approach it from an initial law.
+An ergodic theorem also justifies the average
+\(N^{-1}\sum_{m=1}^N f(z^{(m)})\) for estimating \(\E_\pi[f(z)]\)
+for integrable \(f\) under the appropriate conditions. Consecutive draws
+can be dependent, and slowly decaying dependence can reduce the precision
+of this average.
+\end{studybox}
+
+\section{Metropolis--Hastings}
+
+\subsection{Proposal, acceptance, and rejection}
+
+Write the target density as \(p(z)=\widetilde p(z)/Z\), where \(Z\) is the
+unknown normalizing constant. At iteration \(\tau\), set \(z=z^{(\tau)}\)
+and draw a candidate \(z'\) (also written \(z^\star\)) from \(q(z'\mid z)\).
+The proposal can be asymmetric. With the convention that \(A(z,z')\)
+means acceptance from the current state \(z\) to the candidate \(z'\),
+\begin{align*}
+  A(z,z')
+  &=\min\left\{1,
+      \frac{\widetilde p(z')q(z\mid z')}
+           {\widetilde p(z)q(z'\mid z)}\right\}\\
+  &=\min\left\{1,
+      \frac{p(z')q(z\mid z')}{p(z)q(z'\mid z)}\right\}.
+\end{align*}
+The constant \(Z\) cancels. The threshold test gives
+\[
+  z^{(\tau+1)} =
+  \begin{cases}
+    z', & U<A(z,z'),\\
+    z, & U\ge A(z,z'),
+  \end{cases}
+  \qquad U\sim\operatorname{Uniform}(0,1)
+\]
+with \(U\) drawn independently of the proposal. A rejection therefore
+records the current state again at the next iteration.
+
+\emph{Source correction.} One version switches argument order between
+two acceptance formulas and then uses both as if they were equivalent.
+The current-to-candidate convention above is used consistently.
+
+\subsection{Detailed balance for the transition kernel}
+
+For distinct states, the accepted-move term is
+\(T(z,z')=q(z'\mid z)A(z,z')\), written as a probability mass or density as
+appropriate. Rejection supplies the remaining probability of staying at
+\(z\). For an accepted move between distinct states,
+\begin{align*}
+  p(z)T(z,z')
+   &= p(z)q(z'\mid z)A(z,z')\\
+   &= \min\!\left\{p(z)q(z'\mid z),\,p(z')q(z\mid z')\right\}\\
+   &= p(z')q(z\mid z')A(z',z)\\
+   &= p(z')T(z',z).
+\end{align*}
+The minimum is symmetric when the two states are exchanged. On the
+diagonal, the balance equality is automatic. Thus the transition
+preserves the target distribution. The design goal in the notes is to
+reduce computational cost while retaining sample quality and checking
+that applying the transition preserves the target law.
+
+\emph{Source correction.} In one version, the middle line repeats the
+forward proposal inside the minimum, and the reverse move uses the
+forward acceptance probability. The reverse factors in the derivation
+above use the exchanged arguments.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+Let \(p(0)=1/3\), \(p(1)=2/3\), \(q(1\mid 0)=3/4\), and
+\(q(0\mid 1)=1/4\), with the remaining proposal mass on each current state.
+The acceptance probabilities are \(A(0,1)=2/3\) and \(A(1,0)=1\).
+The two flows agree because
+\((1/3)(3/4)(2/3)=(2/3)(1/4)(1)=1/6\).
+\end{examplebox}
+
+\section{Gibbs sampling}
+
+\subsection{A sweep through three coordinates}
+
+For the joint target \(p(\zv)=p(z_1,z_2,z_3)\), update one component at a
+time from its full conditional distribution while holding the other
+components fixed. Starting from \(\zv^{(\tau)}\), a sweep is
+\begin{align*}
+  z_1^{(\tau+1)} &\sim p(z_1\mid z_2^{(\tau)},z_3^{(\tau)}),\\
+  z_2^{(\tau+1)} &\sim p(z_2\mid z_1^{(\tau+1)},z_3^{(\tau)}),\\
+  z_3^{(\tau+1)} &\sim p(z_3\mid z_1^{(\tau+1)},z_2^{(\tau+1)}).
+\end{align*}
+Each update uses the most recent values of the other coordinates. The
+sweep gives \(\zv^{(\tau+1)}=(z_1^{(\tau+1)},z_2^{(\tau+1)},
+z_3^{(\tau+1)})\), and repeating it generates the chain.
+
+\emph{Source correction.} One version includes the old \(z_1\) in the
+conditioning set of the first update. The full conditional instead uses
+\(z_2\) and \(z_3\). A separate source ends before the conditioning
+arguments of the third update. The complete sweep appears in another
+written version.
+
+\subsection{A Gibbs coordinate update as Metropolis--Hastings}
+
+Let \(\zv_{\setminus i}\) denote all coordinates except \(z_i\). The
+full conditional is \(p(z_i\mid\zv_{\setminus i})\), and the joint
+density factors as
+\[
+  p(\zv)=p(z_i,\zv_{\setminus i})
+        =p(z_i\mid\zv_{\setminus i})p(\zv_{\setminus i}).
+\]
+The proposal replaces \(z_i\) by \(z_i^\star\) and leaves
+\(\zv_{\setminus i}^\star=\zv_{\setminus i}\). On the set of states
+that share these coordinates, the forward and reverse proposal factors are
+\[
+  q(\zv^\star\mid\zv)=p(z_i^\star\mid\zv_{\setminus i}),
+  \qquad
+  q(\zv\mid\zv^\star)=p(z_i\mid\zv_{\setminus i}).
+\]
+Using the same argument order as in Metropolis--Hastings gives
+\begin{align*}
+  A(\zv,\zv^\star)
+   &= \min\left\{1,
+        \frac{p(\zv^\star)q(\zv\mid\zv^\star)}
+             {p(\zv)q(\zv^\star\mid\zv)}\right\}\\
+   &= \min\left\{1,
+        \frac{p(z_i^\star\mid\zv_{\setminus i})p(\zv_{\setminus i})
+              p(z_i\mid\zv_{\setminus i})}
+             {p(z_i\mid\zv_{\setminus i})p(\zv_{\setminus i})
+              p(z_i^\star\mid\zv_{\setminus i})}\right\}\\
+   &= \min\{1,1\}=1.
+\end{align*}
+The two marginal factors are equal because the other coordinates agree.
+The conditional factors appear once in each product. The cancellation is
+valid where the relevant factors are defined and positive. With exact
+sampling from the full conditional on its support, the coordinate update
+requires no rejection step.
+
+\begin{studybox}
+\textbf{From one update to a sweep.}
+Since each coordinate update preserves the joint target \(p\), applying
+the updates successively in a fixed order also preserves \(p\).
+Reversibility of each coordinate update alone does not establish
+reversibility of the whole sweep.
+\end{studybox}
+
+\subsection{Cost and mixing}
+
+The cost of Gibbs sampling depends on how easily each full conditional
+can be sampled. Strong dependence among coordinates can yield highly
+autocorrelated draws and slow mixing even though every valid coordinate
+proposal is accepted.
+
+\end{document}

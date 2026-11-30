@@ -1,0 +1,84 @@
+CLASS 25 INTEGRATION ISSUES
+Output: class_25_integrated_notes.tex
+
+Sources
+- class_25_antonio_benavides.tex
+- class_25_carlos_alvarez.tex
+No class 25 transcript was located.
+
+Coverage of the original written notes
+25 of 25 identified substantive units are represented (100%).
+The denominator counts distinct concepts, original examples, graphs,
+groups of derivation steps, and technical qualifications in the union
+of the two files. Repeated material counts once. A documented correction
+or an explicitly marked reconstruction counts as represented. The
+coverage refers to the written material. Carlos reports missing the
+opening, which is supplied by Antonio's version. That remark is
+retained outside the count.
+
+Section 1 (4 units)
+ 1. Causal inference as the study of interventions and cause/effect.
+ 2. Both chain-rule factorizations of the observational joint.
+ 3. Pearl's do operator and observation versus external assignment.
+ 4. Temperature, ice cream sales, crime, and the common-cause graph.
+
+Section 2 (6 units)
+ 5. Drug, recovery, gender, and their directed graph.
+ 6. Exogenous variables and the three structural equations.
+ 7. Binary drug and recovery indicators, ATE, and observational contrast.
+ 8. Structural replacement, modified model M_x, and its y distribution.
+ 9. Marginalization over Z and the invariant factors giving adjustment.
+10. Explicit binary-stratum averages for both treatment levels.
+
+Section 3 (6 units)
+11. Observational factorization, product-rule step, and tentative margin note.
+12. Adjustment as a sum of joint probabilities divided by assignment
+    probabilities, with positivity.
+13. Propensity scores and the listed uses for observed confounding.
+14. Adjustment by the parents of X, both forms, and continuous integration.
+15. Single-node truncated factorization and the removed factors for joint do.
+16. Original six-node intervention example, its formula, and its graph mismatch.
+
+Section 4 (4 units)
+17. Both conditions of the backdoor criterion for the ordered pair (X,Y).
+18. Socioeconomic-status graph and distinction between direct and backdoor paths.
+19. Adjustment by Z or W and the positivity/graph conditions for the formula.
+20. Collider graph, the marked path, and conditioning on W or its descendant U.
+
+Section 5 (5 units)
+21. Linear graph, full equations, and exogenous terms.
+22. Conditional Gaussian W and the uncertainty in its variance notation.
+23. E[Y|do(Z=1)], the two replacement equations, and induced changes in W.
+24. Interventional means before and after centering the noise.
+25. Unit-shift contrast, notation correspondence, and direct versus total effect.
+
+Reconciliation and editorial decisions
+1. Opening. Carlos states that he arrived late. Antonio supplies the causal
+   introduction, temperature example, and drug-and-recovery material.
+2. Adjustment formulas. The observational product and intervention are
+   written as separate equations. The denominator p(x|z) stays inside
+   the sum. The tentative "Product rule" margin reading is preserved as
+   tentative. Adjustment uses strata with positive probability and a
+   defined assignment conditional for the treatment level of interest.
+   The identification equalities are applied to the stated causal model.
+3. Joint intervention. The six visible edges in Carlos's drawing do not
+   show a clear Z_3 -> Y arrow. The written factorization has
+   p(y|w,z_2,z_3). A dashed arrow marks the dependency assumed by that
+   formula. With the visible edges only, use p(y|w,z_2). Both alternatives
+   preserve the rest of the recorded product and omit the intervened nodes.
+4. Backdoor and collider examples. The socioeconomic graph admits Z or W
+   as an adjustment set. The separate collider graph has a different W.
+   Its marked path starts with an outgoing arrow from X and is opened by
+   conditioning on W or U, provided no other conditioned node blocks it.
+5. Gaussian conditional. Carlos's handwriting includes U_W in the mean
+   and has unclear variance notation. The integrated equation states
+   explicitly that it interprets U_W as centered independent Gaussian
+   noise, with variance sigma_W^2. The conditional law then has location
+   bx+cz. The original symbol for the variance is unresolved.
+6. Linear effect. Carlos uses c and e where Antonio uses e and e_W.
+   The circled k in Carlos's handwriting is the controlled direct effect
+   for a unit change in Z with W held fixed. Changing Z also changes W
+   by c in the displayed model. The total effect is k+ec, supported by
+   Antonio's derivation and the equations. The answer at do(Z=1) is
+   shown explicitly, retaining E[X] until U_X is also assumed centered.
+

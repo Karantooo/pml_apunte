@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,amsmath,amssymb,mathtools,xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\allowdisplaybreaks[2]
+
+\title{Probabilistic Machine Learning -- Class 22\\
+  \large Variational Inference and Mean-Field Approximation}
+\author{}
+\date{9 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was added afterward for study, was absent from
+the original notes, and should not be attributed to the lecturer or the
+original note-takers.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Functionals and norms}
+
+A functional takes a function \(q\) as its input. The notes display a
+real-valued functional and a vector-valued mapping on a function space \(F\):
+\[
+  \mathcal F:F\to\mathbb R,\qquad
+  \mathcal F:F\to\mathbb R^m,\quad \mathcal F(q)\in\mathbb R^m.
+\]
+The same passage lists \(q:\mathbb C\to\mathbb C\), a tentative reading in
+one transcription, and cites \(\delta(x-x_0)\), also written
+\(\delta(x-x_n)\), as a mathematical representation of an impulse. The
+connection between the Dirac impulse and the displayed mapping is unspecified.
+
+For a real vector \(a=(a_1,\ldots,a_d)\), the Euclidean norm is
+\(\|a\|_2=\sqrt{\sum_{i=1}^d a_i^2}\). The function norm appears in two
+forms across the notes:
+\[
+  \|f\|_1=\int |f(t)|\,\dd t,\qquad
+  \|f\|_2=\left(\int |f(t)|^2\,\dd t\right)^{1/2}.
+\]
+Each norm measures magnitude on the functions for which it is finite.
+The norm of the difference between two functions gives their distance.
+
+\section{Bayesian evidence and variational inference}
+
+Write \(x=(x_1,\ldots,x_n)\) for observed data and \(z=(z_1,\ldots,z_N)\)
+for latent variables. Entries may themselves be vectors. Some versions
+use \(X\) for the data and reuse \(Z\) for the latent vector. Here \(Z\)
+denotes the normalizing constant. For the continuous variables considered
+in the notes, Bayes' theorem gives
+\begin{align*}
+  p(z\mid x)&=\frac{p(x\mid z)p(z)}{p(x)}=\frac{p(x,z)}{Z},\\
+  p(x,z)&=p(x\mid z)p(z),&
+  Z=p(x)&=\int p(x\mid z)p(z)\,\dd z .
+\end{align*}
+Here \(p(x\mid z)\) is the likelihood, \(p(z)\) the prior, \(p(z\mid x)\)
+the posterior, and \(p(x)\) the marginal likelihood or evidence. The
+evidence integral can be costly or analytically intractable. Variational
+inference introduces a tractable density \(q(z)\) to approximate the
+posterior and provides a lower bound on log evidence.
+
+\subsection{The two directions of KL divergence}
+
+Let \(r(z)=p(z\mid x)\). Some versions abbreviate this posterior target as
+\(p\) in the KL formulas.
+\begin{align*}
+  \KL(q\|r)
+    &=-\int q(z)\ln\frac{r(z)}{q(z)}\,\dd z
+      =\int q(z)\ln\frac{q(z)}{r(z)}\,\dd z,\\
+  \KL(r\|q)
+    &=-\int r(z)\ln\frac{q(z)}{r(z)}\,\dd z
+      =\int r(z)\ln\frac{r(z)}{q(z)}\,\dd z .
+\end{align*}
+KL divergence is nonnegative and is zero exactly when the densities
+agree almost everywhere. In that case the log ratio is zero where the
+densities are positive. Here the objective is
+\[
+  q^*\in\operatorname*{arg\,min}_{q\in\mathcal Q}\KL(q\|r),
+\]
+with \(\mathcal Q\) the chosen family. The notes distinguish the KL
+divergence and variational bound from distances between functions.
+KL is asymmetric, and the variational bound is an objective on \(q\).
+
+\begin{studybox}
+\textbf{Support depends on the KL direction.}
+For finite \(\KL(q\|r)\), \(r\) must be positive wherever \(q\) is
+positive, up to null sets. For finite \(\KL(r\|q)\), \(q\) must cover the
+support of \(r\) up to null sets. The second direction explains the
+source remark about \(q\) needing to cover the target where it is
+positive. These support conditions are necessary, and the corresponding
+log ratio must also be integrable for a finite result. A separate source
+remark about forcing \(q\) toward zero has no specified region or KL
+direction.
+\end{studybox}
+
+\subsection{Deriving the evidence lower bound}
+
+Define the evidence lower bound (ELBO) by
+\[
+  \mathcal L(q)=\int q(z)\ln\frac{p(x,z)}{q(z)}\,\dd z .
+\]
+The logarithm applies to the entire ratio. Expanding the two logarithms
+and using \(p(x,z)=p(z\mid x)p(x)\) gives
+\begin{align*}
+  \mathcal L(q)+\KL(q\|r)
+    &=\int q(z)\ln p(x,z)\,\dd z-\int q(z)\ln q(z)\,\dd z\\
+    &\quad+\int q(z)\ln q(z)\,\dd z-\int q(z)\ln p(z\mid x)\,\dd z\\
+    &=\int q(z)\ln p(x,z)\,\dd z-\int q(z)\ln p(z\mid x)\,\dd z\\
+    &=\int q(z)\ln p(z\mid x)\,\dd z+\int q(z)\ln p(x)\,\dd z\\
+    &\quad-\int q(z)\ln p(z\mid x)\,\dd z\\
+    &=\ln p(x)\int q(z)\,\dd z=\ln p(x).
+\end{align*}
+The same identity follows by substituting the Bayes expression for \(r\):
+\[
+  \KL(q\|r)
+    =\int q(z)\ln\frac{q(z)p(x)}{p(x,z)}\,\dd z
+    =\ln p(x)-\mathcal L(q).
+\]
+An early line in one version omits the logarithm on \(p(x)\) and another
+labels the whole sum as \(\mathcal L(q)\). The expanded derivation gives
+\[
+  \boxed{\ln p(x)=\mathcal L(q)+\KL(q\|r)},\qquad
+  \boxed{\mathcal L(q)\leq\ln p(x)}.
+\]
+The inequality follows from nonnegativity of KL. Since \(\ln p(x)\)
+is constant with respect to \(q\),
+\[
+  \operatorname*{arg\,max}_{q\in\mathcal Q}\mathcal L(q)
+    =\operatorname*{arg\,min}_{q\in\mathcal Q}\KL(q\|r).
+\]
+The ELBO is written in terms of the joint density, avoiding direct
+evaluation of \(p(x)\) during optimization.
+
+\section{The ELBO and entropy}
+
+The ELBO can also be written as
+\begin{align*}
+  \mathcal L(q)
+    &=\int q(z)\ln p(x,z)\,\dd z-\int q(z)\ln q(z)\,\dd z\\
+    &=\E_q[\ln p(x,z)]+H(q),\qquad
+    H(q)=-\int q(z)\ln q(z)\,\dd z .
+\end{align*}
+The expected log joint measures how well the variational distribution
+fits the joint density of data and latent variables. Differential entropy
+measures uncertainty under \(q\). The notes also connect entropy to the
+number of accessible configurations in statistical mechanics. For \(W\)
+equiprobable microstates and Boltzmann constant \(k_{\mathrm B}\),
+\[
+  S=k_{\mathrm B}\ln W .
+\]
+One version prints a minus sign in the state-count formula. The positive
+sign agrees with the other versions. The negative sign in
+\(-\int q\ln q\) belongs to the separate differential entropy formula.
+
+\section{Mean-field approximation}
+
+Partition the \(N\) latent coordinates into \(M\leq N\) blocks. At the
+block level write \(z=(z_1,\ldots,z_M)\), where each block has one or more
+coordinates. The mean-field assumption makes blocks independent under
+\(q\) and simplifies the optimization:
+\[
+  \boxed{q(z)=\prod_{i=1}^M q_i(z_i)},\qquad
+  \int q_i(z_i)\,\dd z_i=1,\qquad \dd z=\prod_{i=1}^M\dd z_i .
+\]
+
+\subsection{Expanding the factorized ELBO}
+
+Substitute the product and apply \(\ln\prod_iq_i=\sum_i\ln q_i\):
+\begin{align*}
+  \mathcal L(q)
+    &=\int\left[\prod_{i=1}^M q_i(z_i)\right]
+          \ln\frac{p(x,z)}{\prod_{i=1}^M q_i(z_i)}\,\dd z\\
+    &=\int q(z)\ln p(x,z)\,\dd z
+         -\int q(z)\ln\left(\prod_{i=1}^M q_i(z_i)\right)\dd z\\
+    &=\int q(z)\ln p(x,z)\,\dd z
+         -\int q(z)\sum_{i=1}^M\ln q_i(z_i)\,\dd z\\
+    &=\int q(z)\ln p(x,z)\,\dd z
+         -\sum_{i=1}^M\int q_i(z_i)\ln q_i(z_i)\,\dd z_i .
+\end{align*}
+In the final line, unused factors integrate to one in each entropy term.
+
+\subsection{Original three-factor entropy example}
+
+For \(M=3\), the entropy contribution before integrating out the other
+factors is
+\[
+ -\iiint q_1(z_1)q_2(z_2)q_3(z_3)
+     [\ln q_1(z_1)+\ln q_2(z_2)+\ln q_3(z_3)]\,\dd z_1\,\dd z_2\,\dd z_3.
+\]
+For the \(\ln q_1\) term this reduces to
+\begin{align*}
+ &-\left(\int q_1(z_1)\ln q_1(z_1)\,\dd z_1\right)
+  \left(\int q_2(z_2)\,\dd z_2\right)
+  \left(\int q_3(z_3)\,\dd z_3\right)\\
+ &\qquad=-\int q_1(z_1)\ln q_1(z_1)\,\dd z_1 .
+\end{align*}
+The same reduction applies to \(q_2\) and \(q_3\). One version omits the
+leading sign and then shows mismatched indices and undefined \(f_2,f_3\).
+The signed expansion above follows the consistent derivation in the
+other versions.
+
+\section{Coordinate ascent variational inference}
+
+\subsection{Isolating one factor}
+
+Update \(q_j\) with all other factors fixed. Let \(z_{-j}\) contain the
+other blocks and write
+\[
+ q_{-j}(z_{-j})=\prod_{i\ne j}q_i(z_i),\qquad
+ \dd z=\dd z_j\,\dd z_{-j},\qquad
+ \dd z_{-j}=\prod_{i\ne j}\dd z_i .
+\]
+Separating the integrals gives
+\begin{align*}
+  \mathcal L(q)
+   &=\iint q_j(z_j)q_{-j}(z_{-j})\ln p(x,z)\,\dd z_{-j}\,\dd z_j\\
+   &\quad-\iint q_j(z_j)q_{-j}(z_{-j})
+                 \sum_{i=1}^M\ln q_i(z_i)\,\dd z_{-j}\,\dd z_j\\
+   &=\int q_j(z_j)\left[
+       \int q_{-j}(z_{-j})\ln p(x,z)\,\dd z_{-j}\right]\dd z_j\\
+   &\quad-\int q_j(z_j)\ln q_j(z_j)\,\dd z_j+K .
+\end{align*}
+The entropy terms for \(i\ne j\) are absorbed into \(K\), since integrating
+\(q_j\) to one removes their dependence on \(q_j\). The bracket is the
+expected log joint over the other blocks:
+\[
+  g_j(z_j)=\E_{q_{-j}}[\ln p(x,z)]
+          =\int\ln p(x,z)\prod_{i\ne j}q_i(z_i)\,\dd z_{-j}.
+\]
+Define \(\ln\widetilde p(x,z_j)=g_j(z_j)+c\), with \(c\) independent of
+\(z_j\) and \(q_j\). Using normalization once more gives
+\begin{align*}
+ \mathcal L(q)
+  &=\int q_j(z_j)g_j(z_j)\,\dd z_j
+       -\int q_j(z_j)\ln q_j(z_j)\,\dd z_j+K\\
+  &=\int q_j(z_j)\ln\widetilde p(x,z_j)\,\dd z_j
+       -\int q_j(z_j)\ln q_j(z_j)\,\dd z_j+K-c\\
+  &=\int q_j(z_j)\ln\frac{\widetilde p(x,z_j)}{q_j(z_j)}\,\dd z_j+K-c .
+\end{align*}
+The expectation is taken on the log joint. Exponentiating it defines
+the unnormalized factor up to a constant multiplier.
+
+\subsection{Optimal factor}
+
+Maximizing over the normalized \(q_j\) gives the update recorded using
+calculus of variations:
+\[
+ \boxed{\ln q_j^*(z_j)=\E_{q_{-j}}[\ln p(x,z)]+C_j},\qquad
+ \boxed{q_j^*(z_j)\propto\exp\bigl(\E_{q_{-j}}[\ln p(x,z)]\bigr)} .
+\]
+The constant \(C_j\) is independent of \(z_j\) and ensures normalization.
+Use the current values of the other factors when computing the
+expectation, then update each factor in turn and repeat the sweep.
+
+\begin{studybox}
+\textbf{Why the coordinate update is optimal.}
+If \(B_j=\int\exp(g_j(u))\,\dd u\) is finite and positive, then
+\(s_j(z_j)=\exp(g_j(z_j))/B_j\) is a density and
+\[
+  \mathcal L(q)=K+\ln B_j-\KL(q_j\|s_j).
+\]
+Thus \(q_j^*=s_j\) and \(C_j=-\ln B_j\). An exact coordinate update cannot
+decrease the ELBO. The optimality applies to that factor with the others
+fixed.
+\end{studybox}
+
+\subsection{Original three-factor update}
+
+For \(M=3\) and \(j=1\), write \(q(z)=q_1(z_1)q_2(z_2)q_3(z_3)\) and
+average over \(q_2q_3\):
+\begin{align*}
+  \ln q_1^*(z_1)&=\E_{q_2q_3}[\ln p(x,z_1,z_2,z_3)]+C_1,\\
+  q_1^*(z_1)&\propto\exp\!\bigl(\E_{q_2q_3}[\ln p(x,z_1,z_2,z_3)]\bigr).
+\end{align*}
+The same procedure updates \(q_2\) and \(q_3\), each time averaging over
+the other two factors and holding them fixed during the update.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+Suppose the terms in \(\ln p(x,z_1,z_2)\) involving \(z_1\) are
+\(-z_1^2/2+\rho z_1z_2\). If \(m_2=\E_{q_2}[z_2]\), averaging over
+\(q_2\) gives \(-z_1^2/2+\rho m_2z_1\), up to a constant.
+Completing the square yields \(q_1^*=\mathcal N(\rho m_2,1)\), with the
+second entry denoting variance.
+\end{examplebox}
+
+\end{document}

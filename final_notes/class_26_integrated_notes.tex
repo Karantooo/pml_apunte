@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\ud}{\mathrm{d}}
+\allowdisplaybreaks[2]
+
+\title{Probabilistic Machine Learning -- Class 26\\
+  \large Expectation Propagation}
+\author{}
+\date{27 November 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was absent from the original notes and
+was added afterward for study. It should not be attributed to the
+lecturer or the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Projection by matching sufficient-statistic moments}
+
+Expectation propagation (EP) approximates a complex probability
+distribution through a product of tractable factors. Its projection
+step is based on minimizing \(\KL(p\|q)\) over an exponential family.
+A direct projection of the entire posterior would take
+\(p=p(\bm{\theta}\mid D)\). EP uses the same projection rule locally
+on a distribution built from one exact factor at a time.
+
+\subsection{Two forms of the exponential family}
+
+Let \(\bm{z}\) be the variable, \(\bm{\eta}\) the natural parameter,
+and \(\bm{u}(\bm{z})\) the sufficient-statistics vector. Write
+\begin{align*}
+  q(\bm{z};\bm{\eta})
+  &=h(\bm{z})g(\bm{\eta})
+      \exp\!\left[\bm{\eta}^{\mathsf T}\bm{u}(\bm{z})\right]\\
+  &=h(\bm{z})\exp\!\left[
+      \bm{\eta}^{\mathsf T}\bm{u}(\bm{z})-A(\bm{\eta})\right].
+\end{align*}
+Here \(h\) is the base density factor, \(g\) normalizes \(q\), and
+\(A=-\ln g\) is the log-partition function. Normalization gives
+\[
+  g(\bm{\eta})^{-1}
+    =\exp(A(\bm{\eta}))
+    =\int h(\bm{z})\exp\!\left[
+          \bm{\eta}^{\mathsf T}\bm{u}(\bm{z})\right]\,\ud\bm{z}.
+\]
+
+\subsection{Expanding the KL divergence}
+
+For a fixed target \(p\), the KL divergence as a function of
+\(\bm{\eta}\) is
+\begin{align*}
+ \KL(p\|q)
+ &=-\int p(\bm{z})\ln\frac{q(\bm{z};\bm{\eta})}{p(\bm{z})}
+                                           \,\ud\bm{z}\\
+ &=-\int p(\bm{z})\bigl[
+     \ln h(\bm{z})+\ln g(\bm{\eta})
+    +\bm{\eta}^{\mathsf T}\bm{u}(\bm{z})-\ln p(\bm{z})
+    \bigr]\,\ud\bm{z}\\
+ &=-\int p(\bm{z})\ln h(\bm{z})\,\ud\bm{z}
+   -\ln g(\bm{\eta})\int p(\bm{z})\,\ud\bm{z}\\
+ &\qquad-\bm{\eta}^{\mathsf T}\int p(\bm{z})\bm{u}(\bm{z})\,\ud\bm{z}
+          +\int p(\bm{z})\ln p(\bm{z})\,\ud\bm{z}\\
+ &=-\ln g(\bm{\eta})
+       -\bm{\eta}^{\mathsf T}\E_p[\bm{u}(\bm{z})]+C\\
+ &=A(\bm{\eta})-\bm{\eta}^{\mathsf T}\E_p[\bm{u}(\bm{z})]+C.
+\end{align*}
+The terms containing \(\ln h\) and \(\ln p\) form \(C\), which is
+independent of \(\bm{\eta}\). The term containing \(\ln g\) simplifies
+because \(p\) integrates to one.
+
+At a differentiable interior optimum,
+\[
+  \bm{0}=-\nabla_{\bm{\eta}}\ln g(\bm{\eta})
+             -\E_p[\bm{u}(\bm{z})]
+         =\nabla_{\bm{\eta}}A(\bm{\eta})
+             -\E_p[\bm{u}(\bm{z})].
+\]
+Differentiating the normalization integral, when differentiation
+can be interchanged with integration, gives
+\begin{align*}
+  -\nabla_{\bm{\eta}}\ln g(\bm{\eta})
+  &=\nabla_{\bm{\eta}}A(\bm{\eta})\\
+  &=g(\bm{\eta})\int h(\bm{z})\bm{u}(\bm{z})
+      e^{\bm{\eta}^{\mathsf T}\bm{u}(\bm{z})}\,\ud\bm{z}\\
+  &=\int \bm{u}(\bm{z})q(\bm{z};\bm{\eta})\,\ud\bm{z}
+    =\E_q[\bm{u}(\bm{z})].
+\end{align*}
+Thus the sufficient-statistic moments match at the projection:
+\[
+  \boxed{\E_q[\bm{u}(\bm{z})]=\E_p[\bm{u}(\bm{z})].}
+\]
+
+\begin{studybox}
+\textbf{Which moments are matched?}
+For a univariate Gaussian with unknown mean and variance, the sufficient
+statistics are \(z\) and \(z^2\). Matching these two expectations matches
+the mean and the variance, since
+\(\operatorname{Var}(z)=\E[z^2]-\E[z]^2\).
+\end{studybox}
+
+\section{Exact and approximate posterior factorizations}
+
+Suppose the data \(D=\{\bm{x}_1,\ldots,\bm{x}_N\}\) are conditionally
+independent given \(\bm{\theta}\), as in the conditionally i.i.d.\
+model noted in class.
+Define the prior factor \(f_0(\bm{\theta})=p(\bm{\theta})\) and one
+likelihood factor \(f_i(\bm{\theta})=p(\bm{x}_i\mid\bm{\theta})\)
+for each \(i\ge 1\). Then
+\[
+  p(D,\bm{\theta})
+     =p(\bm{\theta})\prod_{i=1}^N p(\bm{x}_i\mid\bm{\theta})
+     =\prod_{i=0}^N f_i(\bm{\theta}).
+\]
+Bayes' rule gives
+\begin{align*}
+  p(\bm{\theta}\mid D)
+  &=\frac{p(D\mid\bm{\theta})p(\bm{\theta})}{p(D)}
+    =\frac{1}{p(D)}\prod_{i=0}^N f_i(\bm{\theta})\\
+  &=\frac{\prod_{i=0}^N f_i(\bm{\theta})}
+        {\displaystyle\int\prod_{i=0}^N
+                 f_i(\bm{\theta}')\,\ud\bm{\theta}'},
+\end{align*}
+where the integral in the denominator is the evidence \(p(D)\).
+EP uses tractable approximate factors, or \emph{sites},
+\(\widetilde f_i\). Their normalized product is
+\[
+  q(\bm{\theta})=\frac{1}{Z}\prod_{i=0}^N\widetilde f_i(\bm{\theta}),
+  \qquad Z=\int\prod_{i=0}^N\widetilde f_i(\bm{\theta})
+                                                  \,\ud\bm{\theta}.
+\]
+The notes describe choosing exponential-family factors so the product
+stays in the approximating family. This requires compatible kernels
+whose combined product can be normalized. The notes motivate
+factor-wise refinement when directly projecting the full target is
+intractable or a factor takes the product outside the chosen family.
+They also caution that approximating each exact factor in isolation can
+give a poor approximation to the whole product. EP keeps the other
+sites in the calculation when refining one factor.
+
+\begin{studybox}
+\textbf{Exponential-family kernels in a product.}
+When the sites are proportional to
+\(\exp(\bm{\eta}_i^{\mathsf T}\bm{u}(\bm{\theta}))\), the product
+has natural parameter \(\sum_i\bm{\eta}_i\). This illustrates the
+closure claim with a common sufficient-statistic vector and the
+base density factor accounted for separately. Individual sites
+are factors and need not have unit mass.
+\end{studybox}
+
+\section{One expectation propagation update}
+
+\subsection{Remove the site to form the cavity}
+
+Choose a factor \(j\) and hold the other sites fixed. Remove
+\(\widetilde f_j\) from \(q\) to obtain the cavity:
+\[
+  q^{\setminus j}(\bm{\theta})
+   \propto\frac{q(\bm{\theta})}{\widetilde f_j(\bm{\theta})}
+   \propto\prod_{i\ne j}\widetilde f_i(\bm{\theta}).
+\]
+The quotient removes the site on the shared support. The product is
+the direct definition of its shape. If this product has positive finite
+mass, its unit-mass version is
+\[
+  q^{\setminus j}(\bm{\theta})
+     =\frac{1}{Z^{\setminus j}}\prod_{i\ne j}
+                           \widetilde f_i(\bm{\theta}),\qquad
+  Z^{\setminus j}=\int\prod_{i\ne j}\widetilde f_i(\bm{\theta})
+                                                  \,\ud\bm{\theta}.
+\]
+The quotient \(q/\widetilde f_j\) and this normalized product
+may differ by a constant. The derivation below uses a single fixed
+cavity scale throughout.
+
+\subsection{Insert the exact factor to form the tilted distribution}
+
+Replace the removed site with \(f_j\). This forms the unnormalized
+tilted kernel
+\[
+  f_j(\bm{\theta})q^{\setminus j}(\bm{\theta})
+       \propto f_j(\bm{\theta})\prod_{i\ne j}
+                                      \widetilde f_i(\bm{\theta}).
+\]
+With \(Z_j\) its positive finite mass, the normalized tilted
+distribution is
+\[
+  q^{\mathrm{try}}(\bm{\theta})
+     =\frac{f_j(\bm{\theta})q^{\setminus j}(\bm{\theta})}{Z_j},
+  \qquad Z_j=\int f_j(\bm{\theta})q^{\setminus j}(\bm{\theta})
+                                                      \,\ud\bm{\theta}.
+\]
+The notation \(q^{\mathrm{try}}\) is the same object as
+\(p_j^{\mathrm{tilt}}\) in another version. Some lines label the
+tilted kernel \(q^{\mathrm{new}}\). Here \(q^{\mathrm{new}}\) is reserved
+for its projection.
+
+\subsection{Project onto the approximating family}
+
+The tilted density may be outside the family \(\mathcal Q\). Project it
+by minimizing the KL divergence with the tilted density in the
+first argument:
+\[
+  q^{\mathrm{new}}
+      =\underset{r\in\mathcal Q}{\arg\min}\,
+             \KL(q^{\mathrm{try}}\|r).
+\]
+For an exponential family, the interior projection developed above
+matches the sufficient-statistic moments:
+\[
+  \E_{q^{\mathrm{new}}}[\bm{u}(\bm{\theta})]
+      =\E_{q^{\mathrm{try}}}[\bm{u}(\bm{\theta})].
+\]
+The order of the arguments specifies the operation regardless of
+whether that order is called forward or reverse KL.
+
+\subsection{Recover the site and match its mass}
+
+Divide the projected density by the cavity to isolate the updated
+site, keeping the other factors unchanged:
+\[
+  \widetilde f_j^{\,\mathrm{new}}(\bm{\theta})
+      \propto\frac{q^{\mathrm{new}}(\bm{\theta})}
+                   {q^{\setminus j}(\bm{\theta})}
+      \propto\frac{q^{\mathrm{new}}(\bm{\theta})}
+                   {\prod_{i\ne j}\widetilde f_i(\bm{\theta})}.
+\]
+This determines the shape. To fix its scale, write both products
+using the same cavity:
+\begin{align*}
+  f_j(\bm{\theta})q^{\setminus j}(\bm{\theta})
+         &=Z_j q^{\mathrm{try}}(\bm{\theta}),\\
+  \widetilde f_j^{\,\mathrm{new}}(\bm{\theta})
+                          q^{\setminus j}(\bm{\theta})
+         &=C_j q^{\mathrm{new}}(\bm{\theta}).
+\end{align*}
+As \(q^{\mathrm{new}}\) has unit mass, integration gives
+\[
+  \int\widetilde f_j^{\,\mathrm{new}}(\bm{\theta})
+            q^{\setminus j}(\bm{\theta})\,\ud\bm{\theta}
+  =C_j\int q^{\mathrm{new}}(\bm{\theta})\,\ud\bm{\theta}
+  =C_j.
+\]
+Choose the site scale so the exact and approximate products
+against the cavity have the same integral:
+\begin{align*}
+  \int\widetilde f_j^{\,\mathrm{new}}(\bm{\theta})
+                         q^{\setminus j}(\bm{\theta})\,\ud\bm{\theta}
+  &=\int f_j(\bm{\theta})q^{\setminus j}(\bm{\theta})\,\ud\bm{\theta},\\
+  C_j&=Z_j.
+\end{align*}
+Under that convention the site is
+\(Z_j q^{\mathrm{new}}/q^{\setminus j}\) on the cavity support.
+The proportionality with the product of other sites uses the same
+coefficient only if that product is itself the chosen cavity.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+Let \(q^{\setminus j}(\theta)=\Normal(\theta\mid0,1)\) and
+\(f_j(\theta)=e^\theta\). Completing the square gives
+\(f_jq^{\setminus j}=e^{1/2}\Normal(\theta\mid1,1)\).
+The tilted density is already Gaussian, so the projection keeps that
+density. The mass factor \(Z_j=e^{1/2}\) restores the site's original
+scale when recovering it from the quotient.
+\end{examplebox}
+
+\subsection{Rebuild the global approximation}
+
+Insert the updated site back into the product:
+\[
+  q_{\mathrm{new}}(\bm{\theta})
+     \propto\widetilde f_j^{\,\mathrm{new}}(\bm{\theta})
+                    \prod_{i\ne j}\widetilde f_i(\bm{\theta})
+     \propto\widetilde f_j^{\,\mathrm{new}}(\bm{\theta})
+                              q^{\setminus j}(\bm{\theta}).
+\]
+After normalization this is the projected density. The next update
+uses the resulting approximation and refines another site. Repeat
+the updates across the factors until convergence.
+
+\section{Original example: a Gaussian mixture likelihood}
+
+The likelihood combines two Gaussians:
+\[
+  p(\bm{x}\mid\bm{\theta})
+     =(1-w)\Normal(\bm{x}\mid\bm{\theta},I)
+             +w\Normal(\bm{x}\mid\bm{0},aI).
+\]
+Here \(w\in[0,1]\) is the mixture weight of the second component,
+\(\bm{\theta}\) is the unknown center of the first component,
+\(I\) is the identity matrix, and \(a>0\) scales the second
+component's covariance. One transcription tentatively reads the
+multiplier as \(\alpha\). The notation \(a\) follows the version
+that defines the multiplier explicitly.
+
+The two components have covariances \(I\) and \(aI\) and centers
+\(\bm{\theta}\) and zero, respectively. Their mixture is generally
+outside the single-Gaussian family. This is the example used to
+motivate an approximation that preserves tractability.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm,
+    height=7cm,
+    xlabel={$x$},
+    ylabel={Density},
+    axis lines=left,
+    domain=-5:7,
+    samples=200,
+    ymin=0,
+    legend pos=north east,
+    grid=major
+]
+\addplot[black,thick] {1/sqrt(2*pi)*exp(-(x-2)^2/2)};
+\addlegendentry{$\Normal(x\mid2,1)$}
+\addplot[black,dashed,thick] {1/sqrt(2*pi*4)*exp(-x^2/8)};
+\addlegendentry{$\Normal(x\mid0,4)$}
+\end{axis}
+\end{tikzpicture}
+
+\smallskip
+The original one-dimensional illustration sets \(\theta=2\) and
+\(a=4\). The curves are the separate component densities before
+applying their mixture weights.
+\end{center}
+
+\end{document}
+

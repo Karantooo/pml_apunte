@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\Gam}{\operatorname{Gam}}
+\allowdisplaybreaks[2]
+
+\title{Probabilistic Machine Learning -- Class 24\\
+  \large Mean-Field Variational Inference for a Gaussian Model}
+\author{}
+\date{26 November 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was absent from the original notes and
+was added afterward for study. It should not be attributed to the
+lecturer or the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Gaussian model and mean-field approximation}
+
+Let \(D=\{x_1,\ldots,x_N\}\) be \(N\) independent Gaussian observations
+conditional on their mean \(\mu\) and precision \(\tau>0\). The Gaussian
+notation below places the variance after the mean:
+\[
+  x_i\mid\mu,\tau\sim\Normal(\mu,\tau^{-1}),\qquad
+  \mu\mid\tau\sim\Normal(\mu_0,(\lambda_0\tau)^{-1}),\qquad
+  \tau\sim\Gam(a_0,b_0).
+\]
+The prior hyperparameter \(\lambda_0\) scales the conditional prior
+precision \(\lambda_0\tau\). The Gamma uses shape \(a_0\) and rate \(b_0\).
+The joint density is
+\(p(D,\mu,\tau)=p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau)\).
+Bayes' theorem gives the exact posterior and the mean-field approximation
+seeks a product of two factors:
+\begin{align*}
+  p(\mu,\tau\mid D)
+  &=
+  \frac{p(D\mid\mu,\tau)p(\mu\mid\tau)p(\tau)}
+       {\displaystyle\int_0^\infty\int_{-\infty}^\infty
+            p(D\mid u,t)p(u\mid t)p(t)\,\mathrm du\,\mathrm dt},\\
+  p(\mu,\tau\mid D)&\approx q_\mu(\mu)q_\tau(\tau).
+\end{align*}
+The expectations \(\E_\tau\) and \(\E_\mu\) are with respect to the
+current \(q_\tau\) and \(q_\mu\), respectively. When updating a factor,
+additive terms independent of its argument can be absorbed into a
+normalization constant. The value of the constant may change between
+lines.
+
+\section{Updating the Gaussian factor for the mean}
+
+\subsection{Expanding the expected log-joint density}
+
+The coordinate update for \(\mu\) holds \(q_\tau\) fixed:
+\begin{align*}
+  \ln q_\mu^*(\mu)
+  &=\E_\tau[\ln p(D,\mu,\tau)]+c_1\\
+  &=\E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)
+                       +\ln p(\tau)]+c_1\\
+  &=\E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)]+c_2\\
+  &=\E_\tau\!\left[
+    \frac N2\ln\frac{\tau}{2\pi}
+    -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+    +\frac12\ln\frac{\lambda_0\tau}{2\pi}
+    -\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2
+    \right]+c_2.
+\end{align*}
+The third line uses the fact that \(\E_\tau[\ln p(\tau)]\) is constant
+in \(\mu\). The prior log term is \(\ln p(\mu\mid\tau)\) in the
+log-joint expansion. Writing \(\ln p(\mu,\tau)\) together with
+\(\ln p(\tau)\) in that line would count \(p(\tau)\) twice.
+The likelihood normalization factor enters as its logarithm.
+Both Gaussian log-normalizers are independent of \(\mu\) and can also
+be absorbed into the constant.
+
+Write \(T=\E_\tau[\tau]\) for the current mean of the precision factor.
+With the common factor \(-\tau/2\) taken outside the sum of squares,
+\begin{align*}
+  \ln q_\mu^*(\mu)
+  &=\E_\tau\!\left[-\frac{\tau}{2}
+      \left\{\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right\}\right]+c_3\\
+  &=-\frac{T}{2}\!
+      \left\{\lambda_0(\mu-\mu_0)^2+\sum_{i=1}^N(x_i-\mu)^2\right\}+c_3\\
+  &=-\frac{T}{2}\biggl[
+       \lambda_0\mu^2+\lambda_0\mu_0^2-2\lambda_0\mu\mu_0
+       +\sum_{i=1}^N x_i^2-2\sum_{i=1}^N x_i\mu
+       +\sum_{i=1}^N\mu^2\biggr]+c_3\\
+  &=-\frac{T}{2}\left[
+       (\lambda_0+N)\mu^2
+       -2\left(\lambda_0\mu_0+\sum_{i=1}^N x_i\right)\mu
+       +\lambda_0\mu_0^2+\sum_{i=1}^N x_i^2\right]+c_3.
+\end{align*}
+Each cross term in the squared differences has the factor \(-2\).
+
+\subsection{Matching the precision and mean}
+
+For a Gaussian with mean \(\mu_N\) and precision \(\lambda_N\),
+the log-density is
+\[
+  -\frac{\lambda_N}{2}(\mu-\mu_N)^2+c_4
+  =-\frac{\lambda_N}{2}\mu^2+\lambda_N\mu_N\mu
+    -\frac{\lambda_N}{2}\mu_N^2+c_4 .
+\]
+The negative sign ensures a concave quadratic. The factor \(1/2\)
+occurs in the coefficient of \(\mu^2\) on both sides of the match, so
+\[
+  \boxed{\lambda_N=(\lambda_0+N)\E_\tau[\tau].}
+\]
+The linear terms give
+\begin{align*}
+  -\frac{T}{2}\left(-2\lambda_0\mu\mu_0
+                         -2\sum_{i=1}^N x_i\mu\right)
+  &=\lambda_N\mu_N\mu,\\
+  T\left(\lambda_0\mu_0+\sum_{i=1}^N x_i\right)
+  &=\lambda_N\mu_N .
+\end{align*}
+The second line matches coefficients of \(\mu\). With
+\(\bar{x}=N^{-1}\sum_{i=1}^N x_i\), the mean is
+\begin{align*}
+  \mu_N
+  &=\frac{T(\lambda_0\mu_0+\sum_{i=1}^N x_i)}{\lambda_N}\\
+  &=\frac{T(\lambda_0\mu_0+N\bar{x})}{T(\lambda_0+N)}
+   =\boxed{\frac{\lambda_0\mu_0+N\bar{x}}{\lambda_0+N}.}
+\end{align*}
+Thus \(q_\mu^*(\mu)=\Normal(\mu\mid\mu_N,\lambda_N^{-1})\).
+Its precision depends on the current mean of \(\tau\). Its mean
+weights the prior mean and sample mean by \(\lambda_0\) and \(N\).
+For fixed \(\lambda_0\) and \(\mu_0\), the prior weight tends to
+zero as \(N\) grows, and \(\bar{x}\) approaches the true mean for
+independent observations from the stated Gaussian model.
+
+\section{Updating the Gamma factor for the precision}
+
+\subsection{Log-joint expansion and the \(\tau\)-dependent terms}
+
+Holding \(q_\mu\) fixed, the coordinate update is
+\begin{align*}
+  \ln q_\tau^*(\tau)
+  &=\E_\mu[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)
+                    +\ln p(\tau)]+d_1\\
+  &=\E_\mu\!\left[
+      \frac N2\ln\frac{\tau}{2\pi}
+      -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2
+      +\frac12\ln\frac{\lambda_0\tau}{2\pi}
+      -\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2
+      +\ln p(\tau)\right]+d_1 .
+\end{align*}
+The shape--rate Gamma prior and its logarithm are
+\begin{align*}
+  p(\tau)&=\frac{b_0^{a_0}}{\Gamma(a_0)}\,
+                  \tau^{a_0-1}e^{-b_0\tau},\\
+  \ln p(\tau)
+    &=a_0\ln b_0+(a_0-1)\ln\tau-b_0\tau-\ln\Gamma(a_0).
+\end{align*}
+The terms \(a_0\ln b_0\) and \(-\ln\Gamma(a_0)\) are constant in
+\(\tau\). The product of the Gaussian normalizers gives
+\begin{align*}
+  \ln\left[
+     \left(\frac{\tau}{2\pi}\right)^{N/2}
+     \left(\frac{\lambda_0\tau}{2\pi}\right)^{1/2}\right]
+  &=\ln\left[
+     \frac{\lambda_0^{1/2}\tau^{(N+1)/2}}{(2\pi)^{(N+1)/2}}\right]\\
+  &=\frac12\ln\lambda_0+\frac{N+1}{2}\ln\tau
+     -\frac{N+1}{2}\ln(2\pi).
+\end{align*}
+The exponent \((N+1)/2\) on \(2\pi\) corrects a normalizer in
+one of the source versions. Its logarithm is constant in \(\tau\),
+while the coefficient of \(\ln\tau\) contributes to the update.
+
+After removing the Gamma prior's constants, the expansion is
+\begin{align*}
+  \ln q_\tau^*(\tau)
+  =\E_\mu\biggl[
+    &\ln\frac{\lambda_0^{1/2}\tau^{(N+1)/2}}{(2\pi)^{(N+1)/2}}
+    -\frac{\tau}{2}\sum_{i=1}^N x_i^2
+    +\tau\sum_{i=1}^N x_i\mu-\frac{N\tau}{2}\mu^2\\
+    &-\frac{\lambda_0\tau}{2}\mu^2
+    +\lambda_0\tau\mu\mu_0-\frac{\lambda_0\tau}{2}\mu_0^2
+    +(a_0-1)\ln\tau-b_0\tau\biggr]+d_2.
+\end{align*}
+The likelihood cross term carries the factor \(\tau\), and the
+prior term involving \(\mu_0^2\) has a negative sign. The scratch work
+groups terms that contain \(\mu\). In polynomial form their sum is
+\[
+  -\frac{(N+\lambda_0)\tau}{2}\mu^2
+       +\tau\left(\sum_{i=1}^N x_i+\lambda_0\mu_0\right)\mu .
+\]
+This keeps the prior cross term and is well-defined at \(\mu=0\).
+One set of notes marks the intervening rearrangement as an exercise
+before resuming with the sums of squares.
+
+\subsection{Matching the Gamma shape and rate}
+
+Combine the two squared differences again and absorb
+\(\tfrac12\ln\lambda_0-\tfrac{N+1}{2}\ln(2\pi)\) into the constant.
+The log-density then has the form
+\begin{align*}
+  \ln q_\tau^*(\tau)
+  =\E_\mu\biggl[
+     &\left(\frac{N+1}{2}+a_0-1\right)\ln\tau
+      -\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\\
+     &-\frac{\lambda_0\tau}{2}(\mu-\mu_0)^2-b_0\tau
+    \biggr]+d_3.
+\end{align*}
+Set \(a_N=a_0+(N+1)/2\). Factoring \(-\tau\) and taking the
+expectation over \(\mu\) gives
+\begin{align*}
+  \ln q_\tau^*(\tau)
+  &=\E_\mu\!\left[(a_N-1)\ln\tau-\tau\left\{
+       \frac12\sum_{i=1}^N(x_i-\mu)^2
+       +\frac{\lambda_0}{2}(\mu-\mu_0)^2+b_0\right\}\right]+d_3\\
+  &=(a_N-1)\ln\tau
+     -\tau\left[b_0+\frac12\E_\mu\!\left[\sum_{i=1}^N(x_i-\mu)^2\right]
+             +\frac{\lambda_0}{2}\E_\mu[(\mu-\mu_0)^2]\right]+d_3.
+\end{align*}
+Both squared-distance terms enter the bracket with a plus sign because
+the factor outside is \(-\tau\).
+
+For shape \(a_N\) and rate \(b_N\), the normalized Gamma density is
+\[
+  \Gam(\tau\mid a_N,b_N)
+  =\frac{b_N^{a_N}}{\Gamma(a_N)}\,\tau^{a_N-1}e^{-b_N\tau},
+  \qquad \tau>0.
+\]
+Taking its logarithm gives
+\[
+  \ln\Gam(\tau\mid a_N,b_N)
+  =\underbrace{a_N\ln b_N-\ln\Gamma(a_N)}_{\text{constant in }\tau}
+    +(a_N-1)\ln\tau-b_N\tau .
+\]
+The coefficient of \(\ln\tau\) is \(a_N-1\). Calling it \(a_N\)
+would shift the shape by one. Matching the two kernels yields
+\begin{align*}
+  a_N&=a_0+\frac{N+1}{2},\\
+  b_N&=b_0+\frac12\E_\mu\!\left[\sum_{i=1}^N(x_i-\mu)^2\right]
+             +\frac{\lambda_0}{2}\E_\mu[(\mu-\mu_0)^2],\\
+  q_\tau^*(\tau)&=\Gam(\tau\mid a_N,b_N).
+\end{align*}
+
+\begin{studybox}
+\textbf{Computing the expectations for the next update.}
+If the current \(q_\mu\) has mean \(\mu_N\) and precision
+\(\lambda_N\), then for any fixed \(c\),
+\(\E_\mu[(c-\mu)^2]=(c-\mu_N)^2+\lambda_N^{-1}\).
+Insert \(c=x_i\) and \(c=\mu_0\) into the terms of \(b_N\).
+With the updated shape--rate factor, the next mean update uses
+\(\E_\tau[\tau]=a_N/b_N\).
+\end{studybox}
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+For \(D=\{1,3\}\) and \((\mu_0,\lambda_0,a_0,b_0)=(0,2,2,1)\),
+suppose the current \(q_\tau\) has mean \(3/2\). The mean update
+gives \(\mu_N=1\) and \(\lambda_N=6\). The precision update then
+gives \(a_N=7/2\) and
+\[
+  b_N=1+\tfrac12(0+4+2/6)+\tfrac{2}{2}(1+1/6)=\tfrac{13}{3}.
+\]
+The \(1/6\) terms come from the variance of the updated mean factor.
+\end{examplebox}
+
+\end{document}
+

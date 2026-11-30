@@ -1,0 +1,318 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\x}{\bm{x}}
+\newcommand{\z}{\bm{z}}
+\newcommand{\m}{\bm{\mu}}
+\newcommand{\Sg}{\bm{\Sigma}}
+
+\title{Probabilistic Machine Learning -- Class 19\\
+  \large Gaussian Mixture Models and Expectation--Maximization}
+\author{}
+\date{30 October 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was absent from the original notes and was
+added afterward for study. It should not be attributed to the lecturer or
+the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Gaussian mixture models}
+
+A Gaussian mixture model (GMM) represents the distribution of a
+\(D\)-dimensional observation as a weighted sum of \(K\) multivariate
+Gaussian densities:
+\[
+  p(\x)=\sum_{i=1}^K\pi_i\,\Normal(\x\mid\m_i,\Sg_i),
+  \qquad
+  0\le\pi_i\le1,\qquad \sum_{i=1}^K\pi_i=1.
+\]
+Component \(i\) has mixing coefficient \(\pi_i\), mean vector \(\m_i\),
+and covariance matrix \(\Sg_i\).
+
+\subsection{One-hot latent variable and marginalization}
+
+Let \(\z=(z_1,\ldots,z_K)\) indicate the component that generated
+\(\x\). Each \(z_i\) is in \(\{0,1\}\) and \(\sum_i z_i=1\), so
+exactly one entry is active. The probability mass of the assignment
+and the density conditional on it are
+\[
+  p(\z)=\prod_{i=1}^K\pi_i^{z_i},
+  \qquad
+  p(\x\mid\z)=\prod_{i=1}^K
+       \bigl[\Normal(\x\mid\m_i,\Sg_i)\bigr]^{z_i}.
+\]
+Each product selects the term at the active entry; the remaining
+factors are \(1\). Summing over all one-hot assignments gives
+\begin{align*}
+  p(\x)
+  &=\sum_{\z}p(\x\mid\z)p(\z)\\
+  &=\sum_{\z}\prod_{i=1}^K
+       \bigl[\pi_i\Normal(\x\mid\m_i,\Sg_i)\bigr]^{z_i}\\
+  &=\sum_{i=1}^K\pi_i\Normal(\x\mid\m_i,\Sg_i).
+\end{align*}
+
+\subsection{Posterior component probabilities}
+
+Given \(\x\), Bayes' theorem yields the probability that component \(i\)
+generated the observation:
+\begin{align*}
+  \gamma(z_i)
+  &:=p(z_i=1\mid\x)
+   =\frac{p(\x\mid z_i=1)p(z_i=1)}{p(\x)}\\
+  &=\frac{\pi_i\Normal(\x\mid\m_i,\Sg_i)}
+          {\sum_{j=1}^K\pi_j\Normal(\x\mid\m_j,\Sg_j)}.
+\end{align*}
+This probability is the \emph{responsibility} of component \(i\) for
+\(\x\). For observation \(\x_n\), write
+\(\gamma(z_{ni})=p(z_{ni}=1\mid\x_n)\). The \(K\) responsibilities
+sum to \(1\) for each observation.
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+At one observation, suppose the component densities are \(0.2\) and
+\(0.3\), with mixing weights \(0.75\) and \(0.25\).
+The weighted densities are \(0.15\) and \(0.075\), so the responsibilities
+are \(2/3\) and \(1/3\). The first component has a lower density at this
+point and a larger posterior assignment probability.
+\end{examplebox}
+
+\section{Likelihood and Gaussian covariance}
+
+\subsection{The observed-data likelihood}
+
+Represent the \(N\) observations as rows of a data matrix:
+\[
+  \bm{X}=
+  \begin{bmatrix}
+    x_{11}&x_{12}&\cdots&x_{1D}\\
+    x_{21}&x_{22}&\cdots&x_{2D}\\
+    \vdots&\vdots&\ddots&\vdots\\
+    x_{N1}&x_{N2}&\cdots&x_{ND}
+  \end{bmatrix}.
+\]
+For independent and identically distributed observations, with
+\(\theta=\{(\pi_i,\m_i,\Sg_i)\}_{i=1}^K\), the likelihood and its
+natural logarithm are
+\begin{align*}
+  L(\theta)
+  &=\prod_{n=1}^N p(\x_n\mid\theta)
+    =\prod_{n=1}^N\sum_{i=1}^K
+      \pi_i\Normal(\x_n\mid\m_i,\Sg_i),\\
+  \ell(\theta)=\ln L(\theta)
+  &=\sum_{n=1}^N\ln\left[
+      \sum_{i=1}^K\pi_i\Normal(\x_n\mid\m_i,\Sg_i)\right].
+\end{align*}
+The aim is to maximize \(\ell\) over the model parameters.
+The component sum inside each logarithm couples the components,
+which makes direct maximization difficult.
+
+\subsection{The isotropic special case}
+
+The notes consider \(\Sg_i=\sigma_i^2\bm{I}_D\), a diagonal
+covariance with the same variance in every dimension. Its density is
+\[
+  \Normal(\x_n\mid\m_i,\sigma_i^2\bm{I}_D)
+  =\frac{1}{(2\pi)^{D/2}\sigma_i^D}
+    \exp\!\left(-\frac{\|\x_n-\m_i\|^2}{2\sigma_i^2}\right).
+\]
+The factor \(\sigma_i^{-D}\) and the squared-distance term correct
+the incomplete normalization and exponent in one transcription.
+
+One version describes the narrow-variance case by saying that a data
+point approximates the mean. That wording is ambiguous because it could
+refer either to observations generated by the component or to points used
+in fitting a mixture.
+\begin{studybox}
+\textbf{What a narrow component implies.}
+A small \(\sigma_i\) concentrates draws from component \(i\) near
+\(\m_i\), and the squared-distance term sharply suppresses the component
+density away from that mean. An arbitrary observed point can still lie
+far from \(\m_i\).
+\end{studybox}
+
+\section{Expectation--maximization}
+
+EM alternates between estimating the latent assignments and updating
+the model parameters. In the E-step, compute responsibilities from the
+current parameter values \(\theta^{\mathrm{old}}\):
+\[
+  \gamma_{ni}^{\mathrm{old}}
+  :=p(z_{ni}=1\mid\x_n,\theta^{\mathrm{old}})
+  =\frac{\pi_i^{\mathrm{old}}
+          \Normal(\x_n\mid\m_i^{\mathrm{old}},\Sg_i^{\mathrm{old}})}
+         {\displaystyle\sum_{j=1}^K\pi_j^{\mathrm{old}}
+          \Normal(\x_n\mid\m_j^{\mathrm{old}},\Sg_j^{\mathrm{old}})}.
+\]
+Thus each observation can contribute fractionally to several components.
+In the M-step, hold these responsibilities fixed and maximize the
+expected complete-data log-likelihood. If the assignment matrix
+\(\bm Z=(z_{ni})\) were observed, the complete-data log-likelihood
+would follow from the one-hot joint model:
+\[
+  \ln p(\bm X,\bm Z\mid\theta)
+  =\sum_{n=1}^N\sum_{i=1}^K z_{ni}
+     \bigl[\ln\pi_i+\ln\Normal(\x_n\mid\m_i,\Sg_i)\bigr].
+\]
+Taking the conditional expectation of each indicator gives the
+M-step objective:
+\[
+  Q(\theta\mid\theta^{\mathrm{old}})
+  =\sum_{n=1}^N\sum_{i=1}^K\gamma_{ni}^{\mathrm{old}}
+     \bigl[\ln\pi_i+\ln\Normal(\x_n\mid\m_i,\Sg_i)\bigr].
+\]
+
+\subsection{Mean derivative and update}
+
+The notes differentiate the observed log-likelihood with respect to
+\(\m_i\). The Gaussian log-density contributes the vector derivative
+\[
+  \nabla_{\m_i}\ln\Normal(\x_n\mid\m_i,\Sg_i)
+  =\Sg_i^{-1}(\x_n-\m_i).
+\]
+Using the chain rule for the logarithm of the mixture gives
+\begin{align*}
+  \nabla_{\m_i}\ell(\theta)
+  &=\sum_{n=1}^N
+      \frac{\pi_i\Normal(\x_n\mid\m_i,\Sg_i)}
+           {\sum_{j=1}^K\pi_j\Normal(\x_n\mid\m_j,\Sg_j)}
+      \,\Sg_i^{-1}(\x_n-\m_i)\\
+  &=\sum_{n=1}^N\gamma_{ni}(\theta)\,
+      \Sg_i^{-1}(\x_n-\m_i).
+\end{align*}
+Here \(\gamma_{ni}(\theta)\) depends on the parameters at which the
+gradient is evaluated. The sum over \(n\) remains after writing each
+fraction as a responsibility. The derivative is for one fixed \(i\),
+so the subsequent rearrangement uses only the sum over observations.
+
+\begin{studybox}
+\textbf{Stationary equation and EM update.}
+In the observed likelihood, setting the gradient to zero gives a
+weighted-mean equation whose weights themselves depend on the unknown
+parameters. In the M-step, differentiating \(Q\) gives the same expression
+with the weights \(\gamma_{ni}^{\mathrm{old}}\) supplied by the E-step.
+This turns the equation into a direct update.
+\end{studybox}
+
+For that update, set \(\nabla_{\m_i}Q=\bm 0\), rearrange, and multiply
+by the nonsingular covariance matrix:
+\begin{align*}
+  \bm{0}
+  &=\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\,
+                      \Sg_i^{-1}(\x_n-\m_i),\\
+  \sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\Sg_i^{-1}\x_n
+  &=\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\Sg_i^{-1}\m_i,\\
+  \sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\Sg_i\Sg_i^{-1}\x_n
+  &=\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\Sg_i\Sg_i^{-1}\m_i,\\
+  \sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\x_n
+  &=\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\m_i=N_i\m_i,
+  \qquad N_i:=\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}.
+\end{align*}
+The effective number \(N_i\) is the total responsibility assigned to
+component \(i\). For \(N_i>0\), the new mean is the weighted average
+\[
+  \boxed{\m_i^{\mathrm{new}}
+          =\frac{1}{N_i}\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}\x_n.}
+\]
+
+\subsection{Covariance update and the beginning of its derivation}
+
+The multivariate Gaussian density for positive-definite \(\Sg\) is
+\[
+  \Normal(\x\mid\m,\Sg)
+  =\frac{1}{(2\pi)^{D/2}|\Sg|^{1/2}}
+    \exp\!\left[-\frac12(\x-\m)^{\mathsf T}\Sg^{-1}(\x-\m)\right].
+\]
+Taking its natural logarithm gives
+\[
+  \ln\Normal(\x\mid\m,\Sg)
+  =-\frac{D}{2}\ln(2\pi)
+   -\frac12\ln|\Sg|
+   -\frac12(\x-\m)^{\mathsf T}\Sg^{-1}(\x-\m).
+\]
+The covariance enters directly through the determinant in the
+normalizing factor and through the inverse in the quadratic form.
+
+When differentiating the observed log-likelihood with respect to \(\Sg_i\),
+the chain rule supplies the same responsibility factor used in the mean
+derivative:
+\[
+  \nabla_{\Sg_i}\ell(\theta)
+  =\sum_{n=1}^N
+    \gamma_{ni}(\theta)\,\nabla_{\Sg_i}
+           \ln\Normal(\x_n\mid\m_i,\Sg_i).
+\]
+One transcription stops at the responsibility factor. The remaining
+Gaussian derivative is needed. In the M-step the covariance-dependent
+terms of \(Q\) likewise involve the log-Gaussian derivative, with
+\(\gamma_{ni}^{\mathrm{old}}\) held fixed. The notes state that setting
+this derivative to zero gives the unrestricted covariance update
+\[
+  \boxed{\Sg_i^{\mathrm{new}}
+    =\frac{1}{N_i}\sum_{n=1}^N\gamma_{ni}^{\mathrm{old}}
+        (\x_n-\m_i^{\mathrm{new}})(\x_n-\m_i^{\mathrm{new}})^{\mathsf T}.}
+\]
+This is the weighted scatter around the updated mean, divided by
+the effective count. The lecture notes defer the rest of the
+covariance derivation to the following Monday's lecture.
+
+\begin{studybox}
+\textbf{Which covariance model is being fitted?}
+The density with \(\sigma_i^2\bm I_D\) illustrates the isotropic case.
+The scatter-matrix update above is for a full covariance matrix.
+Fitting the isotropic model would require keeping the covariance
+proportional to the identity during the M-step.
+\end{studybox}
+
+\subsection{Mixing coefficient update}
+
+The mixing coefficient is the effective fraction of observations
+assigned to component \(i\):
+\[
+  \boxed{\pi_i^{\mathrm{new}}=\frac{N_i}{N}.}
+\]
+The responsibilities for each observation sum to one, so
+\[
+  \sum_{i=1}^K N_i=\sum_{n=1}^N\sum_{i=1}^K
+                  \gamma_{ni}^{\mathrm{old}}=N
+  \qquad\Rightarrow\qquad \sum_{i=1}^K\pi_i^{\mathrm{new}}=1.
+\]
+
+\section{One EM cycle and repetition}
+
+\begin{enumerate}
+  \item Initialize the mixing coefficients, mean vectors, and
+        covariance matrices.
+  \item In the E-step, compute every \(\gamma_{ni}^{\mathrm{old}}\)
+        using the current parameters.
+  \item In the M-step, use these responsibilities and the effective
+        counts to update the means, covariance matrices, and mixing
+        coefficients.
+  \item Evaluate the observed-data log-likelihood with the updated
+        parameters and repeat the E-step and M-step until convergence.
+\end{enumerate}
+
+\end{document}
+

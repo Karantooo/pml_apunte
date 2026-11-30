@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\Tr}{\operatorname{tr}}
+
+\title{Probabilistic Machine Learning -- Class 21\\
+  \large Gaussian Mixture Covariances and Mixing Weights}
+\author{}
+\date{6 November 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+The blue and dark green material was absent from the original notes and
+was added afterward for study. It should not be attributed to the lecturer
+or the original note-takers.
+\end{legendbox}
+\tableofcontents
+
+\section{Mixture notation and responsibilities}
+
+Let \(X=(\bm{x}_1,\ldots,\bm{x}_N)\) be the observations. Component
+\(k\) has mixing weight \(\pi_k\), mean \(\bm{\mu}_k\), covariance
+\(\Sigma_k\) and precision \(\Lambda_k=\Sigma_k^{-1}\). The weights are
+nonnegative and \(\sum_{k=1}^K\pi_k=1\).
+Define the residual and the component density for observation \(n\) by
+\[
+  \bm{d}_{nk}=\bm{x}_n-\bm{\mu}_k,\qquad
+  \phi_{nk}=\Normal(\bm{x}_n\mid\bm{\mu}_k,\Lambda_k^{-1})
+           =\Normal(\bm{x}_n\mid\bm{\mu}_k,\Sigma_k).
+\]
+The third argument of \(\Normal\) is the covariance.
+For independent observations the log-likelihood is
+\[
+  \ell=\ln p(X\mid\bm{\pi},\bm{\mu},\Sigma)
+      =\sum_{n=1}^N\ln\left(\sum_{j=1}^K\pi_j\phi_{nj}\right).
+\]
+One can equivalently write the Gaussian densities in terms of their
+precisions. The responsibility and effective count for component \(k\)
+are
+\[
+  \gamma(z_{nk})
+  =\frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}},
+  \qquad N_k=\sum_{n=1}^N\gamma(z_{nk}).
+\]
+The denominator is the full mixture density at \(\bm{x}_n\).
+Each summand uses the parameters of its own component \(j\).
+For a given observation, \(\sum_k\gamma(z_{nk})=1\).
+
+\section{Deriving the covariance update through the precision}
+
+\subsection{Differentiating with respect to one component's precision}
+
+For a \(D\)-dimensional observation, the log-density of component
+\(k\), expressed through its positive-definite precision, has the form
+\[
+  \ln\phi_{nk}
+  =-\frac{D}{2}\ln(2\pi)+\ln|\Lambda_k|^{1/2}
+   -\frac12\bm{d}_{nk}^{\mathsf T}\Lambda_k\bm{d}_{nk}.
+\]
+Differentiation with respect to \(\Lambda_k\) holds the means and weights
+fixed. The derivative of the log-mixture brings out a responsibility:
+\begin{align*}
+  \frac{\partial\ell}{\partial\Lambda_k}
+  &=\sum_{n=1}^N
+    \frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}\,
+    \frac{\partial\ln\phi_{nk}}{\partial\Lambda_k}\\
+  &=\sum_{n=1}^N
+    \frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+    \left[
+      \frac{\partial}{\partial\Lambda_k}\ln|\Lambda_k|^{1/2}
+      -\frac{\partial}{\partial\Lambda_k}
+        \left(\tfrac12\bm{d}_{nk}^{\mathsf T}\Lambda_k\bm{d}_{nk}\right)
+    \right].
+\end{align*}
+The bracket is the determinant derivative minus the quadratic-form
+derivative. With the matrix derivative written in the convention
+used in the notes, it becomes
+\begin{align*}
+  &\frac12(\Lambda_k^{-1})^{\mathsf T}
+     -\frac12(\bm{d}_{nk}\bm{d}_{nk}^{\mathsf T})^{\mathsf T}\\
+  &\qquad=\frac12\Sigma_k-\frac12\bm{d}_{nk}\bm{d}_{nk}^{\mathsf T},
+\end{align*}
+by symmetry of both matrices. Thus
+\[
+  \frac{\partial\ell}{\partial\Lambda_k}
+   =\frac12\sum_{n=1}^N\gamma(z_{nk})
+         \left[\Sigma_k-\bm{d}_{nk}\bm{d}_{nk}^{\mathsf T}\right].
+\]
+
+\begin{studybox}
+\textbf{Why the transposes appear.}
+In the convention \(df=\Tr((\partial f/\partial A)^{\mathsf T}dA)\),
+\(d\ln|A|=\Tr(A^{-1}dA)\) gives the derivative
+\((A^{-1})^{\mathsf T}\). For a fixed vector \(\bm d\),
+\(d(\bm d^{\mathsf T}A\bm d)=\Tr(\bm d\bm d^{\mathsf T}dA)\)
+gives \((\bm d\bm d^{\mathsf T})^{\mathsf T}\).
+\end{studybox}
+
+\subsection{Solving the covariance stationarity equation}
+
+Setting the derivative to the zero matrix and rearranging gives
+\begin{align*}
+  \sum_{n=1}^N\gamma(z_{nk})
+       \left[\tfrac12\Sigma_k
+             -\tfrac12\bm{d}_{nk}\bm{d}_{nk}^{\mathsf T}\right]
+  &=\bm{0},\\
+  \left(\sum_{n=1}^N\gamma(z_{nk})\right)\Sigma_k
+  &=\sum_{n=1}^N\gamma(z_{nk})\bm{d}_{nk}\bm{d}_{nk}^{\mathsf T}.
+\end{align*}
+For \(N_k>0\),
+\[
+  \boxed{\Sigma_k
+    =\frac1{N_k}\sum_{n=1}^N\gamma(z_{nk})
+          (\bm{x}_n-\bm{\mu}_k)(\bm{x}_n-\bm{\mu}_k)^{\mathsf T}.}
+\]
+The covariance is the weighted scatter about the component mean
+divided by its effective count.
+
+\begin{studybox}
+\textbf{Stationarity and the EM update.}
+In the observed likelihood, the responsibilities in this equation
+depend on the same parameters that appear on the left. The M-step uses
+responsibilities computed from the previous parameters and holds
+them fixed while maximizing the expected complete-data
+log-likelihood. In that calculation the scatter is centered at the
+updated mean. The precision calculation assumes an invertible
+covariance, so a singular scatter matrix cannot be substituted as a
+positive-definite update.
+\end{studybox}
+
+\section{Deriving the mixing weights with a Lagrange multiplier}
+
+\subsection{Constrained objective and derivative}
+
+Hold the means and covariances fixed. For an interior solution
+\((\pi_k>0\) for all \(k)\), impose the normalization constraint with
+a Lagrange multiplier \(\lambda\):
+\begin{align*}
+  G(\bm{\pi})
+  &=\ln p(X\mid\bm{\pi},\bm{\mu},\Sigma)
+       +\lambda\left(\sum_{k=1}^K\pi_k-1\right)\\
+  &=\sum_{n=1}^N\ln\left(\sum_{k=1}^K\pi_k\phi_{nk}\right)
+       +\lambda\left(\sum_{k=1}^K\pi_k-1\right).
+\end{align*}
+The constraint is \(\partial G/\partial\lambda=0\). The derivative
+for one component weight gives
+\[
+  \frac{\partial G}{\partial\pi_k}
+   =\sum_{n=1}^N\frac{\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+      +\lambda=0.
+\]
+Differentiation removes \(\pi_k\) from the numerator. The denominator
+remains the weighted mixture density.
+
+\subsection{Solving for the multiplier and the weights}
+
+Multiply by \(\pi_k\) and sum the \(K\) zero equations:
+\begin{align*}
+  \pi_k\sum_{n=1}^N\frac{\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+           +\lambda\pi_k&=0,\\
+  \sum_{k=1}^K\left[
+      \pi_k\sum_{n=1}^N\frac{\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+           +\lambda\pi_k\right]&=0,\\
+  \sum_{n=1}^N
+     \underbrace{\frac{\sum_{k=1}^K\pi_k\phi_{nk}}
+                       {\sum_{j=1}^K\pi_j\phi_{nj}}}_{=1}
+     +\lambda\underbrace{\sum_{k=1}^K\pi_k}_{=1}&=0.
+\end{align*}
+The last line follows by changing the order of summation. The
+numerator and denominator contain the same mixture for each
+observation. Thus \(N+\lambda=0\) and \(\lambda=-N\).
+Substitute into the equation for the individual component:
+\begin{align*}
+  \sum_{n=1}^N\frac{\pi_k\phi_{nk}}{\sum_{j=1}^K\pi_j\phi_{nj}}
+              -N\pi_k&=0,\\
+  \sum_{n=1}^N\gamma(z_{nk})&=N\pi_k,\\
+  N_k&=N\pi_k.
+\end{align*}
+The factor \(\pi_k\) in \(N\pi_k\) is required. One transcription
+drops it on the last substitution line. The result is
+\[
+  \boxed{\pi_k=\frac{N_k}{N}.}
+\]
+Here \(N\) is the number of data points, \(N_k\) is the effective
+number assigned to Gaussian \(k\), and \(\pi_k\) is the effective
+fraction assigned to that component.
+
+\begin{studybox}
+\textbf{The weight equation in EM.}
+For the observed likelihood, \(N_k\) depends on the current weights.
+In the M-step, the counts \(N_k^{\mathrm{old}}\) are fixed by the E-step.
+The weight-dependent part of the expected complete-data objective is
+\(\sum_k N_k^{\mathrm{old}}\ln\pi_k\). At an interior solution its
+constrained derivative is \(N_k^{\mathrm{old}}/\pi_k+\lambda\).
+Since \(\sum_k N_k^{\mathrm{old}}=N\), the same calculation gives
+\(\pi_k^{\mathrm{new}}=N_k^{\mathrm{old}}/N\).
+\end{studybox}
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+For three observations, suppose their responsibilities for the first
+of two Gaussians are \(0.9,0.4,0.2\). The first effective count is
+\(1.5\). The second count is also \(1.5\), since each pair of
+responsibilities sums to \(1\). The updated weights are both \(0.5\).
+\end{examplebox}
+
+\end{document}
+
