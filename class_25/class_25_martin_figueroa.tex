@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{margin=1in}
+
+\title{Class 25 -- Causality and Interventions}
+\date{November 20, 2026}
+\begin{document}
+\maketitle
+
+\section{Observation versus intervention}
+\[
+p(x,y)=p(x\mid y)p(y)=p(y\mid x)p(x),\qquad p(y\mid do(x))\ne p(y\mid x)\quad\text{in general}.
+\]
+The $do(X=x)$ operator fixes a variable to a certain value. The notes illustrate confounding with high temperature causing both ice cream sales and high crime rate.
+\section{Adjustment formula}
+Example: $X$ is drug usage, $Y$ recovery, $Z$ gender.
+\begin{center}\begin{tikzpicture}[>=Stealth,every node/.style={draw,circle}]
+\node (z) at (1,1.5) {$Z$};\node (x) at (0,0) {$X$};\node (y) at (2,0) {$Y$};\draw[->](z)--(x);\draw[->](z)--(y);\draw[->](x)--(y);
+\end{tikzpicture}\end{center}
+After intervention the arrow into $X$ is removed. Writing $p_m$ for the modified model,
+\begin{align*}
+p(y\mid do(x))&=p_m(y\mid x)=\sum_z p_m(y\mid x,z)p_m(z\mid x)\\
+&=\sum_z p(y\mid x,z)p(z).
+\end{align*}
+\begin{align*}
+p(Y=1\mid do(X=1))&=p(Y=1\mid X=1,Z=0)p(Z=0)\\&\quad+p(Y=1\mid X=1,Z=1)p(Z=1),\\
+p(Y=1\mid do(X=0))&=p(Y=1\mid X=0,Z=0)p(Z=0)\\&\quad+p(Y=1\mid X=0,Z=1)p(Z=1).
+\end{align*}
+The causal contrast is the difference between these two probabilities.
+\[
+p(y\mid do(x))=\sum_z p(y\mid x,Pa_X=z)p(Pa_X=z)
+=\sum_z\frac{p(x,y,Pa_X=z)}{p(x\mid Pa_X=z)}.
+\]
+The denominator is the propensity score. The truncated factorization omits the factors of intervened variables.
+\begin{center}\begin{tikzpicture}[>=Stealth,every node/.style={draw,circle}]
+\node(z1) at(0,2){$Z_1$};\node(z2) at(3,2){$Z_2$};\node(z3) at(1.5,1){$Z_3$};\node(x) at(0,0){$X$};\node(w) at(1.5,0){$W$};\node(y) at(3,0){$Y$};
+\draw[->](z1)--(x);\draw[->](z1)--(z3);\draw[->](z2)--(z3);\draw[->](z2)--(y);\draw[->](z3)--(y);\draw[->](x)--(w);\draw[->](w)--(y);
+\end{tikzpicture}\end{center}
+\[
+p(z_1,z_2,w,y\mid do(x,z_3))=p(z_1)p(z_2)p(w\mid x)p(y\mid w,z_3,z_2).
+\]
+\section{Backdoor criterion}
+An adjustment set contains no descendants of $X$ and blocks every path between $X$ and $Y$ containing an arrow into $X$ (a backdoor path).
+Example: socioeconomic status $Z$, new drug $X$, weight $W$, recovery $Y$.
+\begin{center}\begin{tikzpicture}[>=Stealth,every node/.style={draw,circle}]
+\node(z) at(0,1.5){$Z$};\node(w) at(2,1.5){$W$};\node(x) at(0,0){$X$};\node(y) at(2,0){$Y$};\draw[->](z)--(w);\draw[->](z)--(x);\draw[->](w)--(y);\draw[->](x)--(y);
+\end{tikzpicture}\end{center}
+$W$ satisfies the criterion: it blocks $X\leftarrow Z\to W\to Y$.
+\[
+p(y\mid do(x))=\sum_w p(y\mid x,w)p(w).
+\]
+Another graph in the notes has the path $X\to W\leftarrow Z\leftarrow T\to Y$, with $W\to U$ and $X\to Y$.
+\section{Linear structural equations}
+\begin{align*}
+X&=U_X,&Z&=aX+U_Z,\\
+W&=bX+eZ+U_W,&Y&=kZ+cW+U_Y.
+\end{align*}
+The handwritten contrast is $\mathbb E[Y\mid do(Z=z'+1)]-\mathbb E[Y\mid do(Z=z')] = k$.
+\textit{Note: this handwritten result holds if $W$ is fixed; for the total effect in the displayed structural model, $W$ changes with $Z$, giving $k+ce$. The notes use inconsistent coefficient letters in this example.}
+
+Reference written in the notes: Judea Pearl, \emph{Causal Inference in Statistics}, Chapter 3.
+
+\end{document}

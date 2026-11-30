@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{margin=1in}
+
+\title{Class 23 -- Variational Inference}
+\date{November 13, 2026}
+\begin{document}
+\maketitle
+
+\section{Optimal variational factor}
+Holding the other factors fixed, the objective in the notes can be written (absorbing constants into $k$) as
+\begin{align*}
+\mathcal L(q)&=\int q_j(z_j)\mathbb E_{i\ne j}[\ln p(X,z)]\,dz_j
+-\int q_j(z_j)\ln q_j(z_j)\,dz_j+k\\
+&=-\mathrm{KL}(q_j\|\tilde p)+k.
+\end{align*}
+The optimal factor is therefore
+\begin{align*}
+\ln q_j^*(z_j)&=\mathbb E_{i\ne j}[\ln p(X,z)]+\mathrm{const},\\
+q_j^*(z_j)&=\frac{\exp(\mathbb E_{i\ne j}[\ln p(X,z)])}{\int\exp(\mathbb E_{i\ne j}[\ln p(X,z)])\,dz_j}.
+\end{align*}
+\section{Bivariate Gaussian example}
+\[
+p(z)=\mathcal N(z\mid\mu,\Lambda^{-1}),\quad
+z=\binom{z_1}{z_2},\quad\mu=\binom{\mu_1}{\mu_2},\quad
+\Lambda=\begin{pmatrix}\Lambda_{11}&\Lambda_{12}\\\Lambda_{21}&\Lambda_{22}\end{pmatrix}.
+\]
+\begin{align*}
+\ln q_1^*(z_1)&=\mathbb E_{z_2}[\ln p(z)]+k\\
+&=\mathbb E_{z_2}[-\tfrac12(z-\mu)^T\Lambda(z-\mu)]+k\\
+&=\mathbb E_{z_2}[-\tfrac12\Lambda_{11}(z_1-\mu_1)^2
+-\Lambda_{12}(z_1-\mu_1)(z_2-\mu_2)\\
+&\qquad-\tfrac12\Lambda_{22}(z_2-\mu_2)^2]+k\\
+&=-\tfrac12 z_1^2\Lambda_{11}+z_1\mu_1\Lambda_{11}
+-z_1\Lambda_{12}\mathbb E[z_2-\mu_2]+k.
+\end{align*}
+Comparing with $-\tfrac12(z_1-m_1)^2\Lambda'$ gives
+\[
+\Lambda'=\Lambda_{11},\qquad m_1=\mu_1-\Lambda_{11}^{-1}\Lambda_{12}\mathbb E[z_2-\mu_2].
+\]
+\textit{Transcription note: the final handwritten line appears to omit $\Lambda_{12}$; it is retained here from the preceding expansion.}
+\section{Gaussian model with unknown mean and precision}
+\[
+D=\{x_1,\ldots,x_N\},\quad\tau=1/\sigma^2,
+\quad p(D\mid\mu,\tau)=\left(\frac{\tau}{2\pi}\right)^{N/2}
+\exp\left[-\frac{\tau}{2}\sum_{i=1}^N(x_i-\mu)^2\right].
+\]
+\[
+p(\mu\mid\tau)=\mathcal N(\mu\mid\mu_0,(\lambda_0\tau)^{-1}),\qquad p(\tau)=\mathrm{Gam}(\tau\mid a_0,b_0).
+\]
+\begin{center}\begin{tikzpicture}[>=Stealth,node distance=17mm,every node/.style={draw,circle}]
+\node (t) {$\tau$};\node[left=of t] (m) {$\mu$};\node[below=of m] (d) {$D$};
+\draw[->](t)--(m);\draw[->](t)--(d);\draw[->](m)--(d);
+\end{tikzpicture}\end{center}
+The variational variables are $z=(\mu,\tau)$.
+\begin{align*}
+\ln q_\mu^*(\mu)&=\mathbb E_\tau[\ln p(D,\mu,\tau)]+k\\
+&=\mathbb E_\tau[\ln p(D\mid\mu,\tau)+\ln p(\mu\mid\tau)+\ln p(\tau)]+k\\
+&=\mathbb E_\tau[-\tfrac\tau2\sum_i(x_i-\mu)^2-\tfrac{\lambda_0\tau}2(\mu-\mu_0)^2]+k\\
+&=-\tfrac12\mathbb E[\tau]\left[(\lambda_0+N)\mu^2-2\lambda_0\mu\mu_0
++\lambda_0\mu_0^2+\sum_i x_i^2-2\mu\sum_i x_i\right]+k.
+\end{align*}
+The derivation continues in Class 24.
+
+\end{document}

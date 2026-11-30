@@ -1,0 +1,68 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{margin=1in}
+
+\title{Class 26 -- Counterfactuals and Causal Effects}
+\date{November 23, 2026}
+\begin{document}
+\maketitle
+
+\section{Counterfactuals}
+$M$ denotes the model, $U$ the exogenous variables, and $\{F\}$ the set of functions. A realization $U=u$ can represent a particular person. $Y_x(u)$ denotes what $Y$ would have been had $X$ been set to $x$.
+\[
+X=aU,\quad Y=bX+U,\qquad Y_x(u)=bx+u.
+\]
+For binary $X$, consistency gives $Y=XY_1+(1-X)Y_0$.
+\section{Encouragement, homework and exam outcome}
+\begin{center}\begin{tikzpicture}[>=Stealth,every node/.style={draw,circle}]
+\node(x) at(0,0){$X$};\node(h) at(2,0){$H$};\node(e) at(4,0){$E$};\node(ux) at(0,1.5){$U_X$};\node(uh) at(2,1.5){$U_H$};\node(ue) at(4,1.5){$U_E$};
+\draw[->](ux)--(x);\draw[->](uh)--(h);\draw[->](ue)--(e);\draw[->](x)--node[above,draw=none]{$a=.5$}(h);\draw[->](h)--node[above,draw=none]{$c=.4$}(e);\draw[->](x) to[bend right=30] node[below,draw=none]{$b=.7$}(e);
+\end{tikzpicture}\end{center}
+\[
+X=U_X,\quad H=aX+U_H,\quad E=bX+cH+U_E.
+\]
+The notes assume zero cross-covariances for the exogenous terms. Observations: $X=0.5,H=1,E=1.5$.
+\begin{align*}
+U_X&=0.5,\\ U_H&=1-0.5(0.5)=0.75,\\ U_E&=1.5-0.4(1)-0.7(0.5)=0.75.
+\end{align*}
+Under the counterfactual $H=2$,
+\[
+E_{H=2}(u)=0.7(0.5)+0.4(2)+0.75=1.9.
+\]
+\textit{Transcription note: one handwritten line gives $U_E=0.25$, but the arithmetic and final result use $0.75$.}
+
+A further example in the notes is $X\to Z\to Y$ (college, skill, salary), with the query $\mathbb E[Y_1\mid Z=1]$ and $X=0$ written alongside it; no solution is shown.
+\section{Effect on the treated}
+$X=1$ denotes training and $Y=1$ denotes being hired.
+\begin{align*}
+\mathbb E[Y_1-Y_0\mid X=1]&=\mathbb E[Y_1\mid X=1]-\mathbb E[Y_0\mid X=1],\\
+p(y_0\mid X=1)&=\sum_z p(y_0\mid X=1,z)p(z\mid X=1)\\
+&=\sum_z p(y_0\mid X=0,z)p(z\mid X=1),\\
+\mathbb E[Y_0\mid X=1]&=\sum_z\mathbb E[Y\mid X=0,z]p(z\mid X=1).
+\end{align*}
+Thus the effect is
+\[
+\mathbb E[Y\mid X=1]-\sum_z\mathbb E[Y\mid X=0,z]p(z\mid X=1).
+\]
+\textit{Note: the substitution assumes conditional exchangeability given $Z$ and consistency.}
+\section{Linear Gaussian causal model}
+$X$: education level; $Y$: wealth; $Z$: debt.
+\begin{center}\begin{tikzpicture}[>=Stealth,every node/.style={draw,circle}]
+\node(x) at(0,0){$X$};\node(z) at(1.5,1.5){$Z$};\node(y) at(3,0){$Y$};\draw[->](x)--(z);\draw[->](z)--(y);\draw[->](x)--(y);
+\end{tikzpicture}\end{center}
+\begin{align*}
+X&=f_X(U_X),\\ Z&=c_Z+w_{XZ}X+f_Z(U_Z),\\Y&=c_Y+w_{XY}X+w_{ZY}Z+f_Y(U_Y).
+\end{align*}
+\begin{align*}
+p(X)&=\mathcal N(X\mid\mu_X,\sigma_X^2),\\
+p(Z\mid X)&=\mathcal N(Z\mid c_Z+w_{XZ}X,\sigma_Z^2),\\
+p(Y\mid X,Z)&=\mathcal N(Y\mid c_Y+w_{XY}X+w_{ZY}Z,\sigma_Y^2).
+\end{align*}
+The final exercise asks for an intervention contrast; the notes write $\mathbb E[Y\mid do(z+\Delta z)]-\mathbb E[Y\mid do(z)]$ and annotate $x+\Delta x$ and $x$ underneath, noting that $Z$ depends on $X$. The intended intervention is ambiguous and no solution is recorded.
+
+\end{document}
