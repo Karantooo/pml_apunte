@@ -1,0 +1,696 @@
+\documentclass[12pt,a4paper]{article}
+
+%------------------------------------------------
+% Packages
+%------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+\title{Variational Inference and Mean-Field Approximation}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%================================================
+\section{Mathematical Preliminaries}
+%================================================
+
+\subsection{Euclidean Norm}
+
+For a vector $a \in \mathbb{R}^N$, its Euclidean norm
+(or $L_2$ norm) is defined as:
+
+\[
+\|a\|_2 = \sqrt{\sum_{i=1}^{N} a_i^2}
+\]
+
+For a continuous function $f(x)$, its $L_2$ norm is
+defined as:
+
+\[
+\|f\|_2 = \sqrt{\int |f(x)|^2\,dx}
+\]
+
+These definitions measure the magnitude of vectors
+and functions, respectively.
+
+%================================================
+\section{Bayesian Inference}
+%================================================
+
+Let $x$ denote the observed data and $z$ the latent
+variables.
+
+According to Bayes' theorem, the posterior
+distribution is:
+
+\[
+p(z\mid x) =
+\frac{p(x\mid z)p(z)}{p(x)}
+\]
+
+where:
+
+\begin{itemize}
+    \item $p(z\mid x)$: Posterior distribution.
+    \item $p(x\mid z)$: Likelihood.
+    \item $p(z)$: Prior distribution.
+    \item $p(x)$: Marginal likelihood (evidence).
+\end{itemize}
+
+The marginal likelihood is obtained by integrating
+out the latent variables:
+
+\[
+p(x) = \int p(x\mid z)p(z)\,dz
+\]
+
+For convenience, we define the normalization
+constant:
+
+\[
+Z = p(x) = \int p(x\mid z)p(z)\,dz
+\]
+
+Therefore:
+
+\[
+p(z\mid x) =
+\frac{p(x\mid z)p(z)}{Z}
+\]
+
+Computing this integral can be computationally
+expensive or analytically intractable. Variational
+inference provides an alternative approach to
+approximate the posterior distribution.
+
+%================================================
+\section{Variational Inference}
+%================================================
+
+The main objective of Variational Inference (VI) is
+to find a tractable probability distribution $q(z)$
+that approximates the true posterior distribution
+$p(z\mid x)$.
+
+We seek a distribution $q(z)$ that minimizes the
+Kullback-Leibler (KL) divergence:
+
+\[
+q^*(z) =
+\arg\min_q
+D_{\mathrm{KL}}\left(q(z)\|p(z\mid x)\right)
+\]
+
+The KL divergence is defined as:
+
+\[
+D_{\mathrm{KL}}(q\|p)
+=
+\int q(z)
+\ln\left(\frac{q(z)}{p(z)}\right)dz
+\]
+
+In our case:
+
+\[
+D_{\mathrm{KL}}(q(z)\|p(z\mid x))
+=
+\int q(z)
+\ln\left(
+\frac{q(z)}{p(z\mid x)}
+\right)dz
+\]
+
+The KL divergence measures the discrepancy between
+two probability distributions. It is non-negative
+and equals zero when the distributions are identical
+almost everywhere.
+
+%------------------------------------------------
+\subsection{Evidence Lower Bound (ELBO)}
+%------------------------------------------------
+
+Directly minimizing the KL divergence is difficult
+because the posterior distribution contains the
+marginal likelihood $p(x)$, which is generally
+intractable.
+
+Starting from the KL divergence:
+
+\[
+D_{\mathrm{KL}}(q(z)\|p(z\mid x))
+=
+\int q(z)\ln
+\left(
+\frac{q(z)}{p(z\mid x)}
+\right)dz
+\]
+
+Using Bayes' theorem:
+
+\[
+p(z\mid x)=\frac{p(x,z)}{p(x)}
+\]
+
+where:
+
+\[
+p(x,z)=p(x\mid z)p(z)
+\]
+
+We obtain:
+
+\[
+D_{\mathrm{KL}}(q\|p(z\mid x))
+=
+\int q(z)\ln
+\left(
+\frac{q(z)p(x)}{p(x,z)}
+\right)dz
+\]
+
+Expanding the logarithm:
+
+\[
+\begin{aligned}
+D_{\mathrm{KL}}(q\|p(z\mid x))
+={}&
+\int q(z)\ln q(z)\,dz\\
+&+\int q(z)\ln p(x)\,dz\\
+&-\int q(z)\ln p(x,z)\,dz
+\end{aligned}
+\]
+
+Since $p(x)$ does not depend on $z$, and $q(z)$
+is a normalized probability distribution:
+
+\[
+\int q(z)\,dz=1
+\]
+
+Therefore:
+
+\[
+D_{\mathrm{KL}}(q\|p(z\mid x))
+=
+\ln p(x)
+-
+\int q(z)\ln
+\left(
+\frac{p(x,z)}{q(z)}
+\right)dz
+\]
+
+We define the Evidence Lower Bound (ELBO) as:
+
+\[
+\boxed{
+\mathcal{L}(q)=
+\int q(z)\ln
+\left(
+\frac{p(x,z)}{q(z)}
+\right)dz
+}
+\]
+
+Thus, the fundamental variational identity is:
+
+\[
+\boxed{
+\ln p(x)
+=
+\mathcal{L}(q)
++
+D_{\mathrm{KL}}(q(z)\|p(z\mid x))
+}
+\]
+
+Since KL divergence is always non-negative:
+
+\[
+\boxed{
+\mathcal{L}(q)\leq \ln p(x)
+}
+\]
+
+This explains the name Evidence Lower Bound.
+
+%------------------------------------------------
+\subsection{Optimization Objective}
+%------------------------------------------------
+
+The marginal likelihood $\ln p(x)$ is constant
+with respect to $q$.
+
+Consequently, minimizing the KL divergence is
+equivalent to maximizing the ELBO:
+
+\[
+\boxed{
+\max_q \mathcal{L}(q)
+\quad\Longleftrightarrow\quad
+\min_q D_{\mathrm{KL}}(q\|p(z\mid x))
+}
+\]
+
+The optimal approximation is obtained when the
+ELBO is maximized and the KL divergence is minimized.
+
+%================================================
+\section{ELBO and Entropy}
+%================================================
+
+The ELBO can be expanded as:
+
+\[
+\mathcal{L}(q)
+=
+\int q(z)\ln p(x,z)\,dz
+-
+\int q(z)\ln q(z)\,dz
+\]
+
+The second term is related to the entropy of the
+variational distribution.
+
+The differential entropy of a continuous
+distribution $q(z)$ is defined as:
+
+\[
+H(q)=-\int q(z)\ln q(z)\,dz
+\]
+
+Therefore, the ELBO can also be expressed as:
+
+\[
+\boxed{
+\mathcal{L}(q)
+=
+\mathbb{E}_{q(z)}[\ln p(x,z)]
++
+H(q)
+}
+\]
+
+This expression has two components:
+
+\begin{itemize}
+    \item Expected log joint probability:
+    measures how well the approximation explains
+    the observed data and latent variables.
+
+    \item Entropy:
+    measures the uncertainty of the variational
+    distribution.
+\end{itemize}
+
+%------------------------------------------------
+\subsection{Connection to Statistical Mechanics}
+%------------------------------------------------
+
+Entropy also appears in statistical mechanics.
+
+The Boltzmann entropy is defined as:
+
+\[
+S=k_B\ln W
+\]
+
+where:
+
+\begin{itemize}
+    \item $S$: Entropy.
+    \item $k_B$: Boltzmann constant.
+    \item $W$: Number of accessible microstates.
+\end{itemize}
+
+Although the definitions arise from different
+mathematical settings, both concepts are related
+to uncertainty and the number of possible
+configurations.
+
+%================================================
+\section{Mean-Field Variational Inference}
+%================================================
+
+In general, finding an unrestricted distribution
+$q(z)$ that maximizes the ELBO is difficult.
+
+To simplify the optimization problem, we introduce
+the Mean-Field approximation.
+
+Assume that the latent variable vector contains
+$M$ components:
+
+\[
+z=(z_1,z_2,\ldots,z_M)
+\]
+
+We approximate the posterior using a factorized
+distribution:
+
+\[
+\boxed{
+q(z)=\prod_{i=1}^{M}q_i(z_i)
+}
+\]
+
+This assumption treats the latent variables as
+independent under the variational distribution.
+
+The ELBO becomes:
+
+\[
+\mathcal{L}(q)
+=
+\int
+\prod_{i=1}^{M}q_i(z_i)
+\ln\left(
+\frac{p(x,z)}
+{\prod_{i=1}^{M}q_i(z_i)}
+\right)dz
+\]
+
+Expanding the logarithm:
+
+\[
+\begin{aligned}
+\mathcal{L}(q)
+={}&
+\int
+\prod_{i=1}^{M}q_i(z_i)
+\ln p(x,z)\,dz\\
+&-
+\int
+\prod_{i=1}^{M}q_i(z_i)
+\ln\left(
+\prod_{i=1}^{M}q_i(z_i)
+\right)dz
+\end{aligned}
+\]
+
+Using the logarithm property:
+
+\[
+\ln\left(\prod_{i=1}^{M}q_i(z_i)\right)
+=
+\sum_{i=1}^{M}\ln q_i(z_i)
+\]
+
+We obtain:
+
+\[
+\boxed{
+\begin{aligned}
+\mathcal{L}(q)
+={}&
+\int
+\prod_{i=1}^{M}q_i(z_i)
+\ln p(x,z)\,dz\\
+&-
+\sum_{i=1}^{M}
+\int q_i(z_i)\ln q_i(z_i)\,dz_i
+\end{aligned}
+}
+\]
+
+Here, the integration measure is:
+
+\[
+dz=dz_1\,dz_2\cdots dz_M
+\]
+
+%================================================
+\section{Coordinate Ascent Variational Inference}
+%================================================
+
+To optimize the ELBO, we update one variational
+factor at a time while keeping all the other
+factors fixed.
+
+Consider the optimization of $q_j(z_j)$.
+
+We can rewrite the integration measure as:
+
+\[
+dz=dz_j\prod_{i\neq j}dz_i
+\]
+
+Separating the terms that depend on $q_j$ from
+those that do not:
+
+\[
+\begin{aligned}
+\mathcal{L}(q)
+={}&
+\int q_j(z_j)
+\left[
+\int
+\prod_{i\neq j}q_i(z_i)
+\ln p(x,z)
+\prod_{i\neq j}dz_i
+\right]dz_j\\
+&-
+\int q_j(z_j)\ln q_j(z_j)\,dz_j
++C
+\end{aligned}
+\]
+
+where $C$ represents terms independent of $q_j$.
+
+The expression inside the brackets is an
+expectation over all variational factors except
+$q_j$:
+
+\[
+\mathbb{E}_{i\neq j}
+[\ln p(x,z)]
+\]
+
+Therefore:
+
+\[
+\begin{aligned}
+\mathcal{L}(q)
+={}&
+\int q_j(z_j)
+\mathbb{E}_{i\neq j}
+[\ln p(x,z)]\,dz_j\\
+&-
+\int q_j(z_j)\ln q_j(z_j)\,dz_j
++C
+\end{aligned}
+\]
+
+Combining the integrals:
+
+\[
+\mathcal{L}(q)
+=
+\int q_j(z_j)
+\left[
+\mathbb{E}_{i\neq j}[\ln p(x,z)]
+-
+\ln q_j(z_j)
+\right]dz_j
++C
+\]
+
+Define an unnormalized distribution:
+
+\[
+\ln\widetilde{p}(x,z_j)
+=
+\mathbb{E}_{i\neq j}[\ln p(x,z)]
+\]
+
+Then:
+
+\[
+\boxed{
+\mathcal{L}(q)
+=
+\int q_j(z_j)
+\ln\left(
+\frac{\widetilde{p}(x,z_j)}
+{q_j(z_j)}
+\right)dz_j
++C
+}
+\]
+
+%------------------------------------------------
+\subsection{Optimal Variational Factor}
+%------------------------------------------------
+
+The optimal factor is obtained by maximizing the
+ELBO with respect to $q_j(z_j)$.
+
+Using the calculus of variations, the optimal
+update is:
+
+\[
+\boxed{
+\ln q_j^*(z_j)
+=
+\mathbb{E}_{i\neq j}
+[\ln p(x,z)]
++
+C'
+}
+\]
+
+where $C'$ is a normalization constant
+independent of $z_j$.
+
+Equivalently:
+
+\[
+\boxed{
+q_j^*(z_j)
+\propto
+\exp\left(
+\mathbb{E}_{i\neq j}
+[\ln p(x,z)]
+\right)
+}
+\]
+
+This is the fundamental update equation for
+Mean-Field Variational Inference.
+
+The optimal factor is proportional to the
+exponential of the expected log joint distribution,
+where the expectation is taken over all other
+latent variables.
+
+%------------------------------------------------
+\subsection{Example: Three Latent Variables}
+%------------------------------------------------
+
+Consider:
+
+\[
+M=3,\qquad j=1
+\]
+
+The variational distribution is:
+
+\[
+q(z)=q_1(z_1)q_2(z_2)q_3(z_3)
+\]
+
+To update $q_1(z_1)$, we compute:
+
+\[
+\ln q_1^*(z_1)
+=
+\mathbb{E}_{q_2(z_2)q_3(z_3)}
+[\ln p(x,z_1,z_2,z_3)]
++C
+\]
+
+Therefore:
+
+\[
+\boxed{
+q_1^*(z_1)
+\propto
+\exp\left(
+\mathbb{E}_{q_2q_3}
+[\ln p(x,z_1,z_2,z_3)]
+\right)
+}
+\]
+
+The same procedure is repeated for
+$q_2(z_2)$ and $q_3(z_3)$, updating each factor
+while keeping the others fixed.
+
+%================================================
+\section{Summary}
+%================================================
+
+The main ideas of Variational Inference can be
+summarized as follows:
+
+\begin{enumerate}
+    \item The posterior distribution $p(z\mid x)$
+    is often difficult to compute directly.
+
+    \item We introduce a tractable approximation
+    $q(z)$.
+
+    \item We measure the approximation error using
+    the KL divergence.
+
+    \item We maximize the ELBO, which is equivalent
+    to minimizing the KL divergence.
+
+    \item We introduce the Mean-Field assumption
+    to factorize the variational distribution.
+
+    \item We optimize each factor independently
+    using Coordinate Ascent Variational Inference.
+\end{enumerate}
+
+The main optimization equations are:
+
+\textbf{Variational objective:}
+
+\[
+\boxed{
+\mathcal{L}(q)
+=
+\mathbb{E}_{q(z)}[\ln p(x,z)]
++
+H(q)
+}
+\]
+
+\textbf{KL-ELBO identity:}
+
+\[
+\boxed{
+\ln p(x)
+=
+\mathcal{L}(q)
++
+D_{\mathrm{KL}}(q\|p(z\mid x))
+}
+\]
+
+\textbf{Mean-Field factorization:}
+
+\[
+\boxed{
+q(z)=\prod_{i=1}^{M}q_i(z_i)
+}
+\]
+
+\textbf{Optimal coordinate update:}
+
+\[
+\boxed{
+q_j^*(z_j)
+\propto
+\exp\left(
+\mathbb{E}_{i\neq j}[\ln p(x,z)]
+\right)
+}
+\]
+
+\end{document}
+
