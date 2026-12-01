@@ -1,0 +1,54 @@
+CLASS 26 INTEGRATION ISSUES
+Output: class_26_integrated_notes.tex
+
+Source
+- class_26_martin_figueroa.tex (23 November 2026)
+No class 26 transcript was located.
+
+Coverage of the original written notes
+17 of 17 identified substantive units are represented (100%).
+Units are distinct concepts, formulas, graphs, derivation steps grouped by
+result, and recorded ambiguities in the available class 26 source.
+Metadata and added study material are outside the denominator.
+
+Section 1 (4 units)
+ 1. Structural model, exogenous variables and structural functions.
+ 2. Individual exogenous realization and the meaning of Y_x(u).
+ 3. X=aU, Y=bX+U and the intervened equation Y_x(u)=bx+u.
+ 4. Binary consistency identity.
+Section 2 (6 units)
+ 5. Encouragement, homework and exam graph, including coefficients and noises.
+ 6. Structural equations and zero cross-covariance assumption.
+ 7. Observed values and all three exogenous terms recovered by substitution.
+ 8. Homework intervention and exam counterfactual of 1.9.
+ 9. Conflicting handwritten value of the exam noise.
+10. College, skill and salary chain, query and ambiguous X=0 annotation.
+Section 3 (3 units)
+11. Training and hiring indicators and decomposition of the ATT.
+12. Counterfactual distribution by marginalizing over Z in the treated.
+13. Exchangeability, consistency, counterfactual mean and final ATT formula.
+Section 4 (4 units)
+14. Education, debt and wealth graph, including the direct path.
+15. All three structural equations.
+16. Marginal and conditional Gaussian distributions.
+17. Final intervention exercise, conflicting labels and absence of a solution.
+
+Reconciliation and editorial decisions
+1. Numbering. The current class_26 directory has Martin's counterfactuals
+   lecture. The older Library copy named class_26_carlos_alvarez.tex contains
+   expectation propagation, the topic of class_27_carlos_alvarez.tex.
+   The class 27 integrated report also contains older class 26 labels.
+   These labels do not change the class assignment of that material.
+2. Exam noise. The source reports a handwritten U_E=0.25, but its observed
+   values and coefficients yield 1.5-0.4-0.35=0.75. The counterfactual
+   exam outcome of 1.9 likewise uses 0.75. The discrepancy remains visible.
+3. College example. The recorded expectation conditions on Z=1 and has
+   X=0 written nearby. There is too little information to assign a role
+   to that annotation or solve the query.
+4. ATT. The displayed substitution uses exchangeability for Y_0 given
+   Z and consistency, as in the source. The positivity requirement is
+   explained as added study material.
+5. Final exercise. The written do expression intervenes on debt Z. The
+   annotation uses values of education X. Both readings are preserved.
+   The two derived contrasts are blue study clarifications; the source
+   gives no solution. The numeric illustration is supplemental.

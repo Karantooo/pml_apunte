@@ -43,7 +43,7 @@ lecturer or the original note-takers.
 \end{legendbox}
 
 \emph{Source note.} One note-taker recorded arriving late and missing
-the opening. The other version supplies the opening material.
+the opening. The other versions supply the opening material.
 
 \tableofcontents
 
@@ -133,7 +133,15 @@ and recovery.
 \subsection{Intervening and standardizing over the confounder}
 
 Fixing \(X=x\) replaces the structural equation for \(X\) with \(X=x\).
-Let \(M_x\) denote the modified model. Then
+In the graph, the intervention removes the incoming arrow \(Z\to X\)
+and leaves \(X\to Y\) and \(Z\to Y\) in place. Let \(M_x\) denote the
+modified model. Since \(X=x\) is fixed in \(M_x\), one can write the same
+marginalization by conditioning explicitly on that fixed value:
+\[
+ p_{M_x}(y)=p_{M_x}(y\mid X=x)
+   =\sum_z p_{M_x}(y\mid X=x,z)p_{M_x}(z\mid X=x).
+\]
+Here \(p_{M_x}(z\mid X=x)=p_{M_x}(z)\). Equivalently,
 \[
  p(y\mid\doo(X=x))=p_{M_x}(y)
                   =\sum_z p_{M_x}(y\mid z)p_{M_x}(z).
@@ -225,9 +233,8 @@ denotes the values of the parents of \(X_i\). A joint intervention
 omits the factor for each variable that is set.
 
 \paragraph{Original joint-intervention example.}
-The solid arrows below reproduce the visible graph. The dashed arrow
-marks the additional dependency implied by the written factorization,
-whose presence in the drawing is uncertain.
+The \(Z_3\to Y\) arrow appears explicitly in Martín's diagram and agrees
+with the written factorization. The edge is unclear in Carlos's sketch.
 \begin{center}
 \begin{tikzpicture}[causal]
   \node[variable] (z1) at (0,2) {\(Z_1\)};
@@ -242,7 +249,7 @@ whose presence in the drawing is uncertain.
   \draw[->] (z2) -- (y);
   \draw[->] (x) -- (w);
   \draw[->] (w) -- (y);
-  \draw[->,dashed] (z3) -- (y);
+  \draw[->] (z3) -- (y);
 \end{tikzpicture}
 \end{center}
 The written expression under intervention on both \(X\) and \(Z_3\) is
@@ -250,9 +257,8 @@ The written expression under intervention on both \(X\) and \(Z_3\) is
  p(z_1,z_2,w,y\mid\doo(X=x,Z_3=z_3))
    =p(z_1)p(z_2)p(w\mid x)p(y\mid w,z_2,z_3).
 \]
-This requires the arrow \(Z_3\to Y\) to be consistent with that parent
-list. With only the visible solid arrows, the last factor is
-\(p(y\mid w,z_2)\). Both expressions omit the factors for \(X\) and \(Z_3\).
+The factor for \(Y\) includes \(Z_3\) because \(Z_3\to Y\).
+The intervention omits the factors for \(X\) and \(Z_3\).
 
 \section{The backdoor criterion and conditioning on paths}
 
@@ -333,7 +339,8 @@ The structural equations and the graph are
 The \(U\)'s are exogenous terms and the coefficients determine the
 effects entering each equation. This uses \(c,e\) for the coefficients
 of \(Z\) in the \(W\) equation and of \(W\) in the \(Y\) equation.
-The other source uses \(e,e_W\) for the same two coefficients.
+Antonio uses \(e,e_W\) for the same two coefficients, and Martín
+uses \(e,c\), in that order.
 \begin{center}
 \begin{tikzpicture}[causal]
   \node[variable] (x) at (0,1.45) {\(X\)};
@@ -385,7 +392,8 @@ cancel in the contrast of the outcome means, yielding
  \boxed{\E[Y\mid\doo(Z=z'+1)]-\E[Y\mid\doo(Z=z')]=k+ec}.
 \]
 This is the unit-increase causal contrast called ATE in the notes.
-It is \(k+e_We\) in the other coefficient convention. The direct path
+It is \(k+e_We\) in Antonio's convention and \(k+ce\) in Martín's
+convention. The direct path
 \(Z\to Y\) contributes \(k\), the effect obtained if \(W\) is held fixed.
 The indirect path \(Z\to W\to Y\) contributes \(ec\). The handwritten
 circled \(k\) corresponds to the direct-only calculation.
@@ -396,6 +404,9 @@ If \(k=1\), \(c=2\), and \(e=3\), a unit increase in \(Z\) raises
 the mean of \(W\) by \(2\). The path through \(W\) adds \(6\) to the
 mean of \(Y\), and the direct path adds \(1\), giving a total of \(7\).
 \end{examplebox}
+
+\section*{Reference recorded in the notes}
+Judea Pearl, \emph{Causal Inference in Statistics}, Chapter 3.
 
 \end{document}
 

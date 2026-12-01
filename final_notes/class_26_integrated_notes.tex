@@ -1,0 +1,229 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{suppblue}{RGB}{25,90,170}
+\definecolor{suppgreen}{RGB}{0,90,55}
+\tcbset{enhanced,breakable,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{legendbox}{colback=gray!4,colframe=gray!55}
+\newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
+\newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
+\tikzset{causal/.style={>={Stealth},thick},
+         variable/.style={draw,circle,minimum size=8mm,inner sep=1pt}}
+\DeclareMathOperator{\doo}{do}
+\newcommand{\E}{\mathbb E}
+
+\title{Probabilistic Machine Learning -- Class 26\\
+  \large Counterfactuals and Causal Effects}
+\author{}
+\date{23 November 2026}
+
+\begin{document}
+\maketitle
+\begin{legendbox}
+\textbf{Reading guide.}
+Black text integrates the original written notes.
+\textcolor{suppblue}{Blue text gives supplementary conceptual explanations.}
+\textcolor{suppgreen}{Dark green text gives supplementary examples.}
+Blue and dark green material was added afterward for study, was absent
+from the original notes, and should not be attributed to the lecturer
+or the original note-taker.
+\end{legendbox}
+
+\tableofcontents
+
+\section{Counterfactuals in a structural causal model}
+
+Let \(M\) denote the model, \(U\) its exogenous variables, and
+\(\{F\}\) its set of structural functions. A realization \(U=u\)
+can represent a particular person. The counterfactual \(Y_x(u)\)
+describes what \(Y\) would have been for that same realization had
+\(X\) been set to \(x\).
+
+In the original two-equation example,
+\[
+ X=aU,\qquad Y=bX+U.
+\]
+After replacing the equation for \(X\) by \(X=x\), the second equation
+gives
+\[
+ Y_x(u)=bx+u.
+\]
+The value of \(u\) is held fixed. For binary treatment, the observed
+and potential outcomes are related by consistency:
+\[
+ Y=XY_1+(1-X)Y_0 .
+\]
+This selects \(Y_1\) when \(X=1\) and \(Y_0\) when \(X=0\).
+
+\section{Encouragement, homework, and exam outcome}
+
+Let \(X\) be encouragement, \(H\) homework, and \(E\) exam outcome.
+The original graph has the paths \(X\to H\to E\) and \(X\to E\),
+with a separate exogenous input for each variable:
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (x) at (0,0) {\(X\)};
+  \node[variable] (h) at (3,0) {\(H\)};
+  \node[variable] (e) at (6,0) {\(E\)};
+  \node[variable] (ux) at (0,1.5) {\(U_X\)};
+  \node[variable] (uh) at (3,1.5) {\(U_H\)};
+  \node[variable] (ue) at (6,1.5) {\(U_E\)};
+  \draw[->] (ux) -- (x);
+  \draw[->] (uh) -- (h);
+  \draw[->] (ue) -- (e);
+  \draw[->] (x) -- node[above] {\(a=0.5\)} (h);
+  \draw[->] (h) -- node[above] {\(c=0.4\)} (e);
+  \draw[->] (x) to[bend right=25] node[below] {\(b=0.7\)} (e);
+\end{tikzpicture}
+\end{center}
+The equations are
+\[
+ X=U_X,\qquad H=aX+U_H,\qquad E=bX+cH+U_E .
+\]
+The notes assume zero cross-covariances among the exogenous terms.
+The recorded observations for the individual are \(X=0.5\), \(H=1\),
+and \(E=1.5\). Solving the equations for the exogenous realization gives
+\begin{align*}
+ u_X&=0.5,\\
+ u_H&=1-0.5(0.5)=0.75,\\
+ u_E&=1.5-0.4(1)-0.7(0.5)=0.75.
+\end{align*}
+For the counterfactual \(H=2\), use \(X=u_X\), replace the \(H\)
+equation by \(H=2\), and evaluate the exam equation with the same
+\(u_E\):
+\[
+ \boxed{E_{H=2}(u)=0.7(0.5)+0.4(2)+0.75=1.9.}
+\]
+\emph{Source correction.} The transcription reports a handwritten
+\(u_E=0.25\) on one line. Substitution into the observed exam equation
+gives \(0.75\), which also reproduces the recorded counterfactual.
+
+\begin{studybox}
+\textbf{Abduction, action, and prediction.}
+The three steps infer the exogenous values from the factual
+observations, replace the intervened equation, and evaluate the
+remaining equations with those same exogenous values. The zero
+cross-covariance assumption concerns the distribution of the exogenous
+variables across units. The calculation for this particular unit uses
+the recovered values directly.
+\end{studybox}
+
+\subsection{An open query about college, skill, and salary}
+
+A separate example gives the path \(X\to Z\to Y\), where \(X\) is
+college, \(Z\) skill, and \(Y\) salary. It records the query
+\(\E[Y_1\mid Z=1]\), with \(X=0\) written alongside. The intended
+role of \(X=0\) is unspecified and the notes give no solution.
+
+\section{Average effect of training on the treated}
+
+For the hiring example, \(X=1\) denotes receiving training and \(Y=1\)
+denotes being hired. The average treatment effect on the treated (ATT)
+is
+\[
+ \E[Y_1-Y_0\mid X=1]=\E[Y_1\mid X=1]-\E[Y_0\mid X=1].
+\]
+The first term is \(\E[Y\mid X=1]\) by consistency. For the second,
+marginalize over the covariates \(Z\) among the treated:
+\begin{align*}
+ p(y_0\mid X=1)
+   &=\sum_z p(y_0\mid X=1,z)p(z\mid X=1)\\
+   &=\sum_z p(y_0\mid X=0,z)p(z\mid X=1).
+\end{align*}
+The second equality uses conditional exchangeability for the untreated
+potential outcome, \(Y_0\perp X\mid Z\). Consistency for untreated
+individuals gives
+\[
+ \E[Y_0\mid X=1]=\sum_z \E[Y\mid X=0,Z=z]p(Z=z\mid X=1).
+\]
+Combining the two terms yields
+\[
+ \boxed{\mathrm{ATT}=\E[Y\mid X=1]
+             -\sum_z \E[Y\mid X=0,Z=z]p(Z=z\mid X=1).}
+\]
+
+\begin{studybox}
+\textbf{Which strata need untreated observations?}
+For this identification, untreated observations must have positive
+probability in every stratum with \(p(Z=z\mid X=1)>0\). The control
+outcome means are weighted by the distribution of \(Z\) in the treated
+group. This makes the counterfactual average refer to the same group
+as the observed treated mean.
+\end{studybox}
+
+\section{Linear Gaussian model for education, debt, and wealth}
+
+The variables are education level \(X\), debt \(Z\), and wealth \(Y\).
+The graph has a direct path \(X\to Y\) and a path \(X\to Z\to Y\):
+\begin{center}
+\begin{tikzpicture}[causal]
+  \node[variable] (x) at (0,0) {\(X\)};
+  \node[variable] (z) at (1.6,1.4) {\(Z\)};
+  \node[variable] (y) at (3.2,0) {\(Y\)};
+  \draw[->] (x) -- (z);
+  \draw[->] (z) -- (y);
+  \draw[->] (x) -- (y);
+\end{tikzpicture}
+\end{center}
+The structural equations and Gaussian distributions recorded in the
+notes are
+\begin{align*}
+ X&=f_X(U_X),\\
+ Z&=c_Z+w_{XZ}X+f_Z(U_Z),\\
+ Y&=c_Y+w_{XY}X+w_{ZY}Z+f_Y(U_Y),
+\end{align*}
+and
+\begin{align*}
+ p(X)&=\mathcal N(X\mid\mu_X,\sigma_X^2),\\
+ p(Z\mid X)&=\mathcal N(Z\mid c_Z+w_{XZ}X,\sigma_Z^2),\\
+ p(Y\mid X,Z)&=\mathcal N(Y\mid c_Y+w_{XY}X+w_{ZY}Z,\sigma_Y^2).
+\end{align*}
+
+\subsection{The ambiguous intervention exercise}
+
+The written exercise asks for
+\[
+ \E[Y\mid\doo(Z=z+\Delta z)]-\E[Y\mid\doo(Z=z)].
+\]
+The annotations below it instead show \(x+\Delta x\) and \(x\),
+along with a remark that \(Z\) depends on \(X\). The notes give no
+solution and leave the intended intervention unclear.
+
+\begin{studybox}
+\textbf{The two intervention contrasts.}
+Under the displayed structural model, each intervention replaces only
+the equation for the specified variable and leaves the exogenous
+distribution unchanged. Under \(\doo(Z=z)\), \(X\) retains its original
+mechanism, so subtracting the two mean equations gives
+\[
+ \E[Y\mid\doo(Z=z+\Delta z)]-\E[Y\mid\doo(Z=z)]
+ = w_{ZY}\Delta z.
+\]
+If the annotation instead asks about intervening on \(X\), increasing
+\(X\) by \(\Delta x\) also raises the mean of \(Z\) by \(w_{XZ}\Delta x\).
+Substituting this change into the \(Y\) equation gives
+\[
+ \E[Y\mid\doo(X=x+\Delta x)]-\E[Y\mid\doo(X=x)]
+ = (w_{XY}+w_{ZY}w_{XZ})\Delta x.
+\]
+\end{studybox}
+
+\begin{examplebox}
+\textbf{Supplementary example.}
+If \(w_{XY}=1\), \(w_{XZ}=2\), and \(w_{ZY}=3\), increasing the
+assigned debt \(Z\) by one changes mean wealth by \(3\). Increasing
+the assigned education \(X\) by one changes mean wealth by
+\(1+3(2)=7\), including the path through debt.
+\end{examplebox}
+
+\end{document}

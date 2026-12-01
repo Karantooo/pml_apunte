@@ -8,6 +8,7 @@
 \usepackage{microtype}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 
@@ -41,9 +42,10 @@ absent from the original notes and should not be attributed to the
 lecturer or the original note-takers.
 \end{legendbox}
 
-\emph{Source note.} One notebook page is headed \emph{Class 22}. Both
-transcriptions are filed under Class 23 and agree on the sequence of
-derivations below. The date follows the dated version.
+\emph{Source note.} One notebook page is headed \emph{Class 22}. The
+three transcriptions are filed under Class 23 and agree on the
+sequence of derivations below. The two dated versions give
+13 November 2026.
 
 \tableofcontents
 
@@ -87,7 +89,12 @@ It follows that
 The KL in this calculation is between densities of \(z_j\). This
 corrects the whole-product argument \(q\) used on one line of the notes.
 Maximizing over \(q_j\) sets the divergence to zero at
-\(q_j=\widetilde p_j\), giving
+\(q_j=\widetilde p_j\). In log form, the update is
+\[
+ \ln q_j^*(z_j)
+ =\E_{i\ne j}[\ln p(X,\mathbf z)]+k_j .
+\]
+Exponentiating gives
 \[
  \boxed{
  q_j^*(z_j)=
@@ -171,7 +178,9 @@ Thus
  \boxed{q_1^*(z_1)=\Normal(z_1\mid m_1,\Lambda_{11}^{-1})}.
 \]
 The expectation in the final mean formula uses \(z_2\), correcting
-the \(z_1\) in one source's last line. The factor variance is the
+the \(z_1\) in one source's last line. Another transcription notes that
+its handwritten final line appears to omit \(\Lambda_{12}\). The
+preceding cross-term supplies this factor. The factor variance is the
 reciprocal of the scalar precision \(\Lambda_{11}\). One source also
 uses \(\Lambda^{-1}\) for that scalar, while the symbol already
 denotes the full target covariance.
@@ -211,6 +220,20 @@ on \(\tau\) is explicit in the conditional variance above.
   \node[draw,circle,inner sep=3pt] (m) at (0,0) {\(\mu\)};
   \draw[->] (m0) -- (m);
   \draw[->] (l0) -- (m);
+\end{tikzpicture}
+\end{center}
+A second sketch records the model's dependencies. The arrow
+\(\tau\to\mu\) represents the conditional prior, and the arrows to
+\(D\) represent the likelihood's dependence on both parameters.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=17mm,
+                    every node/.style={draw,circle}]
+  \node (tau) {\(\tau\)};
+  \node[left=of tau] (mu) {\(\mu\)};
+  \node[below=of mu] (data) {\(D\)};
+  \draw[->] (tau) -- (mu);
+  \draw[->] (tau) -- (data);
+  \draw[->] (mu) -- (data);
 \end{tikzpicture}
 \end{center}
 For \(\mathbf z=(\mu,\tau)\), the prior joint is
@@ -277,6 +300,7 @@ terms gives
 The likelihood cross-term retains its factor \(-2\). One source calls
 the law for \(\E_\tau[\tau]\) the \emph{approximated posterior/prior} of
 \(\tau\). The coordinate update specifies the current factor \(q_\tau\).
+The derivation continues in Class 24.
 
 \begin{studybox}
 \textbf{Completing the square in the recorded expression.}
