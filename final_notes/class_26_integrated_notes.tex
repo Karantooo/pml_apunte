@@ -1,4 +1,5 @@
 \documentclass[11pt]{article}
+
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
@@ -18,7 +19,7 @@
 \newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
 \newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
 \tikzset{causal/.style={>={Stealth},thick},
-         variable/.style={draw,circle,minimum size=8mm,inner sep=1pt}}
+         causal variable/.style={draw,circle,minimum size=8mm,inner sep=1pt}}
 \DeclareMathOperator{\doo}{do}
 \newcommand{\E}{\mathbb E}
 
@@ -72,12 +73,12 @@ The original graph has the paths \(X\to H\to E\) and \(X\to E\),
 with a separate exogenous input for each variable:
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (x) at (0,0) {\(X\)};
-  \node[variable] (h) at (3,0) {\(H\)};
-  \node[variable] (e) at (6,0) {\(E\)};
-  \node[variable] (ux) at (0,1.5) {\(U_X\)};
-  \node[variable] (uh) at (3,1.5) {\(U_H\)};
-  \node[variable] (ue) at (6,1.5) {\(U_E\)};
+  \node[causal variable] (x) at (0,0) {\(X\)};
+  \node[causal variable] (h) at (3,0) {\(H\)};
+  \node[causal variable] (e) at (6,0) {\(E\)};
+  \node[causal variable] (ux) at (0,1.5) {\(U_X\)};
+  \node[causal variable] (uh) at (3,1.5) {\(U_H\)};
+  \node[causal variable] (ue) at (6,1.5) {\(U_E\)};
   \draw[->] (ux) -- (x);
   \draw[->] (uh) -- (h);
   \draw[->] (ue) -- (e);
@@ -167,9 +168,9 @@ The variables are education level \(X\), debt \(Z\), and wealth \(Y\).
 The graph has a direct path \(X\to Y\) and a path \(X\to Z\to Y\):
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (x) at (0,0) {\(X\)};
-  \node[variable] (z) at (1.6,1.4) {\(Z\)};
-  \node[variable] (y) at (3.2,0) {\(Y\)};
+  \node[causal variable] (x) at (0,0) {\(X\)};
+  \node[causal variable] (z) at (1.6,1.4) {\(Z\)};
+  \node[causal variable] (y) at (3.2,0) {\(Y\)};
   \draw[->] (x) -- (z);
   \draw[->] (z) -- (y);
   \draw[->] (x) -- (y);
