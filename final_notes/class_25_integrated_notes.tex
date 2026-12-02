@@ -19,7 +19,7 @@
 \newtcolorbox{studybox}{colback=suppblue!4,colframe=suppblue,coltext=suppblue}
 \newtcolorbox{examplebox}{colback=suppgreen!4,colframe=suppgreen,coltext=suppgreen}
 \tikzset{causal/.style={>={Stealth},thick},
-         variable/.style={draw,circle,minimum size=8mm,inner sep=1pt}}
+         causal variable/.style={draw,circle,minimum size=8mm,inner sep=1pt}}
 \DeclareMathOperator{\doo}{do}
 \DeclareMathOperator{\Pa}{Pa}
 \newcommand{\E}{\mathbb E}
@@ -75,9 +75,9 @@ between \(B\) and \(C\), even in the absence of a direct arrow between
 them. This is confounding.
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (a) at (0,1.3) {\(A\)};
-  \node[variable] (b) at (-1.3,0) {\(B\)};
-  \node[variable] (c) at (1.3,0) {\(C\)};
+  \node[causal variable] (a) at (0,1.3) {\(A\)};
+  \node[causal variable] (b) at (-1.3,0) {\(B\)};
+  \node[causal variable] (c) at (1.3,0) {\(C\)};
   \draw[->] (a) -- (b);
   \draw[->] (a) -- (c);
 \end{tikzpicture}
@@ -95,12 +95,12 @@ The exogenous variables \(U_Z,U_X,U_Y\) represent factors outside the
 modeled system, with each pointing to its corresponding variable.
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (z) at (0,0) {\(Z\)};
-  \node[variable] (x) at (2.1,0) {\(X\)};
-  \node[variable] (y) at (4.2,0) {\(Y\)};
-  \node[variable] (uz) at (0,1.25) {\(U_Z\)};
-  \node[variable] (ux) at (2.1,1.25) {\(U_X\)};
-  \node[variable] (uy) at (4.2,1.25) {\(U_Y\)};
+  \node[causal variable] (z) at (0,0) {\(Z\)};
+  \node[causal variable] (x) at (2.1,0) {\(X\)};
+  \node[causal variable] (y) at (4.2,0) {\(Y\)};
+  \node[causal variable] (uz) at (0,1.25) {\(U_Z\)};
+  \node[causal variable] (ux) at (2.1,1.25) {\(U_X\)};
+  \node[causal variable] (uy) at (4.2,1.25) {\(U_Y\)};
   \draw[->] (z) -- (x);
   \draw[->] (x) -- (y);
   \draw[->,bend right=25] (z) to (y);
@@ -237,12 +237,12 @@ The \(Z_3\to Y\) arrow appears explicitly in Martín's diagram and agrees
 with the written factorization. The edge is unclear in Carlos's sketch.
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (z1) at (0,2) {\(Z_1\)};
-  \node[variable] (z2) at (4,2) {\(Z_2\)};
-  \node[variable] (z3) at (2,1.35) {\(Z_3\)};
-  \node[variable] (x) at (0,0) {\(X\)};
-  \node[variable] (w) at (2,0) {\(W\)};
-  \node[variable] (y) at (4,0) {\(Y\)};
+  \node[causal variable] (z1) at (0,2) {\(Z_1\)};
+  \node[causal variable] (z2) at (4,2) {\(Z_2\)};
+  \node[causal variable] (z3) at (2,1.35) {\(Z_3\)};
+  \node[causal variable] (x) at (0,0) {\(X\)};
+  \node[causal variable] (w) at (2,0) {\(W\)};
+  \node[causal variable] (y) at (4,0) {\(Y\)};
   \draw[->] (z1) -- (x);
   \draw[->] (z1) -- (z3);
   \draw[->] (z2) -- (z3);
@@ -275,10 +275,10 @@ weight, and \(Y\) recovery. The graph has edges \(Z\to W\),
 \(Z\to X\), \(W\to Y\), and \(X\to Y\).
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (z) at (0,1.45) {\(Z\)};
-  \node[variable] (w) at (3,1.45) {\(W\)};
-  \node[variable] (x) at (0,0) {\(X\)};
-  \node[variable] (y) at (3,0) {\(Y\)};
+  \node[causal variable] (z) at (0,1.45) {\(Z\)};
+  \node[causal variable] (w) at (3,1.45) {\(W\)};
+  \node[causal variable] (x) at (0,0) {\(X\)};
+  \node[causal variable] (y) at (3,0) {\(Y\)};
   \draw[->] (z) -- (w);
   \draw[->] (z) -- (x);
   \draw[->] (w) -- (y);
@@ -300,12 +300,12 @@ In a different source graph, the edges are \(T\to Z\), \(T\to Y\),
 \(Z\to W\), \(X\to W\), \(X\to Y\), and \(W\to U\).
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (t) at (0,2.1) {\(T\)};
-  \node[variable] (z) at (-1.4,1.05) {\(Z\)};
-  \node[variable] (x) at (1.65,0.65) {\(X\)};
-  \node[variable] (y) at (3.2,0.8) {\(Y\)};
-  \node[variable] (w) at (0,-0.2) {\(W\)};
-  \node[variable] (u) at (0,-1.45) {\(U\)};
+  \node[causal variable] (t) at (0,2.1) {\(T\)};
+  \node[causal variable] (z) at (-1.4,1.05) {\(Z\)};
+  \node[causal variable] (x) at (1.65,0.65) {\(X\)};
+  \node[causal variable] (y) at (3.2,0.8) {\(Y\)};
+  \node[causal variable] (w) at (0,-0.2) {\(W\)};
+  \node[causal variable] (u) at (0,-1.45) {\(U\)};
   \draw[->] (t) -- (z);
   \draw[->] (t) -- (y);
   \draw[->] (z) -- (w);
@@ -343,10 +343,10 @@ Antonio uses \(e,e_W\) for the same two coefficients, and Martín
 uses \(e,c\), in that order.
 \begin{center}
 \begin{tikzpicture}[causal]
-  \node[variable] (x) at (0,1.45) {\(X\)};
-  \node[variable] (w) at (-1.7,0) {\(W\)};
-  \node[variable] (z) at (1.7,0) {\(Z\)};
-  \node[variable] (y) at (0,-1.45) {\(Y\)};
+  \node[causal variable] (x) at (0,1.45) {\(X\)};
+  \node[causal variable] (w) at (-1.7,0) {\(W\)};
+  \node[causal variable] (z) at (1.7,0) {\(Z\)};
+  \node[causal variable] (y) at (0,-1.45) {\(Y\)};
   \draw[->] (x) -- (w);
   \draw[->] (x) -- (z);
   \draw[->] (z) -- (w);
